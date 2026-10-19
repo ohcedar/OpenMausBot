@@ -25,3 +25,29 @@ name, a type, an extracted function, one shared helper. A rule ("never X",
 rule that guards correctness; fix the code.
 
 More specific `AGENTS.md` files override this note within their directories.
+
+## Local Mac builds
+
+Use `release/mac-arm64/OpenMausBot.app` as the fixed local build location.
+Replace that output on subsequent builds; do not create versioned archive
+folders. Use `.omb-scratch/local-mac-build/electron-builder.yml` for this Mac's
+consistent certificate identity and disabled upstream update feed. Check that
+the output app is not running before replacing it; ask the user to quit it if
+needed, and never stop their app yourself.
+
+## Upstream PR branches and local integration
+
+Each proposed PR must be an independent feature branch based directly on the
+latest upstream main, and must build and pass its relevant checks without the
+other proposed PRs. Do not make a chain where one PR branch includes another
+PR's feature commits. If several PRs need the same neutral helper, include it
+in each standalone branch and reconcile it once in the integration branch.
+No PR may require another proposed PR or the integration branch.
+
+Use a separate integration branch to combine the independent PRs for local
+builds. Reconcile overlaps there and test both the individual branches and the
+combined result. After an upstream update, refresh each independent branch,
+check whether upstream has replaced its behavior, then reconstruct the local
+integration branch. Keep PR descriptions, evidence, and the submission manifest
+matched to the exact verified feature heads and upstream base. Do not push or
+submit without the user's explicit authorization.

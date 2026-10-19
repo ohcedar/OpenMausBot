@@ -1,3 +1,4 @@
+import type { ApprovalReviewSettings } from "../../shared/approval-review";
 // What GET /api/config tells the app about the server and its settings (re-exported by store.tsx).
 import type { EffortLevel, LiveSettings } from "../../shared/wire";
 import type { OnboardingStatus } from "@/lib/onboarding";
@@ -5,6 +6,7 @@ import type { ModelSelection } from "./store";
 
 /** GET /api/config — configured flags only; secrets are never echoed. */
 export interface ConfigStatus {
+  approvalReview?: ApprovalReviewSettings;
   xai?: { configured: boolean };
   mistral?: { configured: boolean };
   cerebras?: { configured: boolean };
@@ -19,7 +21,7 @@ export interface ConfigStatus {
   anthropic?: { configured: boolean; everyClaudeBot?: boolean };
   openai?: { configured: boolean };
   openrouter?: { configured: boolean };
-  openaiCompat?: { configured: boolean; url?: string };
+  openaiCompat?: { configured: boolean; url?: string; resolvedUrl?: string; contextWindows?: Record<string, Record<string, number>> };
   /** what this server is entitled to; Settings shows only what works here.
    * `license` reaches admins only, and only while the key is inside its
    * warning window or grace period. */
@@ -107,7 +109,6 @@ export interface ConfigStatus {
   /** Which browser this server can give bots: the desktop app's surface, the
    * agent-browser engine, or nothing yet (with the reason). */
   browserEngine?: BrowserEngineSummary;
-  /** Named browser sessions any bot can be pointed at. */
   browserProfiles?: BrowserProfile[];
   /** The enrolled organisation's read-only desktop policy; null when this
    * desktop is not enrolled or its Admin sends no policy. */
