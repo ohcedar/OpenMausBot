@@ -37,17 +37,27 @@ needed, and never stop their app yourself.
 
 ## Upstream PR branches and local integration
 
-Each proposed PR must be an independent feature branch based directly on the
-latest upstream main, and must build and pass its relevant checks without the
-other proposed PRs. Do not make a chain where one PR branch includes another
-PR's feature commits. If several PRs need the same neutral helper, include it
-in each standalone branch and reconcile it once in the integration branch.
-No PR may require another proposed PR or the integration branch.
+Start work intended for an upstream PR on its own feature branch, based directly
+on a freshly fetched `upstream/main`. Use a separate worktree when the local
+integration branch is in use. Implement, commit, build, and run relevant checks
+on that feature branch. Do not develop a PR candidate on the integration branch
+and split it out afterward.
 
-Use a separate integration branch to combine the independent PRs for local
-builds. Reconcile overlaps there and test both the individual branches and the
-combined result. After an upstream update, refresh each independent branch,
-check whether upstream has replaced its behavior, then reconstruct the local
-integration branch. Keep PR descriptions, evidence, and the submission manifest
-matched to the exact verified feature heads and upstream base. Do not push or
-submit without the user's explicit authorization.
+Each proposed PR must work without the other proposed PRs. Do not chain feature
+branches or include another PR's feature commits. If several PRs need the same
+neutral helper, include it in each standalone branch and reconcile it once in
+the integration branch. No PR may require another proposed PR or the
+integration branch.
+
+Use a separate integration branch only to combine verified feature commits for
+local builds. Cherry-pick or merge the independent branches into it; keep fixes
+needed only for their combined state as separate integration commits. Verify the
+combined result as well as each standalone branch. If feature work was started
+on the integration branch, transplant it to a fresh upstream-based feature
+branch, verify it there, then replace the integration copy with that candidate.
+
+After an upstream update, refresh each independent branch, check whether
+upstream has replaced its behavior, then reconstruct the local integration
+branch. Keep PR descriptions, evidence, and the submission manifest matched to
+the exact verified feature heads and upstream base. Do not push or submit
+without the user's explicit authorization.
