@@ -33,7 +33,7 @@ export function ModelSection({ bot }: { bot: Bot }) {
           <ModelArrangementCard
             instance={state.instances.find((instance) => instance.instanceId === bot.modelSelection.instanceId)}
             selection={bot.modelSelection}
-            endpointUrl={bot.modelSelection.instanceId === "openaiCompat" ? state.config?.openaiCompat?.url : undefined}
+            endpointUrl={bot.modelSelection.instanceId === "openaiCompat" ? state.config?.openaiCompat?.resolvedUrl ?? state.config?.openaiCompat?.url : undefined}
           />
         </div>
         {!draft && <ThreadModelsLine bot={bot} className="mt-3" />}

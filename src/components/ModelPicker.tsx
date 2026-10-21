@@ -764,12 +764,12 @@ export function ModelPicker({
         modelProvider(active, selection.model) ? ` · ${modelProvider(active, selection.model)}` : ""
       }${selectedVariantLabel ? ` · ${selectedVariantLabel}` : selection.effort ? ` · ${t("model.effort.summary", { level: effortLabel(selection.effort) })}` : ""}`
     : selection.model;
-  const activeEndpoint = active?.instanceId === "openaiCompat" ? state.config?.openaiCompat?.url : undefined;
+  const activeEndpoint = active?.instanceId === "openaiCompat" ? state.config?.openaiCompat?.resolvedUrl ?? state.config?.openaiCompat?.url : undefined;
   const activeArrangement = modelArrangement(active, selection, activeEndpoint);
   const browsingSelection = railInstance?.instanceId === selection.instanceId ? selection
     : { instanceId: railInstance?.instanceId ?? selection.instanceId, model: railInstance?.models.default ?? "" };
   const arrangementCard = <ModelArrangementCard instance={railInstance} selection={browsingSelection}
-    endpointUrl={railInstance?.instanceId === "openaiCompat" ? state.config?.openaiCompat?.url : undefined}
+    endpointUrl={railInstance?.instanceId === "openaiCompat" ? state.config?.openaiCompat?.resolvedUrl ?? state.config?.openaiCompat?.url : undefined}
     changing={Boolean(railInstance && railInstance.instanceId !== selection.instanceId)} />;
   const followLine = follows === true ? `\n${t("model.followsBot", { name: profile.name })}` : follows === false ? `\n${t("model.ownModel")}` : "";
 
