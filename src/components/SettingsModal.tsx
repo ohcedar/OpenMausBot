@@ -827,7 +827,7 @@ export function SettingsModal() {
         aria-modal="true"
         aria-labelledby="app-settings-title"
         tabIndex={-1}
-        className="glass-surface glass-popup animate-pop-in relative flex overflow-hidden rounded-[24px] outline-none"
+        className={cn("glass-surface glass-popup animate-pop-in relative flex overflow-hidden rounded-[24px] outline-none", section === "engines" && "glass-surface-opaque")}
       >
         {/* section nav */}
         <span id="app-settings-title" className="sr-only">{t("settings.title")}</span>
