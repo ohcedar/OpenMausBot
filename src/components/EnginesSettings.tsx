@@ -331,7 +331,7 @@ function EngineRow({ instance }: { instance: InstanceInfo }) {
           <AddAccount label={t("engineSetup.antigravity.addAccount")} endpoint="/api/instances/antigravity-accounts" extra={{ sourceInstanceId: instance.instanceId }} onAdded={() => {}} />
         </div>
       )}
-      <EngineAdvanced instance={instance} />
+      {!isDirectModelDriver(instance.driverKind) && <EngineAdvanced instance={instance} />}
     </EngineCard>
   );
 }
