@@ -1959,6 +1959,24 @@ describe("ACP turns (fake CLI)", () => {
     expect(recorder.events.some(e => e.type === "runtime.error")).toBe(false);
   });
 
+  it("measures a quiet resumed turn from its own prompt", async () => {
+    vi.spyOn(quietStatus, "sampleProcessTree").mockResolvedValue({ cpuMs: 0, connections: 1 });
+    process.env.OMB_ACP_QUIET_NOTICE_MS = "100";
+    process.env.OMB_ACP_QUIET_TICK_MS = "25";
+    process.env.FAKE_ACP_QUIET_MS = "350";
+    await create(GrokAgentDriver, "quiet-then-answer");
+    await instance.adapter.sendTurn({ threadId: "t-resumed-quiet", text: "first" });
+    await recorder.until(e => e.type === "turn.completed");
+    const noticesBefore = recorder.events.filter(e => e.type === "runtime.notice").length;
+
+    await new Promise(resolve => setTimeout(resolve, 2_100));
+    await instance.adapter.sendTurn({ threadId: "t-resumed-quiet", text: "second" });
+    await recorder.until(e => e.type === "turn.completed" && recorder.events.filter(event => event.type === "turn.completed").length === 2);
+
+    const notices = recorder.events.filter(e => e.type === "runtime.notice").slice(noticesBefore);
+    expect(notices[0]?.message).toContain("no reply for 1 s");
+  });
+
   it("reads Qwen's debug log: a logged rate-limit retry is reported and keeps the turn alive", async () => {
     vi.spyOn(quietStatus, "sampleProcessTree").mockResolvedValue({ cpuMs: 0, connections: 1 });
     process.env.QWEN_HOME = scratch;
