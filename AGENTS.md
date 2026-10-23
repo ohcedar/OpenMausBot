@@ -62,3 +62,13 @@ unrelated local features out; leave the other frozen PRs alone.
 Do not delete preserved branches, push, submit, close or comment on PRs without
 the user's explicit authorization. See `docs/local-integration.md` for the
 maintenance and recovery procedure.
+
+## Local intent review on every integration update
+
+Before merging upstream, read `docs/local-change-inventory.md` and
+`docs/local-change-assessment.json`. Assess every retained behavior against
+actual upstream code: still valuable, fully/partially superseded, obsolete or
+clashing. Record evidence, compatibility implications, tests and deliberate
+retirements. Include integration-only additions and all local difference paths;
+never silently discard useful behavior or revive frozen PRs. Keep this inventory
+current for the next maintainer.

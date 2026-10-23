@@ -1,0 +1,49 @@
+# Local change intent and upgrade inventory
+
+The intent below is extracted from the preserved snapshot diffs/history and current implementation, not PR titles. This is the behavior to assess on every upstream update; the frozen branches are evidence, not a routine merge queue. Exact snapshot/ref identities remain in [the manifest](local-integration-manifest.json).
+
+## Purpose and current disposition
+
+Assessment date: **2026-10-23**. Previous integration `e55813fb934eb791af8ec050c354232e05a6045b` used upstream `30b62aaf18adc22099c24a7181abf5e9ddead980`. This upgrade pins upstream `2a964fa4a965a643996a08dae3876c9e0ce54f65`. Source behavior was inspected at `67e13b36988c28053a42b491cfb9644d237a6333`; final runtime/build evidence is recorded separately in `.omb-scratch/local-mac-build/build-info.json` and its verification record.
+
+| Branch / area | Purpose and behavior to preserve | Current disposition |
+| --- | --- | --- |
+| [#2990](https://github.com/milind-soni/OpenMausBot/pull/2990) · `codex/refresh-20261016-pr-01` | Keep large MCP/agent tool catalogs out of every prompt while preserving exact, validated tool-call/result history for compatible cache reuse. Discovery must expose only selected tools and validate original schemas; history must be invalidated when policy/catalog/model context changes. | still valuable |
+| [#2991](https://github.com/milind-soni/OpenMausBot/pull/2991) · `codex/refresh-20261016-pr-02` | Use the context capacity actually served for each endpoint/model, with explicit overrides and settings feedback, without autoloading a model or losing concurrent settings edits. Keep resolved connection ownership consistent and keep new resolved metadata admin-only. | still valuable |
+| [#2992](https://github.com/milind-soni/OpenMausBot/pull/2992) · `codex/refresh-20261016-pr-03` | Compact long conversations into cumulative validated checkpoints while retaining exact user requirements, corrections and provenance. Use provider/model capacity and real helper deadlines; preserve original history and report protected-capacity exhaustion rather than silently dropping instructions. | still valuable |
+| [#2993](https://github.com/milind-soni/OpenMausBot/pull/2993) · `codex/refresh-20261016-pr-04` | Let app-owned Full access and authorized Chief/delegation work proceed within the proven source grant, without repeatedly asking for the same authority. Grants are transient, scoped to the turn/lineage, revalidated before dispatch and revocable; consults cannot silently acquire a work grant. | still valuable |
+| [#2994](https://github.com/milind-soni/OpenMausBot/pull/2994) · `codex/refresh-20261016-pr-05` | Use a provider native reviewer or an isolated registered reviewer for app approvals, selecting the exact requested/session model and supported effort/variant. Review cannot execute tools or create authority: genuine user/checkpoint evidence, source lineage, grant freshness and settings/generation checks must remain valid; uncertainty falls back to Ask. | still valuable |
+| [#2995](https://github.com/milind-soni/OpenMausBot/pull/2995) · `codex/refresh-20261016-pr-06` | Apply app-owned approval-mode changes before the next tool, including all selected threads, without retroactively changing an open card or running action. Native engines keep their dispatched ceiling until the next turn; retain Custom/provider restrictions and immediate revocation. | still valuable |
+| [#3291](https://github.com/milind-soni/OpenMausBot/pull/3291) · `codex/model-agent-picker-20261021` | Explain who owns the agent loop: agent apps versus direct model endpoints, with consistent setup, selection and billing hints. Claude Code using an API key remains an agent app; local endpoints must not imply API billing. Keep Model providers surfaces opaque across Simple/Advanced entry routes. | still valuable |
+| `codex/approval-review-opencode` | Make the conversation-model approval setting work for OpenCode through a separate tool-denied ACP review session, selecting the exact model and variant rather than falling back merely because the driver lacks a reviewer. | still valuable |
+| `codex/acp-quiet-timer` | Never count idle time between ACP prompts as silence on a new request; start from the later of current prompt start and latest inbound event. | fully superseded upstream |
+| `supporting_refactors` | Keep code within repository size limits and preserve typed/public exports, member-config frames, original tool validation, redaction and queue semantics while splitting large modules. These are supporting structure, not independent product features. | partially superseded upstream |
+| `diagnostics` | Keep reproducible synthetic token/catalog/history measurements and historical captures for evaluating the efficiency purpose without asserting unverified real-world cache or cost improvements. | still valuable as evidence |
+| `maintenance_policy` | Maintain one local integration branch, freeze published PR snapshots, preserve recovery/source/build provenance and stage signed arm64 builds at the fixed location with publishing/upstream update feed disabled; leave installed/running apps unchanged. | still valuable |
+
+## Evidence and compatibility review
+
+[local-change-assessment.json](local-change-assessment.json) records each area's actual code locations, representative regression tests, snapshot/history evidence, upstream overlaps and compatibility decisions. It maps **every current local difference path** to one or more intents, including shared files, diagnostics, incidental formatting, documentation and integration-only additions. Read the relevant code and history again when they change; a file mapping is not ownership of every line.
+
+Current compatibility decisions:
+
+- Preserve deferred discovery and original-schema validation alongside upstream result shaping/provider schema fitting. Fix replay after an announcement failure and pass executed original arguments to the Apps observer.
+- Preserve per-endpoint/model serving capacity and concurrent settings protection. Redact the newly resolved URL/capacity map from member config GET responses and events, while preserving upstream per-person team profiles.
+- Preserve cumulative requirements/corrections, provenance and lossless capacity failures. Move their redaction into upstream's extracted helper and retain checkpoint-owned deadlines.
+- Preserve source-bound transient Full/Auto delegation, revocation, consult ceilings and native dispatch ceilings alongside upstream carried-question/restart bookkeeping and team privacy/connection boundaries.
+- Preserve isolated review with exact model/variant and supported effort, source authority and fresh single-use grants. A manually approved native tool does not read unrelated connector checkpoint evidence. Generic unsupported effort remains fail closed.
+- Preserve live app-owned approval changes. Recheck all affected task modes before and after awaiting interruption; an Auto profile cannot hide a busy Ask task from the unpaired-elevation guard.
+- Preserve agent/model ownership, billing/setup explanation and opaque Model providers surfaces as upstream adds DeepSeek/Cursor variants and settings fields.
+- Keep the OpenCode reviewer. Use upstream ACP readers plus local exact review selection and Cursor capability metadata. Adopt the equivalent upstream ACP timer **once**; retain both regression scenarios and frozen recovery history.
+- Keep folder-sync fixtures independent of the host disk. The disposable Cloud root and desktop fixture report synthetic capacity; production reserve guards and low-space tests remain intact.
+- Prefer upstream's equivalent extracted helpers over duplicate inline implementations. Keep local config/frame/model metadata at their extracted homes, and keep source-size guards. Dated benchmark evidence is retained without new performance claims.
+
+No local behavior was classified obsolete in this upgrade. Fully superseded means equivalent observable behavior was verified in upstream; it does not authorize deleting frozen branches or historical evidence. The five post-push findings were corrected locally; frozen PRs were not revived.
+
+## Required review on every integration update
+
+1. Read this inventory, its JSON assessment, the manifest and current guidance. Recheck maintained head, all worktrees, newer user-owned branches, installed/staged provenance and concurrent work.
+2. Pin upstream once. For **every intent**, compare actual upstream code and release notes with the local implementation/history. Record one of **still valuable**, **fully superseded**, **partially superseded**, **obsolete** or **clashing**, plus concrete evidence and compatibility implications. Update the per-file mapping for new local differences, including additions without PRs.
+3. A title, issue closure, version number, similar feature or passing unrelated test is not proof of equivalence. Check user-visible behavior, authorization/provenance, failure paths and model/provider differences. Retire only verified superseded behavior, preserve recovery history, and name the retirement explicitly. If ownership or safe conflict resolution is unclear, preserve work and stop for coordination.
+4. Preserve a dated recovery ref and verified bundle. Merge pinned upstream into an isolated candidate of the one maintained integration; keep frozen PRs unchanged unless explicitly revived. Retain useful behavior and run the area's listed regressions plus affected combined workflows, types, lint, locales, source guards, Electron and package checks.
+5. Document exclusions, skipped/fixture-only coverage and remaining clashes. Promote only if the original maintained head and concurrent work are unaffected. Verify exact artifact/source provenance before reporting staging ready. Building does not authorize installation, restart, publishing or paid inference.

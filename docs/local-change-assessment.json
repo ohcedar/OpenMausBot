@@ -1,0 +1,1351 @@
+{
+  "date": "2026-10-23",
+  "upstream": "2a964fa4a965a643996a08dae3876c9e0ce54f65",
+  "previousIntegration": "e55813fb934eb791af8ec050c354232e05a6045b",
+  "previousIntegratedUpstream": "30b62aaf18adc22099c24a7181abf5e9ddead980",
+  "implementationReviewedAt": "67e13b36988c28053a42b491cfb9644d237a6333",
+  "workflow": "integration-first; individual PRs frozen",
+  "areas": [
+    {
+      "id": "catalog_history",
+      "pr": 2990,
+      "intent": "Keep large MCP/agent tool catalogs out of every prompt while preserving exact, validated tool-call/result history for compatible cache reuse. Discovery must expose only selected tools and validate original schemas; history must be invalidated when policy/catalog/model context changes.",
+      "disposition": "still_valuable",
+      "code": [
+        "server/drivers/chat-mcp-tools.ts",
+        "server/mcp-directory.ts",
+        "server/mcp-catalog-fingerprint.ts",
+        "server/drivers/openai-chat.ts"
+      ],
+      "tests": [
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/openai-chat-catalog.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/token-efficiency.e2e.test.ts"
+      ],
+      "assessment": "Upstream result shaping and provider schema fitting help different layers; they do not replace deferred catalogs or exact replay. Preserve original validation after provider-facing schema fitting. Fixed announcement replay and deferred Apps argument reporting.",
+      "upstreamEvidence": [
+        "3455ed27c43c20e0df7eb1aa0173ac70951599c6",
+        "0c4a9ea6e75d00d0d038aaf8e9e1467962faf26f"
+      ],
+      "branch": "codex/refresh-20261016-pr-01",
+      "snapshot": "dea450b694d4abce54c859a06d6886c2fd095bca",
+      "preservationRef": "codex/frozen-prs-20261023/2990",
+      "history": "dea450b69 Cover provider schema fitting alongside deferred discovery\n9c822d448 Refresh standalone tool efficiency on the current upstream base\n"
+    },
+    {
+      "id": "context_capacity",
+      "pr": 2991,
+      "intent": "Use the context capacity actually served for each endpoint/model, with explicit overrides and settings feedback, without autoloading a model or losing concurrent settings edits. Keep resolved connection ownership consistent and keep new resolved metadata admin-only.",
+      "disposition": "still_valuable",
+      "code": [
+        "server/config-context.ts",
+        "server/openai-compat-settings.ts",
+        "server/drivers/openai-compat.ts",
+        "server/index.ts"
+      ],
+      "tests": [
+        "server/drivers/openai-context-window.test.ts",
+        "server/openai-context-window.e2e.test.ts",
+        "server/config-member-endpoints.e2e.test.ts",
+        "scripts/testing/openai-context-window-ui.e2e.test.ts"
+      ],
+      "assessment": "Upstream provider additions do not replace per-endpoint/model serving limits. Preserve context-window metadata through new provider/config types and team-specific config frames. Added admin/member GET and SSE redaction regression.",
+      "upstreamEvidence": [
+        "server/index.ts:configForAccess",
+        "server/routes/config.ts"
+      ],
+      "branch": "codex/refresh-20261016-pr-02",
+      "snapshot": "22ee3aeba3ccb0576c87b5a1d96387a88545c100",
+      "preservationRef": "codex/frozen-prs-20261023/2991",
+      "history": "22ee3aeba Refresh context capacity on current upstream\n"
+    },
+    {
+      "id": "cumulative_checkpoints",
+      "pr": 2992,
+      "intent": "Compact long conversations into cumulative validated checkpoints while retaining exact user requirements, corrections and provenance. Use provider/model capacity and real helper deadlines; preserve original history and report protected-capacity exhaustion rather than silently dropping instructions.",
+      "disposition": "still_valuable",
+      "code": [
+        "shared/checkpoint.ts",
+        "server/compaction-summary.ts",
+        "server/context-rebuild.ts",
+        "server/host/conversation-compaction.ts",
+        "server/turn-watchdog.ts",
+        "server/message-redaction.ts"
+      ],
+      "tests": [
+        "server/compaction-summary.test.ts",
+        "server/context-compaction.e2e.test.ts",
+        "server/context-rebuild.test.ts",
+        "server/drivers/checkpoint-generation.test.ts",
+        "server/turn-watchdog.test.ts",
+        "server/store.test.ts"
+      ],
+      "assessment": "Upstream result trimming and turn-progress reporting are not lossless user-authority checkpoints. Preserve checkpoint-owned prefill/idle deadlines, source IDs and correction redaction when moving code into upstream helpers. No arbitrary truncation or model-authorized retirement.",
+      "upstreamEvidence": [
+        "server/drivers/tool-progress.ts",
+        "server/message-redaction.ts"
+      ],
+      "branch": "codex/refresh-20261016-pr-03",
+      "snapshot": "f1421d369726ed84cc080f49d3b4d0c1999d9ff5",
+      "preservationRef": "codex/frozen-prs-20261023/2992",
+      "history": "f1421d369 Refresh cumulative compaction on current upstream\n"
+    },
+    {
+      "id": "delegation_ceiling",
+      "pr": 2993,
+      "intent": "Let app-owned Full access and authorized Chief/delegation work proceed within the proven source grant, without repeatedly asking for the same authority. Grants are transient, scoped to the turn/lineage, revalidated before dispatch and revocable; consults cannot silently acquire a work grant.",
+      "disposition": "still_valuable",
+      "code": [
+        "server/host/delegated-approval.ts",
+        "server/host/delegated-level.ts",
+        "server/host/delegation-origin.ts",
+        "server/runtime/level.ts",
+        "server/runtime/runtime.ts"
+      ],
+      "tests": [
+        "server/host/delegated-approval.test.ts",
+        "server/full-access-workflows.e2e.test.ts",
+        "server/delegated-native-dispatch.e2e.test.ts",
+        "server/runtime-coordinator.test.ts",
+        "server/room-turn-level.test.ts"
+      ],
+      "assessment": "Upstream team privacy and per-person connections add boundaries, not equivalent source-grant propagation. Preserve new carried-question/restart state alongside local level refreshes. Native dispatch must use its recorded ceiling without changing the recipient saved Ask mode.",
+      "upstreamEvidence": [
+        "a3fd684291a05d3b2b4b64e4755b8cc813cacde7",
+        "6a0ea827352c4136f46718f92871832368031940"
+      ],
+      "branch": "codex/refresh-20261016-pr-04",
+      "snapshot": "d4b1270a3e7c687b581e9f5ccf2a19a2b59c2d64",
+      "preservationRef": "codex/frozen-prs-20261023/2993",
+      "history": "d4b1270a3 Refresh Full access on current upstream\n"
+    },
+    {
+      "id": "isolated_review",
+      "pr": 2994,
+      "intent": "Use a provider native reviewer or an isolated registered reviewer for app approvals, selecting the exact requested/session model and supported effort/variant. Review cannot execute tools or create authority: genuine user/checkpoint evidence, source lineage, grant freshness and settings/generation checks must remain valid; uncertainty falls back to Ask.",
+      "disposition": "still_valuable",
+      "code": [
+        "server/approval-review.ts",
+        "server/host/approval-review.ts",
+        "server/config-approval-review.ts",
+        "shared/approval-review-policy.ts",
+        "src/components/ApprovalReviewSettings.tsx"
+      ],
+      "tests": [
+        "server/approval-review.test.ts",
+        "server/approval-review.e2e.test.ts",
+        "server/host/approval-review-authority.test.ts",
+        "server/host/approval-review.safety-floor.test.ts",
+        "server/drivers/approval-review-effort.test.ts",
+        "server/drivers/approval-review-deadline.test.ts"
+      ],
+      "assessment": "Upstream does not contain this fallback service. Preserve provider effort capability metadata and manual fallback through team/config changes. Native card approval now skips unrelated connector-evidence reads; connector evidence stays fail closed.",
+      "upstreamEvidence": [
+        "server/host/approval-review.ts absent from pinned upstream",
+        "server/credential-env.ts"
+      ],
+      "branch": "codex/refresh-20261016-pr-05",
+      "snapshot": "e82b4298ab0354e275e0af480efc7895fc5039ce",
+      "preservationRef": "codex/frozen-prs-20261023/2994",
+      "history": "e82b4298a Refresh approval review on current upstream\n"
+    },
+    {
+      "id": "live_approval",
+      "pr": 2995,
+      "intent": "Apply app-owned approval-mode changes before the next tool, including all selected threads, without retroactively changing an open card or running action. Native engines keep their dispatched ceiling until the next turn; retain Custom/provider restrictions and immediate revocation.",
+      "disposition": "still_valuable",
+      "code": [
+        "shared/approval-mode.ts",
+        "server/host/live-approval.ts",
+        "server/routes/bot-patch.ts",
+        "server/runtime/runtime.ts",
+        "src/components/ApprovalModeSelector.tsx"
+      ],
+      "tests": [
+        "server/live-approval.e2e.test.ts",
+        "server/approval-mode.test.ts",
+        "server/routes/bot-patch.test.ts",
+        "server/host/room-approval.test.ts",
+        "src/components/ChatView.controls.test.ts"
+      ],
+      "assessment": "Upstream progress/mascot updates describe work; they do not replace live authorization transitions. Auto-elevation checks now examine all affected task modes and recheck after awaiting interruption, including a busy Ask task under an Auto profile.",
+      "upstreamEvidence": [
+        "3b94d6958",
+        "server/routes/bot-patch.ts"
+      ],
+      "branch": "codex/refresh-20261016-pr-06",
+      "snapshot": "c68519f930c1f6e3dcde9d36c57eac0e7f611456",
+      "preservationRef": "codex/frozen-prs-20261023/2995",
+      "history": "c68519f93 Refresh live approval modes on current upstream\n"
+    },
+    {
+      "id": "model_agent_picker",
+      "pr": 3291,
+      "intent": "Explain who owns the agent loop: agent apps versus direct model endpoints, with consistent setup, selection and billing hints. Claude Code using an API key remains an agent app; local endpoints must not imply API billing. Keep Model providers surfaces opaque across Simple/Advanced entry routes.",
+      "disposition": "still_valuable",
+      "code": [
+        "shared/model-arrangement.ts",
+        "src/lib/model-arrangement.ts",
+        "src/components/ModelPicker.tsx",
+        "src/components/ModelArrangementCard.tsx",
+        "src/components/settings-navigation.ts"
+      ],
+      "tests": [
+        "src/lib/model-arrangement.test.ts",
+        "src/components/ModelPicker.interaction.test.ts",
+        "src/components/SettingsModal.simple.test.ts",
+        "src/components/EnginesSettings.test.ts"
+      ],
+      "assessment": "DeepSeek Harness and explicit Cursor Fast are new upstream options, not a replacement for arrangement/ownership explanation. Preserve new settings search terms, resolved endpoint/context/reviewer metadata, Claude account environment isolation and Claude API-key plan labels.",
+      "upstreamEvidence": [
+        "404a36b37f139a895ed2592a4164c8eae81df375",
+        "3255cdb6b4363d4733fb456820656d35f2c6b8f1"
+      ],
+      "branch": "codex/model-agent-picker-20261021",
+      "snapshot": "f74874c2dbc77867bdb5608421e6e41a06c65772",
+      "preservationRef": "codex/frozen-prs-20261023/3291",
+      "history": "f74874c2d Refresh model and agent picker on current upstream\n"
+    },
+    {
+      "id": "opencode_reviewer",
+      "branch": "codex/approval-review-opencode",
+      "intent": "Make the conversation-model approval setting work for OpenCode through a separate tool-denied ACP review session, selecting the exact model and variant rather than falling back merely because the driver lacks a reviewer.",
+      "disposition": "still_valuable",
+      "code": [
+        "server/drivers/acp/opencode-go.ts",
+        "server/drivers/acp/background-text.ts",
+        "server/drivers/acp/model-config.ts"
+      ],
+      "tests": [
+        "server/drivers/acp/opencode-go.test.ts",
+        "server/drivers/acp/background-text.test.ts",
+        "server/approval-review.e2e.test.ts"
+      ],
+      "assessment": "Retain the isolated reviewer while adopting upstream config-options readers and Cursor client capability metadata. Shared readers now use upstream config-options.ts; local exact-review selection and compatibility exports remain.",
+      "upstreamEvidence": [
+        "server/drivers/acp/config-options.ts"
+      ],
+      "snapshot": "f9bf752e728cff7444186288560a2ae1657519dd",
+      "preservationRef": "codex/frozen-prs-20261023/opencode-review"
+    },
+    {
+      "id": "acp_quiet_timer",
+      "branch": "codex/acp-quiet-timer",
+      "intent": "Never count idle time between ACP prompts as silence on a new request; start from the later of current prompt start and latest inbound event.",
+      "disposition": "fully_superseded_upstream",
+      "code": [
+        "server/drivers/acp/core.ts"
+      ],
+      "tests": [
+        "server/drivers/acp/acp.test.ts"
+      ],
+      "assessment": "PR3358 merged the equivalent Math.max prompt anchor at a8f33a8f. Reconciled to one promptStartedAt declaration and kept both regression scenarios. Preserve local branch/history as evidence; do not add a second timer patch. The v0.1.124 release tag predates this fix, although pinned main contains it.",
+      "upstreamEvidence": [
+        "a8f33a8f4acf07d9c5147e42fe158e991304c692"
+      ],
+      "snapshot": "bd094bb2fad2b3387576d9d7fab861989064ec5e",
+      "preservationRef": "codex/frozen-prs-20261023/acp-quiet-timer"
+    },
+    {
+      "id": "supporting_refactors",
+      "intent": "Keep code within repository size limits and preserve typed/public exports, member-config frames, original tool validation, redaction and queue semantics while splitting large modules. These are supporting structure, not independent product features.",
+      "disposition": "partially_superseded_upstream",
+      "code": [
+        "server/config-types.ts",
+        "server/message-redaction.ts",
+        "server/drivers/acp/config-options.ts",
+        "src/state/config-frame.ts",
+        "src/state/instance-info.ts",
+        "src/components/settings-navigation.ts",
+        "electron/cloud-home.mjs"
+      ],
+      "tests": [
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "server/store.test.ts",
+        "src/state/store.test.ts"
+      ],
+      "assessment": "Prefer upstream credential, redaction, visibility, queue, CLI/static/title and ACP-reader modules where behavior is equivalent; retain local fields at the extracted homes. Team-opening helper keeps the exact local IPC/member checks. Caps were reconciled without exceeding both prior and upstream baselines. Neutral formatting, renamed retry-test entries and legacy fixture/screenshot changes have no independent behavior to preserve.",
+      "upstreamEvidence": [
+        "9a0aea715",
+        "server/credential-env.ts",
+        "server/message-redaction.ts"
+      ]
+    },
+    {
+      "id": "diagnostics",
+      "intent": "Keep reproducible synthetic token/catalog/history measurements and historical captures for evaluating the efficiency purpose without asserting unverified real-world cache or cost improvements.",
+      "disposition": "still_valuable_as_evidence",
+      "code": [
+        "scripts/measure-chat-tokens.ts",
+        "scripts/benchmark-token-efficiency",
+        "docs/verification/token-efficiency-benchmark.md"
+      ],
+      "tests": [
+        "scripts/measure-chat-tokens.test.ts",
+        "scripts/benchmark-token-efficiency/billing.node-test.mjs",
+        "scripts/benchmark-token-efficiency/replay.node-test.mjs",
+        "scripts/benchmark-token-efficiency/settings.node-test.mjs"
+      ],
+      "assessment": "Recorded provider/pricing/capture baselines are dated evidence, not current performance guarantees. Normal maintenance uses synthetic fixtures; live capture/replay, paid calls or credential access need separate authorization.",
+      "upstreamEvidence": []
+    },
+    {
+      "id": "maintenance_policy",
+      "intent": "Maintain one local integration branch, freeze published PR snapshots, preserve recovery/source/build provenance and stage signed arm64 builds at the fixed location with publishing/upstream update feed disabled; leave installed/running apps unchanged.",
+      "disposition": "still_valuable",
+      "code": [
+        "AGENTS.md",
+        "docs/local-integration.md",
+        "docs/local-integration-manifest.json"
+      ],
+      "tests": [
+        "scripts/check-module-scopes.mjs",
+        "scripts/smoke-packaged-server.mjs"
+      ],
+      "assessment": "Frozen refs are recovery evidence, not branches to merge blindly. Assess every intent each update; promotion requires an unchanged maintained head and unaffected concurrent work. Mac signing/dependencies/native inputs and installed/staged provenance are checked separately.",
+      "upstreamEvidence": []
+    }
+  ],
+  "allLocalDifferencePaths": {
+    "AGENTS.md": [
+      "maintenance_policy"
+    ],
+    "docs/approval-levels.md": [
+      "delegation_ceiling",
+      "live_approval"
+    ],
+    "docs/local-integration-manifest.json": [
+      "maintenance_policy"
+    ],
+    "docs/local-integration.md": [
+      "maintenance_policy"
+    ],
+    "docs/memory.md": [
+      "cumulative_checkpoints"
+    ],
+    "docs/research/approval-review.md": [
+      "isolated_review"
+    ],
+    "docs/verification/README.md": [
+      "catalog_history",
+      "context_capacity",
+      "isolated_review"
+    ],
+    "docs/verification/approval-review.md": [
+      "isolated_review"
+    ],
+    "docs/verification/chat-tool-history.md": [
+      "catalog_history"
+    ],
+    "docs/verification/context-compaction.md": [
+      "cumulative_checkpoints"
+    ],
+    "docs/verification/context-window.md": [
+      "context_capacity"
+    ],
+    "docs/verification/deferred-tools.md": [
+      "catalog_history"
+    ],
+    "docs/verification/evidence/pr-02/02-after.png": [
+      "context_capacity"
+    ],
+    "docs/verification/evidence/pr-02/02-before.png": [
+      "context_capacity"
+    ],
+    "docs/verification/evidence/pr-04/04-after.png": [
+      "delegation_ceiling"
+    ],
+    "docs/verification/evidence/pr-04/04-before.png": [
+      "delegation_ceiling"
+    ],
+    "docs/verification/evidence/pr-05/05-after.png": [
+      "isolated_review"
+    ],
+    "docs/verification/evidence/pr-05/05-before.png": [
+      "isolated_review"
+    ],
+    "docs/verification/evidence/pr-06/06-after.png": [
+      "live_approval"
+    ],
+    "docs/verification/evidence/pr-06/06-before.png": [
+      "live_approval"
+    ],
+    "docs/verification/full-access.md": [
+      "delegation_ceiling"
+    ],
+    "docs/verification/model-arrangement.md": [
+      "model_agent_picker"
+    ],
+    "docs/verification/token-efficiency-benchmark.md": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "docs/verification/token-efficiency-data.json": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "docs/verification/token-efficiency-pr.md": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "docs/verification/token-efficiency-upstream-0109-data.json": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "docs/verification/token-efficiency-upstream-0109.md": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "docs/verification/token-efficiency-upstream-0114-data.json": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "docs/verification/token-efficiency-upstream-0114.md": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "docs/verification/token-efficiency-upstream-refresh-data.json": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "docs/verification/token-efficiency-upstream-refresh.md": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "electron/cloud-account-ipc.node-test.mjs": [
+      "catalog_history",
+      "context_capacity",
+      "cumulative_checkpoints",
+      "delegation_ceiling",
+      "isolated_review",
+      "live_approval",
+      "model_agent_picker"
+    ],
+    "electron/cloud-home.d.mts": [
+      "catalog_history",
+      "context_capacity",
+      "cumulative_checkpoints",
+      "delegation_ceiling",
+      "isolated_review",
+      "live_approval",
+      "model_agent_picker"
+    ],
+    "electron/cloud-home.mjs": [
+      "catalog_history",
+      "context_capacity",
+      "cumulative_checkpoints",
+      "delegation_ceiling",
+      "isolated_review",
+      "live_approval",
+      "model_agent_picker"
+    ],
+    "electron/main.mjs": [
+      "catalog_history",
+      "context_capacity",
+      "cumulative_checkpoints",
+      "delegation_ceiling",
+      "isolated_review",
+      "live_approval",
+      "model_agent_picker"
+    ],
+    "scripts/benchmark-token-efficiency/README.md": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "scripts/benchmark-token-efficiency/billing.mjs": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "scripts/benchmark-token-efficiency/billing.node-test.mjs": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "scripts/benchmark-token-efficiency/capture-session.mjs": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "scripts/benchmark-token-efficiency/measure-captures.mjs": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "scripts/benchmark-token-efficiency/price-tokens.mjs": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "scripts/benchmark-token-efficiency/replay-splash.mjs": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "scripts/benchmark-token-efficiency/replay.node-test.mjs": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "scripts/benchmark-token-efficiency/settings.mjs": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "scripts/benchmark-token-efficiency/settings.node-test.mjs": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "scripts/eval-approval-review.ts": [
+      "isolated_review"
+    ],
+    "scripts/measure-chat-tokens.test.ts": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "scripts/measure-chat-tokens.ts": [
+      "catalog_history",
+      "diagnostics"
+    ],
+    "scripts/smoke-approval-modes.cjs": [
+      "live_approval"
+    ],
+    "scripts/smoke-approval-review-settings.cjs": [
+      "isolated_review"
+    ],
+    "scripts/testing/ci-retry-list.json": [
+      "cumulative_checkpoints"
+    ],
+    "scripts/testing/control-omb-ui.e2e.test.ts": [
+      "model_agent_picker"
+    ],
+    "scripts/testing/file-size-ratchet.test.ts": [
+      "catalog_history",
+      "context_capacity",
+      "cumulative_checkpoints",
+      "delegation_ceiling",
+      "isolated_review",
+      "live_approval",
+      "model_agent_picker"
+    ],
+    "scripts/testing/inherited-auto.e2e.test.mjs": [
+      "isolated_review"
+    ],
+    "scripts/testing/live-approval-ui-smoke.cjs": [
+      "live_approval"
+    ],
+    "scripts/testing/openai-context-window-ui.e2e.test.ts": [
+      "context_capacity"
+    ],
+    "scripts/verify-qwen-computer-discovery.ts": [
+      "catalog_history"
+    ],
+    "scripts/verify-qwen-tool-discovery.ts": [
+      "catalog_history"
+    ],
+    "server/agents-bridge-gates.test.ts": [
+      "catalog_history"
+    ],
+    "server/approval-mode.test.ts": [
+      "live_approval"
+    ],
+    "server/approval-review.e2e.test.ts": [
+      "isolated_review"
+    ],
+    "server/approval-review.test.ts": [
+      "isolated_review"
+    ],
+    "server/approval-review.ts": [
+      "isolated_review"
+    ],
+    "server/bootstrap-order.test.ts": [
+      "catalog_history",
+      "context_capacity",
+      "cumulative_checkpoints",
+      "delegation_ceiling",
+      "isolated_review",
+      "live_approval"
+    ],
+    "server/cache-continuity.e2e.test.ts": [
+      "catalog_history"
+    ],
+    "server/cancelled-turn.e2e.test.ts": [
+      "catalog_history"
+    ],
+    "server/cloud-team-private.e2e.test.ts": [
+      "supporting_refactors"
+    ],
+    "server/compaction-summary.test.ts": [
+      "cumulative_checkpoints"
+    ],
+    "server/compaction-summary.ts": [
+      "cumulative_checkpoints"
+    ],
+    "server/config-approval-review.ts": [
+      "isolated_review"
+    ],
+    "server/config-context.ts": [
+      "cumulative_checkpoints"
+    ],
+    "server/config-member-endpoints.e2e.test.ts": [
+      "context_capacity"
+    ],
+    "server/config-types.ts": [
+      "context_capacity",
+      "cumulative_checkpoints",
+      "isolated_review"
+    ],
+    "server/config.test.ts": [
+      "context_capacity",
+      "isolated_review",
+      "model_agent_picker"
+    ],
+    "server/config.ts": [
+      "context_capacity",
+      "cumulative_checkpoints",
+      "isolated_review",
+      "model_agent_picker"
+    ],
+    "server/context-budget.test.ts": [
+      "context_capacity"
+    ],
+    "server/context-budget.ts": [
+      "context_capacity"
+    ],
+    "server/context-compaction.e2e.test.ts": [
+      "cumulative_checkpoints"
+    ],
+    "server/context-rebuild.test.ts": [
+      "cumulative_checkpoints"
+    ],
+    "server/context-rebuild.ts": [
+      "catalog_history",
+      "cumulative_checkpoints"
+    ],
+    "server/contracts.ts": [
+      "catalog_history",
+      "cumulative_checkpoints",
+      "isolated_review",
+      "live_approval"
+    ],
+    "server/coordinator.ts": [
+      "delegation_ceiling",
+      "isolated_review",
+      "live_approval"
+    ],
+    "server/delegated-native-dispatch.e2e.test.ts": [
+      "delegation_ceiling"
+    ],
+    "server/delta-context.e2e.test.ts": [
+      "cumulative_checkpoints"
+    ],
+    "server/delta-context.ts": [
+      "cumulative_checkpoints"
+    ],
+    "server/drivers/acp/acp.test.ts": [
+      "acp_quiet_timer",
+      "opencode_reviewer"
+    ],
+    "server/drivers/acp/background-text.test.ts": [
+      "opencode_reviewer"
+    ],
+    "server/drivers/acp/background-text.ts": [
+      "opencode_reviewer"
+    ],
+    "server/drivers/acp/core.ts": [
+      "acp_quiet_timer",
+      "opencode_reviewer"
+    ],
+    "server/drivers/acp/model-config.ts": [
+      "opencode_reviewer"
+    ],
+    "server/drivers/acp/opencode-go.ts": [
+      "opencode_reviewer"
+    ],
+    "server/drivers/agents-bridge-chat.test.ts": [
+      "catalog_history"
+    ],
+    "server/drivers/approval-review-deadline.test.ts": [
+      "isolated_review"
+    ],
+    "server/drivers/approval-review-effort.test.ts": [
+      "isolated_review"
+    ],
+    "server/drivers/chat-mcp-tools.test.ts": [
+      "catalog_history"
+    ],
+    "server/drivers/chat-mcp-tools.ts": [
+      "catalog_history"
+    ],
+    "server/drivers/checkpoint-generation.test.ts": [
+      "cumulative_checkpoints",
+      "isolated_review"
+    ],
+    "server/drivers/claude-account-env.ts": [
+      "isolated_review"
+    ],
+    "server/drivers/claude-accounts.test.ts": [
+      "isolated_review"
+    ],
+    "server/drivers/claude-checkpoint.ts": [
+      "cumulative_checkpoints",
+      "isolated_review"
+    ],
+    "server/drivers/claude.test.ts": [
+      "isolated_review"
+    ],
+    "server/drivers/claude.ts": [
+      "cumulative_checkpoints",
+      "isolated_review"
+    ],
+    "server/drivers/groq.test.ts": [
+      "cumulative_checkpoints"
+    ],
+    "server/drivers/meta.test.ts": [
+      "isolated_review"
+    ],
+    "server/drivers/openai-chat-catalog.test.ts": [
+      "catalog_history"
+    ],
+    "server/drivers/openai-chat-completion.ts": [
+      "context_capacity",
+      "cumulative_checkpoints",
+      "isolated_review"
+    ],
+    "server/drivers/openai-chat-context.test.ts": [
+      "catalog_history"
+    ],
+    "server/drivers/openai-chat-support.ts": [
+      "catalog_history"
+    ],
+    "server/drivers/openai-chat-tools.test.ts": [
+      "catalog_history"
+    ],
+    "server/drivers/openai-chat.test.ts": [
+      "catalog_history",
+      "context_capacity",
+      "isolated_review",
+      "live_approval"
+    ],
+    "server/drivers/openai-chat.ts": [
+      "catalog_history",
+      "context_capacity",
+      "cumulative_checkpoints",
+      "isolated_review",
+      "live_approval"
+    ],
+    "server/drivers/openai-compat.ts": [
+      "context_capacity",
+      "cumulative_checkpoints",
+      "isolated_review"
+    ],
+    "server/drivers/openai-context-window.test.ts": [
+      "context_capacity"
+    ],
+    "server/full-access-workflows.e2e.test.ts": [
+      "delegation_ceiling",
+      "isolated_review",
+      "live_approval"
+    ],
+    "server/harness/registry.test.ts": [
+      "isolated_review"
+    ],
+    "server/harness/registry.ts": [
+      "isolated_review"
+    ],
+    "server/helper-model.e2e.test.ts": [
+      "cumulative_checkpoints"
+    ],
+    "server/host/approval-review-authority.test.ts": [
+      "isolated_review"
+    ],
+    "server/host/approval-review.safety-floor.test.ts": [
+      "isolated_review"
+    ],
+    "server/host/approval-review.ts": [
+      "isolated_review"
+    ],
+    "server/host/automatic-approval-floor.ts": [
+      "isolated_review"
+    ],
+    "server/host/conversation-compaction.ts": [
+      "cumulative_checkpoints"
+    ],
+    "server/host/delegated-approval.test.ts": [
+      "delegation_ceiling"
+    ],
+    "server/host/delegated-approval.ts": [
+      "delegation_ceiling"
+    ],
+    "server/host/delegated-level.test.ts": [
+      "isolated_review",
+      "live_approval"
+    ],
+    "server/host/delegated-level.ts": [
+      "isolated_review",
+      "live_approval"
+    ],
+    "server/host/delegation-origin.test.ts": [
+      "isolated_review",
+      "live_approval"
+    ],
+    "server/host/delegation-origin.ts": [
+      "delegation_ceiling",
+      "isolated_review",
+      "live_approval"
+    ],
+    "server/host/live-approval.ts": [
+      "live_approval"
+    ],
+    "server/host/model-selection.ts": [
+      "isolated_review"
+    ],
+    "server/host/room-approval.test.ts": [
+      "isolated_review",
+      "live_approval"
+    ],
+    "server/host/room-approval.ts": [
+      "isolated_review",
+      "live_approval"
+    ],
+    "server/index.test.ts": [
+      "isolated_review",
+      "live_approval"
+    ],
+    "server/index.ts": [
+      "catalog_history",
+      "context_capacity",
+      "cumulative_checkpoints",
+      "delegation_ceiling",
+      "isolated_review",
+      "live_approval",
+      "model_agent_picker"
+    ],
+    "server/instance-description.test.ts": [
+      "model_agent_picker"
+    ],
+    "server/instance-description.ts": [
+      "model_agent_picker"
+    ],
+    "server/live-approval.e2e.test.ts": [
+      "live_approval"
+    ],
+    "server/long-running-chief.e2e.test.ts": [
+      "catalog_history"
+    ],
+    "server/mcp-catalog-fingerprint.ts": [
+      "catalog_history"
+    ],
+    "server/mcp-directory.test.ts": [
+      "catalog_history"
+    ],
+    "server/mcp-directory.ts": [
+      "catalog_history"
+    ],
+    "server/mcp-remote-proxy.ts": [
+      "catalog_history"
+    ],
+    "server/message-redaction.ts": [
+      "cumulative_checkpoints",
+      "supporting_refactors"
+    ],
+    "server/openai-boat.e2e.test.ts": [
+      "catalog_history"
+    ],
+    "server/openai-compat-settings.ts": [
+      "context_capacity"
+    ],
+    "server/openai-compat-vm.e2e.test.ts": [
+      "catalog_history"
+    ],
+    "server/openai-context-window.e2e.test.ts": [
+      "context_capacity"
+    ],
+    "server/room-turn-level.test.ts": [
+      "live_approval"
+    ],
+    "server/room-turn-level.ts": [
+      "live_approval"
+    ],
+    "server/routes/bot-patch.test.ts": [
+      "live_approval"
+    ],
+    "server/routes/bot-patch.ts": [
+      "live_approval"
+    ],
+    "server/routes/config.ts": [
+      "context_capacity",
+      "isolated_review"
+    ],
+    "server/routes/tasks.ts": [
+      "live_approval"
+    ],
+    "server/runtime-coordinator.test.ts": [
+      "delegation_ceiling",
+      "isolated_review",
+      "live_approval"
+    ],
+    "server/runtime-coordinator.ts": [
+      "delegation_ceiling",
+      "isolated_review",
+      "live_approval"
+    ],
+    "server/runtime/capabilities.test.ts": [
+      "catalog_history",
+      "isolated_review"
+    ],
+    "server/runtime/level.test.ts": [
+      "isolated_review"
+    ],
+    "server/runtime/level.ts": [
+      "isolated_review"
+    ],
+    "server/runtime/runtime.ts": [
+      "isolated_review"
+    ],
+    "server/runtime/types.ts": [
+      "isolated_review"
+    ],
+    "server/store.test.ts": [
+      "cumulative_checkpoints"
+    ],
+    "server/store.ts": [
+      "cumulative_checkpoints"
+    ],
+    "server/task-wire.ts": [
+      "cumulative_checkpoints"
+    ],
+    "server/testing/approval-clock-hooks.mjs": [
+      "isolated_review"
+    ],
+    "server/testing/checkpoint-fixture.ts": [
+      "cumulative_checkpoints"
+    ],
+    "server/testing/fake-claude-cli.ts": [
+      "cumulative_checkpoints",
+      "isolated_review"
+    ],
+    "server/testing/room-handoff-agent.test.ts": [
+      "delegation_ceiling"
+    ],
+    "server/token-efficiency.e2e.test.ts": [
+      "catalog_history"
+    ],
+    "server/trust-controls.e2e.test.ts": [
+      "delegation_ceiling"
+    ],
+    "server/turn-watchdog.test.ts": [
+      "cumulative_checkpoints"
+    ],
+    "server/turn-watchdog.ts": [
+      "cumulative_checkpoints",
+      "isolated_review"
+    ],
+    "shared/app-frame/csp.test.ts": [
+      "supporting_refactors"
+    ],
+    "shared/approval-mode.ts": [
+      "isolated_review",
+      "live_approval"
+    ],
+    "shared/approval-review-policy.ts": [
+      "isolated_review"
+    ],
+    "shared/approval-review.ts": [
+      "isolated_review"
+    ],
+    "shared/checkpoint.ts": [
+      "cumulative_checkpoints",
+      "isolated_review"
+    ],
+    "shared/model-arrangement.ts": [
+      "model_agent_picker"
+    ],
+    "shared/wire.ts": [
+      "cumulative_checkpoints",
+      "isolated_review"
+    ],
+    "src/components/ApiKeys.tsx": [
+      "context_capacity"
+    ],
+    "src/components/ApprovalCard.test.ts": [
+      "isolated_review",
+      "live_approval"
+    ],
+    "src/components/ApprovalModeSelector.allowlist.test.ts": [
+      "live_approval"
+    ],
+    "src/components/ApprovalModeSelector.test.ts": [
+      "isolated_review"
+    ],
+    "src/components/ApprovalModeSelector.tsx": [
+      "isolated_review",
+      "live_approval"
+    ],
+    "src/components/ApprovalReviewSettings.test.ts": [
+      "isolated_review"
+    ],
+    "src/components/ApprovalReviewSettings.tsx": [
+      "isolated_review"
+    ],
+    "src/components/ChatView.controls.test.ts": [
+      "live_approval"
+    ],
+    "src/components/Composer.tsx": [
+      "live_approval"
+    ],
+    "src/components/ComposerPlusMenu.tsx": [
+      "live_approval"
+    ],
+    "src/components/EngineLibrary.tsx": [
+      "model_agent_picker"
+    ],
+    "src/components/EnginesSettings.test.ts": [
+      "model_agent_picker"
+    ],
+    "src/components/EnginesSettings.tsx": [
+      "model_agent_picker"
+    ],
+    "src/components/ModelArrangementCard.test.ts": [
+      "model_agent_picker"
+    ],
+    "src/components/ModelArrangementCard.tsx": [
+      "model_agent_picker"
+    ],
+    "src/components/ModelPicker.interaction.test.ts": [
+      "model_agent_picker"
+    ],
+    "src/components/ModelPicker.simple.test.ts": [
+      "model_agent_picker"
+    ],
+    "src/components/ModelPicker.tsx": [
+      "model_agent_picker"
+    ],
+    "src/components/OpenAiCompatServers.tsx": [
+      "context_capacity"
+    ],
+    "src/components/PlanUsage.tsx": [
+      "model_agent_picker"
+    ],
+    "src/components/SettingsModal.groups.test.ts": [
+      "isolated_review"
+    ],
+    "src/components/SettingsModal.simple.test.ts": [
+      "context_capacity",
+      "isolated_review",
+      "model_agent_picker"
+    ],
+    "src/components/SettingsModal.tsx": [
+      "isolated_review",
+      "model_agent_picker"
+    ],
+    "src/components/SimpleModelPane.tsx": [
+      "model_agent_picker"
+    ],
+    "src/components/bot-settings/ModelSection.tsx": [
+      "model_agent_picker"
+    ],
+    "src/components/bot-settings/PermissionsSection.tsx": [
+      "delegation_ceiling",
+      "live_approval"
+    ],
+    "src/components/model-picker-options.ts": [
+      "model_agent_picker"
+    ],
+    "src/components/settings-navigation.ts": [
+      "isolated_review"
+    ],
+    "src/lib/approval-mode-options.ts": [
+      "isolated_review"
+    ],
+    "src/lib/model-arrangement.test.ts": [
+      "model_agent_picker"
+    ],
+    "src/lib/model-arrangement.ts": [
+      "model_agent_picker"
+    ],
+    "src/locales/en.json": [
+      "context_capacity",
+      "isolated_review",
+      "live_approval",
+      "model_agent_picker"
+    ],
+    "src/locales/es.json": [
+      "model_agent_picker"
+    ],
+    "src/locales/ja.json": [
+      "model_agent_picker"
+    ],
+    "src/locales/pt-br.json": [
+      "model_agent_picker"
+    ],
+    "src/locales/source-hashes.json": [
+      "model_agent_picker"
+    ],
+    "src/locales/tr.json": [
+      "model_agent_picker"
+    ],
+    "src/locales/uk.json": [
+      "model_agent_picker"
+    ],
+    "src/locales/vi.json": [
+      "model_agent_picker"
+    ],
+    "src/locales/zh-tw.json": [
+      "model_agent_picker"
+    ],
+    "src/locales/zh.json": [
+      "model_agent_picker"
+    ],
+    "src/state/config-frame.ts": [
+      "isolated_review"
+    ],
+    "src/state/config-status.ts": [
+      "context_capacity",
+      "isolated_review"
+    ],
+    "src/state/instance-info.ts": [
+      "model_agent_picker"
+    ],
+    "src/state/store.test.ts": [
+      "isolated_review"
+    ],
+    "src/state/store.tsx": [
+      "context_capacity",
+      "isolated_review",
+      "model_agent_picker"
+    ],
+    "src/styles.css": [
+      "model_agent_picker"
+    ],
+    "docs/local-change-inventory.md": [
+      "maintenance_policy"
+    ],
+    "docs/local-change-assessment.json": [
+      "maintenance_policy"
+    ],
+    "server/cloud-sync.e2e.test.ts": [
+      "supporting_refactors"
+    ]
+  },
+  "coverageCount": 228,
+  "interpretation": "File membership records touched branches from actual snapshot diffs and semantic integration-only additions, not sole ownership of each hunk. Documentation/neutral changes are explicit supporting intents. Runtime readiness is recorded separately by final validation/build metadata.",
+  "retirementDecision": "Only equivalent ACP implementation and duplicate upstream extractions were reconciled. No useful local behavior or frozen reference was discarded. No area was verified obsolete.",
+  "compatibilityResolutions": [
+    {
+      "file": "scripts/testing/file-size-ratchet.test.ts",
+      "hunk": 0,
+      "choice": "ours"
+    },
+    {
+      "file": "scripts/testing/file-size-ratchet.test.ts",
+      "hunk": 1,
+      "choice": "ours"
+    },
+    {
+      "file": "scripts/testing/file-size-ratchet.test.ts",
+      "hunk": 2,
+      "choice": "ours"
+    },
+    {
+      "file": "server/config.ts",
+      "hunk": 0,
+      "choice": "ours"
+    },
+    {
+      "file": "server/config.ts",
+      "hunk": 1,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/config.ts",
+      "hunk": 2,
+      "choice": "both-fields"
+    },
+    {
+      "file": "server/contracts.ts",
+      "hunk": 0,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/drivers/acp/acp.test.ts",
+      "hunk": 0,
+      "choice": "both-tests"
+    },
+    {
+      "file": "server/drivers/acp/background-text.ts",
+      "hunk": 0,
+      "choice": "caps-review-config"
+    },
+    {
+      "file": "server/drivers/acp/core.ts",
+      "hunk": 0,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/drivers/acp/core.ts",
+      "hunk": 1,
+      "choice": "caps-review-hook"
+    },
+    {
+      "file": "server/drivers/acp/opencode-go.ts",
+      "hunk": 0,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 0,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 1,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 2,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 3,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 4,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 5,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 6,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 7,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 8,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 9,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 10,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 11,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 12,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 13,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 14,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 15,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 16,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/index.ts",
+      "hunk": 17,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/routes/config.ts",
+      "hunk": 0,
+      "choice": "both-deps"
+    },
+    {
+      "file": "server/runtime/runtime.ts",
+      "hunk": 0,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/runtime/runtime.ts",
+      "hunk": 1,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/runtime/runtime.ts",
+      "hunk": 2,
+      "choice": "both-vars"
+    },
+    {
+      "file": "server/runtime/runtime.ts",
+      "hunk": 3,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/runtime/types.ts",
+      "hunk": 0,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/runtime/types.ts",
+      "hunk": 1,
+      "choice": "theirs"
+    },
+    {
+      "file": "server/store.ts",
+      "hunk": 0,
+      "choice": "theirs"
+    },
+    {
+      "file": "src/components/SettingsModal.tsx",
+      "hunk": 0,
+      "choice": "ours"
+    },
+    {
+      "file": "src/locales/en.json",
+      "hunk": 0,
+      "choice": "locale-union"
+    },
+    {
+      "file": "src/state/store.tsx",
+      "hunk": 0,
+      "choice": "ours"
+    },
+    {
+      "file": "src/state/store.tsx",
+      "hunk": 1,
+      "choice": "theirs"
+    }
+  ],
+  "fixtureCompatibility": {
+    "file": "server/cloud-sync.e2e.test.ts",
+    "cause": "The real host volume fell below the Cloud reserve threshold; upload correctly paused with HTTP507.",
+    "change": "Only the disposable child Cloud sync root reports a synthetic 50 percent free disk; desktop fixture uses a synthetic free-byte provider. Production guard and thresholds are unchanged.",
+    "requiredChecks": [
+      "server/cloud-sync.e2e.test.ts",
+      "server/cloud-sync.test.ts",
+      "electron/cloud-sync-client.node-test.mjs",
+      "electron/cloud-sync-engine.node-test.mjs"
+    ]
+  }
+}

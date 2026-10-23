@@ -40,3 +40,13 @@ Use the recorded snapshot and current integration to recover that feature,
 including subsequent local fixes, and verify it independently. Review shared
 helpers and dependencies so the submission works without the other local
 features. Reviving one PR does not require updating the rest.
+
+## Assess intent before updating
+
+Use [the purpose inventory](local-change-inventory.md) and
+[the current assessment](local-change-assessment.json) on every integration
+update. They map actual branch/code/history intent to tests and current
+disposition, including additions without PRs and supporting local differences.
+Assess each area against upstream, preserve useful behavior, and record concrete
+supersession/obsolescence or compatibility evidence before retiring anything.
+Update this record with the integration; frozen branches remain preserved.
