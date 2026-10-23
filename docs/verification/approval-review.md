@@ -1,7 +1,6 @@
 # Configurable approval review verification
 
-This branch is independently based on upstream 0.1.122 (`087f01f31`). It adds isolated
-review for app-owned Auto gates and Claude when its native reviewer explicitly
+Approval review provides isolated review for app-owned Auto gates and Claude when its native reviewer explicitly
 reports inactive. A native active or unknown reviewer remains authoritative.
 
 Run the unit and isolated HTTP checks:

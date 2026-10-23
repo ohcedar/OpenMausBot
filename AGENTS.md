@@ -25,3 +25,40 @@ name, a type, an extracted function, one shared helper. A rule ("never X",
 rule that guards correctness; fix the code.
 
 More specific `AGENTS.md` files override this note within their directories.
+
+## Local Mac builds
+
+Use `release/mac-arm64/OpenMausBot.app` as the fixed local build location.
+Replace that output on subsequent builds; do not create versioned archive
+folders. Use `.omb-scratch/local-mac-build/electron-builder.yml` for this Mac's
+consistent certificate identity and disabled upstream update feed. Check that
+the output app is not running before replacing it; ask the user to quit it if
+needed, and never stop their app yourself.
+
+## Integration-first maintenance
+
+`codex/local-integration-20261019` is the maintained development and local-build
+branch. Develop local changes there and commit them in logical chunks. The
+individual upstream PR branches are frozen; do not routinely rebase, synchronize,
+or update their descriptions. Their recorded commits and preservation refs are
+listed in `docs/local-integration-manifest.json`.
+
+For an upstream update, fetch `upstream/main` and merge it into integration.
+Preserve the integration history and prior conflict resolutions; do not
+routinely rebase or reconstruct it. Resolve conflicts against the current local
+behavior, then run relevant regression tests, isolated workflow fixtures, type
+checks and builds on the combined result. Fix integration compatibility here
+without refreshing every individual PR.
+
+Before a local build, check the manifest and any new local feature branches for
+omitted intended fixes. Record deliberate exclusions. Historical, recovery and
+frozen branches are preserved evidence, not a list of branches to merge blindly.
+
+Revive an individual PR only when the user asks. Start its submission branch
+from freshly fetched `upstream/main`, extract the intended feature from its
+preserved snapshot or current integration, and verify it independently. Keep
+unrelated local features out; leave the other frozen PRs alone.
+
+Do not delete preserved branches, push, submit, close or comment on PRs without
+the user's explicit authorization. See `docs/local-integration.md` for the
+maintenance and recovery procedure.
