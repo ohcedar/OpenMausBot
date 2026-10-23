@@ -623,8 +623,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
 
 
       const startQuietWatch = (threadId: string, session: AcpSession, current: AcpTurn) => {
-        const promptStartedAt = Date.now();
-        const noticeAfterMs = envOr("OMB_ACP_QUIET_NOTICE_MS", 60_000);
+        const promptStartedAt = Date.now(), noticeAfterMs = envOr("OMB_ACP_QUIET_NOTICE_MS", 60_000);
         const tickMs = envOr("OMB_ACP_QUIET_TICK_MS", 15_000);
         const logPath = support.statusLog && session.sessionId
           ? support.statusLog.path(session.env, session.sessionId)
