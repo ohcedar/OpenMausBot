@@ -9,7 +9,8 @@ import { cloudHomeConfigured } from "../../cloud-home.ts";
 import { DATA_DIR, OPENCODE_PROVIDER_ENV } from "../../config.ts";
 import { hostedWorkspaceConfigured } from "../../enterprise.ts";
 import { decodeInjectId, hostApiKey, localHost, mergeLocalInject } from "../local-inject.ts";
-import { createAcpDriver, offeredModels, type AccountErrorCode, type AcpSupport } from "./core.ts";
+import { createAcpDriver, type AccountErrorCode, type AcpSupport } from "./core.ts";
+import { offeredModels } from "./model-config.ts";
 import type { ModelCatalog, ProviderErrorCode } from "../../contracts.ts";
 import { titleCaseModelId } from "../../contracts.ts";
 import { execCli, killCliTree, spawnCli } from "../../procs.ts";
@@ -747,6 +748,14 @@ const support = (loadCatalog: OpenCodeCatalogLoader): AcpSupport => ({
     return preferredOpenCodeModel(offered, catalogFromOpenCodeSession(sessionConfig)?.current) || null;
   },
   modelVariants: true,
+  approvalReview: true,
+  configureApprovalReviewEnv: (env) => {
+    env.OPENCODE_DISABLE_PROJECT_CONFIG = "1";
+    env.OPENCODE_PERMISSION = JSON.stringify(Object.fromEntries([
+      "*", "external_directory", "read", "edit", "bash", "glob", "grep", "list", "task", "lsp", "skill",
+      "webfetch", "websearch", "codesearch", "todoread", "todowrite", "doom_loop",
+    ].map((permission) => [permission, "deny"])));
+  },
   ownMcpOverHttp: true,
   resolveTurnModel: (model, env) => model ? ensureOpenCodeInjectModel(model, env) : model,
   transformEnv: withholdProviderKeysWhenManaged,
