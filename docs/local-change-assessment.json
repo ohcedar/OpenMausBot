@@ -1,10 +1,10 @@
 {
   "date": "2026-10-23",
-  "upstream": "2a964fa4a965a643996a08dae3876c9e0ce54f65",
-  "previousIntegration": "e55813fb934eb791af8ec050c354232e05a6045b",
-  "previousIntegratedUpstream": "30b62aaf18adc22099c24a7181abf5e9ddead980",
-  "implementationReviewedAt": "67e13b36988c28053a42b491cfb9644d237a6333",
-  "workflow": "integration-first; individual PRs frozen",
+  "upstream": "ba093388c76a66f16e5c765af2cc4258efae4292",
+  "previousIntegration": "d9240446aa341bc596fed3b06cedd464e6c35442",
+  "previousIntegratedUpstream": "2a964fa4a965a643996a08dae3876c9e0ce54f65",
+  "implementationReviewedAt": "5a880bb6e63fe12b4f0d232b1afd5b35fe20a5c6",
+  "workflow": "integration-first; refresh existing PRs only on explicit user direction",
   "areas": [
     {
       "id": "catalog_history",
@@ -71,7 +71,9 @@
         "server/context-rebuild.ts",
         "server/host/conversation-compaction.ts",
         "server/turn-watchdog.ts",
-        "server/message-redaction.ts"
+        "server/message-redaction.ts",
+        "server/testing/fake-claude-cli.ts",
+        "server/testing/fake-claude-stdin.test.ts"
       ],
       "tests": [
         "server/compaction-summary.test.ts",
@@ -79,9 +81,10 @@
         "server/context-rebuild.test.ts",
         "server/drivers/checkpoint-generation.test.ts",
         "server/turn-watchdog.test.ts",
-        "server/store.test.ts"
+        "server/store.test.ts",
+        "server/testing/fake-claude-stdin.test.ts"
       ],
-      "assessment": "Upstream result trimming and turn-progress reporting are not lossless user-authority checkpoints. Preserve checkpoint-owned prefill/idle deadlines, source IDs and correction redaction when moving code into upstream helpers. No arbitrary truncation or model-authorized retirement.",
+      "assessment": "Upstream result trimming and turn-progress reporting are not lossless user-authority checkpoints. Preserve checkpoint-owned prefill/idle deadlines, source IDs and correction redaction when moving code into upstream helpers. Checkpoint-free engine sessions now get bounded 24 KB/40-message replay; checkpoint-capable sessions keep protected checkpoint content whole and fail closed when it cannot fit. Fake-CLI checkpoint capture is isolated from ordinary turn dumps and streamed frames drain before exit.",
       "upstreamEvidence": [
         "server/drivers/tool-progress.ts",
         "server/message-redaction.ts"
@@ -108,12 +111,18 @@
         "server/full-access-workflows.e2e.test.ts",
         "server/delegated-native-dispatch.e2e.test.ts",
         "server/runtime-coordinator.test.ts",
-        "server/room-turn-level.test.ts"
+        "server/room-turn-level.test.ts",
+        "server/default-bot.test.ts",
+        "server/team-people.test.ts",
+        "server/host/chief-notices-owners.test.ts"
       ],
-      "assessment": "Upstream team privacy and per-person connections add boundaries, not equivalent source-grant propagation. Preserve new carried-question/restart state alongside local level refreshes. Native dispatch must use its recorded ceiling without changing the recipient saved Ask mode.",
+      "assessment": "Upstream team privacy, DefaultBot ownership and dynamic Chief roles add boundaries, not equivalent source-grant propagation. Local delegation now derives authority with upstream chiefLevel(from), admitting eligible owner/admin MausBots while rejecting ordinary members; carried-question/restart state remains alongside local level refreshes.",
       "upstreamEvidence": [
         "a3fd684291a05d3b2b4b64e4755b8cc813cacde7",
-        "6a0ea827352c4136f46718f92871832368031940"
+        "6a0ea827352c4136f46718f92871832368031940",
+        "ba093388c76a66f16e5c765af2cc4258efae4292: DefaultBot/team Chief roles",
+        "server/chief-level.ts: chiefLevel",
+        "server/host/delegated-approval.ts: chiefLevel(from)"
       ],
       "branch": "codex/refresh-20261016-pr-04",
       "snapshot": "d4b1270a3e7c687b581e9f5ccf2a19a2b59c2d64",
@@ -138,9 +147,11 @@
         "server/host/approval-review-authority.test.ts",
         "server/host/approval-review.safety-floor.test.ts",
         "server/drivers/approval-review-effort.test.ts",
-        "server/drivers/approval-review-deadline.test.ts"
+        "server/drivers/approval-review-deadline.test.ts",
+        "server/drivers/openai-chat.test.ts",
+        "server/routes/config.test.ts"
       ],
-      "assessment": "Upstream does not contain this fallback service. Preserve provider effort capability metadata and manual fallback through team/config changes. Native card approval now skips unrelated connector-evidence reads; connector evidence stays fail closed.",
+      "assessment": "The review stays exact-model, tool-free and authority-bounded. Covered grants skip a duplicate review/card but still pass the safety floor; safety-floor or activity-write exceptions fall back to Ask for non-abort failures; a busy settings rejection aborts prepared browser cleanup. The three new regression files cover these paths.",
       "upstreamEvidence": [
         "server/host/approval-review.ts absent from pinned upstream",
         "server/credential-env.ts"
@@ -266,7 +277,7 @@
         "server/store.test.ts",
         "src/state/store.test.ts"
       ],
-      "assessment": "Prefer upstream credential, redaction, visibility, queue, CLI/static/title and ACP-reader modules where behavior is equivalent; retain local fields at the extracted homes. Team-opening helper keeps the exact local IPC/member checks. Caps were reconciled without exceeding both prior and upstream baselines. Neutral formatting, renamed retry-test entries and legacy fixture/screenshot changes have no independent behavior to preserve.",
+      "assessment": "Upstream extracted helpers partially replace structural work; retain local fields, redaction, frame handling, review selection, required exports and source-size guards without raising their existing counts.",
       "upstreamEvidence": [
         "9a0aea715",
         "server/credential-env.ts",
@@ -1120,9 +1131,18 @@
     ],
     "server/cloud-sync.e2e.test.ts": [
       "supporting_refactors"
+    ],
+    "server/routes/config.test.ts": [
+      "isolated_review"
+    ],
+    "server/team-people.ts": [
+      "supporting_refactors"
+    ],
+    "server/testing/fake-claude-stdin.test.ts": [
+      "cumulative_checkpoints"
     ]
   },
-  "coverageCount": 228,
+  "coverageCount": 231,
   "interpretation": "File membership records touched branches from actual snapshot diffs and semantic integration-only additions, not sole ownership of each hunk. Documentation/neutral changes are explicit supporting intents. Runtime readiness is recorded separately by final validation/build metadata.",
   "retirementDecision": "Only equivalent ACP implementation and duplicate upstream extractions were reconciled. No useful local behavior or frozen reference was discarded. No area was verified obsolete.",
   "compatibilityResolutions": [
@@ -1347,5 +1367,45 @@
       "electron/cloud-sync-client.node-test.mjs",
       "electron/cloud-sync-engine.node-test.mjs"
     ]
+  },
+  "latestMergeReview": {
+    "pinnedUpstream": "ba093388c76a66f16e5c765af2cc4258efae4292",
+    "mergeCommit": "201bc3c87354899a1e3709c63973ec4f9287d50d",
+    "mergeResolutions": [
+      {
+        "file": "server/index.ts",
+        "decision": "Keep upstream Team Cloud/default-bot role behavior with local app routes and replay limits; local delegation uses chiefLevel."
+      },
+      {
+        "file": "scripts/testing/file-size-ratchet.test.ts",
+        "decision": "Keep the existing size ceilings; reconcile counts to the merged files and keep the later replay call within the original server/index.ts ceiling."
+      },
+      {
+        "file": "server/testing/fake-claude-cli.ts",
+        "decision": "Combine upstream CLI fixture behavior with separate checkpoint capture, UTF-8 split-stdin handling and awaited output frames."
+      },
+      {
+        "file": "shared/wire.ts",
+        "decision": "Preserve both upstream DefaultBot fields and local HelperIntro wire fields."
+      }
+    ],
+    "localRepairCommits": {
+      "pr2992": "f4c5ee141735023abb046a7b951d936c689a50c2",
+      "pr2994": "8cef75ce43f4a75e5087f47f212520c739d742e9"
+    },
+    "finalCandidateSourceCommit": "5a880bb6e63fe12b4f0d232b1afd5b35fe20a5c6",
+    "integrationChecks": {
+      "checkpointAndSourceSize": "13 tests passed across context-compaction E2E and file-size guard",
+      "approvalRegressions": "80 tests passed across openai-chat, review safety-floor and config routes",
+      "upstreamTeamAndCheckpointMatrix": "401 tests passed across 14 unaffected selected suites; the initial four fixture failures and one size-guard failure were corrected and rerun",
+      "rendererTeamUi": "264 tests passed across 14 renderer and server-backed UI suites",
+      "routeGuard": "1 test passed",
+      "electron": "1,097 passed; 3 skipped",
+      "typecheck": "passed after final source/test adjustments",
+      "lint": "passed after final source/test adjustments",
+      "locales": "12 catalogs valid; 6,286 English strings",
+      "packagedServer": "pending build"
+    },
+    "fullVitest": "Started but stopped after about seven minutes because the configured runner is serial (fileParallelism=false); no whole-suite pass is claimed. Targeted affected suites were run instead."
   }
 }

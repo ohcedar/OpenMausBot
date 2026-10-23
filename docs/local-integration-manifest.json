@@ -3,100 +3,116 @@
   "integrationBranch": "codex/local-integration-20261019",
   "upstreamRemote": "upstream",
   "upstreamBranch": "main",
-  "upstreamAtAdoption": "30b62aaf18adc22099c24a7181abf5e9ddead980",
+  "upstreamAtAdoption": "ba093388c76a66f16e5c765af2cc4258efae4292",
   "updateMethod": "merge upstream/main into integration; resolve and verify the combined result",
-  "prMaintenance": "frozen until the user asks to revive an individual PR",
+  "prMaintenance": "Published PR branches are separate from the maintained integration; refresh only existing branches on explicit user direction. Preserve prior snapshot refs; do not merge or close PRs.",
   "frozenPrs": [
     {
       "pr": 2990,
       "feature": "Tool efficiency and chat history",
       "url": "https://github.com/milind-soni/OpenMausBot/pull/2990",
       "publishedBranch": "codex/refresh-20261016-pr-01",
-      "publishedLocalHead": "94e5ef66447b23222a5a08ac2738482f497fd74d",
-      "publishedRemoteTrackingHead": "e60b175c765186a6ca16d3c8426aae883fae0e49",
+      "publishedLocalHead": "1088073b16f4ed3e560fab7a48a2018672c27a33",
+      "publishedRemoteTrackingHead": "1088073b16f4ed3e560fab7a48a2018672c27a33",
       "publishedPreservationRef": "codex/frozen-prs-20261023/2990-published",
       "verifiedSnapshotBranch": "codex/pr-refresh-20261022-2990",
       "verifiedSnapshotHead": "dea450b694d4abce54c859a06d6886c2fd095bca",
       "snapshotPreservationRef": "codex/frozen-prs-20261023/2990",
-      "status": "frozen"
+      "status": "published",
+      "previousPublishedLocalHead": "94e5ef66447b23222a5a08ac2738482f497fd74d",
+      "previousPublishedRemoteTrackingHead": "e60b175c765186a6ca16d3c8426aae883fae0e49"
     },
     {
       "pr": 2991,
       "feature": "Context capacity settings",
       "url": "https://github.com/milind-soni/OpenMausBot/pull/2991",
       "publishedBranch": "codex/refresh-20261016-pr-02",
-      "publishedLocalHead": "7f1d1c8f139f4b9582a8acb1291f8fdcd3f0f15a",
-      "publishedRemoteTrackingHead": "37d23e98fc249fe7bc79d91bb4cc7b74a7c049e7",
+      "publishedLocalHead": "9bd7f5067dde07fd8935259561622f6ea39fd489",
+      "publishedRemoteTrackingHead": "9bd7f5067dde07fd8935259561622f6ea39fd489",
       "publishedPreservationRef": "codex/frozen-prs-20261023/2991-published",
       "verifiedSnapshotBranch": "codex/pr-refresh-20261022-2991",
       "verifiedSnapshotHead": "22ee3aeba3ccb0576c87b5a1d96387a88545c100",
       "snapshotPreservationRef": "codex/frozen-prs-20261023/2991",
-      "status": "frozen"
+      "status": "published",
+      "previousPublishedLocalHead": "7f1d1c8f139f4b9582a8acb1291f8fdcd3f0f15a",
+      "previousPublishedRemoteTrackingHead": "37d23e98fc249fe7bc79d91bb4cc7b74a7c049e7"
     },
     {
       "pr": 2992,
       "feature": "Cumulative compaction",
       "url": "https://github.com/milind-soni/OpenMausBot/pull/2992",
       "publishedBranch": "codex/refresh-20261016-pr-03",
-      "publishedLocalHead": "379aa8b208a5655e23fa4f9d95d79d03c79333fa",
-      "publishedRemoteTrackingHead": "cf75e8a36b041ff47bf2281fa98e26c20598cdf4",
+      "publishedLocalHead": "25629b76f99f73a2a4fc68774a561176b4bcc148",
+      "publishedRemoteTrackingHead": "25629b76f99f73a2a4fc68774a561176b4bcc148",
       "publishedPreservationRef": "codex/frozen-prs-20261023/2992-published",
       "verifiedSnapshotBranch": "codex/pr-refresh-20261022-2992",
       "verifiedSnapshotHead": "f1421d369726ed84cc080f49d3b4d0c1999d9ff5",
       "snapshotPreservationRef": "codex/frozen-prs-20261023/2992",
-      "status": "frozen"
+      "status": "published",
+      "previousPublishedLocalHead": "379aa8b208a5655e23fa4f9d95d79d03c79333fa",
+      "previousPublishedRemoteTrackingHead": "cf75e8a36b041ff47bf2281fa98e26c20598cdf4",
+      "repairCommit": "25629b76f99f73a2a4fc68774a561176b4bcc148"
     },
     {
       "pr": 2993,
       "feature": "Full access and delegation",
       "url": "https://github.com/milind-soni/OpenMausBot/pull/2993",
       "publishedBranch": "codex/refresh-20261016-pr-04",
-      "publishedLocalHead": "e775de540ed07f2b7c654dc96cc73036ea431e63",
-      "publishedRemoteTrackingHead": "2e57d43a48b47a13e5f8bed0d69b46445c528fb3",
+      "publishedLocalHead": "094f07be8f9d16143498f6635506b8f3c76c571b",
+      "publishedRemoteTrackingHead": "094f07be8f9d16143498f6635506b8f3c76c571b",
       "publishedPreservationRef": "codex/frozen-prs-20261023/2993-published",
       "verifiedSnapshotBranch": "codex/pr-refresh-20261022-2993",
       "verifiedSnapshotHead": "d4b1270a3e7c687b581e9f5ccf2a19a2b59c2d64",
       "snapshotPreservationRef": "codex/frozen-prs-20261023/2993",
-      "status": "frozen"
+      "status": "published",
+      "previousPublishedLocalHead": "e775de540ed07f2b7c654dc96cc73036ea431e63",
+      "previousPublishedRemoteTrackingHead": "2e57d43a48b47a13e5f8bed0d69b46445c528fb3"
     },
     {
       "pr": 2994,
       "feature": "Isolated approval review",
       "url": "https://github.com/milind-soni/OpenMausBot/pull/2994",
       "publishedBranch": "codex/refresh-20261016-pr-05",
-      "publishedLocalHead": "c52e8c43914911395ead7e911dab737ecb115b6c",
-      "publishedRemoteTrackingHead": "83d7e121e4acf8a538cb535021b75df725b6eca2",
+      "publishedLocalHead": "a75c2725e41aae7233c1a788ed5907d948be61fa",
+      "publishedRemoteTrackingHead": "a75c2725e41aae7233c1a788ed5907d948be61fa",
       "publishedPreservationRef": "codex/frozen-prs-20261023/2994-published",
       "verifiedSnapshotBranch": "codex/pr-refresh-20261022-2994",
       "verifiedSnapshotHead": "e82b4298ab0354e275e0af480efc7895fc5039ce",
       "snapshotPreservationRef": "codex/frozen-prs-20261023/2994",
-      "status": "frozen"
+      "status": "published",
+      "previousPublishedLocalHead": "c52e8c43914911395ead7e911dab737ecb115b6c",
+      "previousPublishedRemoteTrackingHead": "83d7e121e4acf8a538cb535021b75df725b6eca2",
+      "repairCommit": "a75c2725e41aae7233c1a788ed5907d948be61fa"
     },
     {
       "pr": 2995,
       "feature": "Live approval modes",
       "url": "https://github.com/milind-soni/OpenMausBot/pull/2995",
       "publishedBranch": "codex/refresh-20261016-pr-06",
-      "publishedLocalHead": "6851a154a80ccbbcc741a9d1e6629316c27cab60",
-      "publishedRemoteTrackingHead": "e29f1245cdc26764545a74d56d190b7d4e737b53",
+      "publishedLocalHead": "c4c732a185e5fa70a50d7387f200eb9373e38e73",
+      "publishedRemoteTrackingHead": "c4c732a185e5fa70a50d7387f200eb9373e38e73",
       "publishedPreservationRef": "codex/frozen-prs-20261023/2995-published",
       "verifiedSnapshotBranch": "codex/pr-refresh-20261022-2995",
       "verifiedSnapshotHead": "c68519f930c1f6e3dcde9d36c57eac0e7f611456",
       "snapshotPreservationRef": "codex/frozen-prs-20261023/2995",
-      "status": "frozen"
+      "status": "published",
+      "previousPublishedLocalHead": "6851a154a80ccbbcc741a9d1e6629316c27cab60",
+      "previousPublishedRemoteTrackingHead": "e29f1245cdc26764545a74d56d190b7d4e737b53"
     },
     {
       "pr": 3291,
       "feature": "Model and agent picker",
       "url": "https://github.com/milind-soni/OpenMausBot/pull/3291",
       "publishedBranch": "codex/model-agent-picker-20261021",
-      "publishedLocalHead": "fbc3a1a5734a6c7b06c3a4d36b0149db26a25d2f",
-      "publishedRemoteTrackingHead": "43ef4ac68c8470a6a531fa6317bc5451b3cf1971",
+      "publishedLocalHead": "c21bb280a5592069f64f0ca7e6014697d08a26ed",
+      "publishedRemoteTrackingHead": "c21bb280a5592069f64f0ca7e6014697d08a26ed",
       "publishedPreservationRef": "codex/frozen-prs-20261023/3291-published",
       "verifiedSnapshotBranch": "codex/pr-refresh-20261022-3291",
       "verifiedSnapshotHead": "f74874c2dbc77867bdb5608421e6e41a06c65772",
       "snapshotPreservationRef": "codex/frozen-prs-20261023/3291",
-      "status": "frozen"
+      "status": "published",
+      "previousPublishedLocalHead": "fbc3a1a5734a6c7b06c3a4d36b0149db26a25d2f",
+      "previousPublishedRemoteTrackingHead": "43ef4ac68c8470a6a531fa6317bc5451b3cf1971"
     }
   ],
   "additionalIntegratedFixes": [
@@ -112,5 +128,17 @@
       "preservationRef": "codex/frozen-prs-20261023/acp-quiet-timer",
       "status": "integrated"
     }
-  ]
+  ],
+  "latestRefresh": {
+    "date": "2026-10-23",
+    "previousIntegration": "d9240446aa341bc596fed3b06cedd464e6c35442",
+    "previousUpstream": "2a964fa4a965a643996a08dae3876c9e0ce54f65",
+    "pinnedUpstream": "ba093388c76a66f16e5c765af2cc4258efae4292",
+    "upstreamMergeCommit": "201bc3c87354899a1e3709c63973ec4f9287d50d",
+    "candidateBranch": "codex/integration-20261023-candidate",
+    "candidateSourceCommit": "5a880bb6e63fe12b4f0d232b1afd5b35fe20a5c6",
+    "pr2992RepairHead": "25629b76f99f73a2a4fc68774a561176b4bcc148",
+    "pr2994RepairHead": "a75c2725e41aae7233c1a788ed5907d948be61fa",
+    "promotion": "pending final build and original-branch preservation recheck"
+  }
 }
