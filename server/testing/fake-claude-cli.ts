@@ -409,45 +409,46 @@ if (argv[0] === "auth" && argv[1] === "status") {
   replyText("fake generated text\n");
 }
 
+// Checkpoints use raw stdin and a tool-free stream; ordinary turns keep their existing fixture behavior.
 if (argAfter("--output-format") === "stream-json" && !argAfter("--input-format") && argv.includes("--no-session-persistence")) {
   let prompt = "";
+  process.stdin.setEncoding("utf8");
   for await (const chunk of process.stdin) prompt += chunk;
   if (prompt.startsWith("Produce a checkpoint for continuing the same task.")) {
-  const dump = process.env.FAKE_CLAUDE_CHECKPOINT_DUMP ?? process.env.FAKE_CLAUDE_DUMP;
-  const capture = { pid: process.pid, argv, env: process.env, prompt, mcpConfig: null };
-  if (dump) writeDumpAtomic(dump, JSON.stringify(capture, null, 2));
-  const checkpointEvidence = process.env.FAKE_CLAUDE_CHECKPOINT_EVIDENCE ?? (dump ? `${dump}.checkpoints.jsonl` : undefined);
-  if (checkpointEvidence) appendFileSync(checkpointEvidence, JSON.stringify(capture) + "\n");
-  if (!prompt.startsWith("Produce a checkpoint for continuing the same task.")) {
-    process.stderr.write("Unexpected tool-free checkpoint prompt\n");
-    process.exit(1);
-  }
-  if (process.env.FAKE_CLAUDE_TEXT_HANG || process.env.FAKE_CLAUDE_CHECKPOINT_MODE === "hang") {
-    await new Promise(() => setInterval(() => {}, 1 << 30));
-  }
-  const checkpointMode = process.env.FAKE_CLAUDE_CHECKPOINT_MODE;
-  const text = checkpointMode === "malformed" ? "{incomplete checkpoint"
-    : JSON.stringify(fixtureCheckpoint(prompt));
-  const stop = checkpointMode === "length" ? "max_tokens" : "end_turn";
-  out({ type: "system", subtype: "init", tools: [] });
-  out({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "text_delta", text } } });
-  out({ type: "assistant", message: { content: [{ type: "text", text }], stop_reason: stop } });
-  out({ type: "result", is_error: false, result: text, stop_reason: stop,
-    usage: { input_tokens: 10, output_tokens: 5 }, total_cost_usd: 0.01 });
+    const dump = process.env.FAKE_CLAUDE_CHECKPOINT_DUMP;
+    const capture = { pid: process.pid, argv, env: process.env, prompt, mcpConfig: null };
+    if (dump) writeDumpAtomic(dump, JSON.stringify(capture, null, 2));
+    const checkpointEvidence = process.env.FAKE_CLAUDE_CHECKPOINT_EVIDENCE ?? (dump ? dump + ".checkpoints.jsonl" : undefined);
+    if (checkpointEvidence) appendFileSync(checkpointEvidence, JSON.stringify(capture) + "\n");
+    if (process.env.FAKE_CLAUDE_TEXT_HANG || process.env.FAKE_CLAUDE_CHECKPOINT_MODE === "hang") {
+      await new Promise(() => setInterval(() => {}, 1 << 30));
+    }
+    const checkpointMode = process.env.FAKE_CLAUDE_CHECKPOINT_MODE;
+    const checkpointText = checkpointMode === "malformed" ? "{incomplete checkpoint"
+      : JSON.stringify(fixtureCheckpoint(prompt));
+    const stop = checkpointMode === "length" ? "max_tokens" : "end_turn";
+    const writeCheckpointFrame = (value: unknown) => new Promise<void>((resolve, reject) => {
+      process.stdout.write(JSON.stringify(value) + "\n", (error?: Error | null) => error ? reject(error) : resolve());
+    });
+    await writeCheckpointFrame({ type: "system", subtype: "init", tools: [] });
+    await writeCheckpointFrame({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "text_delta", text: checkpointText } } });
+    await writeCheckpointFrame({ type: "assistant", message: { content: [{ type: "text", text: checkpointText }], stop_reason: stop } });
+    await writeCheckpointFrame({ type: "result", is_error: false, result: checkpointText, stop_reason: stop,
+      usage: { input_tokens: 10, output_tokens: 5 }, total_cost_usd: 0.01 });
+    process.exit(0);
   } else {
-  const dump = process.env.FAKE_CLAUDE_DUMP;
-  if (dump) writeDumpAtomic(dump, JSON.stringify({
-    pid: process.pid, argv, env: process.env, prompt,
-    mcpConfig: JSON.parse(argAfter("--mcp-config") ?? "null"),
-    settings: JSON.parse(readFileSync(argAfter("--settings")!, "utf8")),
-    systemPrompt: argAfter("--system-prompt"),
-  }, null, 2));
-  const text = process.env.FAKE_CLAUDE_REVIEW_TEXT ?? "fake generated text";
-  out({ type: "system", subtype: "init", tools: [] });
-  out({ type: "assistant", message: { content: [{ type: "text", text }], stop_reason: "end_turn" } });
-  out({ type: "result", subtype: "success", result: text, usage: { input_tokens: 1, output_tokens: 3 } });
+    const dump = process.env.FAKE_CLAUDE_DUMP;
+    if (dump) writeDumpAtomic(dump, JSON.stringify({
+      pid: process.pid, argv, env: process.env, prompt,
+      mcpConfig: JSON.parse(argAfter("--mcp-config") ?? "null"),
+      settings: JSON.parse(readFileSync(argAfter("--settings")!, "utf8")),
+      systemPrompt: argAfter("--system-prompt"),
+    }, null, 2));
+    const text = process.env.FAKE_CLAUDE_REVIEW_TEXT ?? "fake generated text";
+    out({ type: "system", subtype: "init", tools: [] });
+    out({ type: "assistant", message: { content: [{ type: "text", text }], stop_reason: "end_turn" } });
+    out({ type: "result", subtype: "success", result: text, usage: { input_tokens: 1, output_tokens: 3 } });
   }
-  process.exit(0);
   process.exit(0);
 }
 
