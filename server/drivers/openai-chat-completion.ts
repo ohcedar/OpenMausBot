@@ -1,0 +1,236 @@
+import type { CheckpointGenerationOptions, TextGenerationOptions } from "../contracts.ts";
+import type { ChatToolDefinition } from "./chat-mcp-tools.ts";
+import { ChatProtocolError, ChatReasoningDetails, ChatToolCalls, object } from "./openai-chat-protocol.ts";
+import { rejectsKey, noteKeyRejected, noteKeyAccepted } from "../key-rejections.ts";
+import { type RuntimeOptions, type OpenAIChatMessage, type Completion, type CompletionJson, type Usage,
+  usageFrom, completionUsage, httpErrorDetail, ChatContextLimitError, rejectsContextLimit,
+  UnsupportedChatToolsError, UnsupportedReasoningReplayError, RejectedToolCallError,
+  rejectsToolsParameter, rejectsReasoningReplay, refusedToolCall, completionError } from "./openai-chat-support.ts";
+
+export function createChatCompletion<Config>(options: RuntimeOptions<Config>) {
+  return async (
+    messages: OpenAIChatMessage[],
+    model: string,
+    stream: boolean,
+    signal?: AbortSignal,
+    onDelta?: (delta: string, kind: "assistant_text" | "reasoning_text") => void,
+    tools: ChatToolDefinition[] = [],
+    onUsage?: TextGenerationOptions["onUsage"],
+    checkpoint?: CheckpointGenerationOptions,
+    onProtocolOutput?: () => void,
+  ): Promise<Completion> => {
+    // Slow helper prefill waits for Stop; semantic output starts its idle watchdog.
+    const timeoutController = new AbortController();
+    let idleTimer: NodeJS.Timeout | null = null;
+    let sawProgress = false;
+    const resetIdleTimer = () => {
+      if (idleTimer) clearTimeout(idleTimer);
+      const timeout = checkpoint ? (sawProgress ? checkpoint.idleTimeoutMs : checkpoint.prefillTimeoutMs) : options.timeoutMs;
+      if (timeout === null) return;
+      idleTimer = setTimeout(() => {
+        timeoutController.abort(new DOMException(!checkpoint || sawProgress ? "Streaming idle timeout elapsed" : "Streaming prefill timeout elapsed", "AbortError"));
+      }, timeout);
+    };
+
+    resetIdleTimer();
+
+    try {
+      const activeSignal = signal
+        ? AbortSignal.any([signal, timeoutController.signal])
+        : timeoutController.signal;
+
+      const requestBody = {
+        ...options.requestBody(model, messages, stream),
+        ...(tools.length ? { tools } : {}),
+        ...(checkpoint ? { ...(options.completionTokenLimit?.(model, checkpoint.maxTokens) ?? { max_tokens: checkpoint.maxTokens }), stream_options: { include_usage: true },
+          ...(checkpoint.effort ? { reasoning_effort: checkpoint.effort } : {}) } : {}),
+      };
+      const request = {
+        method: "POST",
+        ...(messages.some(message => Array.isArray(message.content) && message.content.some(part => part.type === "image_url")) ? { redirect: "error" as const } : {}),
+        headers: { authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
+        body: JSON.stringify(requestBody),
+        signal: activeSignal,
+      };
+      let response = await fetch(`${options.apiUrl}/chat/completions`, request);
+      if (options.driverKind === "openai-compat" && checkpoint?.effort && [400, 422].includes(response.status)) {
+        const detail = await response.clone().text();
+        if (/reasoning_effort/i.test(detail) && /unsupported|not supported|unknown parameter|unrecognized/i.test(detail)) {
+          await response.body?.cancel();
+          delete requestBody.reasoning_effort;
+          response = await fetch(`${options.apiUrl}/chat/completions`, { ...request, body: JSON.stringify(requestBody) });
+        }
+      }
+      if (!response.ok) {
+        const body = await response.text().catch(() => "");
+        if (rejectsKey(response.status, body)) noteKeyRejected(options.apiUrl, options.apiKey);
+        const message = `${options.httpErrorLabel} HTTP ${response.status}${body ? `: ${httpErrorDetail(body)}` : ""}`;
+        if (rejectsContextLimit(response.status, body)) throw new ChatContextLimitError(message);
+        if (rejectsToolsParameter(response.status, body)) throw new UnsupportedChatToolsError(message);
+        const refusal = refusedToolCall(response.status, body);
+        if (refusal) throw new RejectedToolCallError(message, refusal);
+        if (messages.some((entry) => entry.reasoning_content !== undefined) && rejectsReasoningReplay(response.status, body)) {
+          throw new UnsupportedReasoningReplayError(message);
+        }
+        throw new Error(message);
+      }
+      noteKeyAccepted(options.apiUrl, options.apiKey);
+
+      if (!stream || response.headers.get("content-type")?.includes("application/json")) {
+        const json = await response.json() as CompletionJson;
+        const tokenUsage = completionUsage(json);
+        if (onUsage && (!checkpoint || tokenUsage)) {
+          activeSignal.throwIfAborted();
+          const count = (value: unknown) => typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
+          onUsage({
+            model: typeof json.model === "string" && json.model.trim() ? json.model : model,
+            input: count(tokenUsage?.prompt_tokens),
+            output: count(tokenUsage?.completion_tokens),
+            cachedInput: count(tokenUsage?.prompt_tokens_details?.cached_tokens),
+            costUsd: count(tokenUsage?.cost),
+          });
+        }
+        const bodyError = completionError(json, "completion error");
+        if (bodyError) throw bodyError;
+        const message = json.choices?.[0]?.message;
+        if (!message || !object(message) || !["content", "reasoning_content", "reasoning", "reasoning_details", "tool_calls", "function_call"].some((key) => key in message)) {
+          throw new ChatProtocolError("provider returned no completion message");
+        }
+        if (message?.function_call) throw new ChatProtocolError("legacy function_call is unsupported; use structured tool_calls");
+        const calls = new ChatToolCalls();
+        calls.add(message?.tool_calls, false);
+        const details = new ChatReasoningDetails();
+        details.add(message.reasoning_details);
+        const reasoning = message.reasoning_content ?? message.reasoning;
+        const finishReason = json.choices?.[0]?.finish_reason ?? null;
+        activeSignal.throwIfAborted();
+        const text = options.contentText ? options.contentText(message?.content) : typeof message?.content === "string" ? message.content : "";
+        if (checkpoint) {
+          if (typeof reasoning === "string" && reasoning) onDelta?.(reasoning, "reasoning_text");
+          if (text) onDelta?.(text, "assistant_text");
+        }
+        return {
+          text,
+          reasoning: (options.reasoning || checkpoint) && typeof reasoning === "string"
+            ? reasoning
+            : "",
+          usage: usageFrom(tokenUsage),
+          toolCalls: calls.finish(finishReason, false),
+          finishReason,
+          protocolReasoning: typeof reasoning === "string" ? reasoning : "",
+          protocolReasoningDetails: details.blocks,
+        };
+      }
+
+      if (!response.body) {
+        throw new Error(options.noBodyError ?? `${options.httpErrorLabel} returned no response body`);
+      }
+      let text = "";
+      let reasoning = "";
+      let protocolReasoning = "";
+      let usage: Usage | null = null;
+      let streamUsage: CompletionJson["usage"];
+      let actualModel = model;
+      let finishReason: string | null = null;
+      let malformedFrame = false;
+      let sawChoice = false;
+      const calls = new ChatToolCalls();
+      const details = new ChatReasoningDetails();
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      const consumeDataLine = (line: string, atEof = false): boolean => {
+        if (!line.startsWith("data:")) return false;
+        const data = line.slice(5).trim();
+        if (data === "[DONE]") return true;
+        let chunk: CompletionJson;
+        try {
+          chunk = JSON.parse(data) as CompletionJson;
+        } catch {
+          if (!atEof) malformedFrame = true;
+          return false;
+        }
+        if (typeof chunk.model === "string" && chunk.model.trim()) actualModel = chunk.model;
+        const tokenUsage = completionUsage(chunk);
+        if (tokenUsage) streamUsage = tokenUsage;
+        const chunkError = completionError(chunk, "streaming completion error");
+        if (chunkError) throw chunkError;
+        const choice = chunk.choices?.find((row) => row.index === undefined || row.index === 0);
+        const delta = choice?.delta;
+        if (object(delta)) sawChoice = true;
+        if (checkpoint && Array.isArray(delta?.tool_calls) && delta.tool_calls.length) throw new ChatProtocolError("provider returned tool calls to a checkpoint helper");
+        if (delta?.tool_calls || delta?.function_call || delta?.reasoning_details) onProtocolOutput?.();
+        if (delta?.function_call) throw new ChatProtocolError("legacy function_call is unsupported; use structured tool_calls");
+        calls.add(delta?.tool_calls, true);
+        details.add(delta?.reasoning_details);
+        if (choice?.finish_reason) finishReason = choice.finish_reason;
+        const reasoningPart = delta?.reasoning_content ?? delta?.reasoning;
+        if (typeof reasoningPart === "string") protocolReasoning += reasoningPart;
+        const reasoningDelta = (options.reasoning || checkpoint) && typeof reasoningPart === "string"
+          ? reasoningPart
+          : "";
+        const contentDelta = options.contentText ? options.contentText(delta?.content) : typeof delta?.content === "string" ? delta.content : "";
+        if (checkpoint && (contentDelta || (typeof reasoningPart === "string" && reasoningPart) ||
+            (Array.isArray(delta?.reasoning_details) && delta.reasoning_details.some(raw => {
+              const block = object(raw);
+              return block && [block.text, block.summary, block.data].some(value => typeof value === "string" && value.length > 0);
+            })))) {
+          sawProgress = true;
+          resetIdleTimer();
+        }
+        if (reasoningDelta) {
+          reasoning += reasoningDelta;
+          onDelta?.(reasoningDelta, "reasoning_text");
+        }
+        if (contentDelta) {
+          text += contentDelta;
+          onDelta?.(contentDelta, "assistant_text");
+        }
+        if (tokenUsage) usage = usageFrom(tokenUsage);
+        return false;
+      };
+      try {
+        readLoop: for (;;) {
+          const { done, value } = await reader.read();
+          if (done) {
+            buffer += decoder.decode();
+            const line = buffer.trim();
+            if (line && line !== "data: [DONE]") consumeDataLine(line, true);
+            // MiniMax's api.minimax.io/v1 closes the connection after the
+            // finish_reason chunk and never sends `[DONE]`.
+            if (buffer.trim() === "data: [DONE]" || finishReason) break;
+            if (!sawChoice) {
+              let body: CompletionJson | undefined;
+              try { body = JSON.parse(buffer) as CompletionJson; } catch { body = undefined; }
+              const bodyError = body ? completionError(body, "completion error") : null;
+              if (bodyError) throw bodyError;
+            }
+            throw new ChatProtocolError("Stream ended before completion");
+          }
+          if (!checkpoint) resetIdleTimer();
+          buffer += decoder.decode(value, { stream: true });
+          if (buffer.length > 2_000_000) throw new ChatProtocolError("provider stream frame exceeded the size limit");
+          let newline: number;
+          while ((newline = buffer.indexOf("\n")) !== -1) {
+            const line = buffer.slice(0, newline).trim();
+            buffer = buffer.slice(newline + 1);
+            if (consumeDataLine(line)) break readLoop;
+          }
+        }
+      } finally {
+        await reader.cancel().catch(() => {});
+        if (onUsage && streamUsage && !signal?.aborted) {
+          const count = (value: unknown) => typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
+          onUsage({ model: actualModel, input: count(streamUsage.prompt_tokens), output: count(streamUsage.completion_tokens),
+            cachedInput: count(streamUsage.prompt_tokens_details?.cached_tokens), costUsd: count(streamUsage.cost) });
+        }
+      }
+      activeSignal.throwIfAborted();
+      if (!sawChoice) throw new ChatProtocolError("provider returned no streaming completion choice");
+      return { text, reasoning, usage, toolCalls: calls.finish(finishReason, malformedFrame), finishReason, protocolReasoning, protocolReasoningDetails: details.blocks };
+    } finally {
+      if (idleTimer) clearTimeout(idleTimer);
+    }
+  };
+
+}
