@@ -1,5 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, existsSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
@@ -15,7 +17,8 @@ async function fixture(test: (f: Awaited<ReturnType<typeof setup>>) => Promise<v
 }
 
 async function setup(hang: boolean, fakeEnv: NodeJS.ProcessEnv) {
-  const env = { ...process.env, ...fakeEnv, FAKE_CLAUDE_VERSION: "2.1.270", ...(hang ? { FAKE_CLAUDE_TEXT_HANG: "1" } : {}) };
+  const checkpointDumpPath = join(tmpdir(), `openmausbot-checkpoint-${randomUUID()}.json`);
+  const env = { ...process.env, ...fakeEnv, FAKE_CLAUDE_CHECKPOINT_DUMP: checkpointDumpPath, FAKE_CLAUDE_VERSION: "2.1.270", ...(hang ? { FAKE_CLAUDE_TEXT_HANG: "1" } : {}) };
   const session = await launchVerificationServer(env, undefined, undefined, undefined, undefined, { scripted: true });
   let ready = false;
   try {
@@ -46,10 +49,11 @@ async function setup(hang: boolean, fakeEnv: NodeJS.ProcessEnv) {
     };
     const turns = () => existsSync(`${plan}.evidence.jsonl`) ? readFileSync(`${plan}.evidence.jsonl`, "utf8")
       .trim().split("\n").filter(Boolean).map(line => JSON.parse(line)) : [];
-    const checkpoints = () => existsSync(`${session.fixtureDumpPath}.checkpoints.jsonl`)
-      ? readFileSync(`${session.fixtureDumpPath}.checkpoints.jsonl`, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line)) : [];
+    const checkpointEvidencePath = `${checkpointDumpPath}.checkpoints.jsonl`;
+    const checkpoints = () => existsSync(checkpointEvidencePath)
+      ? readFileSync(checkpointEvidencePath, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line)) : [];
     ready = true;
-    return { session, api, cli, bot, thread, messages, task, idle, send, turns, checkpoints,
+    return { session, checkpointDumpPath, api, cli, bot, thread, messages, task, idle, send, turns, checkpoints,
       compact: () => api(`/api/bots/${bot.id}/compact`, { threadId: thread }),
       restart: async (beforeLaunch?: () => unknown) => {
         await waitForExit(restarted ?? session.child, { signal: "SIGTERM" });
@@ -70,10 +74,21 @@ async function setup(hang: boolean, fakeEnv: NodeJS.ProcessEnv) {
           evidence.push({ checkpointRequests: checkpoints(), turns: turns() });
           writeFileSync(`${session.info.logPath}.context.json`, JSON.stringify(evidence, null, 2), { mode: 0o600 });
           console.info(`Context evidence: ${session.info.logPath}.context.json`);
-        } finally { await session.close(); }
+        } finally {
+          try { await session.close(); }
+          finally { rmSync(checkpointDumpPath, { force: true }); rmSync(checkpointEvidencePath, { force: true }); }
+        }
       },
     };
-  } finally { if (!ready) await session.close(); }
+  } finally {
+    if (!ready) {
+      try { await session.close(); }
+      finally {
+        rmSync(checkpointDumpPath, { force: true });
+        rmSync(`${checkpointDumpPath}.checkpoints.jsonl`, { force: true });
+      }
+    }
+  }
 }
 
 it("compacts durably, keeps corrections and starts a fresh native session without deleting any chats", () => fixture(async f => {
@@ -281,7 +296,7 @@ it("Stop cancels a stalled summary without writing a late record or starting an 
   const count = f.turns().length;
   await f.compact();
   await expect.poll(() => {
-    const dump = JSON.parse(readFileSync(f.session.fixtureDumpPath, "utf8"));
+    const dump = JSON.parse(readFileSync(f.checkpointDumpPath, "utf8"));
     return typeof dump.prompt === "string" && dump.prompt.startsWith("Produce a checkpoint for continuing the same task.");
   }).toBe(true);
   await expect(f.compact()).rejects.toThrow(/already working/);
