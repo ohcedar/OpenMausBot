@@ -1404,8 +1404,32 @@
       "typecheck": "passed after final source/test adjustments",
       "lint": "passed after final source/test adjustments",
       "locales": "12 catalogs valid; 6,286 English strings",
-      "packagedServer": "pending build"
+      "packagedServer": "passed: staged arm64 v0.1.125 package; strict/deep signature verification, module-scope gate, packaged-server/browser smoke, and exact renderer/server/companion/ASAR source comparisons all passed"
     },
-    "fullVitest": "Started but stopped after about seven minutes because the configured runner is serial (fileParallelism=false); no whole-suite pass is claimed. Targeted affected suites were run instead."
+    "fullVitest": "Started but stopped after about seven minutes because the configured runner is serial (fileParallelism=false); no whole-suite pass is claimed. Targeted affected suites were run instead.",
+    "candidatePackage": {
+      "sourceHead": "d01eef9ccf335854dff19cccc79ef51718daf599",
+      "appPath": "release/mac-arm64/OpenMausBot.app",
+      "version": "0.1.125",
+      "platform": "darwin-arm64",
+      "electron": "43.7.9",
+      "packageManager": "pnpm@10.33.0",
+      "appAsarSha256": "edb601120b7efbd109213cbe75f20f3e32199e574c74fc0fe08ebfc10aff8586",
+      "packagedServerIndexSha256": "60fdab981fdf9efbc32a6eea45c4118da34e7b10bfe5895223d54078e1ec25ed",
+      "exactSourceComparisons": {
+        "rendererFiles": 219,
+        "serverFiles": 1021,
+        "companionFiles": 19,
+        "electronAsarEntries": 283,
+        "electronJsModules": 234
+      },
+      "signature": "codesign --verify --deep --strict passed; configured Apple Development identity; arm64 native slices verified",
+      "packagedServerSmoke": "passed; 13 proxy paths, MCP stdio framing, backup worker, desktop entry, enterprise layer and browser discovery",
+      "updateFeed": "disabled; app-update.yml absent",
+      "warnings": [
+        "existing CSS ::highlight parser warnings",
+        "existing large renderer chunk warning"
+      ]
+    }
   }
 }

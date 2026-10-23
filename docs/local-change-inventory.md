@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-10-23**. Previous maintained integration was `d9240446aa341bc596fed3b06cedd464e6c35442`, based on upstream `2a964fa4a965a643996a08dae3876c9e0ce54f65`. This refresh pins upstream main at `ba093388c76a66f16e5c765af2cc4258efae4292`; the isolated candidate also carries the reviewed fixes for PRs #2992 and #2994. Source and merge behavior were reviewed through candidate source commit `5a880bb6e63fe12b4f0d232b1afd5b35fe20a5c6`. Final runtime/build evidence is recorded separately in `.omb-scratch/local-mac-build/build-info.json` and the dated task report.
+Assessment date: **2026-10-23**. Previous maintained integration was `d9240446aa341bc596fed3b06cedd464e6c35442`, based on upstream `2a964fa4a965a643996a08dae3876c9e0ce54f65`. This refresh pins upstream main at `ba093388c76a66f16e5c765af2cc4258efae4292`; the isolated candidate also carries the reviewed fixes for PRs #2992 and #2994. Source and merge behavior were reviewed through candidate source commit `5a880bb6e63fe12b4f0d232b1afd5b35fe20a5c6`; the qualified staged build was produced from candidate `d01eef9ccf335854dff19cccc79ef51718daf599`. Runtime, package provenance and build evidence are recorded in the integration manifest and dated task report.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |

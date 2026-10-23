@@ -139,6 +139,19 @@
     "candidateSourceCommit": "5a880bb6e63fe12b4f0d232b1afd5b35fe20a5c6",
     "pr2992RepairHead": "25629b76f99f73a2a4fc68774a561176b4bcc148",
     "pr2994RepairHead": "a75c2725e41aae7233c1a788ed5907d948be61fa",
-    "promotion": "pending final build and original-branch preservation recheck"
+    "promotion": "pending final fast-forward of the qualified candidate after preservation recheck",
+    "qualifiedPackageSourceHead": "d01eef9ccf335854dff19cccc79ef51718daf599",
+    "stagedBuild": {
+      "appPath": "release/mac-arm64/OpenMausBot.app",
+      "version": "0.1.125",
+      "platform": "darwin-arm64",
+      "packageManager": "pnpm@10.33.0",
+      "electron": "43.7.9",
+      "appAsarSha256": "edb601120b7efbd109213cbe75f20f3e32199e574c74fc0fe08ebfc10aff8586",
+      "signatureVerified": true,
+      "packagedServerSmokePassed": true,
+      "sourceProvenancePassed": true,
+      "installedAppTouched": false
+    }
   }
 }
