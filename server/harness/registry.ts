@@ -1,6 +1,7 @@
       import { findCliCandidates } from "../env-path.ts";
 import { installNpmEngine, npmAvailable, serverInstallFor } from "../engine-install.ts";
 import { withEngineMemory } from "../engine-memory.ts";
+import { withEngineHomes } from "../engine-homes/engine-homes.ts";
 export { engineMemory } from "../engine-memory.ts";
 import type {
   AnyProviderDriver,
@@ -123,13 +124,13 @@ export class ProviderRegistry {
       const config = entry.config === undefined ? driver.defaultConfig() : driver.decodeConfig(entry.config);
       const rawCli = cliOfRaw(entry.config);
       if (rawCli) this.cliByInstance.set(instanceId, rawCli);
-      const live = withEngineMemory(await driver.create({
+      const live = withEngineHomes(withEngineMemory(await driver.create({
         instanceId,
         displayName: entry.displayName ?? driver.metadata.displayName,
         environment: entry.environment ?? {},
         enabled: entry.enabled ?? true,
         config,
-      }));
+      })));
       this.shareSnapshot(live);
       return { instanceId, live: decorate ? decorate(live) : live };
     } catch (e) {

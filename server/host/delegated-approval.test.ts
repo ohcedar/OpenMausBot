@@ -1,12 +1,13 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { approvalModeFor } from "../../shared/approval-mode.ts";
+import { readTeamRolesWith } from "../chief-level.ts";
 import { approvalModeForOrigin } from "../auto-approve.ts";
 import type { BotRecord, Store } from "../store.ts";
 import type { Coordinator, HandoffView } from "../coordinator.ts";
 import { createDelegatedApprovals } from "./delegated-approval.ts";
 
-const fixture = (custom = false, outside = false) => {
-  const chief = { id: "chief", name: "Chief", chiefOfStaff: true, approvalMode: "full", modelSelection: { instanceId: "codex" } } as BotRecord;
+const fixture = (custom = false, outside = false, teamDefaultBot = false) => {
+  const chief = { id: "chief", name: "Chief", ...(teamDefaultBot ? { defaultBot: { person: "chief@acme.test" } } : { chiefOfStaff: true }), approvalMode: "full", modelSelection: { instanceId: "codex" } } as BotRecord;
   const member = { id: "member", name: "Member", approvalMode: custom ? "custom" : "ask", modelSelection: { instanceId: "codex" } } as BotRecord;
   const bots = new Map([[chief.id, chief], [member.id, member]]);
   const patchTask = vi.fn();
@@ -20,6 +21,8 @@ const fixture = (custom = false, outside = false) => {
     sourceApprovalMode: () => approvalModeFor(chief), approvalModeForTurn: (bot, peerInitiated) => approvalModeForOrigin(approvalModeFor(bot), { peerInitiated: Boolean(peerInitiated) }) });
   return { nodes, levels, chief, member, patchTask, source: { botId: chief.id, threadId: "source" } };
 };
+
+afterEach(() => readTeamRolesWith(() => null));
 
 describe("delegated connector authority", () => {
   it.each(["person", "routine"] as const)("inherits a Chief grant for an authorized %s lineage", origin => {
@@ -43,6 +46,16 @@ describe("delegated connector authority", () => {
     expect(f.levels.roomTurnLevel(f.member, "destination", f.source, "person")).toBe("auto");
     expect(f.levels.roomTurnApprovalMode(f.member, "destination", { roomHandoffId: "handoff" })).toBe("auto");
     expect(f.patchTask).not.toHaveBeenCalled();
+  });
+  it.each(["owner", "admin"] as const)("recognizes an eligible Team Cloud %s MausBot as a Chief grant source", role => {
+    readTeamRolesWith(email => email === "chief@acme.test" ? role : null);
+    const f = fixture(false, false, true);
+    expect(f.levels.roomTurnLevel(f.member, "destination", f.source, "person")).toBe("full");
+  });
+  it("does not give a Team Cloud member's MausBot inherited Chief authority", () => {
+    readTeamRolesWith(() => "member");
+    const f = fixture(false, false, true);
+    expect(f.levels.roomTurnLevel(f.member, "destination", f.source, "person")).toBe("ask");
   });
 });
 
