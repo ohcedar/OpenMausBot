@@ -454,12 +454,14 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
                 tools.validate(call.function.name, args);
                 const shown = tools.view(call.function.name, args as Record<string, unknown>);
                 const shownPreview = shown.input === args ? inputPreview : preview(shown.input);
-                const floored = approval.floored({ full: (turn.currentApprovalMode?.() ?? turn.approvalMode) === "full", threadId: turn.threadId, botId: turn.botId, shown, summary: shownPreview });
+                const covered = approval.covered(shown.grant);
+                const currentApprovalMode = turn.currentApprovalMode?.() ?? turn.approvalMode;
+                const floored = approval.floored({ full: currentApprovalMode === "full", threadId: turn.threadId, botId: turn.botId, shown, summary: shownPreview });
                 let reviewDenial: string | undefined;
                 let reviewAskReason: string | undefined;
                 let cardAllowed = false;
-                let allowed = !floored && ((turn.currentApprovalMode?.() ?? turn.approvalMode) === "full" || !shown.ask);
-                if (!allowed && !floored && (turn.currentApprovalMode?.() ?? turn.approvalMode) === "auto" && turn.reviewTool) {
+                let allowed = !floored && (covered || currentApprovalMode === "full" || !shown.ask);
+                if (!allowed && !floored && currentApprovalMode === "auto" && turn.reviewTool) {
                   const review = await turn.reviewTool({ tool: shown.title, arguments: shown.input }, abort.signal);
                   abort.signal.throwIfAborted();
                   if (review.decision === "allow") allowed = true;
