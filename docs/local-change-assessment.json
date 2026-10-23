@@ -1430,6 +1430,13 @@
         "existing CSS ::highlight parser warnings",
         "existing large renderer chunk warning"
       ]
+    },
+    "promotion": {
+      "maintainedBranch": "codex/local-integration-20261019",
+      "previousHead": "d9240446aa341bc596fed3b06cedd464e6c35442",
+      "promotedCandidateHead": "b35143bfe4137d8c9c5d8e73b79e5a04d7f8b20b",
+      "mode": "fast-forward",
+      "preservationRecheck": "passed; all 75 recorded worktrees matched their saved heads/statuses; remotes and all other refs unchanged; recovery bundle and installed app hash unchanged"
     }
   }
 }

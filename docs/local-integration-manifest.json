@@ -139,7 +139,7 @@
     "candidateSourceCommit": "5a880bb6e63fe12b4f0d232b1afd5b35fe20a5c6",
     "pr2992RepairHead": "25629b76f99f73a2a4fc68774a561176b4bcc148",
     "pr2994RepairHead": "a75c2725e41aae7233c1a788ed5907d948be61fa",
-    "promotion": "pending final fast-forward of the qualified candidate after preservation recheck",
+    "promotion": "fast-forwarded to codex/local-integration-20261019 after final preservation recheck",
     "qualifiedPackageSourceHead": "d01eef9ccf335854dff19cccc79ef51718daf599",
     "stagedBuild": {
       "appPath": "release/mac-arm64/OpenMausBot.app",
@@ -152,6 +152,8 @@
       "packagedServerSmokePassed": true,
       "sourceProvenancePassed": true,
       "installedAppTouched": false
-    }
+    },
+    "promotedCandidateHead": "b35143bfe4137d8c9c5d8e73b79e5a04d7f8b20b",
+    "promotionMode": "fast-forward; no rebase or cherry-pick"
   }
 }
