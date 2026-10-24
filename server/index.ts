@@ -1581,7 +1581,7 @@ function computerPlaceRefusal(kind: ComputerKind): { message: string; code: "clo
   const managed = managedPolicy.computerRefusal(kind);
   return managed ? { message: managed, code: "managed_policy" } : undefined;
 }
- function policyModelRefusal(instance: { instanceId: string; driverKind: string }): string | undefined {
+function policyModelRefusal(instance: { instanceId: string; driverKind: string }): string | undefined {
   const engine = BUILT_IN_DRIVERS.find(driver => driver.driverKind === instance.driverKind)?.metadata.displayName;
   return managedPolicy.modelRefusal({ driverKind: instance.driverKind, displayName: engine }, managedDesktop.owns(instance.instanceId));
 }
@@ -2368,8 +2368,8 @@ async function interruptDirectThread(botId: string, threadId: string, cause?: st
   await (owner ? runningTurnInstance(owner, threadId) : null)?.adapter.interruptTurn(threadId);
   if (directTurnGenerationByThread.get(threadId) === generation) closeOpenApprovals(threadId);
 }
-
- function noteTeammatesLeftRunning(threadId: string, running: HandoffView[]): void {
+/** Stop left teammates mid-turn: one pill each links to the conversation where Stop reaches that turn. */
+function noteTeammatesLeftRunning(threadId: string, running: HandoffView[]): void {
   if (!store.botByThread(threadId) && !store.groupByThread(threadId)) return;
   for (const node of running) {
     const name = store.bot(node.botId)?.name ?? "A teammate";
@@ -2383,7 +2383,7 @@ async function interruptDirectThread(botId: string, threadId: string, cause?: st
   }
 }
 
- async function interruptParkedTurn(botId: string, threadId: string): Promise<void> {
+async function interruptParkedTurn(botId: string, threadId: string): Promise<void> {
   const owner = botForThread(botId, threadId);
   const generation = directTurnGenerationByThread.get(threadId);
   cancelDirectTurnDispatch(botId, threadId);
@@ -2613,7 +2613,7 @@ function controlIntegration(
   };
 }
 
- function selectableInstances<T extends SelectableInstance>(instances: readonly T[]): T[] {
+function selectableInstances<T extends SelectableInstance>(instances: readonly T[]): T[] {
   const configs = providerConfigs();
   return instances.map(instance => ({
     ...instance,
@@ -2622,7 +2622,7 @@ function controlIntegration(
   }));
 }
 
-      async function defaultSelection(saved: ModelSelection | null = cfg.defaultModelSelection ?? null, instances?: readonly SelectableInstance[]) {
+async function defaultSelection(saved: ModelSelection | null = cfg.defaultModelSelection ?? null, instances?: readonly SelectableInstance[]) {
   if (hostedModels) return hostedModels.select(saved ?? undefined);
   return selectDefaultModelSelection(selectableInstances(instances ?? await registry.describe()), saved ?? undefined, {
     company: (instanceId) => managedDesktop.owns(instanceId) || cloudCredit?.owns(instanceId) === true,
@@ -4626,7 +4626,7 @@ async function waitForChatRoomMember(
   return livePeerRosterBlock(livePeerRoster(team));
 }
 
- function cancelGroupTurnOperations(
+function cancelGroupTurnOperations(
   groupId: string,
   threadId: string,
   outcome: { status: "stopped" | "limit-reached"; detail: string; byHarness?: boolean } = {
@@ -12402,8 +12402,8 @@ async function describeInstances() {
   });
 }
 
- let companyShutdown = false;
- async function stopCompanyInstances(ids: string[]) {
+let companyShutdown = false;
+async function stopCompanyInstances(ids: string[]) {
   if (!ids.length) return;
   if (companyShutdown) {
     for (const id of ids) { providerAuthSessions.clearInstance(id); bus.detach(id); }
@@ -12468,13 +12468,13 @@ async function persistProviderInstance(instanceId: string, instances: NonNullabl
   }
   resetPathCache();
 }
-
- function threadEngineId(botId: string, threadId: string): string | undefined {
+/** The engine a bot's process in a conversation runs on: the running turn's when it is the bot's, else the bot's selection there. */
+function threadEngineId(botId: string, threadId: string): string | undefined {
   const speaking = (groupSpeakers.get(threadId)?.botId ?? botId) === botId;
   return (speaking ? runningTurnEngines.get(threadId)?.instanceId : undefined) ?? botForThread(botId, threadId)?.modelSelection.instanceId;
 }
 
- function revokeEngineCapabilities(engines: ReadonlySet<string>): void {
+function revokeEngineCapabilities(engines: ReadonlySet<string>): void {
   if (!engines.size) return;
   const onChanged = (botId: string, threadId: string) => engines.has(threadEngineId(botId, threadId) ?? "");
   for (const capability of internalCapabilities.values()) {
@@ -12485,7 +12485,7 @@ async function persistProviderInstance(instanceId: string, instances: NonNullabl
   }
 }
 
- async function reloadProviders(before: Record<string, unknown>) {
+async function reloadProviders(before: Record<string, unknown>) {
   const configs = providerConfigs();
   const changed = new Set(changedInstanceIds(before, engineLaunches(configs)));
   if (!changed.size) return;
@@ -12550,8 +12550,8 @@ async function persistProviderInstance(instanceId: string, instances: NonNullabl
   }
   drainQueuedSends();
 }
-
-   let providerConfigBusy = false;
+// Config writes replace the engines they change. Single-flight, so two settings requests cannot drop each other's changes.
+let providerConfigBusy = false;
 const providerInstancesChanging = new Set<string>();
 let mcpConfigBusy = false;
 

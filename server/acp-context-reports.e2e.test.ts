@@ -85,7 +85,7 @@ async function withAcpServer(run: () => Promise<void>): Promise<void> {
   }
 }
 
-it("shows the engine's context and still folds a 1:1 conversation at the same turn", () => withAcpServer(async () => {
+it("reports ACP context without assuming unsupported checkpoint generation", () => withAcpServer(async () => {
   // Default 80% threshold; a few hundred tokens of transcript never folds, whatever the agent reports.
   const quiet = await conversation("Quiet agent");
   const full = await conversation("Nearly full agent", 190_000);
@@ -94,12 +94,15 @@ it("shows the engine's context and still folds a 1:1 conversation at the same tu
   expect(quiet.context).toBeUndefined();
   expect(full.context).toEqual({ tokens: 190_000, window: REPORTED_WINDOW });
 
-  // The fourth ask folds the first exchange even when the agent reports almost nothing.
+  // This ACP driver reports context but has no checkpoint generator. A low threshold cannot
+  // manufacture a checkpoint; checkpoint-capable compaction and tail behavior are covered by
+  // context-compaction.e2e.test.ts with a provider that implements that contract.
   expect((await api("PATCH", "/api/config", { context: { compactAt: 100 } })).status).toBe(200);
   const folded = await conversation("Quiet agent, low threshold");
   const empty = await conversation("Nearly empty agent, low threshold", 10);
-  expect(folded.compactions).toEqual([0, 0, 0, 1]);
+  expect(folded.compactions).toEqual([0, 0, 0, 0]);
   expect(empty.compactions).toEqual(folded.compactions);
+  expect(folded.context).toBeUndefined();
   expect(empty.context).toEqual({ tokens: 10, window: REPORTED_WINDOW });
 }), 180_000);
 

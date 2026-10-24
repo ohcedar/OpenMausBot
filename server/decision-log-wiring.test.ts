@@ -41,6 +41,13 @@ async function waitForDecision(pred: (r: DecisionRow) => boolean, ms = 30_000): 
   }
 }
 
+async function waitForBotIdle(botId: string, ms = 20_000): Promise<void> {
+  await expect.poll(async () => {
+    const { body } = await api("GET", "/api/bots");
+    return Boolean((body.bots ?? []).find((bot: { id: string }) => bot.id === botId)?.busy);
+  }, { timeout: ms }).toBe(false);
+}
+
 async function waitForBotCard(botId: string, ms = 30_000) {
   const deadline = Date.now() + ms;
   while (Date.now() < deadline) {
@@ -163,6 +170,15 @@ posixOnly("authorization decisions are logged", () => {
       expect(row!.requestId).toBeTruthy();
       expect(card.card.held).toBe("The provider requires your approval for this action.");
       expect(card.card.allowSession).toBe(true);
+
+      // A native provider card keeps its turn open until the person answers. Settle it here so
+      // this shared test server does not make later permission-mode changes fail the idle guard.
+      const denied = await api("POST", `/api/bots/${bot.id}/respond`, {
+        requestId: card.card.requestId,
+        behavior: "deny",
+      });
+      expect(denied.status, JSON.stringify(denied.body)).toBe(200);
+      await waitForBotIdle(bot.id);
     },
     60_000,
   );

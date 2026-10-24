@@ -75,7 +75,13 @@ describe("glass surface", () => {
       const source = readFileSync(join(src, "components", file), "utf8");
       expect(source, file).toContain('className="glass-popup-frame"');
       expect(source, file).toContain("style={glassPopupFrameStyle()}");
-      expect(source, file).toMatch(/className="glass-surface glass-popup /);
+      if (file === "SettingsModal.tsx") {
+        const surfaceClass = source.match(/className=\{cn\("glass-surface glass-popup [\s\S]*?\)\}/)?.[0];
+        expect(surfaceClass, file).toBeDefined();
+        expect(surfaceClass, file).toContain('"glass-surface-opaque"');
+      } else {
+        expect(source, file).toMatch(/className="glass-surface glass-popup /);
+      }
       expect(source, file).not.toMatch(/100dvh/);
     }
   });
