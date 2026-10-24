@@ -136,7 +136,7 @@
     "pinnedUpstream": "ba093388c76a66f16e5c765af2cc4258efae4292",
     "candidateBranch": "codex/integration-20261023-candidate",
     "candidateSourceCommit": "af9a8919d5268be7f37a2f792e9b2b5f0ac754de",
-    "promotion": "pending final preservation recheck; no PR writes or pushes in this follow-up",
+    "promotion": "candidate passed the saved 75-worktree/ref/remote/recovery/app-preservation check at 2026-10-24 14:42 EDT; fast-forward remains pending final documentation commit and ref check",
     "fullVitest": {
       "command": "pnpm exec vitest run --configLoader runner --reporter=dot",
       "packageManager": "pnpm@10.33.0",
@@ -180,6 +180,29 @@
       "sourceHead": "d01eef9ccf335854dff19cccc79ef51718daf599",
       "version": "0.1.125",
       "status": "historical build, predates this alignment follow-up"
+    },
+    "newStagedBuild": {
+      "appPath": "release/alignment-20261024/mac-arm64/OpenMausBot.app",
+      "version": "0.1.125",
+      "sourceTreeHead": "e97d4b41e08eb77e0c4d6472fca19c8fbc4f8101",
+      "testedCodeCommit": "af9a8919d5268be7f37a2f792e9b2b5f0ac754de",
+      "docsOnlyCommitAfterTest": "e97d4b41e08eb77e0c4d6472fca19c8fbc4f8101",
+      "packageManager": "pnpm@10.33.0",
+      "packagePreparation": "passed; browser, cloudflared and Android assets were already staged; CUA driver 0.28.2 was fetched from the release pinned by prepare-cua.mjs and checksum-verified",
+      "appAsarSha256": "edb601120b7efbd109213cbe75f20f3e32199e574c74fc0fe08ebfc10aff8586",
+      "serverIndexSha256": "60fdab981fdf9efbc32a6eea45c4118da34e7b10bfe5895223d54078e1ec25ed",
+      "serverIndexMatchesBuiltDist": true,
+      "nativeArchitecture": "All inspected arm64-stage Mach-O files report arm64.",
+      "packagedServerAndBrowserSmoke": "passed: server started without node_modules, all 13 proxy paths resolved, MCP frames drained, doctor/bots/backup worked, container launcher and desktop entry passed, enterprise layer and browser bundle were discovered.",
+      "signatureVerification": {
+        "result": "failed; artifact signature is not verified",
+        "command": "codesign --verify --deep --strict --verbose=4 release/alignment-20261024/mac-arm64/OpenMausBot.app",
+        "diagnostic": "invalid signature (code or signature have been modified), In architecture: arm64; verification of the main executable also failed.",
+        "crossChecks": "The same invalid-signature result occurred on the prior staged app and the already-installed app executable. /System/Applications/Calculator.app reported CSSMERR_TP_NOT_TRUSTED. This suggests a host signing/trust validation issue but does not prove the new artifact signature is valid.",
+        "installReadiness": "unverified; staged output only, not installed or launched"
+      },
+      "installedAppTouched": false,
+      "priorStagedBuildOverwritten": false
     }
   },
   "previousRefreshRecord": {

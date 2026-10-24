@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-10-24**. The maintained integration started this follow-up at `d9c34b5d5bb8e185b473f42233212352173eabbe`, already based on pinned upstream `ba093388c76a66f16e5c765af2cc4258efae4292`. The aligned candidate source is `af9a8919d5268be7f37a2f792e9b2b5f0ac754de`; it passed the full configured Vitest suite, including the separate uncommitted JPEG-test workaround recorded in the manifest. Local PR follow-up commits for #2990, #2994 and #3291 are prepared but not pushed. The existing staged arm64 build was produced from `d01eef9ccf335854dff19cccc79ef51718daf599`, before this follow-up; the installed app remains untouched. Current package provenance and validation are recorded in the manifest.
+Assessment date: **2026-10-24**. The maintained integration started this follow-up at `d9c34b5d5bb8e185b473f42233212352173eabbe`, already based on pinned upstream `ba093388c76a66f16e5c765af2cc4258efae4292`. The aligned candidate source is `af9a8919d5268be7f37a2f792e9b2b5f0ac754de`; it passed the full configured Vitest suite, including the separate uncommitted JPEG-test workaround recorded in the manifest. Local PR follow-up commits for #2990, #2994 and #3291 are prepared but not pushed. The new arm64 app is staged at `release/alignment-20261024/mac-arm64/OpenMausBot.app` from this candidate; packaged-server/browser smoke, arm64 slices and server-source hash checks passed. Strict code-signature verification failed on this host for the new and already-staged apps, so the new artifact is not marked install-ready. `/Applications/OpenMausBot.app` remains untouched. Full provenance is recorded in the manifest.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -47,6 +47,8 @@ No local behavior was classified obsolete in this upgrade. Fully superseded mean
 ## 2026-10-24 follow-up validation
 
 The full configured Vitest run completed on candidate commit `af9a8919d5268be7f37a2f792e9b2b5f0ac754de` plus the separate uncommitted test-only change in `server/vps-computer.test.ts`. Vitest exited 0 after 4,924.32 seconds: 1,726 files passed, 49 skipped; 22,405 tests passed, 218 skipped, 3 todo. The Chrome/browser suites skipped under their existing prerequisite gates. The test overlay is deliberately not part of the integration commit pending independent review. Typecheck, lint and locale validation also passed; exact focused results and overlay provenance are in the manifest.
+
+The arm64 package preparation completed with pnpm 10.33.0 into a new staging directory, preserving the earlier bundle. The packaged-server/browser smoke passed; the packaged server entry matches `dist-server/index.js` byte-for-byte. `codesign --verify --deep --strict` failed with an invalid-signature diagnostic, also observed on pre-existing local apps in this host environment. The signature remains unverified; this staged app was not installed or launched.
 
 ## Required review on every integration update
 
