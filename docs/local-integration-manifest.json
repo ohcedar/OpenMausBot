@@ -136,7 +136,7 @@
     "pinnedUpstream": "ba093388c76a66f16e5c765af2cc4258efae4292",
     "candidateBranch": "codex/integration-20261023-candidate",
     "candidateSourceCommit": "af9a8919d5268be7f37a2f792e9b2b5f0ac754de",
-    "promotion": "candidate passed the saved 75-worktree/ref/remote/recovery/app-preservation check at 2026-10-24 14:42 EDT; fast-forward remains pending final documentation commit and ref check",
+    "promotion": "The validated candidate at 54be00bf1c69c8d7f86b41b2fb5b733be7d001f6 was fast-forwarded into codex/local-integration-20261019 on 2026-10-24 at 14:52 EDT after the 75-worktree preservation check. No push or PR write occurred; the separate JPEG test overlay remains uncommitted.",
     "fullVitest": {
       "command": "pnpm exec vitest run --configLoader runner --reporter=dot",
       "packageManager": "pnpm@10.33.0",
@@ -203,7 +203,8 @@
       },
       "installedAppTouched": false,
       "priorStagedBuildOverwritten": false
-    }
+    },
+    "promotedCandidateCommit": "54be00bf1c69c8d7f86b41b2fb5b733be7d001f6"
   },
   "previousRefreshRecord": {
     "date": "2026-10-23",
