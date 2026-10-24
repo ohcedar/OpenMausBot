@@ -20,8 +20,17 @@ historical branches can contain superseded implementations; their existence does
 not authorize merging all of them. Keep a record of any deliberate omission.
 
 Use `release/mac-arm64/OpenMausBot.app` and the local signing configuration
-specified in the root agent instructions. Building does not replace the app in
-Applications. Never overwrite a running app or stop the user's app yourself.
+specified in the root agent instructions. Deliver completed builds at that path;
+the user moves the app into Applications. An empty output directory after that
+move is expected, so do not restore an older app there. Building does not replace
+the app in Applications. Never overwrite a running app or stop the user's app
+yourself.
+
+If signature verification fails only in an isolated executor, record that result
+separately from a normal-Terminal verification. The user can run
+`/usr/bin/codesign --verify --deep --strict --verbose=2` on both
+`/System/Applications/Calculator.app` and the exact build artifact. Do not change
+trust settings based only on an executor trust-service error.
 
 ## Preserved upstream PRs
 
