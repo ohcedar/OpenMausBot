@@ -1,9 +1,9 @@
 {
-  "date": "2026-10-23",
+  "date": "2026-10-24",
   "upstream": "ba093388c76a66f16e5c765af2cc4258efae4292",
   "previousIntegration": "d9240446aa341bc596fed3b06cedd464e6c35442",
   "previousIntegratedUpstream": "2a964fa4a965a643996a08dae3876c9e0ce54f65",
-  "implementationReviewedAt": "5a880bb6e63fe12b4f0d232b1afd5b35fe20a5c6",
+  "implementationReviewedAt": "af9a8919d5268be7f37a2f792e9b2b5f0ac754de",
   "workflow": "integration-first; refresh existing PRs only on explicit user direction",
   "areas": [
     {
@@ -317,6 +317,21 @@
       ],
       "assessment": "Frozen refs are recovery evidence, not branches to merge blindly. Assess every intent each update; promotion requires an unchanged maintained head and unaffected concurrent work. Mac signing/dependencies/native inputs and installed/staged provenance are checked separately.",
       "upstreamEvidence": []
+    },
+    {
+      "id": "integration_test_alignment",
+      "intent": "Keep integration-only tests faithful to the upstream runtime, ownership, and idle-state contracts while preserving security and lifecycle assertions.",
+      "disposition": "still_valuable",
+      "assessment": "The Cloud Team fake CLI now writes under its explicit fixture directory because spawned Team Cloud processes use per-audience HOME paths. The decision-log settings test settles its native approval card before invoking the idle-only configuration route. These are test fixture/lifecycle corrections; production behavior and ownership assertions are unchanged.",
+      "code": [],
+      "tests": [
+        "server/cloud-team-owners.e2e.test.ts",
+        "server/decision-log-wiring.test.ts"
+      ],
+      "upstreamEvidence": [
+        "Team Cloud per-audience engine HOME behavior",
+        "Configuration route busy/idle guard"
+      ]
     }
   ],
   "allLocalDifferencePaths": {
@@ -342,7 +357,8 @@
     "docs/verification/README.md": [
       "catalog_history",
       "context_capacity",
-      "isolated_review"
+      "isolated_review",
+      "model_agent_picker"
     ],
     "docs/verification/approval-review.md": [
       "isolated_review"
@@ -1140,9 +1156,24 @@
     ],
     "server/testing/fake-claude-stdin.test.ts": [
       "cumulative_checkpoints"
+    ],
+    "server/acp-context-reports.e2e.test.ts": [
+      "cumulative_checkpoints"
+    ],
+    "server/chief-level-delegation.e2e.test.ts": [
+      "delegation_ceiling"
+    ],
+    "src/lib/glass-surface.test.ts": [
+      "model_agent_picker"
+    ],
+    "server/cloud-team-owners.e2e.test.ts": [
+      "integration_test_alignment"
+    ],
+    "server/decision-log-wiring.test.ts": [
+      "integration_test_alignment"
     ]
   },
-  "coverageCount": 231,
+  "coverageCount": 236,
   "interpretation": "File membership records touched branches from actual snapshot diffs and semantic integration-only additions, not sole ownership of each hunk. Documentation/neutral changes are explicit supporting intents. Runtime readiness is recorded separately by final validation/build metadata.",
   "retirementDecision": "Only equivalent ACP implementation and duplicate upstream extractions were reconciled. No useful local behavior or frozen reference was discarded. No area was verified obsolete.",
   "compatibilityResolutions": [
@@ -1393,7 +1424,7 @@
       "pr2992": "f4c5ee141735023abb046a7b951d936c689a50c2",
       "pr2994": "8cef75ce43f4a75e5087f47f212520c739d742e9"
     },
-    "finalCandidateSourceCommit": "5a880bb6e63fe12b4f0d232b1afd5b35fe20a5c6",
+    "finalCandidateSourceCommit": "af9a8919d5268be7f37a2f792e9b2b5f0ac754de",
     "integrationChecks": {
       "checkpointAndSourceSize": "13 tests passed across context-compaction E2E and file-size guard",
       "approvalRegressions": "80 tests passed across openai-chat, review safety-floor and config routes",
@@ -1406,7 +1437,7 @@
       "locales": "12 catalogs valid; 6,286 English strings",
       "packagedServer": "passed: staged arm64 v0.1.125 package; strict/deep signature verification, module-scope gate, packaged-server/browser smoke, and exact renderer/server/companion/ASAR source comparisons all passed"
     },
-    "fullVitest": "Started but stopped after about seven minutes because the configured runner is serial (fileParallelism=false); no whole-suite pass is claimed. Targeted affected suites were run instead.",
+    "fullVitest": "Passed: 1,726 files, 49 skipped; 22,405 tests passed, 218 skipped, 3 todo; exit 0, 4,924.32 seconds. Run included the separately uncommitted JPEG test workaround.",
     "candidatePackage": {
       "sourceHead": "d01eef9ccf335854dff19cccc79ef51718daf599",
       "appPath": "release/mac-arm64/OpenMausBot.app",
@@ -1429,14 +1460,58 @@
       "warnings": [
         "existing CSS ::highlight parser warnings",
         "existing large renderer chunk warning"
-      ]
+      ],
+      "freshness": "Existing 0.1.125 staged package was built from d01eef9ccf335854dff19cccc79ef51718daf599, before this follow-up; do not treat it as the current aligned candidate build."
     },
     "promotion": {
       "maintainedBranch": "codex/local-integration-20261019",
-      "previousHead": "d9240446aa341bc596fed3b06cedd464e6c35442",
-      "promotedCandidateHead": "b35143bfe4137d8c9c5d8e73b79e5a04d7f8b20b",
-      "mode": "fast-forward",
-      "preservationRecheck": "passed; all 75 recorded worktrees matched their saved heads/statuses; remotes and all other refs unchanged; recovery bundle and installed app hash unchanged"
+      "previousHead": "d9c34b5d5bb8e185b473f42233212352173eabbe",
+      "candidateSourceHead": "af9a8919d5268be7f37a2f792e9b2b5f0ac754de",
+      "mode": "fast-forward only after checking the maintained ref and preservation snapshot",
+      "status": "pending final preservation recheck"
+    },
+    "fullVitestDetails": {
+      "command": "pnpm exec vitest run --configLoader runner --reporter=dot",
+      "packageManager": "pnpm@10.33.0",
+      "startedAtLocal": "2026-10-24 13:09:00 EDT",
+      "durationSeconds": 4924.32,
+      "exitCode": 0,
+      "candidateCommit": "af9a8919d5268be7f37a2f792e9b2b5f0ac754de",
+      "files": {
+        "passed": 1726,
+        "skipped": 49,
+        "total": 1775
+      },
+      "tests": {
+        "passed": 22405,
+        "skipped": 218,
+        "todo": 3,
+        "total": 22626
+      },
+      "browserGate": "Existing Chrome/agent-browser prerequisite gates skipped the browser UI/CDP suites.",
+      "testOverlay": {
+        "path": "server/vps-computer.test.ts",
+        "status": "uncommitted and deliberately excluded from integration commits pending independent review",
+        "includedInThisRun": true,
+        "patchSha256": "cb326ed99eebe33419e1025388eb82d55691fc6133159713454011bf07679767",
+        "cause": "The unchanged upstream JPEG test used Python stdin.buffer.read() while its synchronous Node child-process path left the pipe open in this suite context. The test workaround writes the JPEG to a temp file and keeps all real image assertions."
+      }
+    },
+    "focusedFollowUpChecks": {
+      "combinedCandidateRegressions": "96/96 tests across 10 relevant suites passed.",
+      "post-formatSourceGuard": "52/52 tests across source-boundary, size-ratchet, and adjacent model/cleanup selectors passed.",
+      "pr2994": "54/54 tests passed in the standalone branch follow-up checks.",
+      "pr3291": "77/77 component tests plus 7/7 verification-doc tests passed.",
+      "pr2990": "7/7 verification-doc tests passed.",
+      "pr2993": "1/1 standalone delegation regression passed.",
+      "typecheck": "passed",
+      "lint": "passed",
+      "locales": "12 catalogs valid; 6,286 English strings"
+    },
+    "localFollowUpCommits": {
+      "pr2990": "ebab96ebfef7372e0188b90f28a12efb788dfdbb",
+      "pr2994": "97544d0cd46e16e90a3dee4c64b4d1955e0537e1",
+      "pr3291": "a9ebe7a2a50f662426c56bbe49eba0f2743f28a1"
     }
   }
 }

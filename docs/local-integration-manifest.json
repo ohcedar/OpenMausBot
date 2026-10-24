@@ -130,6 +130,59 @@
     }
   ],
   "latestRefresh": {
+    "date": "2026-10-24",
+    "previousIntegration": "d9c34b5d5bb8e185b473f42233212352173eabbe",
+    "previousUpstream": "ba093388c76a66f16e5c765af2cc4258efae4292",
+    "pinnedUpstream": "ba093388c76a66f16e5c765af2cc4258efae4292",
+    "candidateBranch": "codex/integration-20261023-candidate",
+    "candidateSourceCommit": "af9a8919d5268be7f37a2f792e9b2b5f0ac754de",
+    "promotion": "pending final preservation recheck; no PR writes or pushes in this follow-up",
+    "fullVitest": {
+      "command": "pnpm exec vitest run --configLoader runner --reporter=dot",
+      "packageManager": "pnpm@10.33.0",
+      "startedAtLocal": "2026-10-24 13:09:00 EDT",
+      "durationSeconds": 4924.32,
+      "exitCode": 0,
+      "candidateCommit": "af9a8919d5268be7f37a2f792e9b2b5f0ac754de",
+      "files": {
+        "passed": 1726,
+        "skipped": 49,
+        "total": 1775
+      },
+      "tests": {
+        "passed": 22405,
+        "skipped": 218,
+        "todo": 3,
+        "total": 22626
+      },
+      "browserGate": "Existing Chrome/agent-browser prerequisite gates skipped the browser UI/CDP suites.",
+      "testOverlay": {
+        "path": "server/vps-computer.test.ts",
+        "status": "uncommitted and deliberately excluded from integration commits pending independent review",
+        "includedInThisRun": true,
+        "patchSha256": "cb326ed99eebe33419e1025388eb82d55691fc6133159713454011bf07679767",
+        "cause": "The unchanged upstream JPEG test used Python stdin.buffer.read() while its synchronous Node child-process path left the pipe open in this suite context. The test workaround writes the JPEG to a temp file and keeps all real image assertions."
+      }
+    },
+    "focusedValidation": {
+      "combinedCandidateRegressions": "96/96 tests across 10 relevant suites passed.",
+      "post-formatSourceGuard": "52/52 tests across source-boundary, size-ratchet, and adjacent model/cleanup selectors passed.",
+      "pr2994": "54/54 tests passed in the standalone branch follow-up checks.",
+      "pr3291": "77/77 component tests plus 7/7 verification-doc tests passed.",
+      "pr2990": "7/7 verification-doc tests passed.",
+      "pr2993": "1/1 standalone delegation regression passed.",
+      "typecheck": "passed",
+      "lint": "passed",
+      "locales": "12 catalogs valid; 6,286 English strings"
+    },
+    "existingStagedBuild": {
+      "appPath": "release/mac-arm64/OpenMausBot.app",
+      "sourceHead": "d01eef9ccf335854dff19cccc79ef51718daf599",
+      "version": "0.1.125",
+      "status": "historical build, predates this alignment follow-up"
+    }
+  },
+  "previousRefreshRecord": {
     "date": "2026-10-23",
     "previousIntegration": "d9240446aa341bc596fed3b06cedd464e6c35442",
     "previousUpstream": "2a964fa4a965a643996a08dae3876c9e0ce54f65",
@@ -155,5 +208,28 @@
     },
     "promotedCandidateHead": "b35143bfe4137d8c9c5d8e73b79e5a04d7f8b20b",
     "promotionMode": "fast-forward; no rebase or cherry-pick"
-  }
+  },
+  "localPreparedPrFollowUps": [
+    {
+      "pr": 2990,
+      "head": "ebab96ebfef7372e0188b90f28a12efb788dfdbb",
+      "purpose": "Add direct links to historical token-efficiency captures.",
+      "publishedRemoteHead": "1088073b16f4ed3e560fab7a48a2018672c27a33",
+      "pushed": false
+    },
+    {
+      "pr": 2994,
+      "head": "97544d0cd46e16e90a3dee4c64b4d1955e0537e1",
+      "purpose": "Use shared Select and restore source-test boundaries without weakening guards.",
+      "publishedRemoteHead": "a75c2725e41aae7233c1a788ed5907d948be61fa",
+      "pushed": false
+    },
+    {
+      "pr": 3291,
+      "head": "a9ebe7a2a50f662426c56bbe49eba0f2743f28a1",
+      "purpose": "Keep the composed glass-surface class contract while retaining geometry assertions.",
+      "publishedRemoteHead": "c21bb280a5592069f64f0ca7e6014697d08a26ed",
+      "pushed": false
+    }
+  ]
 }
