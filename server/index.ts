@@ -1,5 +1,5 @@
-import { DEFAULT_OUTBOUND_POLICY } from "../shared/outbound.ts";
 import { BOOT_CLOUD_SECRETS } from "./cloud-secrets-boot.ts";
+import { DEFAULT_OUTBOUND_POLICY } from "../shared/outbound.ts";
 import { openaiCompatConnectionUrl } from "./openai-compat-settings.ts";
 import { autoCompactWindow } from "./drivers/claude-checkpoint.ts";
 import { createConversationCompaction } from "./host/conversation-compaction.ts";

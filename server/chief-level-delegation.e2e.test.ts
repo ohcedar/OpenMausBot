@@ -52,8 +52,12 @@ it("uses a Chief's recorded grant transiently, and a Chief on Ask raises nobody"
     expect(adaTurn.permissionMode).toBe("auto");
     expect(persistedTask(ada.id, adaTurn.threadId)?.approvalMode ?? "ask").toBe("ask");
     expect(readHandoffs(dataDir).find(row => row.botId === ada.id && row.parentId)).toMatchObject({ level: "auto", mode: "work" });
-    expect((await messages(adaTurn.threadId)).some(message => message.kind === "activity"
-      && /delegated by/.test(message.tool?.name ?? ""))).toBe(false);
+    const delegationNotes = (await messages(adaTurn.threadId)).filter(message => message.kind === "activity"
+      && /delegated by/.test(message.tool?.name ?? ""));
+    expect(delegationNotes).toHaveLength(1);
+    expect(delegationNotes[0].tool).toMatchObject({
+      name: "Approve for me — delegated by Clive, a Chief of Staff on Approve for me", ok: true,
+    });
     expect((await api("GET", "/api/bots")).bots.find((bot: any) => bot.id === ada.id).approvalMode ?? "ask").toBe("ask");
 
     const askThread = (await api("POST", `/api/bots/${chief.id}/tasks`, { title: "Plain Ask work", approvalMode: "ask" }, 201)).task;
