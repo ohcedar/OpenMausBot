@@ -3,7 +3,7 @@
   "upstream": "0d8eacc65cd3b783a0d28d019d39e6367780b911",
   "previousIntegration": "1809251b9440f876c9c2e9ff1ddca03077108c67",
   "previousIntegratedUpstream": "ba093388c76a66f16e5c765af2cc4258efae4292",
-  "implementationReviewedAt": "af9a8919d5268be7f37a2f792e9b2b5f0ac754de",
+  "implementationReviewedAt": "3cddde0a09040a7252f343c7fd3b0cfdc8105dec",
   "workflow": "integration-first; refresh existing PRs only on explicit user direction",
   "areas": [
     {
@@ -101,7 +101,7 @@
       "id": "delegation_ceiling",
       "pr": 2993,
       "intent": "Let app-owned Full access and authorized Chief/delegation work proceed within the proven source grant, without repeatedly asking for the same authority. Grants are transient, scoped to the turn/lineage, revalidated before dispatch and revocable; consults cannot silently acquire a work grant.",
-      "disposition": "still_valuable",
+      "disposition": "partially_superseded_upstream",
       "code": [
         "server/host/delegated-approval.ts",
         "server/host/delegated-level.ts",
@@ -131,7 +131,7 @@
       "snapshot": "d4b1270a3e7c687b581e9f5ccf2a19a2b59c2d64",
       "preservationRef": "codex/frozen-prs-20261023/2993",
       "history": "d4b1270a3 Refresh Full access on current upstream\n",
-      "review20261026": "Partially overlaps upstream 8c88eed75/4986f27c2 nearest-Chief multi-hop traversal. Preserve that traversal and delegation activity notes while retaining transient source authority, consult/outside isolation, current revocation, and recorded ceilings. Do not adopt upstream apply() persistence onto recipient task settings. Adapt the new every-hop E2E saved-mode assertion to Ask while preserving actual provider Auto, ordinary-bot and room assertions."
+      "review20261026": "Partially overlaps upstream 8c88eed75/4986f27c2 nearest-Chief multi-hop traversal. Preserve that traversal and delegation activity notes while retaining transient source authority, consult/outside isolation, current revocation, and recorded ceilings. Do not adopt upstream apply() persistence onto recipient task settings. Adapt the new every-hop E2E saved-mode assertion to Ask while preserving actual provider Auto, ordinary-bot and room assertions. Unpaired CLI/API room input remains Ask; trusted client-origin room input can receive the recorded grant. A single accurate delegation activity note is retained without persisting recipient elevation."
     },
     {
       "id": "isolated_review",
@@ -320,20 +320,23 @@
       "code": [
         "AGENTS.md",
         "docs/local-integration.md",
-        "docs/local-integration-manifest.json"
+        "docs/local-integration-manifest.json",
+        "scripts/testing/local-maintenance.json",
+        "scripts/testing/local-maintenance.mjs"
       ],
       "tests": [
         "scripts/check-module-scopes.mjs",
-        "scripts/smoke-packaged-server.mjs"
+        "scripts/smoke-packaged-server.mjs",
+        "scripts/testing/local-maintenance.node-test.mjs"
       ],
-      "assessment": "Frozen refs are recovery evidence, not branches to merge blindly. Assess every intent each update; promotion requires an unchanged maintained head and unaffected concurrent work. Mac signing/dependencies/native inputs and installed/staged provenance are checked separately.",
+      "assessment": "Use the compact explicit PR-purpose manifest plus concrete diff-driven checks, static/build/artifact gates and a 30-minute warning budget. Exhaustive validation is a justified escalation, not an automatic delivery gate.",
       "upstreamEvidence": [],
       "review20261026": "Retain one maintained integration, dated recovery ref and complete Git bundle; individual PR refs stay frozen. User moves output to Applications personally. Previous normal-Terminal signature verification passed despite isolated executor trust errors; do not alter trust settings or infer an OS cause."
     },
     {
       "id": "integration_test_alignment",
       "intent": "Keep integration-only tests faithful to the upstream runtime, ownership, and idle-state contracts while preserving security and lifecycle assertions.",
-      "disposition": "still_valuable",
+      "disposition": "partially_superseded_upstream",
       "assessment": "The Cloud Team fake CLI now writes under its explicit fixture directory because spawned Team Cloud processes use per-audience HOME paths. The decision-log settings test settles its native approval card before invoking the idle-only configuration route. These are test fixture/lifecycle corrections; production behavior and ownership assertions are unchanged.",
       "code": [],
       "tests": [
@@ -344,7 +347,7 @@
         "Team Cloud per-audience engine HOME behavior",
         "Configuration route busy/idle guard"
       ],
-      "review20261026": "Cloud Team fake CLI fixture paths are now identical to upstream 571768064 and the local duplicate difference is retired. Keep explicit native-card settlement before the decision-log idle-only config PATCH. Test client-origin and unpaired API room requests separately; never relax outside-origin grants."
+      "review20261026": "Partially superseded: Cloud Team owner fixture now exactly matches upstream, so duplicate local edits retired. Keep decision-log explicit-card settlement, checkpoint-capability expectations and transient Ask persistence. Chief activity-note assertions now verify one accurate note without permanent elevation. JPEG workaround remains a separate uncommitted test overlay."
     }
   ],
   "allLocalDifferencePaths": {
@@ -573,6 +576,15 @@
     ],
     "scripts/testing/live-approval-ui-smoke.cjs": [
       "live_approval"
+    ],
+    "scripts/testing/local-maintenance.json": [
+      "maintenance_policy"
+    ],
+    "scripts/testing/local-maintenance.mjs": [
+      "maintenance_policy"
+    ],
+    "scripts/testing/local-maintenance.node-test.mjs": [
+      "maintenance_policy"
     ],
     "scripts/testing/openai-context-window-ui.e2e.test.ts": [
       "context_capacity"
@@ -1208,7 +1220,7 @@
       "model_agent_picker"
     ]
   },
-  "coverageCount": 242,
+  "coverageCount": 245,
   "interpretation": "File membership records touched branches from actual snapshot diffs and semantic integration-only additions, not sole ownership of each hunk. Documentation/neutral changes are explicit supporting intents. Runtime readiness is recorded separately by final validation/build metadata.",
   "retirementDecision": "Only equivalent ACP implementation and duplicate upstream extractions were reconciled. No useful local behavior or frozen reference was discarded. No area was verified obsolete.",
   "compatibilityResolutions": [
@@ -1435,6 +1447,358 @@
     ]
   },
   "latestMergeReview": {
+    "date": "2026-10-26",
+    "pinnedUpstream": "0d8eacc65cd3b783a0d28d019d39e6367780b911",
+    "mergeCommit": "39ca803112b97b75f0c271da42fc3498185d93de",
+    "qualifiedSourceCommit": "3cddde0a09040a7252f343c7fd3b0cfdc8105dec",
+    "resolutions": [
+      {
+        "file": "scripts/testing/file-size-ratchet.test.ts",
+        "hunk": 0,
+        "choice": "ours"
+      },
+      {
+        "file": "scripts/testing/file-size-ratchet.test.ts",
+        "hunk": 1,
+        "choice": "ours"
+      },
+      {
+        "file": "scripts/testing/file-size-ratchet.test.ts",
+        "hunk": 2,
+        "choice": "ours"
+      },
+      {
+        "file": "server/config.ts",
+        "hunk": 0,
+        "choice": "ours"
+      },
+      {
+        "file": "server/config.ts",
+        "hunk": 1,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/config.ts",
+        "hunk": 2,
+        "choice": "both-fields"
+      },
+      {
+        "file": "server/contracts.ts",
+        "hunk": 0,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/drivers/acp/acp.test.ts",
+        "hunk": 0,
+        "choice": "both-tests"
+      },
+      {
+        "file": "server/drivers/acp/background-text.ts",
+        "hunk": 0,
+        "choice": "caps-review-config"
+      },
+      {
+        "file": "server/drivers/acp/core.ts",
+        "hunk": 0,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/drivers/acp/core.ts",
+        "hunk": 1,
+        "choice": "caps-review-hook"
+      },
+      {
+        "file": "server/drivers/acp/opencode-go.ts",
+        "hunk": 0,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 0,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 1,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 2,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 3,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 4,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 5,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 6,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 7,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 8,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 9,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 10,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 11,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 12,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 13,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 14,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 15,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 16,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/index.ts",
+        "hunk": 17,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/routes/config.ts",
+        "hunk": 0,
+        "choice": "both-deps"
+      },
+      {
+        "file": "server/runtime/runtime.ts",
+        "hunk": 0,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/runtime/runtime.ts",
+        "hunk": 1,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/runtime/runtime.ts",
+        "hunk": 2,
+        "choice": "both-vars"
+      },
+      {
+        "file": "server/runtime/runtime.ts",
+        "hunk": 3,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/runtime/types.ts",
+        "hunk": 0,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/runtime/types.ts",
+        "hunk": 1,
+        "choice": "theirs"
+      },
+      {
+        "file": "server/store.ts",
+        "hunk": 0,
+        "choice": "theirs"
+      },
+      {
+        "file": "src/components/SettingsModal.tsx",
+        "hunk": 0,
+        "choice": "ours"
+      },
+      {
+        "file": "src/locales/en.json",
+        "hunk": 0,
+        "choice": "locale-union"
+      },
+      {
+        "file": "src/state/store.tsx",
+        "hunk": 0,
+        "choice": "ours"
+      },
+      {
+        "file": "src/state/store.tsx",
+        "hunk": 1,
+        "choice": "theirs"
+      }
+    ],
+    "validation": {
+      "sourceCommit": "3cddde0a09040a7252f343c7fd3b0cfdc8105dec",
+      "fullRunSourceCommit": "39ca803112b97b75f0c271da42fc3498185d93de",
+      "fullVitest": {
+        "sourceCommit": "39ca803112b97b75f0c271da42fc3498185d93de",
+        "command": [
+          "corepack",
+          "pnpm",
+          "exec",
+          "vitest",
+          "run",
+          "--configLoader",
+          "runner",
+          "--reporter=dot",
+          "--reporter=/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/progress-reporter.mjs"
+        ],
+        "startedAtUtc": "2026-10-26T03:03:34.832722+00:00",
+        "overlayPath": "server/vps-computer.test.ts",
+        "overlayPatchSha256": "cb326ed99eebe33419e1025388eb82d55691fc6133159713454011bf07679767",
+        "log": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/full-vitest.log",
+        "pid": 25080,
+        "exitCode": 1,
+        "completedAtUtc": "2026-10-26T04:48:36.250939+00:00",
+        "durationSeconds": 6301.31,
+        "files": {
+          "passed": 1772,
+          "failed": 2,
+          "skipped": 49,
+          "total": 1823
+        },
+        "tests": {
+          "passed": 22939,
+          "failed": 2,
+          "skipped": 218,
+          "todo": 3,
+          "total": 23162
+        },
+        "unhandledErrors": 0,
+        "postRunCorrections": {
+          "commit": "3cddde0a09040a7252f343c7fd3b0cfdc8105dec",
+          "tests": "14/14 across four startup/delegation files, plus 1/1 nearest-Chief every-hop E2E",
+          "notes": "Full run remains recorded as exit 1; no full rerun or full green claim on follow-up source."
+        },
+        "brokerTests": {
+          "files": 3,
+          "passed": 92,
+          "exitCode": 0
+        }
+      },
+      "compactDefault": {
+        "command": "corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt /tmp/openmausbot-maintenance-result.json",
+        "passed": 226,
+        "filteredOut": 84,
+        "files": 20,
+        "durationSeconds": 40.432,
+        "receipt": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/compact-validation-final.json",
+        "runnerGuards": "5/5 node tests passed",
+        "firstMeasuredDurationSeconds": 39.656,
+        "excludedByNameFilter": 84,
+        "skipped": 0
+      },
+      "static": {
+        "typecheck": "passed; production server tsc rebuilt after bootstrap correction",
+        "lint": "passed after final maintenance runner changes",
+        "locales": "13 catalogs; 6392 English strings",
+        "electronSyntax": "264 modules checked"
+      },
+      "electron": {
+        "passed": 1108,
+        "skipped": 3,
+        "total": 1111
+      },
+      "artifact": {
+        "sourceCommit": "3cddde0a09040a7252f343c7fd3b0cfdc8105dec",
+        "appPath": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/candidate/release/mac-arm64/OpenMausBot.app",
+        "verifiedAtUtc": "2026-10-26T04:51:54.586963+00:00",
+        "sourceComparisons": {
+          "dist": {
+            "files": 219,
+            "mismatches": []
+          },
+          "dist-server": {
+            "files": 1068,
+            "mismatches": []
+          },
+          "dist-companion": {
+            "files": 19,
+            "mismatches": []
+          }
+        },
+        "version": "0.1.127",
+        "updateFeed": "disabled; app-update.yml absent",
+        "hashes": {
+          "app.asar": "0bf0fd6cc45165d8894fa5312c7f14ffcedc5baf0e8e0bc7a2a8d265ef75efce",
+          "server/index.js": "2b8003ce886c6c052ab49481ad45d79f09c0f3500c046bfd3790a3b640db38e3"
+        },
+        "mainExecutableSha256": "62355cade82be8fe130ba3cf8f7ec6e2cefff9cf457381129a42485f88469ac8",
+        "electronAsarSourceModules": 237,
+        "asarEntries": 288,
+        "electronAsarEvidence": "Unchanged SHA-256 from prior exact 237-source-module comparison; renderer and companion source unchanged in follow-up.",
+        "signature": {
+          "command": "/usr/bin/codesign --verify --deep --strict --verbose=2",
+          "exitCode": 0,
+          "log": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/signature-verification-final.log"
+        },
+        "packagedEmbeddedNodeSmoke": {
+          "exitCode": 0,
+          "log": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/packaged-electron-node-smoke-final.log"
+        },
+        "nativeMachOFileCount": 38,
+        "detailedReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/artifact-provenance.json"
+      },
+      "scopeLimit": "Full run had two failures; both corrected with 15 targeted passing checks. No full rerun or claim of a clean exhaustive pass on final source. Separate uncommitted JPEG overlay included in full and compact runs."
+    },
+    "promotion": "Qualified for expected-ref fast-forward; actual promotion and delivery outcome are in the task preservation/delivery receipts."
+  },
+  "upgrade20261026": {
+    "pinnedUpstream": "0d8eacc65cd3b783a0d28d019d39e6367780b911",
+    "release": "v0.1.127",
+    "releasePublishedAt": "2026-10-24T19:45:49Z",
+    "releaseNotes": "https://github.com/milind-soni/OpenMausBot/releases/tag/v0.1.127",
+    "validation": "Qualified with successful focused/compact/static/Electron/package checks; exhaustive result and its two corrected failures are recorded honestly below.",
+    "behaviorRetirements": [
+      "No additional product behavior retired. ACP prompt timing was already superseded; retain upstream implementation. Duplicate outbound hold and background setup are reconciled into helpers."
+    ],
+    "separateJpegPatch": "Preserved in previous worktree and recovery patch; not silently committed.",
+    "nativeValidation": {
+      "electron": "1108 passed; 3 skipped; 1111 total; valid permitted execution (initial sandbox run had EPERM)",
+      "static": "typecheck, lint, 13 locale catalogs / 6392 strings, 264 Electron syntax checks passed",
+      "focused": "Final compact default: 226 tests passed in 40.432 seconds; 84 explicit name exclusions, 0 skipped. 15 startup/delegation follow-ups and 92 broker tests passed."
+    },
+    "qualifiedSourceCommit": "3cddde0a09040a7252f343c7fd3b0cfdc8105dec",
+    "scopeLimit": "Full run had two failures; both corrected with 15 targeted passing checks. No full rerun or claim of a clean exhaustive pass on final source. Separate uncommitted JPEG overlay included in full and compact runs.",
+    "runtimeEvidence": "Unsharded exhaustive Vitest 6300.27s; wrapper 6301.31s. Compact default 39.656s. See docs/local-integration.md for historical scope comparison and escalation policy."
+  },
+  "previousMergeReview20261024": {
     "pinnedUpstream": "ba093388c76a66f16e5c765af2cc4258efae4292",
     "mergeCommit": "201bc3c87354899a1e3709c63973ec4f9287d50d",
     "mergeResolutions": [
@@ -1547,22 +1911,6 @@
       "pr2990": "ebab96ebfef7372e0188b90f28a12efb788dfdbb",
       "pr2994": "97544d0cd46e16e90a3dee4c64b4d1955e0537e1",
       "pr3291": "a9ebe7a2a50f662426c56bbe49eba0f2743f28a1"
-    }
-  },
-  "upgrade20261026": {
-    "pinnedUpstream": "0d8eacc65cd3b783a0d28d019d39e6367780b911",
-    "release": "v0.1.127",
-    "releasePublishedAt": "2026-10-24T19:45:49Z",
-    "releaseNotes": "https://github.com/milind-soni/OpenMausBot/releases/tag/v0.1.127",
-    "validation": "in progress; no build or promotion claimed",
-    "behaviorRetirements": [
-      "No additional product behavior retired. ACP prompt timing was already superseded; retain upstream implementation. Duplicate outbound hold and background setup are reconciled into helpers."
-    ],
-    "separateJpegPatch": "Preserved in previous worktree and recovery patch; not silently committed.",
-    "nativeValidation": {
-      "electron": "1108 passed; 3 skipped; 1111 total; valid permitted execution (initial sandbox run had EPERM)",
-      "static": "typecheck, lint, 13 locale catalogs / 6392 strings, 264 Electron syntax checks passed",
-      "focused": "final targeted source/client boundary check pending"
     }
   }
 }

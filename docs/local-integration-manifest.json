@@ -112,7 +112,13 @@
       "snapshotPreservationRef": "codex/frozen-prs-20261023/3291",
       "status": "published",
       "previousPublishedLocalHead": "fbc3a1a5734a6c7b06c3a4d36b0149db26a25d2f",
-      "previousPublishedRemoteTrackingHead": "43ef4ac68c8470a6a531fa6317bc5451b3cf1971"
+      "previousPublishedRemoteTrackingHead": "43ef4ac68c8470a6a531fa6317bc5451b3cf1971",
+      "upstreamStateAsReported": {
+        "date": "2026-10-25",
+        "state": "closed",
+        "merged": false,
+        "localValue": "Preserved independently of upstream acceptance; no PR write or branch update in this refresh."
+      }
     }
   ],
   "additionalIntegratedFixes": [
@@ -130,6 +136,203 @@
     }
   ],
   "latestRefresh": {
+    "date": "2026-10-26",
+    "previousIntegration": "1809251b9440f876c9c2e9ff1ddca03077108c67",
+    "pinnedUpstream": "0d8eacc65cd3b783a0d28d019d39e6367780b911",
+    "candidateBranch": "codex/integration-20261026-candidate",
+    "candidateSourceCommit": "3cddde0a09040a7252f343c7fd3b0cfdc8105dec",
+    "qualification": {
+      "sourceCommit": "3cddde0a09040a7252f343c7fd3b0cfdc8105dec",
+      "fullRunSourceCommit": "39ca803112b97b75f0c271da42fc3498185d93de",
+      "fullVitest": {
+        "sourceCommit": "39ca803112b97b75f0c271da42fc3498185d93de",
+        "command": [
+          "corepack",
+          "pnpm",
+          "exec",
+          "vitest",
+          "run",
+          "--configLoader",
+          "runner",
+          "--reporter=dot",
+          "--reporter=/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/progress-reporter.mjs"
+        ],
+        "startedAtUtc": "2026-10-26T03:03:34.832722+00:00",
+        "overlayPath": "server/vps-computer.test.ts",
+        "overlayPatchSha256": "cb326ed99eebe33419e1025388eb82d55691fc6133159713454011bf07679767",
+        "log": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/full-vitest.log",
+        "pid": 25080,
+        "exitCode": 1,
+        "completedAtUtc": "2026-10-26T04:48:36.250939+00:00",
+        "durationSeconds": 6301.31,
+        "files": {
+          "passed": 1772,
+          "failed": 2,
+          "skipped": 49,
+          "total": 1823
+        },
+        "tests": {
+          "passed": 22939,
+          "failed": 2,
+          "skipped": 218,
+          "todo": 3,
+          "total": 23162
+        },
+        "unhandledErrors": 0,
+        "postRunCorrections": {
+          "commit": "3cddde0a09040a7252f343c7fd3b0cfdc8105dec",
+          "tests": "14/14 across four startup/delegation files, plus 1/1 nearest-Chief every-hop E2E",
+          "notes": "Full run remains recorded as exit 1; no full rerun or full green claim on follow-up source."
+        },
+        "brokerTests": {
+          "files": 3,
+          "passed": 92,
+          "exitCode": 0
+        }
+      },
+      "compactDefault": {
+        "command": "corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt /tmp/openmausbot-maintenance-result.json",
+        "passed": 226,
+        "filteredOut": 84,
+        "files": 20,
+        "durationSeconds": 40.432,
+        "receipt": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/compact-validation-final.json",
+        "runnerGuards": "5/5 node tests passed",
+        "firstMeasuredDurationSeconds": 39.656,
+        "excludedByNameFilter": 84,
+        "skipped": 0
+      },
+      "static": {
+        "typecheck": "passed; production server tsc rebuilt after bootstrap correction",
+        "lint": "passed after final maintenance runner changes",
+        "locales": "13 catalogs; 6392 English strings",
+        "electronSyntax": "264 modules checked"
+      },
+      "electron": {
+        "passed": 1108,
+        "skipped": 3,
+        "total": 1111
+      },
+      "artifact": {
+        "sourceCommit": "3cddde0a09040a7252f343c7fd3b0cfdc8105dec",
+        "appPath": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/candidate/release/mac-arm64/OpenMausBot.app",
+        "verifiedAtUtc": "2026-10-26T04:51:54.586963+00:00",
+        "sourceComparisons": {
+          "dist": {
+            "files": 219,
+            "mismatches": []
+          },
+          "dist-server": {
+            "files": 1068,
+            "mismatches": []
+          },
+          "dist-companion": {
+            "files": 19,
+            "mismatches": []
+          }
+        },
+        "version": "0.1.127",
+        "updateFeed": "disabled; app-update.yml absent",
+        "hashes": {
+          "app.asar": "0bf0fd6cc45165d8894fa5312c7f14ffcedc5baf0e8e0bc7a2a8d265ef75efce",
+          "server/index.js": "2b8003ce886c6c052ab49481ad45d79f09c0f3500c046bfd3790a3b640db38e3"
+        },
+        "mainExecutableSha256": "62355cade82be8fe130ba3cf8f7ec6e2cefff9cf457381129a42485f88469ac8",
+        "electronAsarSourceModules": 237,
+        "asarEntries": 288,
+        "electronAsarEvidence": "Unchanged SHA-256 from prior exact 237-source-module comparison; renderer and companion source unchanged in follow-up.",
+        "signature": {
+          "command": "/usr/bin/codesign --verify --deep --strict --verbose=2",
+          "exitCode": 0,
+          "log": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/signature-verification-final.log"
+        },
+        "packagedEmbeddedNodeSmoke": {
+          "exitCode": 0,
+          "log": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/packaged-electron-node-smoke-final.log"
+        },
+        "nativeMachOFileCount": 38,
+        "detailedReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/artifact-provenance.json"
+      },
+      "scopeLimit": "Full run had two failures; both corrected with 15 targeted passing checks. No full rerun or claim of a clean exhaustive pass on final source. Separate uncommitted JPEG overlay included in full and compact runs."
+    },
+    "promotion": "Eligible for fast-forward only after original-HEAD, worktree, ref, installed-app and bundle preservation checks. Actual completion is recorded in the task receipt.",
+    "deliveryTarget": "/Users/cedar/Documents/Software_Projects/OpenMausBot/release/mac-arm64/OpenMausBot.app"
+  },
+  "previousRefreshRecord": {
+    "date": "2026-10-23",
+    "previousIntegration": "d9240446aa341bc596fed3b06cedd464e6c35442",
+    "previousUpstream": "2a964fa4a965a643996a08dae3876c9e0ce54f65",
+    "pinnedUpstream": "ba093388c76a66f16e5c765af2cc4258efae4292",
+    "upstreamMergeCommit": "201bc3c87354899a1e3709c63973ec4f9287d50d",
+    "candidateBranch": "codex/integration-20261023-candidate",
+    "candidateSourceCommit": "5a880bb6e63fe12b4f0d232b1afd5b35fe20a5c6",
+    "pr2992RepairHead": "25629b76f99f73a2a4fc68774a561176b4bcc148",
+    "pr2994RepairHead": "a75c2725e41aae7233c1a788ed5907d948be61fa",
+    "promotion": "fast-forwarded to codex/local-integration-20261019 after final preservation recheck",
+    "qualifiedPackageSourceHead": "d01eef9ccf335854dff19cccc79ef51718daf599",
+    "stagedBuild": {
+      "appPath": "release/mac-arm64/OpenMausBot.app",
+      "version": "0.1.125",
+      "platform": "darwin-arm64",
+      "packageManager": "pnpm@10.33.0",
+      "electron": "43.7.9",
+      "appAsarSha256": "edb601120b7efbd109213cbe75f20f3e32199e574c74fc0fe08ebfc10aff8586",
+      "signatureVerified": true,
+      "packagedServerSmokePassed": true,
+      "sourceProvenancePassed": true,
+      "installedAppTouched": false
+    },
+    "promotedCandidateHead": "b35143bfe4137d8c9c5d8e73b79e5a04d7f8b20b",
+    "promotionMode": "fast-forward; no rebase or cherry-pick"
+  },
+  "localPreparedPrFollowUps": [
+    {
+      "pr": 2990,
+      "head": "ebab96ebfef7372e0188b90f28a12efb788dfdbb",
+      "purpose": "Add direct links to historical token-efficiency captures.",
+      "publishedRemoteHead": "1088073b16f4ed3e560fab7a48a2018672c27a33",
+      "pushed": false
+    },
+    {
+      "pr": 2994,
+      "head": "97544d0cd46e16e90a3dee4c64b4d1955e0537e1",
+      "purpose": "Use shared Select and restore source-test boundaries without weakening guards.",
+      "publishedRemoteHead": "a75c2725e41aae7233c1a788ed5907d948be61fa",
+      "pushed": false
+    },
+    {
+      "pr": 3291,
+      "head": "a9ebe7a2a50f662426c56bbe49eba0f2743f28a1",
+      "purpose": "Keep the composed glass-surface class contract while retaining geometry assertions.",
+      "publishedRemoteHead": "c21bb280a5592069f64f0ca7e6014697d08a26ed",
+      "pushed": false
+    }
+  ],
+  "maintenance20261026": {
+    "previousIntegration": "1809251b9440f876c9c2e9ff1ddca03077108c67",
+    "pinnedUpstream": "0d8eacc65cd3b783a0d28d019d39e6367780b911",
+    "release": "v0.1.127",
+    "recoveryBranch": "codex/recovery-20261026-before-upstream",
+    "recoveryBundle": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/recovery.bundle",
+    "recoveryBundleSha256": "85ffee33ae995311055ef505025189cb2366b8a64f853433995e49f7a342d236",
+    "status": "qualified; final expected-ref promotion/delivery pending receipt",
+    "frozenPrBranches": "unchanged",
+    "jpegOverlay": "Uncommitted only; preserved original patch cb326ed99eebe33419e1025388eb82d55691fc6133159713454011bf07679767. Included in this full run and compact selection tree; JPEG test passed in full run. Not included in packaged production code.",
+    "qualifiedSourceCommit": "3cddde0a09040a7252f343c7fd3b0cfdc8105dec",
+    "compactDefault": {
+      "command": "corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt /tmp/openmausbot-maintenance-result.json",
+      "passed": 226,
+      "filteredOut": 84,
+      "files": 20,
+      "durationSeconds": 40.432,
+      "receipt": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/compact-validation-final.json",
+      "runnerGuards": "5/5 node tests passed",
+      "firstMeasuredDurationSeconds": 39.656,
+      "excludedByNameFilter": 84,
+      "skipped": 0
+    }
+  },
+  "previousLatestRefresh20261024": {
     "date": "2026-10-24",
     "previousIntegration": "d9c34b5d5bb8e185b473f42233212352173eabbe",
     "previousUpstream": "ba093388c76a66f16e5c765af2cc4258efae4292",
@@ -205,66 +408,5 @@
       "priorStagedBuildOverwritten": false
     },
     "promotedCandidateCommit": "54be00bf1c69c8d7f86b41b2fb5b733be7d001f6"
-  },
-  "previousRefreshRecord": {
-    "date": "2026-10-23",
-    "previousIntegration": "d9240446aa341bc596fed3b06cedd464e6c35442",
-    "previousUpstream": "2a964fa4a965a643996a08dae3876c9e0ce54f65",
-    "pinnedUpstream": "ba093388c76a66f16e5c765af2cc4258efae4292",
-    "upstreamMergeCommit": "201bc3c87354899a1e3709c63973ec4f9287d50d",
-    "candidateBranch": "codex/integration-20261023-candidate",
-    "candidateSourceCommit": "5a880bb6e63fe12b4f0d232b1afd5b35fe20a5c6",
-    "pr2992RepairHead": "25629b76f99f73a2a4fc68774a561176b4bcc148",
-    "pr2994RepairHead": "a75c2725e41aae7233c1a788ed5907d948be61fa",
-    "promotion": "fast-forwarded to codex/local-integration-20261019 after final preservation recheck",
-    "qualifiedPackageSourceHead": "d01eef9ccf335854dff19cccc79ef51718daf599",
-    "stagedBuild": {
-      "appPath": "release/mac-arm64/OpenMausBot.app",
-      "version": "0.1.125",
-      "platform": "darwin-arm64",
-      "packageManager": "pnpm@10.33.0",
-      "electron": "43.7.9",
-      "appAsarSha256": "edb601120b7efbd109213cbe75f20f3e32199e574c74fc0fe08ebfc10aff8586",
-      "signatureVerified": true,
-      "packagedServerSmokePassed": true,
-      "sourceProvenancePassed": true,
-      "installedAppTouched": false
-    },
-    "promotedCandidateHead": "b35143bfe4137d8c9c5d8e73b79e5a04d7f8b20b",
-    "promotionMode": "fast-forward; no rebase or cherry-pick"
-  },
-  "localPreparedPrFollowUps": [
-    {
-      "pr": 2990,
-      "head": "ebab96ebfef7372e0188b90f28a12efb788dfdbb",
-      "purpose": "Add direct links to historical token-efficiency captures.",
-      "publishedRemoteHead": "1088073b16f4ed3e560fab7a48a2018672c27a33",
-      "pushed": false
-    },
-    {
-      "pr": 2994,
-      "head": "97544d0cd46e16e90a3dee4c64b4d1955e0537e1",
-      "purpose": "Use shared Select and restore source-test boundaries without weakening guards.",
-      "publishedRemoteHead": "a75c2725e41aae7233c1a788ed5907d948be61fa",
-      "pushed": false
-    },
-    {
-      "pr": 3291,
-      "head": "a9ebe7a2a50f662426c56bbe49eba0f2743f28a1",
-      "purpose": "Keep the composed glass-surface class contract while retaining geometry assertions.",
-      "publishedRemoteHead": "c21bb280a5592069f64f0ca7e6014697d08a26ed",
-      "pushed": false
-    }
-  ],
-  "maintenance20261026": {
-    "previousIntegration": "1809251b9440f876c9c2e9ff1ddca03077108c67",
-    "pinnedUpstream": "0d8eacc65cd3b783a0d28d019d39e6367780b911",
-    "release": "v0.1.127",
-    "recoveryBranch": "codex/recovery-20261026-before-upstream",
-    "recoveryBundle": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/recovery.bundle",
-    "recoveryBundleSha256": "85ffee33ae995311055ef505025189cb2366b8a64f853433995e49f7a342d236",
-    "status": "isolated merge; qualification in progress",
-    "frozenPrBranches": "unchanged",
-    "jpegOverlay": "Preserved separately, same upstream test remains; apply only as an explicitly recorded uncommitted test overlay for the full suite. Test assertions unchanged."
   }
 }

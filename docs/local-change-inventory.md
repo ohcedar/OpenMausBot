@@ -4,14 +4,14 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-10-26**. The maintained integration starts this update at `1809251b9440f876c9c2e9ff1ddca03077108c67`, based on upstream `ba093388c76a66f16e5c765af2cc4258efae4292`. New upstream is pinned once at `0d8eacc65cd3b783a0d28d019d39e6367780b911` (version 0.1.127); validation and packaging remain in progress in an isolated candidate. Frozen PR branches are unchanged. The previous JPEG test workaround is preserved separately and is not part of committed integration source. The previously delivered 0.1.125 app passed the user's normal-Terminal deep/strict signature check; isolated-executor trust failures remain an unresolved environment limitation. Today's new artifact has not yet been built.
+Assessment date: **2026-10-26**. Pinned upstream is `0d8eacc65cd3b783a0d28d019d39e6367780b911` (0.1.127). The isolated integration source `3cddde0a09040a7252f343c7fd3b0cfdc8105dec` is qualified with focused, compact, static, Electron and package checks. The exhaustive run completed with two failures, both corrected and verified by targeted follow-ups; it is not reported as an exhaustive pass on the final source. Frozen PR branches are unchanged. The separate JPEG test workaround remains uncommitted. Today's arm64 artifact passed strict/deep signature, exact source comparisons and packaged-server/browser smoke; previous executor-only trust failures did not recur. Promotion and delivery completion are recorded in the task receipts after preservation checks.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
 | [#2990](https://github.com/milind-soni/OpenMausBot/pull/2990) · `codex/refresh-20261016-pr-01` | Keep large MCP/agent tool catalogs out of every prompt while preserving exact, validated tool-call/result history for compatible cache reuse. Discovery must expose only selected tools and validate original schemas; history must be invalidated when policy/catalog/model context changes. | still valuable |
 | [#2991](https://github.com/milind-soni/OpenMausBot/pull/2991) · `codex/refresh-20261016-pr-02` | Use the context capacity actually served for each endpoint/model, with explicit overrides and settings feedback, without autoloading a model or losing concurrent settings edits. Keep resolved connection ownership consistent and keep new resolved metadata admin-only. | still valuable |
 | [#2992](https://github.com/milind-soni/OpenMausBot/pull/2992) · `codex/refresh-20261016-pr-03` | Compact long conversations into cumulative validated checkpoints while retaining exact user requirements, corrections and provenance. Use provider/model capacity and real helper deadlines; bound replay for engines without checkpoint generation, while preserving complete protected checkpoints or reporting capacity exhaustion. | still valuable |
-| [#2993](https://github.com/milind-soni/OpenMausBot/pull/2993) · `codex/refresh-20261016-pr-04` | Let app-owned Full access and authorized Chief/delegation work proceed within the proven source grant, without repeatedly asking for the same authority. Grants are transient, scoped to the turn/lineage, revalidated before dispatch and revocable; consults cannot silently acquire a work grant. | still valuable |
+| [#2993](https://github.com/milind-soni/OpenMausBot/pull/2993) · `codex/refresh-20261016-pr-04` | Let app-owned Full access and authorized Chief/delegation work proceed within the proven source grant, without repeatedly asking for the same authority. Grants are transient, scoped to the turn/lineage, revalidated before dispatch and revocable; consults cannot silently acquire a work grant. | partially superseded upstream |
 | [#2994](https://github.com/milind-soni/OpenMausBot/pull/2994) · `codex/refresh-20261016-pr-05` | Use a provider native reviewer or an isolated registered reviewer for app approvals, selecting the exact requested/session model and supported effort/variant. Review cannot execute tools or create authority: covered grants skip duplicate review but still meet the safety floor; unexpected review/safety failures fall back to Ask; stale prepared cleanup is aborted. Settings use the shared `Select` control while preserving IDs and label associations. | still valuable |
 | [#2995](https://github.com/milind-soni/OpenMausBot/pull/2995) · `codex/refresh-20261016-pr-06` | Apply app-owned approval-mode changes before the next tool, including all selected threads, without retroactively changing an open card or running action. Native engines keep their dispatched ceiling until the next turn; retain Custom/provider restrictions and immediate revocation. | still valuable |
 | [#3291](https://github.com/milind-soni/OpenMausBot/pull/3291) · `codex/model-agent-picker-20261021` | Explain who owns the agent loop: agent apps versus direct model endpoints, with consistent setup, selection and billing hints. Claude Code using an API key remains an agent app; local endpoints must not imply API billing. Keep Model providers surfaces opaque across Simple/Advanced entry routes. | still valuable |
@@ -20,6 +20,7 @@ Assessment date: **2026-10-26**. The maintained integration starts this update a
 | `supporting_refactors` | Keep code within repository size limits and preserve typed/public exports, member-config frames, original tool validation, redaction and queue semantics while splitting large modules. These are supporting structure, not independent product features. | partially superseded upstream |
 | `diagnostics` | Keep reproducible synthetic token/catalog/history measurements and historical captures for evaluating the efficiency purpose without asserting unverified real-world cache or cost improvements. | still valuable as evidence |
 | `maintenance_policy` | Maintain one local integration branch, freeze published PR snapshots, preserve recovery/source/build provenance and stage signed arm64 builds at the fixed location with publishing/upstream update feed disabled; leave installed/running apps unchanged. | still valuable |
+| `integration_test_alignment` | Keep fixtures faithful to checkpoint capability, transient grants, explicit card settlement and isolated ownership. Retire duplicate fixture edits when upstream is equivalent. | partially superseded upstream |
 
 ## Evidence and compatibility review
 
@@ -75,7 +76,7 @@ The arm64 package preparation completed with pnpm 10.33.0 into a new staging dir
 
 **model_agent_picker**: Still valuable. Upstream custom ACP model/thinking discovery changes selection capabilities, not the explanation of runtime ownership, route or billing uncertainty. Keep local picker and opaque surfaces. PR 3291 being closed unmerged on October 25 does not change this local purpose. Preserve native custom ACP options and upstream mobile layout.
 
-**opencode_review**: Still valuable. Keep an isolated tool-denied OpenCode review session with exact model/variant, alongside upstream provider-key and mounted-tool-count boundaries.
+**opencode_reviewer**: Still valuable. Keep an isolated tool-denied OpenCode review session with exact model/variant, alongside upstream provider-key and mounted-tool-count boundaries.
 
 **acp_quiet_timer**: Fully superseded already: core.ts retains Math.max(promptStartedAt, session.acp.lastInboundAt). Keep both regression scenarios; no duplicate timer implementation is reintroduced.
 
@@ -84,3 +85,34 @@ The arm64 package preparation completed with pnpm 10.33.0 into a new staging dir
 **diagnostics**: Historical measurement evidence remains useful. Preserve dated recipes and caveats without making new performance or billing claims.
 
 **maintenance_policy**: Retain one maintained integration, dated recovery ref and complete Git bundle; individual PR refs stay frozen. User moves output to Applications personally. Previous normal-Terminal signature verification passed despite isolated executor trust errors; do not alter trust settings or infer an OS cause.
+
+## 2026-10-26 qualification and compact workflow
+
+Source `3cddde0a09040a7252f343c7fd3b0cfdc8105dec` restores the required
+cloud-secret first import and verifies exactly one accurate Chief activity note,
+while keeping the recipient saved on Ask and an Ask Chief unable to elevate it.
+The preceding exhaustive run at `39ca80311` finished: 1,772 files passed,
+2 failed, 49 skipped; 22,939 tests passed, 2 failed, 218 skipped, 3 todo.
+Those two failures were corrected; 15 targeted startup/delegation tests passed.
+The full run was not repeated. Broker tests passed 92/92, Electron 1,108 passed
+and 3 skipped, and type/lint/locales/Electron syntax and production package
+checks passed. The unchanged upstream JPEG test ran with the explicitly recorded
+uncommitted workaround; it is excluded from source commits and production code.
+
+The new [compact maintenance selection](../scripts/testing/local-maintenance.json)
+passed 226 directly relevant tests across 20 files in **40.432 seconds** (first measurement: 39.656 seconds), with
+84 cases deliberately filtered out in the two named selections. Its five runner
+guards also passed. It covers retained PR purposes, the integration-only OpenCode
+reviewer, critical startup/authority invariants and representative isolated
+workflows. This becomes the default, with concrete diff-driven extensions and
+required static/build/artifact checks. The 105-minute exhaustive upstream matrix
+is an escalation requiring a reason and duration plan, not a routine delivery
+gate. See [maintenance guidance](local-integration.md) for historical timing
+attribution, exact reusable command, coverage exclusions and warning budget.
+
+No useful local feature was discarded. The ACP timer remains the single
+upstream implementation; Cloud Team owner fixture edits are now byte-identical
+upstream and their duplicate local form is retired. Nearest-Chief traversal and
+activity notes are retained alongside transient authority. Module extractions
+are reconciled, not duplicated, and size ceilings only decreased. PR #3291's
+closure unmerged does not remove the local picker purpose.

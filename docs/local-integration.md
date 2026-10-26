@@ -32,6 +32,83 @@ separately from a normal-Terminal verification. The user can run
 `/System/Applications/Calculator.app` and the exact build artifact. Do not change
 trust settings based only on an executor trust-service error.
 
+## Compact default validation
+
+Routine maintenance uses the recorded local-purpose selection, not an exhaustive
+upstream run as an automatic delivery gate:
+
+```sh
+corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt /tmp/openmausbot-maintenance-result.json
+```
+
+[The manifest](../scripts/testing/local-maintenance.json) maps explicit files and
+named cases to retained catalog/history, serving capacity, checkpoints, transient
+delegation, isolated review, live approval, picker and OpenCode reviewer behavior.
+It includes the cloud-secret bootstrap guard, Chief Ask/persistence invariants,
+source-size and shared Select guards. The runner records exact commands, source
+commit, working-tree/overlay hashes, pass/fail/skips and duration; it fails if a
+selection disappears or becomes too small. Its five selection/receipt guards
+run with `node --test scripts/testing/local-maintenance.node-test.mjs`.
+
+Before running, inspect the actual upstream/local diff and conflicts. Add only
+concrete affected dependency/feature checks from the manifest's risk extensions,
+including an isolated workflow when a unit/source assertion cannot demonstrate
+the changed behavior. Record added checks and exclusions with their reasons.
+Do not silently broaden this into hundreds of unrelated upstream workflows.
+Typecheck, lint, locale checks, Electron syntax checks, applicable production
+builds and exact artifact/signature/packaged-server checks remain required.
+Run affected Electron node/UI fixtures when desktop behavior changes; the entire
+Electron/workflow matrix is not a blanket routine requirement.
+
+The initial compact selection passed 226 tests in 39.656 seconds; the final
+runner/receipt checks passed in 40.432 seconds, with 84 explicit name exclusions
+and no skipped selected cases. This excludes the separately required static,
+build and artifact checks.
+
+The target is the earlier compact affected-check turnaround. Crossing 30 minutes
+of affected validation triggers a measured progress report and revised plan; it
+does not skip checks, accept a failure or terminate a progressing command.
+
+An exhaustive suite is an escalation for a broad shared-runtime change,
+uncertain impact, unresolved cross-feature failure or explicit exhaustive user
+request. State the reason, scope and expected duration from the last receipt
+before launching it. Keep one runner, persistent file/case progress and a final
+aggregate result. Diagnose failures and rerun their affected coverage first;
+never automatically repeat the full suite. A prior diagnostic run does not
+create a recurring exhaustive requirement. Preserve upstream assertions and
+serial settings. Future exhaustive sharding requires isolated workers and one
+aggregate result, not enabling file parallelism across shared fixtures.
+
+### Why October 26 was slow
+
+The earlier October 20–23 refresh records used affected selections: roughly
+10–19 minutes for the recorded focused/workflow batches. Exhaustive validation
+was introduced during the later diagnostic follow-up. The local maintenance
+policy added by `2c0f8abec` required relevant checks, not every upstream test.
+Upstream set `fileParallelism: false` in `91df452e6` on August 12; upstream CI
+later split files into shards (`bbb716276`, September 17), with recorded-duration
+balancing in `a702d0494` on October 6. One unsharded local command runs the
+whole accumulated matrix serially.
+
+October 26's exhaustive run took 6,300.27 Vitest seconds for 1,823 files. The
+wrapper measured 6,301.31 seconds including process setup/teardown. New upstream
+files contributed 44.7 seconds and local-added files 85.8 seconds in that run's
+module telemetry; these are measured subsets, not an upstream baseline or a
+measurement of the extra cost inside locally modified files. That evidence does
+not support blaming the delay on newly added local tests. The workflow error
+was making the exhaustive run a routine delivery gate. The compact selection
+keeps the relevant regression coverage and makes any expansion explicit.
+
+## Reproducible Mac packaging
+
+Use the pinned `pnpm@10.33.0` through Corepack for both the outer build and
+electron-builder's child dependency collector. If a global pnpm differs, prepend
+a task-local `pnpm` wrapper executing `corepack pnpm@10.33.0`; do not change the
+global installation or bypass the repository's package-manager guard. Reuse
+verified pinned native assets, keep `--publish never` and the local disabled
+update feed. A final code correction requires matching rebuilt outputs and
+package checks; documentation and maintenance test-tool-only commits do not.
+
 ## Preserved upstream PRs
 
 `local-integration-manifest.json` records the seven PRs, their existing published

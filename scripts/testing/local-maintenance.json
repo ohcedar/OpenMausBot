@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "purpose": "Compact default for retained local PR purposes and integration-only review; upstream exhaustive suites are not an automatic delivery gate.",
+  "warningMinutes": 30,
+  "groups": [
+    {
+      "id": "local-contracts",
+      "purposes": [
+        "catalog_history",
+        "context_capacity",
+        "cumulative_checkpoints",
+        "delegation_ceiling",
+        "isolated_review",
+        "live_approval",
+        "model_agent_picker",
+        "opencode_reviewer",
+        "maintenance_policy"
+      ],
+      "files": [
+        "server/bootstrap-order.test.ts",
+        "server/drivers/openai-chat-catalog.test.ts",
+        "server/drivers/openai-context-window.test.ts",
+        "server/context-rebuild.test.ts",
+        "server/compaction-summary.test.ts",
+        "server/host/delegated-approval.test.ts",
+        "server/chief-level-delegation.e2e.test.ts",
+        "server/chief-level-every-hop.e2e.test.ts",
+        "server/host/approval-review.safety-floor.test.ts",
+        "server/host/approval-review-authority.test.ts",
+        "server/approval-mode.test.ts",
+        "server/drivers/acp/background-text.test.ts",
+        "src/lib/model-arrangement.test.ts",
+        "src/components/ModelPicker.interaction.test.ts",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "src/components/Select.guard.test.ts",
+        "scripts/testing/verification-docs.test.ts"
+      ],
+      "minimumTests": 200
+    },
+    {
+      "id": "deferred-discovery",
+      "purposes": [
+        "catalog_history"
+      ],
+      "files": [
+        "server/drivers/chat-mcp-tools.test.ts"
+      ],
+      "testNamePattern": "searches a 300-tool|neither finds nor runs|defers the real agent|fingerprints hidden|searches a large stdio|reports executed original|never exposes or executes excluded",
+      "minimumTests": 7,
+      "requiredNamePatterns": [
+        "searches a 300-tool",
+        "neither finds nor runs",
+        "defers the real agent",
+        "fingerprints hidden",
+        "searches a large stdio",
+        "reports executed original",
+        "never exposes or executes excluded"
+      ]
+    },
+    {
+      "id": "live-downgrade-workflow",
+      "purposes": [
+        "live_approval"
+      ],
+      "files": [
+        "server/live-approval.e2e.test.ts"
+      ],
+      "testNamePattern": "saves full to ask",
+      "minimumTests": 1,
+      "requiredNamePatterns": [
+        "saves full to ask"
+      ]
+    }
+  ],
+  "riskExtensions": {
+    "shared replay, protocol or checkpoint changes": [
+      "server/drivers/openai-chat.test.ts",
+      "server/context-compaction.e2e.test.ts",
+      "server/drivers/checkpoint-generation.test.ts"
+    ],
+    "endpoint/config or ownership changes": [
+      "server/config-member-endpoints.e2e.test.ts",
+      "server/openai-context-window.e2e.test.ts",
+      "server/routes/config.test.ts"
+    ],
+    "delegation/approval dispatcher changes": [
+      "server/full-access-workflows.e2e.test.ts",
+      "server/delegated-native-dispatch.e2e.test.ts",
+      "server/approval-review.e2e.test.ts",
+      "server/routes/bot-patch.test.ts"
+    ],
+    "ACP/OpenCode native changes": [
+      "server/drivers/acp/opencode-go.test.ts",
+      "server/drivers/acp/acp.test.ts"
+    ],
+    "desktop changes": "Select affected Electron node tests and relevant disposable UI fixture, rather than requiring all Electron workflows on every refresh."
+  },
+  "excludedByDefault": [
+    "Full upstream Vitest and broker suites",
+    "Unrelated server/Cloud/browser/workspace/phone E2E matrices",
+    "All Electron node tests as a blanket requirement",
+    "Live providers or paid integrations"
+  ],
+  "requiredOutsideRunner": [
+    "Typecheck, lint, i18n and check:electron",
+    "Production renderer/server build and package preparation appropriate to source diff",
+    "Exact artifact/source comparison, strict signature and isolated packaged-server/browser smoke"
+  ],
+  "escalation": "Add concrete affected tests for changed upstream dependencies/conflicts. Full suite only for broad shared-runtime risk, uncertain impact, unresolved cross-feature failures or explicit exhaustive request; explain reason, expected duration and plan first. The 30-minute warning never skips checks or accepts failures."
+}

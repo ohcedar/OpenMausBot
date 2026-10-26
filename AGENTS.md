@@ -50,6 +50,12 @@ behavior, then run relevant regression tests, isolated workflow fixtures, type
 checks and builds on the combined result. Fix integration compatibility here
 without refreshing every individual PR.
 
+Routine validation uses the compact local-purpose manifest and runner in
+`docs/local-integration.md`, plus concrete diff-driven checks and static/build/
+artifact gates. An exhaustive upstream run is not an automatic delivery gate.
+Explain its reason and duration plan before escalating; never rerun it
+automatically after a focused failure.
+
 Before a local build, check the manifest and any new local feature branches for
 omitted intended fixes. Record deliberate exclusions. Historical, recovery and
 frozen branches are preserved evidence, not a list of branches to merge blindly.
