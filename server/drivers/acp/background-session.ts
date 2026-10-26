@@ -1,0 +1,75 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { AcpConfig, AcpSupport } from "./core.ts";
+import type { TextGenerationOptions, SendTurnInput, ModelCatalog } from "../../contracts.ts";
+import { newId } from "../../contracts.ts";
+import { spawnCli, killCliTree } from "../../procs.ts";
+import { runAcpOneShot } from "./background-text.ts";
+import { selectExactReviewModel } from "./model-config.ts";
+
+export function createAcpBackgroundText(deps: {
+  support: AcpSupport; config: AcpConfig; instanceId: string;
+  startupModelRefresh?: Promise<unknown> | null;
+  models(): ModelCatalog;
+  childEnv(config: AcpConfig): Record<string, string | undefined>;
+}) {
+  const { support, config, instanceId, childEnv } = deps;
+  return async (
+    prompt: string, options: TextGenerationOptions = {}, review?: { model: string; variant?: string },
+  ): Promise<string> => {
+    if (deps.startupModelRefresh) await deps.startupModelRefresh;
+    const turnConfig: AcpConfig = { ...config, fullAuto: false };
+    const env = childEnv(turnConfig);
+    if (support.requireAuthenticationBeforeSpawn && !(await support.isAuthenticated(env, turnConfig, instanceId))) {
+      throw new Error(support.loginNote);
+    }
+    const cwd = mkdtempSync(join(tmpdir(), "omb-acp-memory-"));
+    try {
+      const turn = { threadId: `memory-text-${newId()}`, text: prompt, approvalMode: "ask", cwd,
+        ...(review ? { model: review.model, variant: review.variant } : {}) } as SendTurnInput;
+      support.applyTurnEnv?.(env, { fullAuto: false, cwd, threadId: turn.threadId, mcpServers: [] });
+      if (review) support.configureApprovalReviewEnv?.(env);
+      const launch = support.resolveCommand ? await support.resolveCommand(env, turnConfig, instanceId) : { command: turnConfig.cli };
+      const spawnEnv = launch.env ?? env;
+      return await runAcpOneShot({
+        displayName: support.displayName,
+        spawn: spawnCli,
+        kill: killCliTree,
+        command: launch.command,
+        argv: [...(launch.args ?? []), ...support.spawnArgs(turnConfig, turn)],
+        env: spawnEnv,
+        cwd,
+        prompt,
+        defaultModel: review?.model ?? deps.models().default,
+        pickAuthMethod: (methods) => support.pickAuthMethod(methods, spawnEnv),
+        authRequired: support.authFailure === "fail-request" ? "if-requested" : support.authFailure === "fail",
+        loginNote: support.loginNote,
+        clientCapabilitiesMeta: support.clientCapabilitiesMeta,
+        configure: async ({ request, sessionId, session }) => {
+          if (review) {
+            await selectExactReviewModel({ request, sessionId, session, displayName: support.displayName,
+              modelConfigId: support.selectModel?.configId, model: review.model, variant: review.variant });
+          }
+          if (support.configureSession) await support.configureSession({
+            request,
+            sessionId,
+            env: spawnEnv,
+            config: turnConfig,
+            turn,
+            sessionModels: Array.isArray(session?.models?.availableModels) ? session.models.availableModels : [],
+            currentModelId: session?.models?.currentModelId,
+            configOptions: Array.isArray(session?.configOptions) ? session.configOptions : [],
+            notice: () => undefined,
+          });
+          return review ? { model: review.model } : undefined;
+        },
+        options,
+        ...(review ? { maxOutputChars: 8_192 } : {}),
+      });
+    } finally {
+      // On Windows the engine can hold the folder a moment after exit.
+      try { rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch {}
+    }
+  };
+}

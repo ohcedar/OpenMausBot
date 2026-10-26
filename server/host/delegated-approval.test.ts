@@ -77,3 +77,18 @@ it("does not exceed the queued assignment's grant ceiling", () => {
   Object.assign(f.nodes.get("handoff")!, { level: "auto" });
   expect(f.levels.roomTurnApprovalMode(f.member, "destination", { roomHandoffId: "handoff" })).toBe("auto");
 });
+
+
+it("rechecks the nearest Chief through intermediate hops without saving a recipient grant", () => {
+  const f = fixture();
+  f.nodes.set("middle", { botId: "middle-bot", threadId: "middle-thread", parentId: "root", mode: "work" });
+  const source = f.nodes.get("middle") as HandoffView;
+  expect(f.levels.roomTurnLevel(f.member, "destination", source, "person", "work")).toBe("full");
+  f.chief.approvalMode = "ask";
+  expect(f.levels.roomTurnLevel(f.member, "destination", source, "person", "work")).toBe("ask");
+  f.chief.approvalMode = "full";
+  expect(f.levels.roomTurnLevel(f.member, "destination", source, "outside", "work")).toBe("ask");
+  Object.assign(source, { mode: "consult" });
+  expect(f.levels.roomTurnLevel(f.member, "destination", source, "person", "work")).toBe("ask");
+  expect(f.patchTask).not.toHaveBeenCalled();
+});

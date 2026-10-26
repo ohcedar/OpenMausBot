@@ -20,6 +20,8 @@ import { ChatProtocolError, object } from "./openai-chat-protocol.ts";
 import { appendNative } from "./native.ts";
 import { classifyError, computeBackoff, interruptibleDelay, RETRY_MAX_ATTEMPTS } from "./retry.ts";
 import { plainFailureMessage } from "./engine-errors.ts";
+import { RequestTooLargeError, sizeChange, smallerResend } from "./chat-size-limit.ts";
+import { requestTooLargeMessage } from "../../shared/request-too-large.ts";
 import { toolSchemaProfileFor } from "../tool-schema-profile.ts";
 import { classifyContinuable, writeTurnHandoff } from "../turn-continuation.ts";
 import { KEY_REJECTED_REASON, keyRejected } from "../key-rejections.ts";
@@ -164,6 +166,7 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
       appended !== null &&
       !turn.replayReset);
     let messages: OpenAIChatMessage[] = [];
+    let resizedForTurn = false;
     if (!reused) wireHistory.delete(historyKey);
     let retainImages = chatImageBudget();
     const secrets = [options.apiKey].filter((value): value is string => Boolean(value));
@@ -263,6 +266,7 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
         }
         messages = messagesFor(turn, catalogFingerprint, reused ? previous : undefined, reused ? appended! : []);
         for (const message of messages) retainImages(message.content);
+        let request = messages.at(-1)!;
         for (let round = 0; round < MAX_CHAT_ROUNDS; round++) {
           abort.signal.throwIfAborted();
           const parked = turnEntry.asides.splice(0);
@@ -272,6 +276,7 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
           }
           native("out", options.nativeLog.outgoing(turn, messages, model, tools.definitions));
           let attempt = 0;
+          let resized = false;
           let completion: Completion;
           for (;;) {
             let streamed = false;
@@ -313,11 +318,23 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
                 reused = false;
                 wireHistory.delete(historyKey);
                 messages = messagesFor(turn, catalogFingerprint);
+                request = messages.at(-1)!;
                 // Only replacement messages remain retained; later screenshots
                 // must share their fresh budget rather than the discarded one.
                 retainImages = chatImageBudget();
                 for (const message of messages) retainImages(message.content);
                 native("out", options.nativeLog.outgoing(turn, messages, model, tools.definitions));
+                continue;
+              }
+              if (error instanceof RequestTooLargeError && !abort.signal.aborted) {
+                const resend = resized ? null : smallerResend(messages, request, error.bytes);
+                native("out", { refused: "request_too_large", bytes: error.bytes, ...(resend ? { before: resend.before, after: resend.after } : {}) });
+                console.warn(`${options.driverKind}: ${model} refused a ${error.bytes}-byte request as too large; ${resend ? `resending smaller (${sizeChange(resend.before, resend.after)})` : "not resending"}`);
+                if (!resend) throw new ChatProtocolError(requestTooLargeMessage(options.models().options.find(option => option.id === model)?.label ?? model));
+                messages.splice(0, messages.length, ...resend.messages);
+                resized = true;
+                resizedForTurn = true;
+                emit({ ...base(turn.threadId, turnId), type: "turn.retrying", attempt: 1, delayMs: 0, reason: "request_too_large" });
                 continue;
               }
               if (error instanceof UnsupportedReasoningReplayError && !streamed && !abort.signal.aborted) {
@@ -535,10 +552,10 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
           failure = "Tool processes could not be stopped; their execution state is uncertain.";
         }
         if (abort.signal.aborted) { ok = false; stopReason = "interrupted"; }
-        if (!finalMessage || cleanupFailed || abort.signal.aborted || steered) delivered.delete(historyKey);
+        if (!finalMessage || cleanupFailed || abort.signal.aborted || steered || resizedForTurn) delivered.delete(historyKey);
         const selected = selectedTranscript(turn.transcript);
         if (finalMessage && !cleanupFailed && !abort.signal.aborted && turn.sourceMessage?.id &&
-            (reused || selected.entries.every((entry) => Boolean(entry.id))) && !steered) {
+            (reused || selected.entries.every((entry) => Boolean(entry.id))) && !steered && !resizedForTurn) {
           const transcript = [...(reused && previous ? [...previous.transcript, ...appended!] : selected.entries), turn.sourceMessage,
             ...assistantTexts.map((text) => ({ role: "assistant" as const, text }))];
           const nextMessages = [...messages, finalMessage];
@@ -636,6 +653,7 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
         sessionModelSwitch: "in-session", customMcp: options.tools !== false, agentsMcp: options.tools !== false, composioMcp: options.tools !== false,
         dataMcp: options.tools !== false,
         highlevelMcp: options.tools !== false,
+        deviceMcp: options.tools !== false,
         queueing: true,
         guestTurns: "confined" },
       sendTurn,

@@ -125,7 +125,7 @@ export interface LiveHandoffEdge {
   park(node: HandoffView, question: string, restored?: boolean): void;
   /** The level the target thread will really run with, so the envelope states the truth. A Chief's level flows into a room
    * with the hand-off, never onto the shared thread, so it resolves from `source`. */
-  levelOf(target: RoomAddress, source?: RoomAddress, origin?: Origin["kind"], mode?: Mode): { level: Level; driverKind?: string };
+  levelOf(target: RoomAddress, source?: HandoffView, origin?: Origin["kind"], mode?: Mode): { level: Level; chief?: Level; driverKind?: string };
   chiefOf(address: RoomAddress): boolean;
   outward?(node: HandoffView): string[];
 }

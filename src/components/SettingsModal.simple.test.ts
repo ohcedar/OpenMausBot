@@ -112,7 +112,7 @@ describe("Settings in Simple mode", () => {
     const placed = SIMPLE_PAGES.flatMap((page) => page.sections);
     expect(new Set(placed).size).toBe(placed.length);
     const hidden = SECTIONS.map((entry) => entry.id).filter((id) => !placed.includes(id));
-    expect(hidden).toEqual(["skills", "backups", "workspaces", "experimental"]);
+    expect(hidden).toEqual(["decisionModel", "skills", "backups", "workspaces", "experimental"]);
     for (const id of hidden) expect(SIMPLE_HIDDEN_SECTIONS).toContain(id);
   });
 
@@ -124,14 +124,14 @@ describe("Settings in Simple mode", () => {
     expect(blocks(html)).toEqual(["general"]);
   });
 
-  it("stacks Model providers, API keys and Decision model on AI, each under its heading", () => {
+  it("stacks Model providers and API keys on AI, each under its heading; Decision and extraction is Advanced only", () => {
     fixture.section = "engines";
     const html = render();
     expect(currentPage(html)).toBe("ai");
-    expect(blocks(html)).toEqual(["engines", "connections", "decisionModel", "approvalReview"]);
+    expect(blocks(html)).toEqual(["engines", "connections", "approvalReview"]);
     const headings = [...html.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map((match) => match[1]);
-    expect(headings).toEqual(["Model providers", "API keys", "Decision model", t("settings.section.approvalReview")]);
-    expect(markers(html).filter((name) => name === "engines" || name === "decisionModel")).toEqual(["engines", "decisionModel"]);
+    expect(headings).toEqual(["Model providers", "API keys", t("settings.section.approvalReview")]);
+    expect(markers(html).filter((name) => name === "engines" || name === "decisionModel")).toEqual(["engines"]);
     expect(html).toContain("More providers for OpenCode bots");
   });
 
@@ -190,7 +190,6 @@ describe("Settings in Simple mode", () => {
     ["appearance", "appearance"],
     ["engines", "ai"],
     ["connections", "ai"],
-    ["decisionModel", "ai"],
     ["companion", "computers"],
     ["remote", "computers"],
     ["desktopWorkspaces", "computers"],
@@ -208,6 +207,8 @@ describe("Settings in Simple mode", () => {
   it.each<[AppSettingsSection, string]>([
     ["backups", "backups"],
     ["experimental", "skillAuthoring"],
+    // The add-a-key suggestion's Add key opens it straight away.
+    ["decisionModel", "decisionModel"],
   ])("opens a hidden page (%s) for as long as it is the open one", (section, content) => {
     fixture.section = section;
     const html = render();
@@ -271,7 +272,7 @@ describe("the built-in browser switch", () => {
 
 
 it.each([
-  [false, "engines", true], [false, "connections", true], [false, "decisionModel", true],
+  [false, "engines", true], [false, "connections", true], [false, "decisionModel", false],
   [false, "approvalReview", true],
   [true, "engines", true], [true, "connections", false], [true, "decisionModel", false],
   [true, "approvalReview", false],

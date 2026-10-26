@@ -15,6 +15,7 @@ const OLIVE = { email: "olive@acme.test", role: "owner" as const };
 const ADA = { email: "ada@acme.test", role: "admin" as const };
 const BOB = { email: "bob@acme.test", role: "member" as const };
 // Every turn waits for the release file: present, it answers at once; removed, the turn holds while a card is asked.
+// The files live in the fixture folder, not the engine's HOME: on a team each audience's engine gets a home of its own.
 const ENGINE = `process.env.FAKE_CLAUDE_DUMP = process.env.FAKE_CLAUDE_FIXTURE_DIR + "/dump.json";
 process.env.FAKE_CLAUDE_TEXT_DUMP = process.env.FAKE_CLAUDE_FIXTURE_DIR + "/text-dump.json";
 process.env.FAKE_CLAUDE_MODE = "hang";
@@ -245,6 +246,16 @@ it("keeps a member's private chat theirs: its asks reach only them, never the bo
   expect(adasBrief).toContain("Can I merge the auth refactor?");
   expect(adasBrief).not.toContain("Which landing page");
   expect(adasBrief).not.toContain("resignation");
+  // Bob's app shows Portuguese: his brief follows it in place, with no second notification; Ada's stays in hers.
+  await expect.poll(() => notified(bobs, "brief", bobsChief.id).length, { timeout: 10_000 }).toBeGreaterThan(0);
+  const briefNotices = notified(bobs, "brief", bobsChief.id).length;
+  await team.as(bob, "POST", "/api/presence/active", { source: "desktop", language: "pt-br" });
+  const portuguese = JSON.stringify(await messages(bob, arrived.body.open.threadId));
+  expect(portuguese).toContain("Fox está perguntando a você");
+  expect(portuguese).not.toContain("Fox is asking you");
+  await new Promise((resolve) => setTimeout(resolve, 1_000));
+  expect(notified(bobs, "brief", bobsChief.id)).toHaveLength(briefNotices);
+  expect(JSON.stringify(await messages(ada, adaArrived.body.open.threadId))).toContain("is asking you");
 }, hostTimeout(90_000));
 
 it("routes nothing on a server that is not a team", async () => {

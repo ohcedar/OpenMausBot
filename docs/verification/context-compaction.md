@@ -4,6 +4,7 @@ Long direct conversations can checkpoint older exchanges before the next turn.
 The full transcript, its branches and attachments are retained. The new session
 gets the complete checkpoint plus recent exchanges; later turns resume that session.
 A visible, expandable note explains what was summarized, even with tool chips off.
+Older excerpt-only records are labelled as excerpts rather than model summaries.
 
 ## Exercise the real path
 

@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-10-24**. The maintained integration started this follow-up at `d9c34b5d5bb8e185b473f42233212352173eabbe`, already based on pinned upstream `ba093388c76a66f16e5c765af2cc4258efae4292`. The aligned candidate source is `af9a8919d5268be7f37a2f792e9b2b5f0ac754de`; it passed the full configured Vitest suite, including the separate uncommitted JPEG-test workaround recorded in the manifest. Local PR follow-up commits for #2990, #2994 and #3291 are prepared but not pushed. The new arm64 app is staged at `release/alignment-20261024/mac-arm64/OpenMausBot.app` from this candidate; packaged-server/browser smoke, arm64 slices and server-source hash checks passed. Strict code-signature verification failed on this host for the new and already-staged apps, so the new artifact is not marked install-ready. `/Applications/OpenMausBot.app` remains untouched. Full provenance is recorded in the manifest.
+Assessment date: **2026-10-26**. The maintained integration starts this update at `1809251b9440f876c9c2e9ff1ddca03077108c67`, based on upstream `ba093388c76a66f16e5c765af2cc4258efae4292`. New upstream is pinned once at `0d8eacc65cd3b783a0d28d019d39e6367780b911` (version 0.1.127); validation and packaging remain in progress in an isolated candidate. Frozen PR branches are unchanged. The previous JPEG test workaround is preserved separately and is not part of committed integration source. The previously delivered 0.1.125 app passed the user's normal-Terminal deep/strict signature check; isolated-executor trust failures remain an unresolved environment limitation. Today's new artifact has not yet been built.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ No local behavior was classified obsolete in this upgrade. Fully superseded mean
 
 The full configured Vitest run completed on candidate commit `af9a8919d5268be7f37a2f792e9b2b5f0ac754de` plus the separate uncommitted test-only change in `server/vps-computer.test.ts`. Vitest exited 0 after 4,924.32 seconds: 1,726 files passed, 49 skipped; 22,405 tests passed, 218 skipped, 3 todo. The Chrome/browser suites skipped under their existing prerequisite gates. The test overlay is deliberately not part of the integration commit pending independent review. Typecheck, lint and locale validation also passed; exact focused results and overlay provenance are in the manifest.
 
-The arm64 package preparation completed with pnpm 10.33.0 into a new staging directory, preserving the earlier bundle. The packaged-server/browser smoke passed; the packaged server entry matches `dist-server/index.js` byte-for-byte. `codesign --verify --deep --strict` failed with an invalid-signature diagnostic, also observed on pre-existing local apps in this host environment. The signature remains unverified; this staged app was not installed or launched.
+The arm64 package preparation completed with pnpm 10.33.0 into a new staging directory, preserving the earlier bundle. The packaged-server/browser smoke passed; the packaged server entry matches `dist-server/index.js` byte-for-byte. `codesign --verify --deep --strict` failed with an invalid-signature diagnostic, also observed on pre-existing local apps in this host environment. The executor could not verify trust. The user subsequently verified the exact staged bundle and Calculator successfully in normal Terminal on October 24; that evidence is in the task build receipt. Do not treat the executor failure as a demonstrated invalid bundle signature.
 
 ## Required review on every integration update
 
@@ -57,3 +57,30 @@ The arm64 package preparation completed with pnpm 10.33.0 into a new staging dir
 3. A title, issue closure, version number, similar feature or passing unrelated test is not proof of equivalence. Check user-visible behavior, authorization/provenance, failure paths and model/provider differences. Retire only verified superseded behavior, preserve recovery history, and name the retirement explicitly. If ownership or safe conflict resolution is unclear, preserve work and stop for coordination.
 4. Preserve a dated recovery ref and verified bundle. Merge pinned upstream into an isolated candidate of the one maintained integration; keep frozen PRs unchanged unless explicitly revived. Retain useful behavior and run the area's listed regressions plus affected combined workflows, types, lint, locales, source guards, Electron and package checks.
 5. Document exclusions, skipped/fixture-only coverage and remaining clashes. Promote only if the original maintained head and concurrent work are unaffected. Verify exact artifact/source provenance before reporting staging ready. Building does not authorize installation, restart, publishing or paid inference.
+
+
+## 2026-10-26 upstream intent assessment
+
+**catalog_history**: Still valuable. Upstream ee18389e0 fits OpenCode tool-count/auth boundaries, while deferred catalogs and validated protocol retention serve separate prompt/history purposes. Preserve exact arguments and cache invalidation. Adapt upstream f9ee4edea size-refusal retry into the extracted completion helper; retain complete checkpoints and paired protocol messages while shrinking.
+
+**context_capacity**: Still valuable. No equivalent per-connection actual serving-capacity override was introduced. Preserve admin-only resolved endpoint metadata; upstream helper-model configuration is carried through the extracted member/config frames.
+
+**cumulative_checkpoints**: Still valuable. Upstream 58c8b6473 labels historical excerpt fallback honestly; it does not replace cumulative source-backed requirements. Keep our checkpoint-capable tool-free path and bounded unsupported-engine replay. Legacy excerpt labels remain. Combine checkpoint-owned deadlines with upstream 755042f3d running-tool silence; do not revive the discarded per-tool deadline caps.
+
+**delegation_ceiling**: Partially overlaps upstream 8c88eed75/4986f27c2 nearest-Chief multi-hop traversal. Preserve that traversal and delegation activity notes while retaining transient source authority, consult/outside isolation, current revocation, and recorded ceilings. Do not adopt upstream apply() persistence onto recipient task settings. Adapt the new every-hop E2E saved-mode assertion to Ask while preserving actual provider Auto, ordinary-bot and room assertions.
+
+**isolated_review**: Still valuable. New upstream decision/extraction helpers do not review an exact action with scoped user evidence. Preserve covered grants, safety-floor Ask fallback, cleanup cancellation and exact native reviewer selection. Keep upstream provider authentication/tool-limit improvements. Extract the common ACP background-session setup without weakening tool denial or model selection.
+
+**live_approval**: Still valuable. Preserve immediate app-owned gates and native dispatch ceilings. Combine upstream phone grant source checks with all existing busy-task and after-interruption rechecks; phone authority must not arise from arbitrary session input.
+
+**model_agent_picker**: Still valuable. Upstream custom ACP model/thinking discovery changes selection capabilities, not the explanation of runtime ownership, route or billing uncertainty. Keep local picker and opaque surfaces. PR 3291 being closed unmerged on October 25 does not change this local purpose. Preserve native custom ACP options and upstream mobile layout.
+
+**opencode_review**: Still valuable. Keep an isolated tool-denied OpenCode review session with exact model/variant, alongside upstream provider-key and mounted-tool-count boundaries.
+
+**acp_quiet_timer**: Fully superseded already: core.ts retains Math.max(promptStartedAt, session.acp.lastInboundAt). Keep both regression scenarios; no duplicate timer implementation is reintroduced.
+
+**supporting_refactors**: Partially superseded. Keep upstream extracted stop, outbound hold, model discovery and startup-read helpers. Retain local module boundaries carrying settings, checkpoint and permission metadata; reconcile new helper/device fields. Ratchet pins only fall as merged source shrinks; move ACP background setup out rather than raising its upstream ceiling.
+
+**diagnostics**: Historical measurement evidence remains useful. Preserve dated recipes and caveats without making new performance or billing claims.
+
+**maintenance_policy**: Retain one maintained integration, dated recovery ref and complete Git bundle; individual PR refs stay frozen. User moves output to Applications personally. Previous normal-Terminal signature verification passed despite isolated executor trust errors; do not alter trust settings or infer an OS cause.
