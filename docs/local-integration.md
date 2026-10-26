@@ -136,3 +136,16 @@ disposition, including additions without PRs and supporting local differences.
 Assess each area against upstream, preserve useful behavior, and record concrete
 supersession/obsolescence or compatibility evidence before retiring anything.
 Update this record with the integration; frozen branches remain preserved.
+
+### 2026-10-26 noon maintenance example
+
+Upstream main advanced 24 commits after the morning v0.1.127 build. The isolated
+merge preserved all mapped local purposes; only `electron/main.mjs` overlapped a
+mapped local path, and it merged cleanly. The compact purpose runner passed 226
+selected tests in 40.609 seconds. Changed-behavior checks added 284 root tests,
+99 broker tests, 11 local control-plane callback tests and 47 Electron tests.
+Root typecheck, lint, locales and Electron syntax checks also passed. The
+Cloudflare worker type generation and callback test needed the host's permitted
+local logging/loopback paths; no deployed or paid service was used. This is the
+intended compact-plus-affected pattern, and it is not an exhaustive suite claim.
+The task receipt records the exact pinned upstream, source, build and delivery.

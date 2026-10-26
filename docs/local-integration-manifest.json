@@ -408,5 +408,17 @@
       "priorStagedBuildOverwritten": false
     },
     "promotedCandidateCommit": "54be00bf1c69c8d7f86b41b2fb5b733be7d001f6"
+  },
+  "dailyMaintenance20261026T1200": {
+    "previousIntegration": "802a82e1f26dbe8df2e86bb1494d8cb88cdbe8b8",
+    "previousUpstream": "0d8eacc65cd3b783a0d28d019d39e6367780b911",
+    "pinnedUpstream": "8b8d35608ffc4abf2e082ddfdbcc422987b5d1ab",
+    "isolatedSource": "253e772293513d712bf08387cd916d1f5d6e5a9c",
+    "recoveryBranch": "codex/recovery-20261026-1200",
+    "recoveryBundle": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261026T120041Z/recovery.bundle",
+    "recoveryBundleSha256": "cfdfe81c66718a13b3ee265ef2e110d8b12d527d09e58d0fff35e8dc11d8b8bc",
+    "prBranches": "unchanged",
+    "retiredLocalBehavior": [],
+    "qualification": "compact and changed-behavior checks passed; package/provenance pending"
   }
 }

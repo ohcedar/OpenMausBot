@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-10-26**. Pinned upstream is `0d8eacc65cd3b783a0d28d019d39e6367780b911` (0.1.127). The isolated integration source `3cddde0a09040a7252f343c7fd3b0cfdc8105dec` is qualified with focused, compact, static, Electron and package checks. The exhaustive run completed with two failures, both corrected and verified by targeted follow-ups; it is not reported as an exhaustive pass on the final source. Frozen PR branches are unchanged. The separate JPEG test workaround remains uncommitted. Today's arm64 artifact passed strict/deep signature, exact source comparisons and packaged-server/browser smoke; previous executor-only trust failures did not recur. Promotion and delivery completion are recorded in the task receipts after preservation checks.
+Assessment date: **2026-10-26**. The latest pinned upstream is `8b8d35608ffc4abf2e082ddfdbcc422987b5d1ab` (main after release 0.1.127). The morning assessment below used `0d8eacc65cd3b783a0d28d019d39e6367780b911`. The isolated integration source `3cddde0a09040a7252f343c7fd3b0cfdc8105dec` is qualified with focused, compact, static, Electron and package checks. The exhaustive run completed with two failures, both corrected and verified by targeted follow-ups; it is not reported as an exhaustive pass on the final source. Frozen PR branches are unchanged. The separate JPEG test workaround remains uncommitted. Today's arm64 artifact passed strict/deep signature, exact source comparisons and packaged-server/browser smoke; previous executor-only trust failures did not recur. Promotion and delivery completion are recorded in the task receipts after preservation checks.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -116,3 +116,16 @@ upstream and their duplicate local form is retired. Nearest-Chief traversal and
 activity notes are retained alongside transient authority. Module extractions
 are reconciled, not duplicated, and size ceilings only decreased. PR #3291's
 closure unmerged does not remove the local picker purpose.
+
+## 2026-10-26 noon upstream update assessment
+
+Pinned upstream `8b8d35608ffc4abf2e082ddfdbcc422987b5d1ab` advances main by 24 commits after `0d8eacc65cd3b783a0d28d019d39e6367780b911`; the published release still reports v0.1.127. The isolated source merge is `253e772293513d712bf08387cd916d1f5d6e5a9c` with no conflict. The 245 source differences against pinned upstream remain completely mapped in the JSON assessment. Frozen PR branches and the separate uncommitted JPEG test workaround are untouched. No useful local behavior was retired in this update.
+
+- **Catalog/history, endpoint context, checkpoints:** still valuable. The new upstream broker body limit and sweep cursor, routine durability, and packaged native dependency changes do not provide the deferred chat catalog, per-endpoint capacity, or cumulative checkpoint contracts. Keep their policy/model invalidation, redaction, bounded unsupported-engine replay, and lossless protected checkpoints.
+- **Delegation, isolated review, live approval, OpenCode reviewer:** still valuable, with upstream correctness fixes retained. The new HighLevel OAuth callback claim protects one remote flow; it does not replace source-bound authority, exact-action isolated review or app-owned approval gates. Preserve phone-source restrictions, existing grant checks and tool-denied review.
+- **Model/agent picker:** still valuable even though PR #3291 closed unmerged. The new terminal permission hint and non-Mac menu status do not explain runtime ownership or billing uncertainty.
+- **ACP timer:** fully superseded earlier; upstream still has one current-prompt/latest-inbound anchor. Do not add a duplicate.
+- **Supporting refactors and integration fixture alignment:** partly superseded by earlier upstream extractions, otherwise retained. Only `electron/main.mjs` of the 43 new upstream paths overlaps mapped local differences; its Linux lending/menu changes merge cleanly with local behavior. New upstream routine, sentinel, TTS, skill-export, updater-consent, broker and control-plane fixes are carried intact, not overwritten.
+- **Diagnostics and maintenance policy:** retain measurement caveats, one maintained integration, recovery evidence, frozen PR branches and compact purpose coverage. No source change to the test policy in this update.
+
+Qualification of the merged source: compact maintenance selection 226/226 in 40.609 seconds; changed root tests 284/284; broker tests 99/99; control-plane callback tests 11/11; selected Electron tests 47/47. Root typecheck, lint, 13 locale catalogs, Electron syntax and broker/control-plane TypeScript checks pass. The Cloudflare focused test required the local worker's loopback permission; no paid or deployed service was used. The compact selection deliberately excludes 84 unrelated named cases and does not claim a full upstream-suite result. Build and artifact delivery evidence live in the daily task receipt, not in the morning section above.

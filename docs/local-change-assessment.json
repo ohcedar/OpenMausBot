@@ -1,6 +1,6 @@
 {
-  "date": "2026-10-26",
-  "upstream": "0d8eacc65cd3b783a0d28d019d39e6367780b911",
+  "date": "2026-10-26T12:00:41Z",
+  "upstream": "8b8d35608ffc4abf2e082ddfdbcc422987b5d1ab",
   "previousIntegration": "1809251b9440f876c9c2e9ff1ddca03077108c67",
   "previousIntegratedUpstream": "ba093388c76a66f16e5c765af2cc4258efae4292",
   "implementationReviewedAt": "3cddde0a09040a7252f343c7fd3b0cfdc8105dec",
@@ -1912,5 +1912,52 @@
       "pr2994": "97544d0cd46e16e90a3dee4c64b4d1955e0537e1",
       "pr3291": "a9ebe7a2a50f662426c56bbe49eba0f2743f28a1"
     }
+  },
+  "dailyMaintenance20261026T1200": {
+    "previousIntegration": "802a82e1f26dbe8df2e86bb1494d8cb88cdbe8b8",
+    "previousUpstream": "0d8eacc65cd3b783a0d28d019d39e6367780b911",
+    "pinnedUpstream": "8b8d35608ffc4abf2e082ddfdbcc422987b5d1ab",
+    "isolatedSource": "253e772293513d712bf08387cd916d1f5d6e5a9c",
+    "release": "v0.1.127 (main has 24 newer commits)",
+    "mergedCleanly": true,
+    "upstreamChangedPaths": 43,
+    "localDifferencePaths": 245,
+    "unmappedLocalPaths": [],
+    "overlappingLocalPaths": [
+      "electron/main.mjs"
+    ],
+    "localBehaviorRetired": [],
+    "purposeDecisions": {
+      "catalog_history": "still valuable; broker request hardening does not replace prompt catalog or retained protocol history",
+      "context_capacity": "still valuable; no equivalent per-endpoint capacity override",
+      "cumulative_checkpoints": "still valuable; no source-backed cumulative checkpoint replacement",
+      "delegation_ceiling": "partially superseded earlier; new OAuth flow claim is separate from delegation lineage",
+      "isolated_review": "still valuable; upstream OAuth and TTS safety fixes retained alongside exact-action review",
+      "live_approval": "still valuable; preserve app gates and native ceilings",
+      "model_agent_picker": "still valuable; terminal hints and non-Mac menu do not replace runtime ownership explanation",
+      "opencode_reviewer": "still valuable; preserve isolated tool-denied reviewer",
+      "acp_quiet_timer": "fully superseded earlier; single upstream current-prompt/latest-inbound timing remains",
+      "supporting_refactors": "partially superseded earlier; cleanly combine non-Mac menu/Lending with local electron main",
+      "diagnostics": "still valuable as historical evidence with limitations",
+      "maintenance_policy": "still valuable; compact default and frozen PR refs preserved",
+      "integration_test_alignment": "partially superseded earlier; no new fixture conflicts"
+    },
+    "validation": {
+      "compact": "226 passed, 84 name exclusions, 40.609s",
+      "affectedRoot": "284 passed",
+      "broker": "99 passed",
+      "controlPlane": "11 passed",
+      "electronAffected": "47 passed",
+      "typecheck": "passed",
+      "lint": "passed",
+      "locales": "13 catalogs, 6392 English strings valid",
+      "electronSyntax": "266 modules passed",
+      "brokerTypes": "passed",
+      "controlPlaneTypes": "passed"
+    },
+    "limits": [
+      "No full upstream Vitest run; compact default plus changed-behavior tests",
+      "Cloudflare focused test ran in local worker with permitted loopback; no deployment"
+    ]
   }
 }
