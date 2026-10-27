@@ -2000,6 +2000,18 @@
       "No full upstream suite used as a routine gate under the compact user policy.",
       "Build and delivery recorded separately after artifact verification.",
       "The separate uncommitted JPEG workaround in older worktrees was not imported."
-    ]
+    ],
+    "artifact": {
+      "sourceCommit": "5c80ba8ba355c77ad492dfc7051a22d4f226a31d",
+      "version": "0.1.129",
+      "appAsarSha256": "23d410606dda070bb762b53e76210a4054748ee3634c7feccdfc8d7f6fd8b7bc",
+      "rendererFilesCompared": 239,
+      "serverFilesCompared": 1096,
+      "companionFilesCompared": 19,
+      "asarSourceModulesCompared": 302,
+      "nativeMachOsChecked": 38,
+      "codesign": "strict/deep passed in host context; sandbox trust service also rejected system Calculator",
+      "packagedSmoke": "9 server/browser startup and workflow checks passed"
+    }
   }
 }
