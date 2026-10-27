@@ -32,6 +32,8 @@ separately from a normal-Terminal verification. The user can run
 `/System/Applications/Calculator.app` and the exact build artifact. Do not change
 trust settings based only on an executor trust-service error.
 
+The October 27 merge with upstream `3c239b8237049b3ab27aa1c4eba88a94546c6454` preserved the local manual context override, transient Chief authority, native permission ceilings, isolated review and picker explanations. The candidate merge commit is `5c80ba8ba355c77ad492dfc7051a22d4f226a31d`; the assessment and build receipt record later documentation/artifact steps.
+
 ## Compact default validation
 
 Routine maintenance uses the recorded local-purpose selection, not an exhaustive

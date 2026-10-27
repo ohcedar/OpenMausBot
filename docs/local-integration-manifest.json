@@ -433,5 +433,21 @@
       "publishing": "never",
       "smoke": "isolated packaged embedded Node and browser passed"
     }
+  },
+  "dailyMaintenance20261027T1205": {
+    "date": "2026-10-27",
+    "previousIntegration": "56eafef9c1420acc2758c5558b38022ac08d67f1",
+    "previousUpstream": "8b8d35608ffc4abf2e082ddfdbcc422987b5d1ab",
+    "pinnedUpstream": "3c239b8237049b3ab27aa1c4eba88a94546c6454",
+    "release": "v0.1.129",
+    "mergeCommit": "5c80ba8ba355c77ad492dfc7051a22d4f226a31d",
+    "recoveryBranch": "codex/recovery-20261027-1205",
+    "recoveryBundle": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261027T1205Z/recovery.bundle",
+    "recoveryBundleSha256": "e5893daf4658960f19e9a753b99473085f9af17465622aaa8b8703007d0e2ba2",
+    "candidateBranch": "codex/integration-20261027-1205-candidate",
+    "localBehaviorsRetired": [],
+    "prBranchesChanged": false,
+    "jpegWorkaroundImported": false,
+    "validation": "Compact and affected checks in assessment; artifact and delivery receipt pending."
   }
 }
