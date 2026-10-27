@@ -108,7 +108,7 @@ export {
         aria-expanded={open}
         aria-label={t("approvalMode.triggerAria", { mode: current.label, provider: providerName })}
         disabled={triggerDisabled}
-        title={disabled ? t("approvalMode.busy") : wide ? undefined : current.chip}
+        title={disabled ? t("approvalMode.whileWorking") : wide ? undefined : current.chip}
         onClick={() => setOpen((value) => !value)}
         className={cn(
           wide
@@ -167,9 +167,7 @@ export {
                     role="menuitemradio"
                     aria-checked={selected}
                     disabled={modesDisabled}
-                    title={
-                      disabled ? t("approvalMode.busy") : requiresLocalDesktop ? t("approvalMode.customLocalOnly") : undefined
-                    }
+                    title={disabled ? t("approvalMode.whileWorking") : requiresLocalDesktop ? t("approvalMode.customLocalOnly") : undefined}
                     onClick={() => {
                       if (modesDisabled) return;
                       onSelect(option.mode);
@@ -186,7 +184,7 @@ export {
                         {option.label}
                         {selected && <Check size={15} className="shrink-0" />}
                       </span>
-                      <span className="text-[12.5px] leading-snug text-ink-secondary">
+                      <span className="text-[13px] leading-snug text-ink-secondary">
                         {option.description}
                       </span>
                     </span>
@@ -197,7 +195,7 @@ export {
             })}
             {!visibleOptions.some((option) => option.mode === "full") && allowlistAction}
             {!trustedModesAvailable && (trustedModesNotice || driverKind === "codex" || requiresLocalDesktop) && (
-              <div className="border-t border-hairline/20 px-4 py-2.5 text-[11.5px] leading-snug text-ink-secondary">
+              <div className="border-t border-hairline/20 px-4 py-2.5 text-[12px] leading-snug text-ink-secondary">
                 {trustedModesNotice ?? t("approvalMode.customLocalOnlyDot")}
               </div>
             )}

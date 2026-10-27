@@ -50,7 +50,7 @@ async function run() {
   const receiptFlag = process.argv.indexOf("--receipt");
   if (receiptFlag >= 0 && !process.argv[receiptFlag + 1]) throw new Error("--receipt requires a path");
   const receiptPath = resolve(process.cwd(), receiptFlag >= 0 ? process.argv[receiptFlag + 1] : "local-maintenance-result.json");
-  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).trim();
   const sha = bytes => createHash("sha256").update(bytes).digest("hex");
   const temp = mkdtempSync(resolve(tmpdir(), "openmausbot-maintenance-"));
   const started = Date.now();

@@ -16,6 +16,8 @@ it("uses a changed compatible capacity for the next compaction decision rather t
     let body = "";
     req.on("data", chunk => { body += String(chunk); });
     req.on("end", () => {
+      // Cancelled speculative requests can end without a JSON body.
+      if (!body.trim() || req.aborted || res.destroyed) return;
       const input = JSON.parse(body);
       const streaming = input.stream;
       const prompt = input.messages.at(-1)?.content ?? "";

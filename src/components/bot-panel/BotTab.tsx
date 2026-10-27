@@ -40,7 +40,7 @@ export function BotTab({ bot, derived, editingInstructions, onEditInstructions, 
   onEditInstructions: (open: boolean) => void;
   onOpen: (page: SimplePageId) => void;
 }) {
-  const { state, dispatch } = useStore();
+  const { dispatch } = useStore();
   const { capabilities } = useDesktopCapabilities();
   const ownerOrAdmin = useOwnerOrAdmin();
   const apps = useBotApps(bot);
@@ -52,14 +52,14 @@ export function BotTab({ bot, derived, editingInstructions, onEditInstructions, 
   // Antigravity's old Auto still executes as Ask: show that without changing the saved mode or granting Full.
   const displayedMode: ApprovalMode = engine?.driverKind === "antigravityAgent" && approvalMode === "auto" ? "ask" : approvalMode;
   const actsOptions: SegmentOption<ApprovalMode>[] = [
-    { value: "ask", label: ACTS_LABEL.ask(), tooltip: t("botSettings.simple.askHint"), disabled: Boolean(bot.busy) },
-    { value: "full", label: ACTS_LABEL.full(), tooltip: t("botSettings.simple.fullHint"), disabled: Boolean(bot.busy) },
+    { value: "ask", label: ACTS_LABEL.ask(), tooltip: t("botSettings.simple.askHint") },
+    { value: "full", label: ACTS_LABEL.full(), tooltip: t("botSettings.simple.fullHint") },
     ...(displayedMode === "ask" || displayedMode === "full"
       ? []
       : [{ value: displayedMode, label: ACTS_LABEL[displayedMode](), disabled: true }]),
   ];
   const chooseActs = (mode: ApprovalMode) => {
-    if (bot.busy || mode === approvalMode || (mode !== "ask" && mode !== "full")) return;
+    if (mode === approvalMode || (mode !== "ask" && mode !== "full")) return;
     const chosen: ActsChoice = mode;
     if (chosen === "full") {
       dispatch({ type: "updateBot", botId: bot.id, patch: { approvalMode: "full", applyToAllThreads: true } });
@@ -71,7 +71,7 @@ export function BotTab({ bot, derived, editingInstructions, onEditInstructions, 
   // The Simple picker's own Thinking steps, so the row and the picker never disagree.
   const selection = bot.modelSelection;
   const levels = engine?.capabilities?.effortLevels ?? [];
-  const updatesBotDefault = !state.config?.cloudHome || ownerOrAdmin === true;
+  const updatesBotDefault = ownerOrAdmin === true;
   const thinking = engine?.capabilities?.modelVariants ? (
     <ColRow data-panel-row="thinking">
       <RowText title={t("botSettings.simple.thinking")} />
@@ -161,7 +161,7 @@ export function BotTab({ bot, derived, editingInstructions, onEditInstructions, 
         )}
         <section data-panel-card="approval">
           <ColRow data-panel-row="approval">
-            <RowText title={t("botSettings.simple.beforeActs", { name })} />
+            <RowText title={t("botSettings.simple.beforeActs", { name })} hint={bot.busy ? t("approvalMode.whileWorking") : undefined} />
             <Segmented
               attr="data-approval-choice"
               label={t("botSettings.simple.beforeActs", { name })}

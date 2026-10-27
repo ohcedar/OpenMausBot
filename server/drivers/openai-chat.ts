@@ -72,9 +72,15 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
     done: Promise<void>;
     approval: ReturnType<typeof createChatToolApproval>;
     asides: string[];
+    /** Set once the turn stops taking rounds: a later steer goes to the next turn instead. */
+    ending: boolean;
   }>();
   const reasoningReplayRejected = new Set<string>();
+  const assistantReply = (model: string, completion: Completion, content: string | null): OpenAIChatMessage => ({ role: "assistant", content,
+    ...(completion.protocolReasoning && !reasoningReplayRejected.has(model) ? { [options.reasoningReplayField ?? "reasoning_content"]: completion.protocolReasoning } : {}),
+    ...(completion.protocolReasoningDetails.length ? { reasoning_details: completion.protocolReasoningDetails } : {}) });
   const delivered = new Map<string, { signature: string; records: DeliveredUserMessage[] }>();
+  /** Not cleared on `sessionReset`: with no cursor the harness sends it on nearly every turn. */
   const sessionGrants = new Map<string, Set<string>>();
 
   const emit = (event: RuntimeEvent) => {
@@ -221,7 +227,7 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
     });
     let resolveDone!: () => void;
     const done = new Promise<void>((resolve) => { resolveDone = resolve; });
-    const turnEntry = { abort, turnId, done, approval, asides: [] as string[] };
+    const turnEntry = { abort, turnId, done, approval, asides: [] as string[], ending: false };
     active.set(turn.threadId, turnEntry);
     emit({ ...base(turn.threadId, turnId), type: "turn.started" });
     emit({ ...base(turn.threadId, turnId), type: "session.started", sessionId: null, model });
@@ -238,6 +244,7 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
       const denials: string[] = [];
       const seenCalls = new Set<string>();
       let nudges = 0;
+      let unread: string[] = [];
       let callsAtNudge = -1;
       let contextRebuilt = false;
       let responseOutput = false;
@@ -269,11 +276,13 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
         let request = messages.at(-1)!;
         for (let round = 0; round < MAX_CHAT_ROUNDS; round++) {
           abort.signal.throwIfAborted();
-          const parked = turnEntry.asides.splice(0);
-          if (parked.length) {
+          // Steer only between rounds, never inside a tool batch.
+          unread = turnEntry.asides.splice(0);
+          if (unread.length) {
             steered = true;
-            messages.push({ role: "user", content: parked.join("\n\n") });
+            messages.push({ role: "user", content: unread.join("\n\n") });
           }
+          turnEntry.ending = round === MAX_CHAT_ROUNDS - 1;
           native("out", options.nativeLog.outgoing(turn, messages, model, tools.definitions));
           let attempt = 0;
           let resized = false;
@@ -366,14 +375,15 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
             }
           }
           native("in", options.nativeLog.incoming(completion));
+          unread = [];
           if (completion.usage) {
             usage.input += completion.usage.input;
             usage.output += completion.usage.output;
             hasUsage = true;
             const contextWindow = options.models().options.find((entry) => entry.id === model)?.contextWindow;
+            // Accounting sums the turn; context occupancy is the latest round only.
             emit({ ...base(turn.threadId, turnId), type: "thread.token-usage.updated", ...usage,
-              contextTokens: completion.usage.input + completion.usage.output,
-              ...(contextWindow ? { contextWindow } : {}) });
+              contextTokens: completion.usage.input + completion.usage.output, ...(contextWindow ? { contextWindow } : {}) });
           }
           // Reasoning on a tool-call round belongs to the protocol, not a final reply.
           const reply = completion.text.trim() ? completion.text : completion.toolCalls.length ? "" : completion.reasoning;
@@ -395,7 +405,7 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
             };
             if (toolFailed) {
               // A person's "no" is never answered with another attempt; a failure may first get the configured corrective rounds.
-              if (!denials.length && correctiveRounds < (turn.toolErrorCorrectiveRounds ?? 0)) {
+              if (!denials.length && !turnEntry.ending && correctiveRounds < (turn.toolErrorCorrectiveRounds ?? 0)) {
                 correctiveRounds += 1;
                 messages.push(finalMessage, { role: "user", content: CORRECTIVE_ROUND });
                 finalMessage = undefined;
@@ -406,9 +416,9 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
             }
             if (options.nudgeAnnouncedAction && tools.definitions.length && announcesAction(completion.text)) {
               finalMessage = undefined;
-              if (nudges >= MAX_ANNOUNCEMENT_NUDGES) {
+              if (nudges >= MAX_ANNOUNCEMENT_NUDGES || turnEntry.ending) {
                 stopReason = "incomplete_action";
-                throw new ChatProtocolError(`Stopped after ${MAX_ANNOUNCEMENT_NUDGES} announcement nudges without a verified final answer. Earlier operations may have taken effect; inspect their state and continue only the remaining work.`);
+                throw new ChatProtocolError(`Stopped after ${turnEntry.ending ? `${MAX_CHAT_ROUNDS} steps` : `${MAX_ANNOUNCEMENT_NUDGES} announcement nudges`} without a verified final answer. Earlier operations may have taken effect; inspect their state and continue only the remaining work.`);
               }
               if (callsAtNudge === seenCalls.size) {
                 stopReason = "incomplete_action";
@@ -416,7 +426,11 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
               }
               nudges += 1;
               callsAtNudge = seenCalls.size;
-              messages.push({ role: "assistant", content: completion.text }, { role: "user", content: NUDGE_ANNOUNCED_ACTION });
+              messages.push(assistantReply(model, completion, completion.text), { role: "user", content: NUDGE_ANNOUNCED_ACTION });
+              continue;
+            }
+            if (turnEntry.asides.length) {
+              messages.push(assistantReply(model, completion, reply));
               continue;
             }
             ok = true;
@@ -429,10 +443,7 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
             seenCalls.add(call.id);
           }
           if (seenCalls.size > MAX_TURN_TOOL_CALLS) throw new ChatProtocolError(stoppedAfter(`${MAX_TURN_TOOL_CALLS} tool calls`));
-          messages.push({ role: "assistant", content: completion.text || null, tool_calls: completion.toolCalls,
-            ...(completion.protocolReasoning && !reasoningReplayRejected.has(model) ? { [options.reasoningReplayField ?? "reasoning_content"]: completion.protocolReasoning } : {}),
-            ...(completion.protocolReasoningDetails.length ? { reasoning_details: completion.protocolReasoningDetails } : {}),
-          });
+          messages.push({ ...assistantReply(model, completion, completion.text || null), tool_calls: completion.toolCalls });
           // After a corrective round, the failure stays pending only until the bot runs tools again.
           if (correctiveRounds && !denials.length) toolFailed = false;
           const screenshotParts: ChatContentPart[] = [];
@@ -542,6 +553,7 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
         stopReason = abort.signal.aborted ? "interrupted" : stopReason ?? "error";
         failure = safeText(asError(value).message).slice(0, 2_000);
       } finally {
+        turnEntry.ending = true;
         approval.close();
         let cleanupFailed = false;
         try { await tools?.close(); }
@@ -572,6 +584,7 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
             while (wireHistory.size > WIRE_HISTORY_MAX_THREADS) wireHistory.delete(wireHistory.keys().next().value!);
           } else wireHistory.delete(historyKey);
         } else wireHistory.delete(historyKey);
+        if (!ok && (unread.length || turnEntry.asides.length)) emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: "This turn ended before the model read a message sent while it ran. Send that message again." });
         if (failure && (!abort.signal.aborted || cleanupFailed)) {
           // "upstream" (an OpenAI-compatible URL) names no provider, and the Cloud trial credit reads its raw line.
           const message = options.httpErrorLabel === "upstream" ? failure : plainFailureMessage(options.httpErrorLabel, failure);
@@ -667,7 +680,7 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
         active.get(threadId)?.approval.answer(requestId, decision.behavior, decision.message, decision.always) ?? "unavailable",
       steer: async (threadId, text) => {
         const running = active.get(threadId);
-        if (!running) return "refused";
+        if (!running || running.ending) return "refused";
         running.asides.push(text);
         return "steered";
       },
