@@ -454,5 +454,24 @@
     "stagedAppPath": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261027T1205Z/candidate/release/mac-arm64/OpenMausBot.app",
     "appAsarSha256": "23d410606dda070bb762b53e76210a4054748ee3634c7feccdfc8d7f6fd8b7bc",
     "artifactVerification": "Exact renderer/server/companion and ASAR comparisons, 38 Mach-O arm64 checks, no update feed, packaged server/browser smoke, strict/deep host codesign passed."
+  },
+  "dailyMaintenance20261028T1158": {
+    "date": "2026-10-28",
+    "previousIntegration": "b806429afd8b4b00c6c7af0a3efef5a0e59273f6",
+    "previousUpstream": "3c239b8237049b3ab27aa1c4eba88a94546c6454",
+    "pinnedUpstream": "f750fdab7d5f2406da64e45ea3a54bbbd62448fd",
+    "release": "v0.1.130",
+    "recoveryBranch": "codex/recovery-20261028-1158",
+    "recoveryBundle": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261028T1158Z/recovery.bundle",
+    "recoveryBundleSha256": "593c062e30a689519d30b64cb75de1895a592e2cd7e656c3b1910c7cd73f3937",
+    "candidateBranch": "codex/integration-20261028-1158-candidate",
+    "localBehaviorsRetired": [
+      "model_agent_picker"
+    ],
+    "prBranchesChanged": false,
+    "jpegWorkaroundImported": false,
+    "manualContextOverrideRetained": true,
+    "nativeLmStudioCapacityMapped": true,
+    "buildStatus": "pending"
   }
 }

@@ -9,9 +9,10 @@ const plan = JSON.parse(readFileSync(new URL("./local-maintenance.json", import.
 test("compact manifest uses existing explicit files and covers all retained purposes", () => {
   const groups = validatePlan(plan, root);
   const purposes = new Set(groups.flatMap(group => group.purposes));
-  for (const purpose of ["catalog_history", "context_capacity", "cumulative_checkpoints", "delegation_ceiling", "isolated_review", "live_approval", "model_agent_picker", "opencode_reviewer"]) assert.ok(purposes.has(purpose));
+  for (const purpose of ["catalog_history", "context_capacity", "cumulative_checkpoints", "delegation_ceiling", "isolated_review", "live_approval", "opencode_reviewer"]) assert.ok(purposes.has(purpose));
   assert.ok(groups.flatMap(group => group.files).includes("server/bootstrap-order.test.ts"));
   assert.ok(groups.flatMap(group => group.files).includes("server/chief-level-delegation.e2e.test.ts"));
+  assert.ok(groups.flatMap(group => group.files).includes("src/components/ModelPicker.simple.test.ts"));
   assert.ok(groups.length <= 3);
 });
 test("selection rejects missing, escaping and duplicate groups", () => {

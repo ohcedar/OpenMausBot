@@ -90,7 +90,6 @@ it("gives exactly one append-only half-budget continuation and uses its complete
   expect(grace[1].continuation?.instruction).toContain(CHECKPOINT_WRAPUP);
   expect(grace[1].continuation?.instruction).toContain(`${grace[1].maxTokens} additional tokens`);
 });
-
 it("hard output exhaustion or a missing essential section never produces a usable checkpoint", async () => {
   const generate = vi.fn(async () => result("{", "length"));
   await expect(draftSummary(history, options(generate))).rejects.toThrow(/final allowance/);

@@ -5,6 +5,14 @@ local features and their ongoing fixes. The separate upstream PR branches are
 frozen, so routine maintenance does not require seven parallel implementations
 or seven independent refreshes.
 
+On October 28 the user retired the local #3291 picker and billing explanation
+in favor of upstream's redesigned picker. Keep its frozen PR and historical
+evidence, but do not reintroduce its arrangement card, agent/direct grouping,
+special billing copy, or opaque provider surface. The compact manifest now
+selects upstream picker regressions while retaining the local context, authority
+and review purposes. This retirement does not alter the manual context-window
+override or any approval safeguard.
+
 ## Updating upstream
 
 Check that the worktree is clean, or commit completed local changes first.
@@ -45,7 +53,7 @@ corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt /tmp/ope
 
 [The manifest](../scripts/testing/local-maintenance.json) maps explicit files and
 named cases to retained catalog/history, serving capacity, checkpoints, transient
-delegation, isolated review, live approval, picker and OpenCode reviewer behavior.
+delegation, isolated review, live approval and OpenCode reviewer behavior, plus upstream picker coverage.
 It includes the cloud-secret bootstrap guard, Chief Ask/persistence invariants,
 source-size and shared Select guards. The runner records exact commands, source
 commit, working-tree/overlay hashes, pass/fail/skips and duration; it fails if a

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { createModelName, directModelUrl } from "./instance-description.ts";
+import { createModelName } from "./instance-description.ts";
 import type { ProviderRegistry } from "./harness/registry.ts";
 
 it("labels the current model without caching a registry snapshot", () => {
@@ -10,10 +10,4 @@ it("labels the current model without caching a registry snapshot", () => {
   name = "Second";
   expect(label({ instanceId: "fixture", model: "model" })).toBe("Second · Model");
   expect(createModelName({ get: () => null })({ instanceId: "absent", model: "raw" })).toBe("raw");
-});
-
-it("reports only direct model endpoints and removes URL credentials", () => {
-  expect(directModelUrl("openai-compat", { url: "https://fixture:fake@example.test/api?key=fake#fragment" })).toBe("https://example.test/api");
-  expect(directModelUrl("claudeAgent", { url: "https://example.test/api" })).toBeUndefined();
-  expect(directModelUrl("openai-compat", { url: "file:///fixture" })).toBeUndefined();
 });

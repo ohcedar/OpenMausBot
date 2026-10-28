@@ -16,6 +16,7 @@ export interface InstanceInfo {
   instanceId: string;
   driverKind: string;
   displayName: string;
+  /** Public origin/path for an added compatible endpoint; upstream exposes it without credentials. */
   url?: string;
   icon?: import("../../shared/provider-icon").ProviderIcon;
   readOnly?: boolean;
@@ -27,6 +28,8 @@ export interface InstanceInfo {
     reason?: string;
     authenticated?: boolean;
     chatgptPlan?: boolean;
+    /** Available only through OpenCode's free no-login models: a backup rather than a tested primary AI. */
+    freeFallback?: boolean;
     authenticationUnavailableReason?: string;
     account?: { email?: string; organization?: string; method?: "login" | "api-key" };
     version?: string | null;
@@ -41,6 +44,9 @@ export interface InstanceInfo {
       message: string;
     };
   };
+  /** Result of a small connection check for this AI, when one has been run. */
+  aiTest?: import("../../shared/ai-ranking").AiTestState;
+  aiTestError?: string;
   models: { default: string; options: Array<{ id: string; label: string; custom?: boolean; loaded?: boolean; provider?: string; contextWindow?: number; variants?: ModelVariantOption[] }> };
   capabilities?: {
     computerMcp?: boolean;

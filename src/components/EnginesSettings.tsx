@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Bot, Check, Cpu, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Check, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
 
 import { api, useStore, type InstanceInfo } from "@/state/store";
 import { EngineCard, EngineSections, RefreshEngines, engineReady } from "./EngineLibrary";
@@ -13,7 +13,8 @@ import { AntigravityFreeSpace } from "./AntigravityFreeSpace";
 import { CacheKeepWarmSettings } from "./CacheKeepWarmSettings";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Select } from "./Select";
-import { isDirectModelDriver } from "../../shared/model-arrangement";
+import { SettingsDisclosureRow, SettingsGroup, SettingsRows } from "./SettingsPrimitives";
+import { InstanceProviderMark } from "./ProviderIcons";
 
 interface ProbeResult {
   ok: boolean;
@@ -330,22 +331,22 @@ function RemoveAntigravityAccount({ instance }: { instance: InstanceInfo }) {
   </>;
 }
 
-function EngineRow({ instance }: { instance: InstanceInfo }) {
+function EngineRow({ instance, bare = false }: { instance: InstanceInfo; bare?: boolean }) {
   const policyNote = instance.policy && <p className="mb-2 text-[12px] leading-relaxed text-ink-secondary">
     <span className="font-medium text-ink">{t("policy.managedBy", { organization: instance.policy.organizationName })}</span> · {instance.policy.reason}
   </p>;
-  if (instance.trialCredit) return <EngineCard instance={instance}>
+  if (instance.trialCredit) return <EngineCard instance={instance} bare={bare}>
     <p data-trial-credit={instance.trialCredit} className="text-[13px] leading-relaxed text-ink-secondary">{t(instance.trialCredit === "used_up" ? "engines.trialCreditUsedUp"
       : instance.trialCredit === "ended" ? "engines.trialCreditEnded" : engineReady(instance) ? "engines.trialCredit" : "engines.trialCreditOwn")}</p>
   </EngineCard>;
-  if (instance.readOnly) return <EngineCard instance={instance}>
+  if (instance.readOnly) return <EngineCard instance={instance} bare={bare}>
     {policyNote}
     <p className="text-[13px] leading-relaxed text-ink-secondary">{t("organization.managedEngine")}</p>
     {!engineReady(instance) && <p className="mt-2 text-[12px] text-ink-secondary">{t("organization.engineUnavailable")}</p>}
   </EngineCard>;
 
   return (
-    <EngineCard instance={instance}>
+    <EngineCard instance={instance} bare={bare}>
       {policyNote}
       {!engineReady(instance) && <EngineSetup instance={instance} intent={instance.access === "custom" ? "inject" : "cloud"} unframed />}
       {engineReady(instance) && <ApiKeyEngineManage instance={instance} className="mt-3" />}
@@ -366,12 +367,69 @@ function EngineRow({ instance }: { instance: InstanceInfo }) {
           {instance.instanceId.startsWith("antigravity-") && <RemoveAntigravityAccount instance={instance} />}
         </div>
       )}
-      {!isDirectModelDriver(instance.driverKind) && <EngineAdvanced instance={instance} />}
+      <EngineAdvanced instance={instance} />
     </EngineCard>
   );
 }
 
-export function EnginesSettings() {
+function simpleStatus(instance: InstanceInfo, ready: boolean): string {
+  if (ready) return instance.snapshot.authenticated === true && instance.snapshot.account?.email ? instance.snapshot.account.email : t("onboarding.engines.ready");
+  return instance.snapshot.state === "available" && instance.snapshot.authenticated === false ? t("model.signInRequired") : t("onboarding.engines.needsSetup");
+}
+
+function SimpleEngines({ rows, isReady, renderEngine, more }: {
+  rows: InstanceInfo[];
+  isReady: (instance: InstanceInfo) => boolean;
+  renderEngine: (instance: InstanceInfo, bare?: boolean) => ReactNode;
+  more: { id: string; open: boolean; onToggle: () => void };
+}) {
+  const [opened, setOpened] = useState<string | null>(null);
+  const featured = rows.filter((instance) => isReady(instance) || instance.authentication !== undefined);
+  const others = rows.filter((instance) => !featured.includes(instance));
+  return (
+    <>
+      <SettingsGroup label={t("settings.simple.ai.yours")} actions={<RefreshEngines />}>
+        <SettingsRows>
+          {featured.map((instance) => {
+            const ready = isReady(instance), open = opened === instance.instanceId;
+            return (
+              <div key={instance.instanceId} data-simple-engine={instance.instanceId} className="group">
+                <div className="flex min-h-11 flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2.5">
+                  <span className="flex min-w-[min(100%,15rem)] flex-1 items-center gap-3">
+                    <InstanceProviderMark instance={instance} size={14} subtle />
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="truncate text-[14px] leading-5 text-ink">{instance.displayName}</span>
+                      <span className="truncate text-[13px] leading-[18px] text-ink-secondary">{simpleStatus(instance, ready)}</span>
+                    </span>
+                  </span>
+                  <button type="button" aria-expanded={open} className="ui-button ml-auto shrink-0" onClick={() => setOpened(open ? null : instance.instanceId)}>
+                    {t(open ? "common.done" : ready ? "settings.simple.ai.manage" : "settings.simple.ai.setUp")}
+                  </button>
+                </div>
+                {open && <div className="px-4 pb-3">{renderEngine(instance, true)}</div>}
+              </div>
+            );
+          })}
+        </SettingsRows>
+      </SettingsGroup>
+      {others.length > 0 && (
+        <SettingsDisclosureRow
+          title={t("settings.simple.ai.more", { count: String(others.length) })}
+          trailing={<span aria-hidden="true" className="flex items-center -space-x-1">
+            {others.slice(0, 4).map((instance) => (
+              <span key={instance.instanceId} className="flex size-[18px] items-center justify-center rounded-full bg-menu"><InstanceProviderMark instance={instance} size={14} subtle /></span>
+            ))}
+          </span>}
+          {...more}
+        >
+          <EngineSections instances={others} isReady={isReady} renderEngine={(instance) => renderEngine(instance)} />
+        </SettingsDisclosureRow>
+      )}
+    </>
+  );
+}
+
+export function EnginesSettings({ simple = false, more }: { simple?: boolean; more?: { id: string; open: boolean; onToggle: () => void } }) {
   const { state } = useStore();
   const listed = state.instances.filter((i) => i.readOnly || i.cli !== undefined || i.cliDefault !== undefined || i.snapshot.state === "unavailable" || isApiKeyEngine(i));
   // A provider's accounts share one card, which takes the place of its first account.
@@ -385,50 +443,26 @@ export function EnginesSettings() {
     return group && groups.get(group)?.[0] === instance ? group : null;
   };
   const rows = listed.filter((instance) => !accountGroupOf(instance) || groupOf(instance));
-  const agentApps = rows.filter((instance) => !isDirectModelDriver(instance.driverKind));
-  const directModels = rows.filter((instance) => isDirectModelDriver(instance.driverKind));
-  const renderEngine = (instance: InstanceInfo) => {
+  const isReady = (instance: InstanceInfo) => { const group = groupOf(instance); return group ? accountsReady(groups.get(group)!) : engineReady(instance); };
+  const renderEngine = (instance: InstanceInfo, bare = false) => {
     const group = groupOf(instance);
     return group
-      ? <AccountsCard group={group} accounts={groups.get(group)!} advanced={<EngineAdvanced instance={instance} />} />
-      : <EngineRow instance={instance} />;
+      ? <AccountsCard group={group} accounts={groups.get(group)!} advanced={<EngineAdvanced instance={instance} />} bare={bare} />
+      : <EngineRow instance={instance} bare={bare} />;
   };
-  const isReady = (instance: InstanceInfo) => {
-    const group = groupOf(instance);
-    return group ? accountsReady(groups.get(group)!) : engineReady(instance);
-  };
+
+  if (simple && more) return <SimpleEngines rows={rows} isReady={isReady} renderEngine={renderEngine} more={more} />;
 
   return (
     <div className="flex min-w-0 flex-col gap-6 pb-2">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1 basis-60 space-y-2 px-4">
-          <h1 className="text-[22px] font-semibold tracking-tight text-ink">{t("model.connection.title")}</h1>
-          <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-ink-secondary">{t("model.connection.intro")}</p>
+          <h1 className="text-[22px] font-semibold tracking-tight text-ink">{t("settings.engines.title")}</h1>
+          <p className="mt-2 max-w-lg text-[13px] leading-relaxed text-ink-secondary">{t("engines.library.intro")}</p>
         </div>
         <RefreshEngines />
       </div>
-      <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] items-stretch gap-4">
-        <section data-connection-kind="agent" aria-labelledby="agent-connections-title" className="min-w-0 rounded-2xl border border-accent/30 bg-accent/[0.045] p-3">
-          <div className="border-b border-accent/20 px-2 pb-4 pt-2">
-            <div className="flex items-center gap-2.5">
-              <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent-text"><Bot size={18} /></span>
-              <h2 id="agent-connections-title" className="text-[17px] font-semibold text-ink">{t("model.connection.agentTitle")}</h2>
-            </div>
-            <p className="mt-2 text-[13px] leading-relaxed text-ink-secondary">{t("model.connection.agentDescription")}</p>
-          </div>
-          <div className="pt-4"><EngineSections instances={agentApps} isReady={isReady} renderEngine={renderEngine} /></div>
-        </section>
-        <section data-connection-kind="direct" aria-labelledby="direct-connections-title" className="min-w-0 rounded-2xl border border-hairline/80 bg-inset/65 p-3">
-          <div className="border-b border-hairline/70 px-2 pb-4 pt-2">
-            <div className="flex items-center gap-2.5">
-              <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-raised text-ink"><Cpu size={18} /></span>
-              <h2 id="direct-connections-title" className="text-[17px] font-semibold text-ink">{t("model.connection.directTitle")}</h2>
-            </div>
-            <p className="mt-2 text-[13px] leading-relaxed text-ink-secondary">{t("model.connection.directDescription")}</p>
-          </div>
-          <div className="pt-4"><EngineSections instances={directModels} isReady={isReady} renderEngine={renderEngine} /></div>
-        </section>
-      </div>
+      <EngineSections instances={rows} isReady={isReady} renderEngine={renderEngine} />
       <CacheKeepWarmSettings />
     </div>
   );

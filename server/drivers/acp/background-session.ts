@@ -24,7 +24,7 @@ export function createAcpBackgroundText(deps: {
     if (support.requireAuthenticationBeforeSpawn && !(await support.isAuthenticated(env, turnConfig, instanceId))) {
       throw new Error(support.loginNote);
     }
-    const cwd = mkdtempSync(join(tmpdir(), "omb-acp-memory-"));
+    const cwd = mkdtempSync(join(await support.oneShotFolder?.() ?? tmpdir(), "omb-acp-memory-"));
     try {
       const turn = { threadId: `memory-text-${newId()}`, text: prompt, approvalMode: "ask", cwd,
         ...(review ? { model: review.model, variant: review.variant } : {}) } as SendTurnInput;

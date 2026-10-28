@@ -237,6 +237,9 @@ const browserProfilesSchema = z.array(browserProfileSchema).max(20).superRefine(
   claudeUserSkills: z.boolean().optional(), // Claude bots also load the skills in ~/.claude/skills, in place. Off unless true.
   /** LLM-generated titles for new threads. Off unless true. */
   llmThreadTitles: z.boolean().optional(),
+  /** A new bot's setup card offers answers its engine writes for it, when there is something to go on. On unless false. */
+  smartSetupChoices: z.boolean().optional(),
+  /** Recall matching passages from the bot's memory into each turn. On unless false. */
   autoRecall: z.boolean().optional(),
   skillsLibrary: z.boolean().optional(),
   shareLearnedSkills: z.enum(["off", "ask", "auto"]).optional(),
@@ -432,7 +435,6 @@ const appConfigPatchSchema = appConfigSchema.omit({ instances: true, mcpServers:
   .extend({ threads: threadsPatchSchema.optional(), newBots: newBotsPatchSchema.optional(), approvalReview: approvalReviewPatchSchema.optional() });
 const jsonObjectSchema = z.record(z.string(), z.json());
 
-
 export type BrowserProfile = z.output<typeof browserProfileSchema> & {
   partitionId?: string;
 };
@@ -621,9 +623,6 @@ export function claudeUserMcpEnabled(cfg: Pick<AppConfig, "features">): boolean 
   return cfg.features?.claudeUserMcp === true;
 }
 
- export function llmThreadTitlesEnabled(cfg: AppConfig): boolean {
-  return cfg.features?.llmThreadTitles === true;
-}
 
 export function engineLaunches(configs: InstanceConfigMap, env: Record<string, string | undefined> = process.env): Record<string, unknown> {
   return Object.fromEntries(Object.entries(configs).map(([id, entry]) =>

@@ -12,7 +12,6 @@
         "delegation_ceiling",
         "isolated_review",
         "live_approval",
-        "model_agent_picker",
         "opencode_reviewer",
         "maintenance_policy"
       ],
@@ -29,7 +28,7 @@
         "server/host/approval-review-authority.test.ts",
         "server/approval-mode.test.ts",
         "server/drivers/acp/background-text.test.ts",
-        "src/lib/model-arrangement.test.ts",
+        "src/components/ModelPicker.simple.test.ts",
         "src/components/ModelPicker.interaction.test.ts",
         "scripts/testing/file-size-ratchet.test.ts",
         "scripts/testing/index-route-ratchet.test.ts",
