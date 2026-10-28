@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-10-28**. Upstream main is pinned at `f750fdab7d5f2406da64e45ea3a54bbbd62448fd` (version 0.1.130), 313 commits beyond the October 27 pin `3c239b8237049b3ab27aa1c4eba88a94546c6454`. This isolated merge is being qualified in the dated task candidate. The frozen PR branches and separate JPEG test workaround remain untouched. Historical assessments below are dated and do not supersede this one.
+Assessment date: **2026-10-28**. Upstream main is pinned at `f750fdab7d5f2406da64e45ea3a54bbbd62448fd` (version 0.1.130), 313 commits beyond the October 27 pin `3c239b8237049b3ab27aa1c4eba88a94546c6454`. The isolated merge was qualified from source `80be7b7db42bf033ec5316b8ada8b1165a8450f4` in the dated task candidate; the final delivery/promotion receipt is separate. The frozen PR branches and separate JPEG test workaround remain untouched. Historical assessments below are dated and do not supersede this one.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |

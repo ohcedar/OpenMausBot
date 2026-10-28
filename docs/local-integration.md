@@ -42,6 +42,8 @@ trust settings based only on an executor trust-service error.
 
 The October 27 merge with upstream `3c239b8237049b3ab27aa1c4eba88a94546c6454` preserved the local manual context override, transient Chief authority, native permission ceilings, isolated review and picker explanations. The candidate merge commit is `5c80ba8ba355c77ad492dfc7051a22d4f226a31d`; the assessment and build receipt record later documentation/artifact steps.
 
+The October 28 merge with upstream `f750fdab7d5f2406da64e45ea3a54bbbd62448fd` (0.1.130) explicitly retires #3291 from local integration. The committed build source is `80be7b7db42bf033ec5316b8ada8b1165a8450f4`. It retains the manual context override and fixes native LM Studio loaded-capacity propagation. The compact selection passed 276/276 in 39.586 seconds; focused changed-behavior, type, lint, locale and Electron syntax checks passed. The staged arm64 artifact and dated receipt record source, native asset, package smoke and signature verification.
+
 ## Compact default validation
 
 Routine maintenance uses the recorded local-purpose selection, not an exhaustive

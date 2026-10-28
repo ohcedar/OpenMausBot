@@ -472,6 +472,12 @@
     "jpegWorkaroundImported": false,
     "manualContextOverrideRetained": true,
     "nativeLmStudioCapacityMapped": true,
-    "buildStatus": "pending"
+    "buildStatus": "verified in isolated candidate; delivery pending",
+    "mergeCommit": "80be7b7db42bf033ec5316b8ada8b1165a8450f4",
+    "buildSourceCommit": "80be7b7db42bf033ec5316b8ada8b1165a8450f4",
+    "buildVersion": "0.1.130",
+    "stagedAppPath": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261028T1158Z/candidate/release/mac-arm64/OpenMausBot.app",
+    "appAsarSha256": "61685f9c7ad6248c40e655a8dcac94d0795d407a08832c725eca9c5e5b3c36ee",
+    "validation": "Compact 276/276, focused and static checks passed; packaged server/browser and strict/deep signature passed. Exact receipts in dated task directory."
   }
 }

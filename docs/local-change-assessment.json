@@ -3,7 +3,7 @@
   "upstream": "f750fdab7d5f2406da64e45ea3a54bbbd62448fd",
   "previousIntegration": "b806429afd8b4b00c6c7af0a3efef5a0e59273f6",
   "previousIntegratedUpstream": "3c239b8237049b3ab27aa1c4eba88a94546c6454",
-  "implementationReviewedAt": "5c80ba8ba355c77ad492dfc7051a22d4f226a31d",
+  "implementationReviewedAt": "80be7b7db42bf033ec5316b8ada8b1165a8450f4",
   "workflow": "integration-first; refresh existing PRs only on explicit user direction",
   "areas": [
     {
@@ -1961,7 +1961,7 @@
     "pinnedUpstream": "f750fdab7d5f2406da64e45ea3a54bbbd62448fd",
     "release": "v0.1.130",
     "upstreamCommits": 313,
-    "mergeStatus": "candidate merged, awaiting commit/build/promotion",
+    "mergeStatus": "committed, qualified in isolated candidate",
     "localBehaviorRetired": [
       "model_agent_picker"
     ],
@@ -1974,6 +1974,33 @@
       "receipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261028T1158Z/compact-retired-receipt.json"
     },
     "manualContextOverrideRetained": true,
-    "lmStudioNativeCapacityFix": "Loaded 8192 context window wins over nominal 131072 catalog limit; focused regression passed."
+    "lmStudioNativeCapacityFix": "Loaded 8192 context window wins over nominal 131072 catalog limit; focused regression passed.",
+    "mergeCommit": "80be7b7db42bf033ec5316b8ada8b1165a8450f4",
+    "validation": {
+      "compactTests": 276,
+      "compactFailures": 0,
+      "compactDurationSeconds": 39.586,
+      "focusedClaudeAndCapacityTests": 3,
+      "pickerRetirementTests": 189,
+      "fileSizeGuard": 1,
+      "verificationDocsTests": 7,
+      "typecheck": "passed",
+      "lint": "passed",
+      "i18n": "passed: 15 catalogs / 6726 English strings",
+      "electronSyntax": "passed: 294 modules",
+      "packagedServerBrowserSmoke": "passed"
+    },
+    "artifact": {
+      "sourceCommit": "80be7b7db42bf033ec5316b8ada8b1165a8450f4",
+      "version": "0.1.130",
+      "stagedPath": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261028T1158Z/candidate/release/mac-arm64/OpenMausBot.app",
+      "asarSha256": "61685f9c7ad6248c40e655a8dcac94d0795d407a08832c725eca9c5e5b3c36ee",
+      "rendererFiles": 239,
+      "serverFiles": 1134,
+      "companionFiles": 19,
+      "nativeMachOFiles": 38,
+      "strictDeepCodesign": "passed outside restricted executor",
+      "updateFeed": "disabled"
+    }
   }
 }
