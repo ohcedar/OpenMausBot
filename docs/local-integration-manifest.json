@@ -508,9 +508,57 @@
     },
     "recoveryBranch": "codex/recovery-20261029",
     "recoveryBundleSha256": "9e7e7d693c8b4d2aa4d1f7997ff70744042841f7e144438e595deee36fbf6521",
-    "validationStatus": "in progress; exact task receipts govern readiness",
+    "validationStatus": "passed compact and affected qualification; artifact verified",
     "candidateBranch": "codex/integration-20261029-candidate",
     "prBranchesChanged": false,
-    "jpegWorkaroundImported": false
+    "jpegWorkaroundImported": false,
+    "mergeCommit": "66cc115ef2e9054546f583ae9e2cb292f0d8b69a",
+    "buildSourceCommit": "66cc115ef2e9054546f583ae9e2cb292f0d8b69a",
+    "buildVersion": "0.1.132",
+    "validation": {
+      "compact": {
+        "passed": 280,
+        "failed": 0,
+        "excludedByNameFilter": 92,
+        "durationSeconds": 36.786
+      },
+      "catalogFocused": {
+        "passed": 112,
+        "seconds": 37.56
+      },
+      "affectedSecurity": {
+        "passed": 46,
+        "seconds": 8.97
+      },
+      "providerFocused": {
+        "passed": 75,
+        "excludedByNameFilter": 208,
+        "seconds": 25.61
+      },
+      "runnerGuards": 5,
+      "typecheck": "passed, including production build",
+      "lint": "passed",
+      "i18n": "passed: 15 catalogs / 6905 English strings",
+      "electronSyntax": "passed: 320 modules",
+      "packagedServerBrowserSmoke": "passed",
+      "strictDeepCodesign": "passed with host access"
+    },
+    "stagedAppPath": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261029/candidate/release/mac-arm64/OpenMausBot.app",
+    "appAsarSha256": "c68371d53cc22f29dcd9439c498fc9d8cef2b834879d3442f86b6d1bb1433249",
+    "packagedFiles": {
+      "dist": {
+        "files": 240,
+        "mismatches": []
+      },
+      "dist-server": {
+        "files": 1173,
+        "mismatches": []
+      },
+      "dist-companion": {
+        "files": 19,
+        "mismatches": []
+      }
+    },
+    "nativeMachOFiles": 38
   }
 }
