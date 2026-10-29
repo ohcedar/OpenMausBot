@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-10-28**. Upstream main is pinned at `f750fdab7d5f2406da64e45ea3a54bbbd62448fd` (version 0.1.130), 313 commits beyond the October 27 pin `3c239b8237049b3ab27aa1c4eba88a94546c6454`. The isolated merge was qualified from source `80be7b7db42bf033ec5316b8ada8b1165a8450f4` in the dated task candidate; the final delivery/promotion receipt is separate. The frozen PR branches and separate JPEG test workaround remain untouched. Historical assessments below are dated and do not supersede this one.
+Assessment date: **2026-10-29**. Upstream main is pinned at `c97fdf86c313bec60b622e4d8e4f0a33a9215606` (0.1.132), 191 commits / 992 changed files after `f750fdab7d5f2406da64e45ea3a54bbbd62448fd`. Current maintained baseline is `1a49ecb1921272c93cb74aeb2b9e00f648d27673` (the October 28 qualified integration plus a guidance spelling correction). The isolated candidate preserves frozen branches, installed app and separate JPEG workaround. Dated sections below remain historical.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -21,6 +21,12 @@ Assessment date: **2026-10-28**. Upstream main is pinned at `f750fdab7d5f2406da6
 | `diagnostics` | Keep reproducible synthetic token/catalog/history measurements and historical captures for evaluating the efficiency purpose without asserting unverified real-world cache or cost improvements. | still valuable as evidence |
 | `maintenance_policy` | Maintain one local integration branch, freeze published PR snapshots, preserve recovery/source/build provenance and stage signed arm64 builds at the fixed location with publishing/upstream update feed disabled; leave installed/running apps unchanged. | still valuable |
 | `integration_test_alignment` | Keep fixtures faithful to checkpoint capability, transient grants, explicit card settlement and isolated ownership. Retire duplicate fixture edits when upstream is equivalent. | partially superseded upstream |
+
+## 2026-10-29 integration decisions
+
+Upstream now reduces agents schemas and limits compatible requests to 128 tools. The local deferred catalog still adds value by keeping excess capabilities discoverable instead of trimming them. The merged host reserves one slot for `ask_user` and three discovery tools per remaining server, validates original schemas, and applies merged-action scopes to the actual inner arguments. Focused tests verify all Windows/built-in/custom capabilities remain reachable and denied create actions remain denied. Exact protocol history remains local. Upstream tool-search for Claude is adopted.
+
+Upstream question/secret-card, fleet and snapshot-navigation extractions are adopted without retaining duplicate inline implementations. Source-bound delegation still receives origin/mode and remains unsaved/revocable; own-file read metadata reaches native approval cards. Upstream reply-wait settings coexist with actual serving capacity/manual override. The new wait dropdown uses shared Select with its handlers/options intact; the guard remains unchanged. Lossless checkpoints and isolated OpenCode review remain distinct. #3291 stays retired; no feature-only UI was restored. There is no new full-feature retirement today. Four neutral upstream EOF whitespace changes are recorded as supporting cleanup.
 
 ## 2026-10-28 value review and integration decisions
 
@@ -48,11 +54,10 @@ Current compatibility decisions:
 - Preserve source-bound transient Full/Auto delegation, revocation, consult ceilings and native dispatch ceilings alongside upstream carried-question/restart bookkeeping, team privacy/connection boundaries and the new dynamic `chiefLevel` owner/admin roles. The local delegation test confirms owner/admin Chief authority and rejects an ordinary member.
 - Preserve isolated review with exact model/variant and supported effort, source authority and fresh single-use grants. Covered grants do not trigger a duplicate review/card but still pass the safety floor. Non-abort failures during floor checks fall back to Ask; prepared browser cleanup is aborted when a busy-review settings update is rejected. A manually approved native tool does not read unrelated connector checkpoint evidence. Generic unsupported effort remains fail closed.
 - Preserve live app-owned approval changes. Recheck all affected task modes before and after awaiting interruption; an Auto profile cannot hide a busy Ask task from the unpaired-elevation guard.
-- Keep the verification index linked to the historical token-efficiency captures and model-arrangement guide. These are evidence/docs links; they do not claim fresh performance or billing results.
+- Keep the verification index linked to the historical token-efficiency captures. These are evidence/docs links; they do not claim fresh performance or billing results.
 - Keep integration tests aligned with actual contracts: checkpoint-free OpenCode ACP sessions do not fabricate compaction; Chief authority stays transient while recipient settings remain Ask; Team Cloud fake CLI output uses an explicit fixture path because its spawned process HOME is per audience; decision-log tests settle a pending native card before the idle-only config patch.
 - Use the existing shared Select in Approval Review settings. Restore source-extractor indentation and delimiter comments without relaxing source guards. The glass-surface assertion recognizes the composed opaque class expression while retaining safe-area, size, and inset checks.
 
-- Preserve agent/model ownership, billing/setup explanation and opaque Model providers surfaces as upstream adds DeepSeek/Cursor variants and settings fields.
 - Keep the OpenCode reviewer. Use upstream ACP readers plus local exact review selection and Cursor capability metadata. Adopt the equivalent upstream ACP timer **once**; retain both regression scenarios and frozen recovery history.
 - Keep folder-sync fixtures independent of the host disk. The disposable Cloud root and desktop fixture report synthetic capacity; production reserve guards and low-space tests remain intact.
 - Prefer upstream's equivalent extracted helpers over duplicate inline implementations. Keep local config/frame/model metadata at their extracted homes, and keep source-size guards at their existing limits. Dated benchmark evidence is retained without new performance claims.

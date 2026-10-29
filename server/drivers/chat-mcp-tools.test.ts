@@ -6,9 +6,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import * as gateConfig from "../mcp-gate-config.ts";
 import { AppObserver } from "../mcp-app-observer.ts";
 import { augmentedPath } from "../env-path.ts";
-import { CHAT_DISCOVERED_TOOL_COUNT, CHAT_LISTED_CATALOG_BYTES, ChatToolSessionError, mountChatTools, type ChatToolSession } from "./chat-mcp-tools.ts";
+import { CHAT_DISCOVERED_TOOL_COUNT, CHAT_LISTED_CATALOG_BYTES, ChatToolSessionError, mountChatTools, trimmedToolsNotice, type ChatToolSession } from "./chat-mcp-tools.ts";
 import { availableTools, catalogProfileFromEnv } from "./agents-catalog.ts";
 import type { ToolScope } from "../../shared/tool-scope.ts";
+import { catalogServer, CUA_DRIVER_WINDOWS_TOOLS, syntheticToolNames } from "../testing/cua-driver-tools.ts";
 import { startFakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
 import { whopLikeCatalog } from "../testing/whop-like-catalog.ts";
 import { wideSchema } from "../testing/oversized-tool-schema.ts";
@@ -628,7 +629,7 @@ describe("Chat MCP tool directory", () => {
     sessions.push(session);
     expect(session.definitions.map((tool) => tool.function.name)).toEqual(["agents_search_tools", "agents_describe_tool", "agents_call_tool"]);
     expect(Buffer.byteLength(JSON.stringify(session.definitions))).toBeLessThan(Buffer.byteLength(JSON.stringify(tools)) / 4);
-    const original = tools.find((tool) => tool.name === "create_trigger")!;
+    const original = tools.find((tool) => tool.name === "trigger")!;
     const found = JSON.parse((await session.execute("agents_search_tools", { query: original.name, limit: 1 }, f.controller.signal)).text);
     expect(found.matches[0].name).toBe(original.name);
     const described = JSON.parse((await session.execute("agents_describe_tool", { name: original.name }, f.controller.signal)).text);
@@ -775,6 +776,82 @@ describe("Chat MCP tool directory", () => {
     expect(described.text).not.toContain("inputSchema");
     expect(f.read().calls.filter((call) => call.method === "tools/call")).toEqual([]);
   });
+});
+
+describe("Chat MCP tool limit", () => {
+  const CORE_COMPUTER = ["click", "double_click", "right_click", "drag", "scroll", "type_text", "press_key", "hotkey", "set_value",
+    "launch_app", "list_apps", "list_windows", "get_window_state", "get_desktop_state", "get_screen_size", "zoom", "invoke_menu"];
+  function catalog(names: readonly string[]) {
+    const { dir, server } = catalogServer(names);
+    dirs.push(dir);
+    return server;
+  }
+  async function mount(integrations: NonNullable<Parameters<typeof mountChatTools>[0]>) {
+    const controller = new AbortController();
+    controllers.push(controller);
+    const session = await mountChatTools(integrations, controller.signal, true);
+    sessions.push(session);
+    return { session, names: session.definitions.map((tool) => tool.function.name) };
+  }
+  const windowsTurn = (agents: number, more: Partial<NonNullable<Parameters<typeof mountChatTools>[0]>> = {}) => ({
+    localComputer: { ...catalog(CUA_DRIVER_WINDOWS_TOOLS), scope: "local-computer" as const },
+    browser: catalog(syntheticToolNames("agent_browser", 32)),
+    agents: catalog(syntheticToolNames("agent", agents)),
+    composio: catalog(syntheticToolNames("router", 7)),
+    data: catalog(syntheticToolNames("table", 5)),
+    ...more,
+  });
+
+  async function reachable(session: ChatToolSession, server: string, originals: readonly string[]) {
+    const names = session.definitions.map(tool => tool.function.name);
+    for (const name of originals) {
+      if (names.includes(`${server}_${name}`)) continue;
+      expect(names).toContain(`${server}_describe_tool`);
+      const result = await session.execute(`${server}_describe_tool`, { name }, new AbortController().signal);
+      expect(JSON.parse(result.text).name).toBe(name);
+    }
+    expect(names.length + 1).toBeLessThanOrEqual(128);
+    expect(session.skipped).toEqual([]);
+    expect(session.trimmed).toEqual([]);
+  }
+
+  it.each([42, 47])("fits a Windows turn with %i agents tools without losing any capability", async (agents) => {
+    const { session, names } = await mount(windowsTurn(agents));
+    await reachable(session, "agents", syntheticToolNames("agent", agents));
+    await reachable(session, "computer", CORE_COMPUTER);
+    await reachable(session, "browser", syntheticToolNames("agent_browser", 32));
+    expect(names.filter(name => /^computer_(?:browser_|get_browser_state$|page$)/.test(name))).toEqual([]);
+    expect(names.filter(name => /^computer_(?:start_recording|set_config|get_config|check_for_update|install_ffmpeg|set_agent_cursor_motion)$/.test(name))).toEqual([]);
+  });
+
+  it("lists the computer's own browser tools when the turn has no built-in browser", async () => {
+    const { session } = await mount({ localComputer: { ...catalog(CUA_DRIVER_WINDOWS_TOOLS), scope: "local-computer" } });
+    await reachable(session, "computer", ["browser_navigate", "get_browser_state", "click"]);
+  });
+
+  it("defers overflowing built-ins instead of trimming their capabilities", async () => {
+    const { session } = await mount(windowsTurn(51, {
+      composio: catalog(syntheticToolNames("router", 14)), highlevel: catalog(syntheticToolNames("crm", 20)), device: catalog(syntheticToolNames("phone", 23)),
+    }));
+    await reachable(session, "agents", syntheticToolNames("agent", 51));
+    await reachable(session, "computer", CORE_COMPUTER);
+    await reachable(session, "data", syntheticToolNames("table", 5));
+    await reachable(session, "highlevel", syntheticToolNames("crm", 20));
+    await reachable(session, "device", syntheticToolNames("phone", 23));
+    expect(trimmedToolsNotice([])).toBeUndefined();
+  });
+
+  it("keeps both large computer and agents catalogs reachable within the provider limit", async () => {
+    const { session } = await mount({ localComputer: catalog(syntheticToolNames("vm", 100)), agents: catalog(syntheticToolNames("agent", 51)) });
+    await reachable(session, "computer", syntheticToolNames("vm", 100));
+    await reachable(session, "agents", syntheticToolNames("agent", 51));
+  });
+
+  it.each([13, 14])("keeps a configured %i-tool server reachable beside built-ins and ask_user", async (count) => {
+    const { session } = await mount(windowsTurn(42, { custom: { notes: catalog(syntheticToolNames("note", count)) } }));
+    await reachable(session, "notes", syntheticToolNames("note", count));
+  });
+
 });
 
 describe("Chat MCP startup budgets", () => {

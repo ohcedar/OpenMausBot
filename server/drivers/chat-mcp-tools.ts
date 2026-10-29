@@ -12,6 +12,7 @@ import { AppObserver, modelVisible, withUiExtension } from "../mcp-app-observer.
 import { REMOTE_MCP_STARTUP_MS, remoteMcpSpec } from "../mcp-http.ts";
 import { compileToolSchema } from "../mcp-schema-validator.ts";
 import { fitToolList } from "../mcp-tool-schema.ts";
+import { listsComputerTool } from "../computer-tool-list.ts";
 import type { ToolSchemaProfile } from "../tool-schema-profile.ts";
 import { CATALOG_FINGERPRINT_META, fingerprintCatalog } from "../mcp-catalog-fingerprint.ts";
 import { allowsTool, canUseMcpServer, parseToolScope, type ToolScope } from "../../shared/tool-scope.ts";
@@ -28,11 +29,14 @@ export interface ChatToolCallView { title: string; input: Record<string, unknown
 /** A dispatched operation may already have taken effect: never retry it through a new round. */
 export class ChatToolSessionError extends Error {}
 export interface SkippedChatMcpServer { server: string; reason: string }
+/** A built-in server that listed only its first `listed` of `of` tools, so the turn fits the model's tool limit. */
+export interface TrimmedChatMcpServer { server: string; listed: number; of: number }
 export interface ChatToolSession {
   definitions: ChatToolDefinition[];
   skipped: SkippedChatMcpServer[];
   /** Host-only identity of the authorized original catalogs, including hidden definitions. */
   readonly catalogFingerprint?: string;
+  trimmed: TrimmedChatMcpServer[];
   validate(name: string, args: unknown): void;
   view(name: string, args: Record<string, unknown>): ChatToolCallView;
   execute(name: string, args: Record<string, unknown>, signal: AbortSignal): Promise<ChatToolResult>;
@@ -55,6 +59,9 @@ export const CHAT_DISCOVERED_TOOL_COUNT = 4096;
 export const CHAT_LISTED_CATALOG_BYTES = 8_000;
 export const CHAT_TOOL_DISCOVERY_PROMPT =
   "\nTool catalogs may be deferred. When a tool named in these instructions is absent from the offered tools, use that server's search_tools to find it, describe_tool for its full instructions and schema, and call_tool to run it by its original name. All available capabilities remain reachable through these tools; discovery grants no extra permissions.";
+/** ask_user, which the runtime lists after the MCP tools. */
+const RUNTIME_TOOLS = 1;
+const MCP_TOOL_COUNT = TOOL_COUNT - RUNTIME_TOOLS;
 const MAX_PAGES = 100;
 const SCHEMA_BYTES = 64 * 1024;
 const CATALOG_BYTES = 1024 * 1024;
@@ -238,6 +245,12 @@ class ChatMcpClient {
   }
 }
 
+export function trimmedToolsNotice(trimmed: readonly TrimmedChatMcpServer[]): string | undefined {
+  if (!trimmed.length) return undefined;
+  const servers = trimmed.map(({ server, listed, of }) => `"${server}" listed ${listed} of ${of} tools`).join(", ");
+  return `${servers} to fit the model's ${TOOL_COUNT}-tool limit; the rest are left out of this turn.`;
+}
+
 function boundedText(value: string): string {
   const bytes = Buffer.from(value);
   if (bytes.length <= OUTPUT_BYTES) return value;
@@ -278,6 +291,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   if (integrations?.data && eligible("data")) servers.push(["data", integrations.data]);
   if (integrations?.highlevel && eligible("highlevel")) servers.push(["highlevel", integrations.highlevel]);
   if (integrations?.device && eligible("device")) servers.push(["device", integrations.device]);
+  const besideBrowser = servers.some(([, descriptor]) => descriptor === integrations?.browser);
   for (const [name, server] of Object.entries(integrations?.custom ?? {})) {
     if (!eligible(name)) continue;
     const remote = remoteMcpSpec(server) !== undefined;
@@ -292,6 +306,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   const clients: ChatMcpClient[] = [];
   const skippable = new Set(Object.keys(integrations?.custom ?? {}));
   const skipped: SkippedChatMcpServer[] = [];
+  const trimmed: TrimmedChatMcpServer[] = [];
   const started = new Map<string, ChatMcpClient>();
   let closed = false;
   let closing: Promise<void> | undefined;
@@ -318,8 +333,10 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       const client = new ChatMcpClient(descriptor, computerUse);
       clients.push(client);
       started.set(name, client);
-      const include = (tool: unknown) => scope === undefined || (object(tool) && typeof tool.name === "string"
-        && ((searchable.has(name) && isDirectoryTool(tool.name)) || allowsTool(scope, { kind: "mcp", server: name, name: tool.name })));
+      const computer = descriptor === integrations?.localComputer;
+      const keeps = (tool: unknown) => !computer || !object(tool) || typeof tool.name !== "string" || listsComputerTool(tool.name, besideBrowser);
+      const include = (tool: unknown) => keeps(tool) && (scope === undefined || (object(tool) && typeof tool.name === "string"
+        && ((searchable.has(name) && isDirectoryTool(tool.name)) || allowsTool(scope, { kind: "mcp", server: name, name: tool.name }))));
       const tools = await client.tools(signal, include, searchable.has(name) ? REMOTE_MCP_STARTUP_MS : STARTUP_MS, observers.get(name));
       if (!tools.length && scope === undefined && descriptor === integrations?.localComputer) throw new Error("The Local VM listed no tools");
       // Harness mounts are known by descriptor, never by a name a configured server could claim. A grant
@@ -383,7 +400,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       catalogHash.update(JSON.stringify([server, fingerprintCatalog(server, catalog),
         searchable.has(server) ? client.catalogFingerprint : undefined]));
       const alreadySearched = searchable.has(server) && catalog.every((tool) => isDirectoryTool(tool.name));
-      const deferred = !alreadySearched && (direct.length > LISTED_TOOLS_MAX || Buffer.byteLength(JSON.stringify(direct)) > CHAT_LISTED_CATALOG_BYTES);
+      const deferred = !alreadySearched && (direct.length > Math.min(LISTED_TOOLS_MAX, MCP_TOOL_COUNT - definitions.length - (mounts.length - index - 1) * 3) || Buffer.byteLength(JSON.stringify(direct)) > CHAT_LISTED_CATALOG_BYTES);
       if (deferred) {
         const directory = new ToolDirectory(catalog, { check: (tool, args) => {
           const entry = registered.get(byOriginal.get(tool.name)!)!;
@@ -403,7 +420,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       } else {
         definitions.push(...direct);
       }
-      if (definitions.length > TOOL_COUNT) throw new Error("MCP tool count exceeds the 128-tool limit");
+      if (definitions.length > MCP_TOOL_COUNT) throw new Error("MCP tool count exceeds the 128-tool limit");
       } catch (error) {
         for (const key of registered.keys()) if (!registeredBefore.has(key)) registered.delete(key);
         for (const key of directories.keys()) if (!directoriesBefore.has(key)) directories.delete(key);
@@ -413,6 +430,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         if (!skippable.has(server)) throw error;
         await skip(error);
       }
+
     }
     if (signal.aborted || closed) throw aborted();
   } catch (error) { await close(); throw error; }
@@ -424,19 +442,21 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     if (deferred) {
       if (!object(args)) throw new Error("Tool arguments must be an object");
       if (deferred.operation === CALL_TOOL && scope !== undefined && typeof args.name === "string"
-        && !allowsTool(scope, { kind: "mcp", server: deferred.server, name: args.name })) throw new Error("Tool selection excludes this tool");
+        && !allowsTool(scope, { kind: "mcp", server: deferred.server, name: args.name }, args.arguments ?? {})) throw new Error("Tool selection excludes this tool");
       return;
     }
     const tool = registered.get(name);
     if (!tool || !advertised.has(name)) throw new Error("The requested tool was not advertised for this turn");
-    const excluded = (runs: string | undefined) => scope !== undefined && runs !== undefined
-      && !allowsTool(scope, { kind: "mcp", server: tool.server, name: runs });
+    const inner = object(args) ? args.arguments ?? {} : {};
+    const excluded = (runs: string | undefined, runArgs: unknown = args ?? {}) => scope !== undefined && runs !== undefined
+      && !allowsTool(scope, { kind: "mcp", server: tool.server, name: runs }, runArgs);
+      // A directory mistake ran nothing and must not end the turn as a failed call.
     const directory = tool.searched && isDirectoryTool(tool.name);
     // Security: should a bridged agents server answer here, use_tool is also judged by the tool it names.
-    if (!directory && (excluded(tool.name) || (tool.agents && excluded(bridgedCallTarget(tool.name, args))))) throw new Error("Tool selection excludes this tool");
+    if (!directory && (excluded(tool.name) || (tool.agents && excluded(bridgedCallTarget(tool.name, args), inner)))) throw new Error("Tool selection excludes this tool");
     omitBlankDefaults(tool.builtInBrowser, tool.name, args);
     if (!object(args) || (!directory && !tool.schema(args))) throw new Error("Tool arguments do not match the advertised input schema; use its required fields and types");
-    if (tool.searched && excluded(target(tool, args))) throw new Error("Tool selection excludes this tool");
+    if (tool.searched && excluded(target(tool, args), inner)) throw new Error("Tool selection excludes this tool");
   };
   const view = (name: string, args: Record<string, unknown>): ChatToolCallView => {
     const deferred = directories.get(name);
@@ -456,7 +476,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     return { title: chatToolName(tool.server, runs), input: object(args.arguments) ? args.arguments : {}, ask: true, ...(grant ? { grant } : {}) };
   };
   return {
-    definitions, skipped, catalogFingerprint: catalogHash.digest("hex"), validate, view, close,
+    definitions, skipped, trimmed, catalogFingerprint: catalogHash.digest("hex"), validate, view, close,
     async execute(name, args, callSignal) {
       validate(name, args);
       if (callSignal.aborted) { await close(); throw aborted(); }

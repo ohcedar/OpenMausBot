@@ -261,6 +261,8 @@ export interface EnvelopeNames {
   person?: string;
   /** The requester conversation's title, when there is one. */
   thread?: string;
+  /** The tool the assignee asks the person a question with set answers, when its engine has one. */
+  askTool?: string;
 }
 
  export interface TurnRunner {

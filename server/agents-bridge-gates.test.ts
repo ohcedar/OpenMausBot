@@ -32,6 +32,7 @@ const BRIDGED: Server = {
 };
 const DENY_VM: ToolScope = { deny: ["mcp:agents:vm_exec"] };
 const ONLY_LIST_BOTS: ToolScope = { allow: ["mcp:agents:list_bots"] };
+const NO_NEW_TRIGGERS: ToolScope = { deny: ["mcp:agents:create_trigger"] };
 const EXCLUDED = { code: -32602, message: "Tool selection excludes this tool. Check the bot's Access settings." };
 
 type Answer = { id: number; result?: { tools?: Array<{ name: string }>; content?: Array<{ text: string }>; isError?: boolean }; error?: { code: number; message: string } };
@@ -141,6 +142,16 @@ describe("every mount that puts a selection in front of the agents server", () =
       expect(() => session!.validate("agents_use_tool", { name: "vm_exec" })).toThrow("not advertised for this turn");
     });
 
+    it("holds deferred merged actions to the exact selected operation", async () => {
+      const names = await mounted(NO_NEW_TRIGGERS);
+      expect(names).toEqual(["agents_search_tools", "agents_describe_tool", "agents_call_tool"]);
+      const create = { when: "webhook", name: "Leads", instructions: "Draft a reply." };
+      expect(() => session!.validate("agents_call_tool", { name: "trigger", arguments: { action: "create", ...create } })).toThrow("Tool selection excludes this tool");
+      expect(() => session!.validate("agents_call_tool", { name: "create_trigger", arguments: create })).toThrow("Tool selection excludes this tool");
+      expect(() => session!.validate("agents_call_tool", { name: "trigger", arguments: { action: "pause", trigger_id: "t-1" } })).not.toThrow();
+      expect(() => session!.validate("agents_made_up", {})).toThrow("not advertised for this turn");
+    });
+
     it("lists only what an allow-list names, so the bridge tools cannot be lost to it", async () => {
       expect(await mounted(ONLY_LIST_BOTS)).toEqual(["agents_list_bots"]);
     });
@@ -161,7 +172,7 @@ describe("the gate and the proxy as processes", () => {
     await withServer(gateServer({ name: "agents", server: BRIDGED, threadId: "thread-gated", budget: 0, toolScope: DENY_VM })!, async (ask) => {
       const names = namesOf(await ask("tools/list"));
       for (const absent of ["find_tool", "use_tool", "vm_exec"]) expect(names, absent).not.toContain(absent);
-      expect(names).toEqual(expect.arrayContaining(["coordinate_bots", "create_trigger", "list_triggers", "post_to_room"]));
+      expect(names).toEqual(expect.arrayContaining(["coordinate_bots", "trigger", "trigger_info", "post_to_room"]));
       expect(names.length).toBeGreaterThan(20);
       expect((await call(ask, "vm_exec", { command: "true" })).error).toEqual(EXCLUDED);
       // through use_tool the gate refuses it by the tool it names, and for any
@@ -169,6 +180,20 @@ describe("the gate and the proxy as processes", () => {
       expect((await use(ask, "vm_exec", { command: "true" })).error).toEqual(EXCLUDED);
       expect((await use(ask, "list_triggers")).error).toEqual({ code: -32602, message: "Unknown tool: use_tool" });
       expect((await call(ask, "find_tool", { query: "run a shell command" })).error).toEqual({ code: -32602, message: "Unknown tool: find_tool" });
+    });
+  });
+
+  it("a deny of one action: the tool still listed, that action refused under either name, the rest let through", async () => {
+    await withServer(gateServer({ name: "agents", server: BRIDGED, threadId: "thread-gated", budget: 0, toolScope: NO_NEW_TRIGGERS })!, async (ask) => {
+      expect(namesOf(await ask("tools/list"))).toEqual(expect.arrayContaining(["trigger", "trigger_info"]));
+      const create = { when: "webhook", name: "Leads", instructions: "Draft a reply." };
+      expect((await call(ask, "trigger", { action: "create", ...create })).error).toEqual(EXCLUDED);
+      expect((await call(ask, "create_trigger", create)).error).toEqual(EXCLUDED);
+      for (const [name, args] of [["trigger", { action: "pause", trigger_id: "t-1" }], ["manage_trigger", { action: "pause", trigger_id: "t-1" }]] as const) {
+        const passed = await call(ask, name, args);
+        expect(passed.error, name).toBeUndefined();
+        expect(passed.result!.isError, name).toBe(true);
+      }
     });
   });
 

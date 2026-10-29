@@ -479,5 +479,38 @@
     "stagedAppPath": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261028T1158Z/candidate/release/mac-arm64/OpenMausBot.app",
     "appAsarSha256": "61685f9c7ad6248c40e655a8dcac94d0795d407a08832c725eca9c5e5b3c36ee",
     "validation": "Compact 276/276, focused and static checks passed; packaged server/browser and strict/deep signature passed. Exact receipts in dated task directory."
+  },
+  "dailyMaintenance20261029": {
+    "previousIntegration": "1a49ecb1921272c93cb74aeb2b9e00f648d27673",
+    "previousUpstream": "f750fdab7d5f2406da64e45ea3a54bbbd62448fd",
+    "pinnedUpstream": "c97fdf86c313bec60b622e4d8e4f0a33a9215606",
+    "release": "v0.1.132",
+    "upstreamCommits": 191,
+    "upstreamChangedFiles": 992,
+    "conflictedFiles": 21,
+    "localDifferencePaths": 233,
+    "unmappedLocalPaths": [],
+    "localBehaviorsRetired": [],
+    "purposeDecisions": {
+      "catalog_history": "Upstream #3773 compacts/merges action schemas and #3811 caps model tools. Adopted merged names and exact argument-aware action scopes; local discovery keeps all original authorized tools reachable within 127 MCP tools plus ask_user rather than dropping excess tools. Exact history/fingerprints remain. Focused tests prove reachability and denied create actions remain denied.",
+      "context_capacity": "Upstream #3805 adds per-instance reply wait, not serving capacity. Kept native LM Studio active capacity and per-endpoint manual override; incorporated replyWaitMinutes, upstream install descriptors and metadata without exposing admin-only resolved fields.",
+      "cumulative_checkpoints": "Retained cumulative/provenance-preserving checkpoints and bounded unsupported-engine replay. Upstream replaySettings remains in the extracted config-context schema; no evidence the new watchdog or usage-limit recovery replaces validated checkpoints.",
+      "delegation_ceiling": "Retained transient revocable source-bound authority and native dispatch ceilings. Upstream askCards park/notification extraction adopted, retaining roomTurnLevel with origin/mode; no persistent recipient elevation restored.",
+      "isolated_review": "Retained exact isolated review, safety-floor and Ask fallback. Incorporated upstream own-file read metadata into the Claude approval event and extracted upstream secret-card routes; targeted own-file, secret and question-card tests pass.",
+      "live_approval": "Kept live mode rechecks and native dispatched ceilings alongside upstream question cards, stored connector-scope revocations and recovery. No equivalent proven for local residual safeguards.",
+      "model_agent_picker": "Remains retired by explicit October 28 user direction. Adopted upstream picker and standalone engine setup fields, without arrangement UI/helpers/tests.",
+      "opencode_reviewer": "Separate tool-denied ACP review session and exact model/variant remain; upstream Grok authentication and Copilot engine do not replace this capability.",
+      "acp_quiet_timer": "Already superseded by upstream #3358; no duplicate introduced.",
+      "supporting_refactors": "Adopted upstream instance-fleets, askCards, secretCards and snapshot-navigation extractions; carried new fields into local config/frame/type modules. Neutral EOF whitespace cleanup recorded explicitly.",
+      "diagnostics": "Historical recipes retained with dated limitations. Upstream smaller tool catalogs reduce the original complaint; fresh measurement remains a future opportunity, not a new claim.",
+      "maintenance_policy": "Retained pinned manager, compact tests, isolated merge, recovery bundle, frozen branches and no-install Mac delivery. Task-local pnpm wrapper is required before packaging collector starts.",
+      "integration_test_alignment": "Adapted only deliberate discovery and current merged-tool name contracts; preserved scope-denial assertions and original source guards. Shared Select guard unchanged."
+    },
+    "recoveryBranch": "codex/recovery-20261029",
+    "recoveryBundleSha256": "9e7e7d693c8b4d2aa4d1f7997ff70744042841f7e144438e595deee36fbf6521",
+    "validationStatus": "in progress; exact task receipts govern readiness",
+    "candidateBranch": "codex/integration-20261029-candidate",
+    "prBranchesChanged": false,
+    "jpegWorkaroundImported": false
   }
 }

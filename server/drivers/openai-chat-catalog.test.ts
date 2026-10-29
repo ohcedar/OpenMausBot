@@ -10,7 +10,7 @@ it("invalidates complete history when original catalogs change behind identical 
   const execute = vi.fn(async () => ({ text: "synthetic operation receipt", ok: true }));
   vi.spyOn(chatTools, "mountChatTools").mockImplementation(async () => ({
     definitions: [{ type: "function", function: { name: "fixture_proxy", description: "Stable directory proxy", parameters: { type: "object", properties: {} } } }],
-    catalogFingerprint, skipped: [],
+    catalogFingerprint, skipped: [], trimmed: [],
     validate: () => {}, view: (name, input) => ({ title: name, input, ask: false }),
     execute, close: async () => {},
   }));
@@ -54,7 +54,7 @@ it("invalidates complete history when original catalogs change behind identical 
 it("discards retained wire history when a corrective round fails after an earlier answer", async () => {
   vi.spyOn(chatTools, "mountChatTools").mockResolvedValue({
     definitions: [{ type: "function", function: { name: "fixture_tool", description: "Fixture", parameters: { type: "object" } } }],
-    catalogFingerprint: "fixture", skipped: [], validate: () => {},
+    catalogFingerprint: "fixture", skipped: [], trimmed: [], validate: () => {},
     view: (name, input) => ({ title: name, input, ask: false }),
     execute: async () => ({ text: "failed", ok: false }), close: async () => {},
   });
@@ -90,7 +90,7 @@ it("discards retained wire history when a corrective round fails after an earlie
 it("discards a nudged announcement when the following provider request fails", async () => {
   vi.spyOn(chatTools, "mountChatTools").mockResolvedValue({
     definitions: [{ type: "function", function: { name: "fixture_tool", description: "Fixture", parameters: { type: "object" } } }],
-    catalogFingerprint: "fixture", skipped: [], validate: () => {}, view: (name, input) => ({ title: name, input, ask: false }),
+    catalogFingerprint: "fixture", skipped: [], trimmed: [], validate: () => {}, view: (name, input) => ({ title: name, input, ask: false }),
     execute: async () => ({ text: "receipt", ok: true }), close: async () => {},
   });
   const bodies: any[] = [];

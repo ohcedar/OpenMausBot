@@ -1,8 +1,8 @@
 {
-  "date": "2026-10-28T11:58:00Z",
-  "upstream": "f750fdab7d5f2406da64e45ea3a54bbbd62448fd",
-  "previousIntegration": "b806429afd8b4b00c6c7af0a3efef5a0e59273f6",
-  "previousIntegratedUpstream": "3c239b8237049b3ab27aa1c4eba88a94546c6454",
+  "date": "2026-10-29T12:03:00Z",
+  "upstream": "c97fdf86c313bec60b622e4d8e4f0a33a9215606",
+  "previousIntegration": "1a49ecb1921272c93cb74aeb2b9e00f648d27673",
+  "previousIntegratedUpstream": "f750fdab7d5f2406da64e45ea3a54bbbd62448fd",
   "implementationReviewedAt": "80be7b7db42bf033ec5316b8ada8b1165a8450f4",
   "workflow": "integration-first; refresh existing PRs only on explicit user direction",
   "areas": [
@@ -33,7 +33,8 @@
       "preservationRef": "codex/frozen-prs-20261023/2990",
       "history": "dea450b69 Cover provider schema fitting alongside deferred discovery\n9c822d448 Refresh standalone tool efficiency on the current upstream base\n",
       "review20261026": "Still valuable. Upstream ee18389e0 fits OpenCode tool-count/auth boundaries, while deferred catalogs and validated protocol retention serve separate prompt/history purposes. Preserve exact arguments and cache invalidation. Adapt upstream f9ee4edea size-refusal retry into the extracted completion helper; retain complete checkpoints and paired protocol messages while shrinking.",
-      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions."
+      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions.",
+      "review20261029": "Upstream #3773 compacts/merges action schemas and #3811 caps model tools. Adopted merged names and exact argument-aware action scopes; local discovery keeps all original authorized tools reachable within 127 MCP tools plus ask_user rather than dropping excess tools. Exact history/fingerprints remain. Focused tests prove reachability and denied create actions remain denied."
     },
     {
       "id": "context_capacity",
@@ -62,7 +63,8 @@
       "preservationRef": "codex/frozen-prs-20261023/2991",
       "history": "22ee3aeba Refresh context capacity on current upstream\n",
       "review20261026": "Still valuable. No equivalent per-connection actual serving-capacity override was introduced. Preserve admin-only resolved endpoint metadata; upstream helper-model configuration is carried through the extracted member/config frames.",
-      "review20261028": "Upstream handles some provider/serving metadata; exact per-endpoint manual override and admin-only resolved metadata still add value. Native LM Studio catalog now carries parsed loaded context window into direct model options, tested at 8192 versus nominal 131072. Consider simplifying duplicated detector plumbing later; not retired now."
+      "review20261028": "Upstream handles some provider/serving metadata; exact per-endpoint manual override and admin-only resolved metadata still add value. Native LM Studio catalog now carries parsed loaded context window into direct model options, tested at 8192 versus nominal 131072. Consider simplifying duplicated detector plumbing later; not retired now.",
+      "review20261029": "Upstream #3805 adds per-instance reply wait, not serving capacity. Kept native LM Studio active capacity and per-endpoint manual override; incorporated replyWaitMinutes, upstream install descriptors and metadata without exposing admin-only resolved fields."
     },
     {
       "id": "cumulative_checkpoints",
@@ -98,7 +100,8 @@
       "preservationRef": "codex/frozen-prs-20261023/2992",
       "history": "f1421d369 Refresh cumulative compaction on current upstream\n",
       "review20261026": "Still valuable. Upstream 58c8b6473 labels historical excerpt fallback honestly; it does not replace cumulative source-backed requirements. Keep our checkpoint-capable tool-free path and bounded unsupported-engine replay. Legacy excerpt labels remain. Combine checkpoint-owned deadlines with upstream 755042f3d running-tool silence; do not revive the discarded per-tool deadline caps.",
-      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions."
+      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions.",
+      "review20261029": "Retained cumulative/provenance-preserving checkpoints and bounded unsupported-engine replay. Upstream replaySettings remains in the extracted config-context schema; no evidence the new watchdog or usage-limit recovery replaces validated checkpoints."
     },
     {
       "id": "delegation_ceiling",
@@ -135,7 +138,8 @@
       "preservationRef": "codex/frozen-prs-20261023/2993",
       "history": "d4b1270a3 Refresh Full access on current upstream\n",
       "review20261026": "Partially overlaps upstream 8c88eed75/4986f27c2 nearest-Chief multi-hop traversal. Preserve that traversal and delegation activity notes while retaining transient source authority, consult/outside isolation, current revocation, and recorded ceilings. Do not adopt upstream apply() persistence onto recipient task settings. Adapt the new every-hop E2E saved-mode assertion to Ask while preserving actual provider Auto, ordinary-bot and room assertions. Unpaired CLI/API room input remains Ask; trusted client-origin room input can receive the recorded grant. A single accurate delegation activity note is retained without persisting recipient elevation.",
-      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions."
+      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions.",
+      "review20261029": "Retained transient revocable source-bound authority and native dispatch ceilings. Upstream askCards park/notification extraction adopted, retaining roomTurnLevel with origin/mode; no persistent recipient elevation restored."
     },
     {
       "id": "isolated_review",
@@ -169,7 +173,8 @@
       "preservationRef": "codex/frozen-prs-20261023/2994",
       "history": "e82b4298a Refresh approval review on current upstream\n",
       "review20261026": "Still valuable. New upstream decision/extraction helpers do not review an exact action with scoped user evidence. Preserve covered grants, safety-floor Ask fallback, cleanup cancellation and exact native reviewer selection. Keep upstream provider authentication/tool-limit improvements. Extract the common ACP background-session setup without weakening tool denial or model selection.",
-      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions."
+      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions.",
+      "review20261029": "Retained exact isolated review, safety-floor and Ask fallback. Incorporated upstream own-file read metadata into the Claude approval event and extracted upstream secret-card routes; targeted own-file, secret and question-card tests pass."
     },
     {
       "id": "live_approval",
@@ -200,7 +205,8 @@
       "preservationRef": "codex/frozen-prs-20261023/2995",
       "history": "c68519f93 Refresh live approval modes on current upstream\n",
       "review20261026": "Still valuable. Preserve immediate app-owned gates and native dispatch ceilings. Combine upstream phone grant source checks with all existing busy-task and after-interruption rechecks; phone authority must not arise from arbitrary session input.",
-      "review20261028": "Upstream live mode and settings changes adopted. Local native dispatched permission ceilings and source-bound checks retain value; duplicate live-mode plumbing may be simplified later after equivalent behavior is demonstrated."
+      "review20261028": "Upstream live mode and settings changes adopted. Local native dispatched permission ceilings and source-bound checks retain value; duplicate live-mode plumbing may be simplified later after equivalent behavior is demonstrated.",
+      "review20261029": "Kept live mode rechecks and native dispatched ceilings alongside upstream question cards, stored connector-scope revocations and recovery. No equivalent proven for local residual safeguards."
     },
     {
       "id": "model_agent_picker",
@@ -219,7 +225,8 @@
       "preservationRef": "codex/frozen-prs-20261023/3291",
       "history": "f74874c2d Refresh model and agent picker on current upstream\n",
       "review20261026": "Still valuable. Upstream custom ACP model/thinking discovery changes selection capabilities, not the explanation of runtime ownership, route or billing uncertainty. Keep local picker and opaque surfaces. PR 3291 being closed unmerged on October 25 does not change this local purpose. Preserve native custom ACP options and upstream mobile layout.",
-      "review20261028": "User directed retirement. Adopted upstream picker and removed feature-only arrangement, grouping, billing explanation and opaque styling. Historical frozen PR is unchanged; upstream picker tests now selected in compact maintenance."
+      "review20261028": "User directed retirement. Adopted upstream picker and removed feature-only arrangement, grouping, billing explanation and opaque styling. Historical frozen PR is unchanged; upstream picker tests now selected in compact maintenance.",
+      "review20261029": "Remains retired by explicit October 28 user direction. Adopted upstream picker and standalone engine setup fields, without arrangement UI/helpers/tests."
     },
     {
       "id": "opencode_reviewer",
@@ -243,7 +250,8 @@
       "snapshot": "f9bf752e728cff7444186288560a2ae1657519dd",
       "preservationRef": "codex/frozen-prs-20261023/opencode-review",
       "review20261026": "Still valuable. Keep an isolated tool-denied OpenCode review session with exact model/variant, alongside upstream provider-key and mounted-tool-count boundaries.",
-      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions."
+      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions.",
+      "review20261029": "Separate tool-denied ACP review session and exact model/variant remain; upstream Grok authentication and Copilot engine do not replace this capability."
     },
     {
       "id": "acp_quiet_timer",
@@ -263,7 +271,8 @@
       "snapshot": "bd094bb2fad2b3387576d9d7fab861989064ec5e",
       "preservationRef": "codex/frozen-prs-20261023/acp-quiet-timer",
       "review20261026": "Fully superseded already: core.ts retains Math.max(promptStartedAt, session.acp.lastInboundAt). Keep both regression scenarios; no duplicate timer implementation is reintroduced.",
-      "review20261028": "Previously retired after upstream #3358 equivalent; not reintroduced."
+      "review20261028": "Previously retired after upstream #3358 equivalent; not reintroduced.",
+      "review20261029": "Already superseded by upstream #3358; no duplicate introduced."
     },
     {
       "id": "supporting_refactors",
@@ -291,7 +300,8 @@
         "server/message-redaction.ts"
       ],
       "review20261026": "Partially superseded. Keep upstream extracted stop, outbound hold, model discovery and startup-read helpers. Retain local module boundaries carrying settings, checkpoint and permission metadata; reconcile new helper/device fields. Ratchet pins only fall as merged source shrinks; move ACP background setup out rather than raising its upstream ceiling.",
-      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions."
+      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions.",
+      "review20261029": "Adopted upstream instance-fleets, askCards, secretCards and snapshot-navigation extractions; carried new fields into local config/frame/type modules. Neutral EOF whitespace cleanup recorded explicitly."
     },
     {
       "id": "diagnostics",
@@ -311,7 +321,8 @@
       "assessment": "Recorded provider/pricing/capture baselines are dated evidence, not current performance guarantees. Normal maintenance uses synthetic fixtures; live capture/replay, paid calls or credential access need separate authorization.",
       "upstreamEvidence": [],
       "review20261026": "Historical measurement evidence remains useful. Preserve dated recipes and caveats without making new performance or billing claims.",
-      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions."
+      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions.",
+      "review20261029": "Historical recipes retained with dated limitations. Upstream smaller tool catalogs reduce the original complaint; fresh measurement remains a future opportunity, not a new claim."
     },
     {
       "id": "maintenance_policy",
@@ -332,7 +343,8 @@
       "assessment": "Use the compact explicit PR-purpose manifest plus concrete diff-driven checks, static/build/artifact gates and a 30-minute warning budget. Exhaustive validation is a justified escalation, not an automatic delivery gate.",
       "upstreamEvidence": [],
       "review20261026": "Retain one maintained integration, dated recovery ref and complete Git bundle; individual PR refs stay frozen. User moves output to Applications personally. Previous normal-Terminal signature verification passed despite isolated executor trust errors; do not alter trust settings or infer an OS cause.",
-      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions."
+      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions.",
+      "review20261029": "Retained pinned manager, compact tests, isolated merge, recovery bundle, frozen branches and no-install Mac delivery. Task-local pnpm wrapper is required before packaging collector starts."
     },
     {
       "id": "integration_test_alignment",
@@ -349,12 +361,16 @@
         "Configuration route busy/idle guard"
       ],
       "review20261026": "Partially superseded: Cloud Team owner fixture now exactly matches upstream, so duplicate local edits retired. Keep decision-log explicit-card settlement, checkpoint-capability expectations and transient Ask persistence. Chief activity-note assertions now verify one accurate note without permanent elevation. JPEG workaround remains a separate uncommitted test overlay.",
-      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions."
+      "review20261028": "Retained pending concrete equivalence evidence; merged upstream behavior and checked relevant compact/affected regressions.",
+      "review20261029": "Adapted only deliberate discovery and current merged-tool name contracts; preserved scope-denial assertions and original source guards. Shared Select guard unchanged."
     }
   ],
   "allLocalDifferencePaths": {
     "AGENTS.md": [
       "maintenance_policy"
+    ],
+    "connector/src/home.ts": [
+      "supporting_refactors"
     ],
     "docs/approval-levels.md": [
       "delegation_ceiling",
@@ -957,6 +973,9 @@
       "context_capacity",
       "isolated_review"
     ],
+    "server/routes/instances.test.ts": [
+      "supporting_refactors"
+    ],
     "server/routes/tasks.ts": [
       "live_approval"
     ],
@@ -1048,10 +1067,6 @@
       "cumulative_checkpoints",
       "isolated_review"
     ],
-    "src/components/ApprovalCard.test.ts": [
-      "isolated_review",
-      "live_approval"
-    ],
     "src/components/ApprovalModeSelector.allowlist.test.ts": [
       "live_approval"
     ],
@@ -1073,6 +1088,10 @@
     ],
     "src/components/ComposerPlusMenu.tsx": [
       "live_approval"
+    ],
+    "src/components/OpenAiCompatServers.tsx": [
+      "context_capacity",
+      "supporting_refactors"
     ],
     "src/components/PlanUsage.tsx": [
       "supporting_refactors"
@@ -1105,6 +1124,9 @@
     ],
     "src/lib/approval-mode-options.ts": [
       "isolated_review"
+    ],
+    "src/lib/cloud-extra.ts": [
+      "supporting_refactors"
     ],
     "src/locales/en.json": [
       "context_capacity",
@@ -1159,7 +1181,7 @@
       "isolated_review"
     ]
   },
-  "coverageCount": 230,
+  "coverageCount": 233,
   "interpretation": "File membership records touched branches from actual snapshot diffs and semantic integration-only additions, not sole ownership of each hunk. Documentation/neutral changes are explicit supporting intents. Runtime readiness is recorded separately by final validation/build metadata.",
   "retirementDecision": "User explicitly retired local #3291 picker/ownership/billing feature in favor of upstream picker. Local arrangement card, grouping, special billing copy, opaque styling and feature-only tests were removed; frozen branch and evidence preserved. Other residual behavior retained where not demonstrably superseded. ACP quiet timer remains previously retired.",
   "compatibilityResolutions": [
@@ -2002,5 +2024,35 @@
       "strictDeepCodesign": "passed outside restricted executor",
       "updateFeed": "disabled"
     }
+  },
+  "dailyMaintenance20261029": {
+    "previousIntegration": "1a49ecb1921272c93cb74aeb2b9e00f648d27673",
+    "previousUpstream": "f750fdab7d5f2406da64e45ea3a54bbbd62448fd",
+    "pinnedUpstream": "c97fdf86c313bec60b622e4d8e4f0a33a9215606",
+    "release": "v0.1.132",
+    "upstreamCommits": 191,
+    "upstreamChangedFiles": 992,
+    "conflictedFiles": 21,
+    "localDifferencePaths": 233,
+    "unmappedLocalPaths": [],
+    "localBehaviorsRetired": [],
+    "purposeDecisions": {
+      "catalog_history": "Upstream #3773 compacts/merges action schemas and #3811 caps model tools. Adopted merged names and exact argument-aware action scopes; local discovery keeps all original authorized tools reachable within 127 MCP tools plus ask_user rather than dropping excess tools. Exact history/fingerprints remain. Focused tests prove reachability and denied create actions remain denied.",
+      "context_capacity": "Upstream #3805 adds per-instance reply wait, not serving capacity. Kept native LM Studio active capacity and per-endpoint manual override; incorporated replyWaitMinutes, upstream install descriptors and metadata without exposing admin-only resolved fields.",
+      "cumulative_checkpoints": "Retained cumulative/provenance-preserving checkpoints and bounded unsupported-engine replay. Upstream replaySettings remains in the extracted config-context schema; no evidence the new watchdog or usage-limit recovery replaces validated checkpoints.",
+      "delegation_ceiling": "Retained transient revocable source-bound authority and native dispatch ceilings. Upstream askCards park/notification extraction adopted, retaining roomTurnLevel with origin/mode; no persistent recipient elevation restored.",
+      "isolated_review": "Retained exact isolated review, safety-floor and Ask fallback. Incorporated upstream own-file read metadata into the Claude approval event and extracted upstream secret-card routes; targeted own-file, secret and question-card tests pass.",
+      "live_approval": "Kept live mode rechecks and native dispatched ceilings alongside upstream question cards, stored connector-scope revocations and recovery. No equivalent proven for local residual safeguards.",
+      "model_agent_picker": "Remains retired by explicit October 28 user direction. Adopted upstream picker and standalone engine setup fields, without arrangement UI/helpers/tests.",
+      "opencode_reviewer": "Separate tool-denied ACP review session and exact model/variant remain; upstream Grok authentication and Copilot engine do not replace this capability.",
+      "acp_quiet_timer": "Already superseded by upstream #3358; no duplicate introduced.",
+      "supporting_refactors": "Adopted upstream instance-fleets, askCards, secretCards and snapshot-navigation extractions; carried new fields into local config/frame/type modules. Neutral EOF whitespace cleanup recorded explicitly.",
+      "diagnostics": "Historical recipes retained with dated limitations. Upstream smaller tool catalogs reduce the original complaint; fresh measurement remains a future opportunity, not a new claim.",
+      "maintenance_policy": "Retained pinned manager, compact tests, isolated merge, recovery bundle, frozen branches and no-install Mac delivery. Task-local pnpm wrapper is required before packaging collector starts.",
+      "integration_test_alignment": "Adapted only deliberate discovery and current merged-tool name contracts; preserved scope-denial assertions and original source guards. Shared Select guard unchanged."
+    },
+    "recoveryBranch": "codex/recovery-20261029",
+    "recoveryBundleSha256": "9e7e7d693c8b4d2aa4d1f7997ff70744042841f7e144438e595deee36fbf6521",
+    "validationStatus": "in progress; exact task receipts govern readiness"
   }
 }
