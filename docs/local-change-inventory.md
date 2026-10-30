@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-10-29**. Upstream main is pinned at `c97fdf86c313bec60b622e4d8e4f0a33a9215606` (0.1.132), 191 commits / 992 changed files after `f750fdab7d5f2406da64e45ea3a54bbbd62448fd`. Current maintained baseline is `1a49ecb1921272c93cb74aeb2b9e00f648d27673` (the October 28 qualified integration plus a guidance spelling correction). The isolated candidate preserves frozen branches, installed app and separate JPEG workaround. Dated sections below remain historical.
+Assessment date: **2026-10-30**. Upstream is pinned at `10af83e74dd7b5f7895fa498e0009c6ccc12a813` (0.1.134), 37 commits / 596 changed files after `c97fdf86c313bec60b622e4d8e4f0a33a9215606`. The maintained baseline is `aca3689d34a5a25caa9fd6188b96351561a1ab30`. Recovery is preserved, original worktrees and the separate JPEG workaround are unchanged, and #3291 remains retired. Dated sections below are historical.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -21,6 +21,34 @@ Assessment date: **2026-10-29**. Upstream main is pinned at `c97fdf86c313bec60b6
 | `diagnostics` | Keep reproducible synthetic token/catalog/history measurements and historical captures for evaluating the efficiency purpose without asserting unverified real-world cache or cost improvements. | still valuable as evidence |
 | `maintenance_policy` | Maintain one local integration branch, freeze published PR snapshots, preserve recovery/source/build provenance and stage signed arm64 builds at the fixed location with publishing/upstream update feed disabled; leave installed/running apps unchanged. | still valuable |
 | `integration_test_alignment` | Keep fixtures faithful to checkpoint capability, transient grants, explicit card settlement and isolated ownership. Retire duplicate fixture edits when upstream is equivalent. | partially superseded upstream |
+
+## 2026-10-30 integration decisions
+
+**catalog_history**: Upstream #3871 makes the offered agents catalog stable across turns and complements exact history reuse; retained validated deferred discovery and protocol history. ChatMcpClient export adopted without dropping host catalog fingerprint. VM continuation test keeps complete discovery surface stable.
+
+**context_capacity**: Upstream fixes the actual five-minute undici cap and detects dead local servers. Adopted into extracted completion helper, retaining per-endpoint manual override, active serving metadata and admin-only resolved details. Upstream now uses shared Select for reply wait, superseding our identical local dropdown patch.
+
+**cumulative_checkpoints**: Kept cumulative source-backed checkpoint validation, semantic prefill/idle watchdog and complete protected replay. Combined unlimited checkpoint prefill with transport-cap bypass and host cancellation; delta-context withhold is adopted for no-engine saved/wait turns.
+
+**delegation_ceiling**: Upstream acting-person records authorize use of the initiating human connection across handed work, not elevated action permission. Combined with retained transient revocable source grants, origin restrictions and dispatched native ceiling; no permanent recipient elevation.
+
+**isolated_review**: Retained isolated exact-action reviewer and Ask failure behavior. Applied upstream admin-only settings guard to local review in Simple and Advanced; member regression asserts hidden review controls, admin retains them.
+
+**live_approval**: Upstream settings/member restrictions and pending question behavior coexist with local live rechecks and native dispatch ceilings. No proven equivalent to retire residual guards.
+
+**model_agent_picker**: Explicit October 28 retirement remains. Upstream picker/UI adopted; no arrangement feature-only UI or tests restored.
+
+**opencode_reviewer**: Retained separate tool-denied ACP review session and exact model/variant. New waits and saved-step bypasses do not replace review for model-requested actions.
+
+**acp_quiet_timer**: Already reconciled with upstream #3358; no duplicate introduced.
+
+**supporting_refactors**: Adopted upstream local-vm-settings, room-routing and live-call helper extractions, keeping local config/checkpoint fields at extracted locations. Six Korean translations with local English source changes fall back to English, preserving locale freshness guard.
+
+**diagnostics**: Historical measurements remain dated evidence; stable smaller upstream catalogs further mitigate prompt churn but do not establish fresh local efficiency benefit. Fresh current-upstream comparison remains a future opportunity.
+
+**maintenance_policy**: Retain compact selection, focused concrete-risk checks, pinned pnpm child wrapper, recovery bundle, development signing, disabled publishing/update feed and user-controlled installation.
+
+**integration_test_alignment**: Native browser fixture adopted upstream Ask setup/cleanup. Preserved source/security assertions and added only focused transport/cancellation, admin-review visibility and stable-catalog regressions; no full suite.
 
 ## 2026-10-29 integration decisions
 

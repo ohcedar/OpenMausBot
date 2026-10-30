@@ -79,7 +79,7 @@ class McpRequestRefused extends Error {}
   return { ...env, ...serverEnv };
 }
 
-class ChatMcpClient {
+export class ChatMcpClient {
   catalogFingerprint?: string;
   private readonly frameBytes: number;
   private child: ReturnType<typeof spawnCli>;

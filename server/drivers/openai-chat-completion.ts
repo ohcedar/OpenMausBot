@@ -1,3 +1,4 @@
+import { Agent, fetch as fetchWithoutLimits } from "undici";
 import { refusesRequestSize, RequestTooLargeError } from "./chat-size-limit.ts";
 import type { CheckpointGenerationOptions, TextGenerationOptions } from "../contracts.ts";
 import type { ChatToolDefinition } from "./chat-mcp-tools.ts";
@@ -8,7 +9,31 @@ import { type RuntimeOptions, type OpenAIChatMessage, type Completion, type Comp
   UnsupportedChatToolsError, UnsupportedReasoningReplayError, RejectedToolCallError,
   rejectsToolsParameter, rejectsReasoningReplay, refusedToolCall, completionError } from "./openai-chat-support.ts";
 
+// Node's fetch (undici 7.29 in Electron 43, 8.9 in Node 26) fails a request after 300 s without response headers
+// or body bytes, whatever its signal allows. A local model sends nothing until its first token.
+const FETCH_LIMIT_MS = 300_000;
+const LIVENESS_MISSES = 3;
+let unlimitedAgent: Agent | undefined;
+function fetchPastLimit(url: string, init: RequestInit): Promise<Response> {
+  unlimitedAgent ??= new Agent({ headersTimeout: 0, bodyTimeout: 0 });
+  return fetchWithoutLimits(url, { ...init, dispatcher: unlimitedAgent } as Parameters<typeof fetchWithoutLimits>[1]) as unknown as Promise<Response>;
+}
+
+
 export function createChatCompletion<Config>(options: RuntimeOptions<Config>) {
+  const watchServer = (everyMs: number, stop: (reason: Error) => void) => {
+    let misses = 0;
+    const timer = setInterval(() => {
+      fetch(`${options.apiUrl}/models`, { headers: { authorization: `Bearer ${options.apiKey}` }, signal: AbortSignal.timeout(everyMs) })
+        .then((response) => { misses = 0; void response.body?.cancel(); })
+        .catch(() => {
+          if (++misses === LIVENESS_MISSES) stop(new Error(`The model server at ${new URL(options.apiUrl).host} stopped answering, so the reply was stopped.`));
+        });
+    }, everyMs);
+    timer.unref();
+    return timer;
+  };
+
   return async (
     messages: OpenAIChatMessage[],
     model: string,
@@ -34,6 +59,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>) {
     };
 
     resetIdleTimer();
+    const liveness = options.livenessEveryMs ? watchServer(options.livenessEveryMs, reason => timeoutController.abort(reason)) : null;
 
     try {
       const activeSignal = signal
@@ -53,13 +79,14 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>) {
         body: JSON.stringify(requestBody),
         signal: activeSignal,
       };
-      let response = await fetch(`${options.apiUrl}/chat/completions`, request);
+      const send = Math.max(options.timeoutMs, checkpoint?.prefillTimeoutMs === null ? Infinity : checkpoint?.prefillTimeoutMs ?? 0, checkpoint?.idleTimeoutMs ?? 0) > FETCH_LIMIT_MS ? fetchPastLimit : fetch;
+      let response = await send(`${options.apiUrl}/chat/completions`, request);
       if (options.driverKind === "openai-compat" && checkpoint?.effort && [400, 422].includes(response.status)) {
         const detail = await response.clone().text();
         if (/reasoning_effort/i.test(detail) && /unsupported|not supported|unknown parameter|unrecognized/i.test(detail)) {
           await response.body?.cancel();
           delete requestBody.reasoning_effort;
-          response = await fetch(`${options.apiUrl}/chat/completions`, { ...request, body: JSON.stringify(requestBody) });
+          response = await send(`${options.apiUrl}/chat/completions`, { ...request, body: JSON.stringify(requestBody) });
         }
       }
       if (!response.ok) {
@@ -232,6 +259,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>) {
       return { text, reasoning, usage, toolCalls: calls.finish(finishReason, malformedFrame), finishReason, protocolReasoning, protocolReasoningDetails: details.blocks };
     } finally {
       if (idleTimer) clearTimeout(idleTimer);
+      if (liveness) clearInterval(liveness);
     }
   };
 

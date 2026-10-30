@@ -46,6 +46,8 @@ The October 28 merge with upstream `f750fdab7d5f2406da64e45ea3a54bbbd62448fd` (0
 
 The October 29 candidate pins upstream `c97fdf86c313bec60b622e4d8e4f0a33a9215606` (0.1.132). It adopts upstream schema/tool-limit changes while retaining bounded discovery with every authorized capability reachable, original argument validation and exact merged-action scopes. New reply-wait settings coexist with manual context overrides; #3291 remains retired. Qualified build source is `66cc115ef2e9054546f583ae9e2cb292f0d8b69a`; the compact runner passed 280 tests in 36.786 seconds. Exact qualification and delivery are recorded in the dated task receipt.
 
+The October 30 candidate pins upstream `10af83e74dd7b5f7895fa498e0009c6ccc12a813` (0.1.134). The new long-wait transport and local-server liveness logic lives in the existing completion helper, preserving checkpoint prefill/idle controls and host Stop. Upstream member settings restrictions also protect local review controls. The shared reply-wait Select and local VM extraction now use upstream equivalents. Preserve source-bound action authority independently from upstream acting-person app ownership. #3291 remains retired; exact qualification/delivery is in the dated task receipt.
+
 ## Compact default validation
 
 Routine maintenance uses the recorded local-purpose selection, not an exhaustive

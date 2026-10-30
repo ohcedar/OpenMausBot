@@ -5,8 +5,8 @@ import { t } from "@/lib/i18n";
 import { keySaved } from "@/lib/product-events";
 import { addedServers } from "@/lib/openai-compat-endpoints";
 import { cn } from "@/lib/cn";
-import { Select } from "./Select";
 import { KEY_FIELD } from "./keys/KeyRow";
+import { Select } from "./Select";
 
 export function modelIds(text: string): string[] {
   return [...new Set(text.split(/[,，、\s]+/).map((id) => id.trim()).filter(Boolean))];
@@ -70,6 +70,8 @@ function AddedServers({ servers }: { servers: Array<InstanceInfo & { url?: strin
             {server.url && <div className="truncate font-mono text-[11px] text-ink-secondary">{server.url}</div>}
           </div>
           <Select
+            size="sm"
+            className="shrink-0"
             value={server.replyWaitMinutes ?? ""}
             onChange={(event) => {
               const minutes = event.target.value ? Number(event.target.value) : null;
@@ -78,7 +80,6 @@ function AddedServers({ servers }: { servers: Array<InstanceInfo & { url?: strin
             disabled={busy !== null}
             aria-label={t("apiInstances.replyWaitFor", { name: server.displayName })}
             title={t("apiInstances.replyWaitHint")}
-            className="shrink-0"
           >
             <option value="">{t("apiInstances.replyWaitDefault")}</option>
             {[...new Set([...REPLY_WAIT_CHOICES, ...(server.replyWaitMinutes ? [server.replyWaitMinutes] : [])])].sort((a, b) => a - b).map((minutes) => (

@@ -560,5 +560,42 @@
       }
     },
     "nativeMachOFiles": 38
+  },
+  "dailyMaintenance20261030": {
+    "previousIntegration": "aca3689d34a5a25caa9fd6188b96351561a1ab30",
+    "previousUpstream": "c97fdf86c313bec60b622e4d8e4f0a33a9215606",
+    "pinnedUpstream": "10af83e74dd7b5f7895fa498e0009c6ccc12a813",
+    "release": "v0.1.134",
+    "upstreamCommits": 37,
+    "upstreamChangedFiles": 596,
+    "conflictedFiles": 11,
+    "localDifferencePaths": 235,
+    "unmappedLocalPaths": [],
+    "localBehaviorsRetired": [],
+    "duplicateImplementationSuperseded": [
+      "reply-wait shared Select patch adopted upstream",
+      "local-vm-settings inline helpers adopted upstream extraction"
+    ],
+    "purposeDecisions": {
+      "catalog_history": "Upstream #3871 makes the offered agents catalog stable across turns and complements exact history reuse; retained validated deferred discovery and protocol history. ChatMcpClient export adopted without dropping host catalog fingerprint. VM continuation test keeps complete discovery surface stable.",
+      "context_capacity": "Upstream fixes the actual five-minute undici cap and detects dead local servers. Adopted into extracted completion helper, retaining per-endpoint manual override, active serving metadata and admin-only resolved details. Upstream now uses shared Select for reply wait, superseding our identical local dropdown patch.",
+      "cumulative_checkpoints": "Kept cumulative source-backed checkpoint validation, semantic prefill/idle watchdog and complete protected replay. Combined unlimited checkpoint prefill with transport-cap bypass and host cancellation; delta-context withhold is adopted for no-engine saved/wait turns.",
+      "delegation_ceiling": "Upstream acting-person records authorize use of the initiating human connection across handed work, not elevated action permission. Combined with retained transient revocable source grants, origin restrictions and dispatched native ceiling; no permanent recipient elevation.",
+      "isolated_review": "Retained isolated exact-action reviewer and Ask failure behavior. Applied upstream admin-only settings guard to local review in Simple and Advanced; member regression asserts hidden review controls, admin retains them.",
+      "live_approval": "Upstream settings/member restrictions and pending question behavior coexist with local live rechecks and native dispatch ceilings. No proven equivalent to retire residual guards.",
+      "model_agent_picker": "Explicit October 28 retirement remains. Upstream picker/UI adopted; no arrangement feature-only UI or tests restored.",
+      "opencode_reviewer": "Retained separate tool-denied ACP review session and exact model/variant. New waits and saved-step bypasses do not replace review for model-requested actions.",
+      "acp_quiet_timer": "Already reconciled with upstream #3358; no duplicate introduced.",
+      "supporting_refactors": "Adopted upstream local-vm-settings, room-routing and live-call helper extractions, keeping local config/checkpoint fields at extracted locations. Six Korean translations with local English source changes fall back to English, preserving locale freshness guard.",
+      "diagnostics": "Historical measurements remain dated evidence; stable smaller upstream catalogs further mitigate prompt churn but do not establish fresh local efficiency benefit. Fresh current-upstream comparison remains a future opportunity.",
+      "maintenance_policy": "Retain compact selection, focused concrete-risk checks, pinned pnpm child wrapper, recovery bundle, development signing, disabled publishing/update feed and user-controlled installation.",
+      "integration_test_alignment": "Native browser fixture adopted upstream Ask setup/cleanup. Preserved source/security assertions and added only focused transport/cancellation, admin-review visibility and stable-catalog regressions; no full suite."
+    },
+    "recoveryBranch": "codex/recovery-20261030",
+    "recoveryBundleSha256": "795cb79ccb45a233ff3d1fd92bae81fb9f8944615061b612c1d502364225684f",
+    "qualificationStatus": "candidate validation in progress; task receipt governs final readiness",
+    "candidateBranch": "codex/integration-20261030-candidate",
+    "prBranchesChanged": false,
+    "jpegWorkaroundImported": false
   }
 }
