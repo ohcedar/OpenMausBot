@@ -50,6 +50,8 @@ Assessment date: **2026-10-30**. Upstream is pinned at `10af83e74dd7b5f7895fa498
 
 **integration_test_alignment**: Native browser fixture adopted upstream Ask setup/cleanup. Preserved source/security assertions and added only focused transport/cancellation, admin-review visibility and stable-catalog regressions; no full suite.
 
+Qualified build source `e8d69c52318a4273bbeb8e7b2d7e3800acc0ca89` passes 280 compact tests in 42.997 seconds; focused batches pass 369 changed transport/source-access cases, 44 cancellation/admin UI cases and 46 delta/VM continuation cases. Five runner guards, seven docs checks, type/lint/locales and 323 Electron syntax checks pass. Exact renderer/server/companion and 358 ASAR module comparisons, all 38 native slices, strict/deep host signing and packaged server/browser smoke pass. Full upstream suite is excluded under the compact policy. Receipt documentation after this source does not change the app.
+
 ## 2026-10-29 integration decisions
 
 Upstream now reduces agents schemas and limits compatible requests to 128 tools. The local deferred catalog still adds value by keeping excess capabilities discoverable instead of trimming them. The merged host reserves one slot for `ask_user` and three discovery tools per remaining server, validates original schemas, and applies merged-action scopes to the actual inner arguments. Focused tests verify all Windows/built-in/custom capabilities remain reachable and denied create actions remain denied. Exact protocol history remains local. Upstream tool-search for Claude is adopted.
