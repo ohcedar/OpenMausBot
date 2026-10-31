@@ -648,5 +648,42 @@
       }
     },
     "nativeMachOFiles": 38
+  },
+  "dailyMaintenance20261031": {
+    "previousIntegration": "ee03189a68b54f6c67b79d86290c49136e005518",
+    "previousUpstream": "10af83e74dd7b5f7895fa498e0009c6ccc12a813",
+    "pinnedUpstream": "8c663d2b7647dcea04a2278dd0f794f591ae95e0",
+    "release": "v0.1.135",
+    "upstreamCommits": 45,
+    "upstreamChangedFiles": 735,
+    "conflictedFiles": 11,
+    "localDifferencePaths": 239,
+    "unmappedLocalPaths": [],
+    "localBehaviorsRetired": [],
+    "equivalentExtractionsAdopted": [
+      "cardsWaitedOn",
+      "Greenference env credential loop"
+    ],
+    "purposeDecisions": {
+      "catalog_history": "Stable catalogs and exact protocol history remain distinct. Adopted upstream failed-tool messages and reconnect notices without discarding catalog fingerprints or original-schema validation; preserved tool-discovery prompt on dispatch.",
+      "context_capacity": "Greenference and room-progress deadlines do not replace actual serving limits or per-endpoint/model manual override. Carried Greenference through extracted config and config-frame types while keeping capacity override UI beside upstream Boat offer.",
+      "cumulative_checkpoints": "Upstream warm native fork summaries overlap latency reduction but do not validate cumulative requirement provenance. Checkpoint-capable conversations and protected records therefore use the existing validated compaction service while idle, with upstream scheduling/presence controls, early budget fraction, cancellation and ancestry checks. No parallel unvalidated compactor is used for these conversations.",
+      "delegation_ceiling": "Question routing and shared-answer dedup adopted with origin/mode and saved Ask invariant retained. Personal-app results now route to their initiating person, complementing source-bound action authority rather than granting elevated action permissions.",
+      "isolated_review": "Kept isolated exact-action review, native reviewer preference, Ask fallback and model tracking. Combined native request/question routing changes without auto-answering an actual question through the approval reviewer.",
+      "live_approval": "Retained live rechecks and dispatched ceilings. Adopted room progress deadline waiting state so waiting on human/computer does not count as inactivity; consultation authority regressions retained.",
+      "model_agent_picker": "Still retired by explicit October 28 instruction. Adopted upstream picker and provider changes without restoring arrangement card, billing grouping or feature-only helpers/tests.",
+      "opencode_reviewer": "Separate tool-denied ACP session and exact model/variant remain. New native idle compact API is separate; no evidence replaces OpenCode review.",
+      "acp_quiet_timer": "Previously superseded by upstream #3358 and not reintroduced. Room progress deadlines are a different responsibility.",
+      "supporting_refactors": "Adopted cardsWaitedOn and native hook-token folder changes. Kept extracted local AppConfig/config-frame modules with Greenference and review fields. New share-answer fixture explicitly includes saved Ask authority.",
+      "diagnostics": "Dated efficiency evidence remains historical; upstream warm summaries and stable catalogs further mitigate the original complaint. Fresh benefit measurements remain an opportunity, not a performance claim.",
+      "maintenance_policy": "Compact manifest remains three groups, now with five inexpensive validated idle-checkpoint regressions. Source/overlay commands, counts and native assets are recorded; frozen branches and user-controlled installation preserved.",
+      "integration_test_alignment": "Kept existing native-fork host tests and added validated-idle routing/service tests plus an isolated server checkpoint workflow. Native-fork warm-summary E2E recipe assumes a different session replacement contract; it is excluded from this checkpoint-enabled integration qualification, with validated checkpoint E2E used instead. No full-suite claim."
+    },
+    "recoveryBranch": "codex/recovery-20261031",
+    "recoveryBundleSha256": "f7f5ae33c3bd625ad40466bdd69b6a6dab82aab441d65041d2e5d119c3fe38e0",
+    "qualificationStatus": "candidate validation in progress; task receipt governs readiness",
+    "candidateBranch": "codex/integration-20261031-candidate",
+    "prBranchesChanged": false,
+    "jpegWorkaroundImported": false
   }
 }

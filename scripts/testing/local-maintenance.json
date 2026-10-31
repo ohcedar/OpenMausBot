@@ -38,15 +38,18 @@
       "minimumTests": 200
     },
     {
-      "id": "deferred-discovery",
+      "id": "discovery-and-idle-checkpoints",
       "purposes": [
-        "catalog_history"
+        "catalog_history",
+        "cumulative_checkpoints"
       ],
       "files": [
-        "server/drivers/chat-mcp-tools.test.ts"
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/host/conversation-compaction-idle.test.ts",
+        "server/host/warm-summary-host.test.ts"
       ],
-      "testNamePattern": "searches a 300-tool|neither finds nor runs|defers the real agent|fingerprints hidden|searches a large stdio|reports executed original|never exposes or executes excluded",
-      "minimumTests": 7,
+      "testNamePattern": "searches a 300-tool|neither finds nor runs|defers the real agent|fingerprints hidden|searches a large stdio|reports executed original|never exposes or executes excluded|writes one validated cumulative checkpoint while idle|cancels idle generation|rejects an idle result|uses the validated fold",
+      "minimumTests": 12,
       "requiredNamePatterns": [
         "searches a 300-tool",
         "neither finds nor runs",
@@ -54,7 +57,11 @@
         "fingerprints hidden",
         "searches a large stdio",
         "reports executed original",
-        "never exposes or executes excluded"
+        "never exposes or executes excluded",
+        "writes one validated cumulative checkpoint while idle",
+        "cancels idle generation",
+        "rejects an idle result",
+        "uses the validated fold"
       ]
     },
     {

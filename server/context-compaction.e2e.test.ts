@@ -341,3 +341,24 @@ it.each([
     expect(f.turns().at(-1).resumed).toBe(false);
   }
 }, false, { FAKE_CLAUDE_CONTEXT_TOKENS: String(tokens) }), 90_000);
+
+
+it("writes one validated checkpoint while idle, preserves the latest exchanges, and applies it on the next turn", () => fixture(async f => {
+  await f.api("/api/config", { context: { compactAt: 150000 } }, "PATCH");
+  for (const text of ["IDLE_REQUIREMENT preserve audit ids", "IDLE_TAIL_1 keep exact words", "IDLE_TAIL_2 correction port 9101"]) await f.send(text);
+  const before = await f.messages();
+  await expect.poll(async () => (await f.messages()).filter(m => m.kind === "compaction").length, { timeout: 20000 }).toBe(1);
+  const after = await f.messages();
+  const record = after.find(m => m.kind === "compaction");
+  expect(record.compaction.requirements).toEqual(expect.arrayContaining([expect.objectContaining({ text: "IDLE_REQUIREMENT preserve audit ids", sourceIds: [before.find(m => m.text === "IDLE_REQUIREMENT preserve audit ids").id] })]));
+  expect(after.slice(0, before.length)).toEqual(before);
+  expect(record.compaction.firstKeptId).toBe(before.find(m => m.text === "IDLE_TAIL_1 keep exact words").id);
+  expect(f.checkpoints()).toHaveLength(1);
+  await f.send("Continue with the retained audit ids");
+  expect(f.task().appliedCompactionId).toBe(record.id);
+  expect(f.checkpoints()).toHaveLength(1);
+  const prompt = String(f.turns().at(-1).prompt.message.content);
+  expect(prompt).toContain("IDLE_REQUIREMENT");
+  expect(prompt).toContain("IDLE_TAIL_1");
+  expect(prompt).toContain("IDLE_TAIL_2");
+}, false, { OMB_WARM_SUMMARY_TIME_SCALE: "0.05", FAKE_CLAUDE_CONTEXT_TOKENS: "135000" }), 60000);

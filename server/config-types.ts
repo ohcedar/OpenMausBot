@@ -32,6 +32,7 @@ export interface AppConfig extends HelperConfig {
   mistral?: { key?: string };
   cerebras?: { key?: string }; treg?: { key?: string }; postiz?: { key?: string; url?: string };
   groq?: { key?: string; url?: string };
+  greenference?: { key?: string };
   meta?: { key?: string; url?: string };
   deepseek?: { key?: string };
   /** `everyClaudeBot`: the key runs every Claude bot instead of its login; unset means true. */

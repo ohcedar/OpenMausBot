@@ -24,9 +24,9 @@ export function createConversationCompaction(deps: {
  async function compactConversation(input: {
   bot: BotRecord; threadId: string; generation: string;
   instance: ProviderInstance; model: string;
-  excludedIds: ReadonlySet<string>; manual: boolean;
+  excludedIds: ReadonlySet<string>; manual: boolean; idle?: AbortSignal; budgetFraction?: number;
 }): Promise<void> {
-  const { bot, threadId, generation, instance, model, excludedIds, manual } = input;
+  const { bot, threadId, generation, instance, model, excludedIds, manual, idle } = input;
   const store = deps.store();
   const cfg = deps.config();
   const task = store.taskByThread(bot.id, threadId);
@@ -51,7 +51,7 @@ export function createConversationCompaction(deps: {
   const nativeCompactAt = instance.driverKind === "claudeAgent"
     ? Number(autoCompactWindow({ ...process.env, ...cfg.instances?.[instance.instanceId]?.environment })) : undefined;
   if (!manual && !shouldCompact({ contextTokens: measurement?.tokens, estimatedBytes: bytes,
-    budget: compactBudget(window, cfg.context?.compactAt, nativeCompactAt), floor, window, nativeCompactAt })) return;
+    budget: compactBudget(window, cfg.context?.compactAt, nativeCompactAt) * (input.budgetFraction ?? 1), floor, window, nativeCompactAt })) return;
   // Native engines without this helper retain their own compaction policy.
   // A manual request reports the unsupported operation rather than losing data.
   if (!manual && !instance.generateCheckpoint) return;
@@ -63,6 +63,9 @@ export function createConversationCompaction(deps: {
   if (!foldedThroughId) return;
   const prefix = JSON.stringify(messages);
   const controller = new AbortController();
+  const stopIdle = () => controller.abort(idle?.reason);
+  idle?.addEventListener("abort", stopIdle, { once: true });
+  if (idle?.aborted) stopIdle();
   compactionControllers.set(threadId, { generation, controller });
   try {
     const sourceById = new Map(messages.map(message => [message.id, message]));
@@ -77,7 +80,7 @@ export function createConversationCompaction(deps: {
       if (source?.digest) return { ...entry, sourceKind: "receipt", text: JSON.stringify({ tools: source.digest.tools, files: source.digest.files, memory: source.digest.memory, hookCoverage: source.digest.hookCoverage }) };
       return { ...entry, sourceKind: context.find(item => item.id === entry.id)?.sourceKind ?? "assistant" };
     });
-    deps.watchdog().setCheckpointOwnsDeadline(threadId, true);
+    if (!idle) deps.watchdog().setCheckpointOwnsDeadline(threadId, true);
     const checkpoint = await draftSummary(sources, {
       signal: controller.signal, generateCheckpoint: instance.generateCheckpoint ? (prompt, options) => {
         deps.assertBudget();
@@ -93,7 +96,7 @@ export function createConversationCompaction(deps: {
         ...(usage.cachedInput !== undefined ? { cachedInput: usage.cachedInput } : {}), costUsd: usage.costUsd ?? null,
         trigger: { kind: "bot", botId: bot.id } }, usage.input !== undefined && usage.output !== undefined, threadId),
     });
-    if (!deps.isCurrent(bot.id, generation, threadId)) throw deps.stoppedError();
+    if (!idle && !deps.isCurrent(bot.id, generation, threadId)) throw deps.stoppedError();
     controller.signal.throwIfAborted();
     if (prefix !== JSON.stringify(store.activePath(threadId).slice(0, messages.length))) {
       if (manual) throw new Error("the conversation changed during summarization — please retry");
@@ -105,9 +108,10 @@ export function createConversationCompaction(deps: {
         tokensBefore: measurement?.tokens ?? Math.ceil(bytes / 4), by: manual ? "person" : "harness" },
     }, { kind: "compaction.append", key: `${threadId}:${messages.at(-1)?.id}:${fold.firstKeptId}` });
   } finally {
+    idle?.removeEventListener("abort", stopIdle);
     if (compactionControllers.get(threadId)?.generation === generation) {
       compactionControllers.delete(threadId);
-      deps.watchdog().setCheckpointOwnsDeadline(threadId, false);
+      if (!idle) deps.watchdog().setCheckpointOwnsDeadline(threadId, false);
     }
   }
 }

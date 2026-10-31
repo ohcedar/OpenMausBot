@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-10-30**. Upstream is pinned at `10af83e74dd7b5f7895fa498e0009c6ccc12a813` (0.1.134), 37 commits / 596 changed files after `c97fdf86c313bec60b622e4d8e4f0a33a9215606`. The maintained baseline is `aca3689d34a5a25caa9fd6188b96351561a1ab30`. Recovery is preserved, original worktrees and the separate JPEG workaround are unchanged, and #3291 remains retired. Dated sections below are historical.
+Assessment date: **2026-10-31**. Upstream main is pinned at `8c663d2b7647dcea04a2278dd0f794f591ae95e0` (0.1.135), 45 commits / 735 changed files after `10af83e74dd7b5f7895fa498e0009c6ccc12a813`. The maintained baseline is `ee03189a68b54f6c67b79d86290c49136e005518`. Recovery and original worktrees are preserved, including the separate JPEG workaround; #3291 remains retired. Dated sections below remain historical.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -21,6 +21,34 @@ Assessment date: **2026-10-30**. Upstream is pinned at `10af83e74dd7b5f7895fa498
 | `diagnostics` | Keep reproducible synthetic token/catalog/history measurements and historical captures for evaluating the efficiency purpose without asserting unverified real-world cache or cost improvements. | still valuable as evidence |
 | `maintenance_policy` | Maintain one local integration branch, freeze published PR snapshots, preserve recovery/source/build provenance and stage signed arm64 builds at the fixed location with publishing/upstream update feed disabled; leave installed/running apps unchanged. | still valuable |
 | `integration_test_alignment` | Keep fixtures faithful to checkpoint capability, transient grants, explicit card settlement and isolated ownership. Retire duplicate fixture edits when upstream is equivalent. | partially superseded upstream |
+
+## 2026-10-31 integration decisions
+
+**catalog_history**: Stable catalogs and exact protocol history remain distinct. Adopted upstream failed-tool messages and reconnect notices without discarding catalog fingerprints or original-schema validation; preserved tool-discovery prompt on dispatch.
+
+**context_capacity**: Greenference and room-progress deadlines do not replace actual serving limits or per-endpoint/model manual override. Carried Greenference through extracted config and config-frame types while keeping capacity override UI beside upstream Boat offer.
+
+**cumulative_checkpoints**: Upstream warm native fork summaries overlap latency reduction but do not validate cumulative requirement provenance. Checkpoint-capable conversations and protected records therefore use the existing validated compaction service while idle, with upstream scheduling/presence controls, early budget fraction, cancellation and ancestry checks. No parallel unvalidated compactor is used for these conversations.
+
+**delegation_ceiling**: Question routing and shared-answer dedup adopted with origin/mode and saved Ask invariant retained. Personal-app results now route to their initiating person, complementing source-bound action authority rather than granting elevated action permissions.
+
+**isolated_review**: Kept isolated exact-action review, native reviewer preference, Ask fallback and model tracking. Combined native request/question routing changes without auto-answering an actual question through the approval reviewer.
+
+**live_approval**: Retained live rechecks and dispatched ceilings. Adopted room progress deadline waiting state so waiting on human/computer does not count as inactivity; consultation authority regressions retained.
+
+**model_agent_picker**: Still retired by explicit October 28 instruction. Adopted upstream picker and provider changes without restoring arrangement card, billing grouping or feature-only helpers/tests.
+
+**opencode_reviewer**: Separate tool-denied ACP session and exact model/variant remain. New native idle compact API is separate; no evidence replaces OpenCode review.
+
+**acp_quiet_timer**: Previously superseded by upstream #3358 and not reintroduced. Room progress deadlines are a different responsibility.
+
+**supporting_refactors**: Adopted cardsWaitedOn and native hook-token folder changes. Kept extracted local AppConfig/config-frame modules with Greenference and review fields. New share-answer fixture explicitly includes saved Ask authority.
+
+**diagnostics**: Dated efficiency evidence remains historical; upstream warm summaries and stable catalogs further mitigate the original complaint. Fresh benefit measurements remain an opportunity, not a performance claim.
+
+**maintenance_policy**: Compact manifest remains three groups, now with five inexpensive validated idle-checkpoint regressions. Source/overlay commands, counts and native assets are recorded; frozen branches and user-controlled installation preserved.
+
+**integration_test_alignment**: Kept existing native-fork host tests and added validated-idle routing/service tests plus an isolated server checkpoint workflow. Native-fork warm-summary E2E recipe assumes a different session replacement contract; it is excluded from this checkpoint-enabled integration qualification, with validated checkpoint E2E used instead. No full-suite claim.
 
 ## 2026-10-30 integration decisions
 
