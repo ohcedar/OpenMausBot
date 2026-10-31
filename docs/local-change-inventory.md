@@ -50,6 +50,8 @@ Assessment date: **2026-10-31**. Upstream main is pinned at `8c663d2b7647dcea04a
 
 **integration_test_alignment**: Kept existing native-fork host tests and added validated-idle routing/service tests plus an isolated server checkpoint workflow. Native-fork warm-summary E2E recipe assumes a different session replacement contract; it is excluded from this checkpoint-enabled integration qualification, with validated checkpoint E2E used instead. No full-suite claim.
 
+Qualified app source `20bd366bc6a0ae9804f9e4ea00977b3f9ef87bbb` passes 285 compact tests in 36.538 seconds, 185 focused integration cases (including the validated idle checkpoint server workflow), 21 idle host/service cases, 68 compatible-chat cases and 27 desktop frame cases. Five runner guards, seven docs checks, type/lint/locales and 337 Electron syntax modules pass. Exact renderer/server/companion and 375 ASAR module comparisons, 38 native slices, strict/deep host signing and packaged smoke pass. The compact selector failed closed on a misspelled new case before correction; no threshold or guard was relaxed. The upstream native-fork warm-summary E2E recipe is deliberately not a qualification claim for the different validated-checkpoint contract. Full upstream suite was not run.
+
 ## 2026-10-30 integration decisions
 
 **catalog_history**: Upstream #3871 makes the offered agents catalog stable across turns and complements exact history reuse; retained validated deferred discovery and protocol history. ChatMcpClient export adopted without dropping host catalog fingerprint. VM continuation test keeps complete discovery surface stable.

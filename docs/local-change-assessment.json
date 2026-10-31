@@ -3,7 +3,7 @@
   "upstream": "8c663d2b7647dcea04a2278dd0f794f591ae95e0",
   "previousIntegration": "ee03189a68b54f6c67b79d86290c49136e005518",
   "previousIntegratedUpstream": "10af83e74dd7b5f7895fa498e0009c6ccc12a813",
-  "implementationReviewedAt": "e8d69c52318a4273bbeb8e7b2d7e3800acc0ca89",
+  "implementationReviewedAt": "20bd366bc6a0ae9804f9e4ea00977b3f9ef87bbb",
   "workflow": "integration-first; refresh existing PRs only on explicit user direction",
   "areas": [
     {
@@ -2265,6 +2265,63 @@
     },
     "recoveryBranch": "codex/recovery-20261031",
     "recoveryBundleSha256": "f7f5ae33c3bd625ad40466bdd69b6a6dab82aab441d65041d2e5d119c3fe38e0",
-    "qualificationStatus": "candidate validation in progress; task receipt governs readiness"
+    "qualificationStatus": "compact and focused validation passed; artifact verified",
+    "mergeCommit": "20bd366bc6a0ae9804f9e4ea00977b3f9ef87bbb",
+    "buildSourceCommit": "20bd366bc6a0ae9804f9e4ea00977b3f9ef87bbb",
+    "buildVersion": "0.1.135",
+    "validation": {
+      "compact": {
+        "passed": 285,
+        "failed": 0,
+        "excludedByNameFilter": 108,
+        "durationSeconds": 36.538
+      },
+      "idleHostService": {
+        "passed": 21,
+        "seconds": 0.736
+      },
+      "integrationAffected": {
+        "passed": 185,
+        "files": 8,
+        "seconds": 78.98
+      },
+      "chatDriver": {
+        "passed": 68,
+        "seconds": 8.14
+      },
+      "desktopNode": {
+        "passed": 18,
+        "seconds": 5.119
+      },
+      "desktopVitest": {
+        "passed": 9,
+        "seconds": 0.571
+      },
+      "runnerGuards": 5,
+      "docsTests": 7,
+      "typecheck": "passed including build",
+      "lint": "passed",
+      "i18n": "passed: 16 catalogs / 7281 English strings",
+      "electronSyntax": "passed: 337 modules",
+      "packagedServerBrowserSmoke": "passed",
+      "strictDeepCodesign": "passed with host access"
+    },
+    "stagedAppPath": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261031/candidate/release/mac-arm64/OpenMausBot.app",
+    "appAsarSha256": "883acb129b66a78f9c82c18583601303387693a2ab98ce71ab44c65093258bfa",
+    "packagedFiles": {
+      "dist": {
+        "files": 242,
+        "mismatches": []
+      },
+      "dist-server": {
+        "files": 1236,
+        "mismatches": []
+      },
+      "dist-companion": {
+        "files": 19,
+        "mismatches": []
+      }
+    },
+    "nativeMachOFiles": 38
   }
 }
