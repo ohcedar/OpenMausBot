@@ -50,6 +50,8 @@ The October 30 candidate pins upstream `10af83e74dd7b5f7895fa498e0009c6ccc12a813
 
 The October 31 candidate pins `8c663d2b7647dcea04a2278dd0f794f591ae95e0` (0.1.135). Warm-summary scheduling must use validated cumulative checkpoints when an engine supports them or history already contains a protected checkpoint. Do not reintroduce the native unvalidated summary bypass for those conversations. The existing compaction service now supports idle cancellation/ancestry checks and the upstream early threshold. The compact manifest includes five exact idle/routing cases within its existing three-group limit. Native-fork E2E recipes are not evidence for this intentionally different checkpoint path; use the recorded validated-checkpoint fixture. Qualified source is `20bd366bc6a0ae9804f9e4ea00977b3f9ef87bbb` with 285 compact tests in 36.538 seconds plus focused idle, privacy, protocol and desktop checks. #3291 remains retired.
 
+The November 1 candidate pins `ac08cf72a70f4d334ea39e9044ecc514c0c1056c`. Main identifies as 0.1.138 while the latest fetched published release is 0.1.137; build provenance must state this distinction. Shared direct-send types and the upstream relocated background-task safeguard replace only duplicate plumbing. The validated idle checkpoint path, manual capacity overrides, transient authority and exact reviewer remain; #3291 stays retired.
+
 ## Compact default validation
 
 Routine maintenance uses the recorded local-purpose selection, not an exhaustive

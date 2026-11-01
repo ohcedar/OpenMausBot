@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-10-31**. Upstream main is pinned at `8c663d2b7647dcea04a2278dd0f794f591ae95e0` (0.1.135), 45 commits / 735 changed files after `10af83e74dd7b5f7895fa498e0009c6ccc12a813`. The maintained baseline is `ee03189a68b54f6c67b79d86290c49136e005518`. Recovery and original worktrees are preserved, including the separate JPEG workaround; #3291 remains retired. Dated sections below remain historical.
+Assessment date: **2026-11-01**. Upstream is pinned at `ac08cf72a70f4d334ea39e9044ecc514c0c1056c`, 50 commits / 376 changed files after `8c663d2b7647dcea04a2278dd0f794f591ae95e0`. Main identifies as 0.1.138; the latest fetched release is 0.1.137. The maintained baseline is `824fb59754a8cfe642a1eb6ec075159c6d280013`. Recovery and original worktrees, including the separate JPEG workaround, are preserved. #3291 remains retired. Dated sections below remain historical.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -21,6 +21,34 @@ Assessment date: **2026-10-31**. Upstream main is pinned at `8c663d2b7647dcea04a
 | `diagnostics` | Keep reproducible synthetic token/catalog/history measurements and historical captures for evaluating the efficiency purpose without asserting unverified real-world cache or cost improvements. | still valuable as evidence |
 | `maintenance_policy` | Maintain one local integration branch, freeze published PR snapshots, preserve recovery/source/build provenance and stage signed arm64 builds at the fixed location with publishing/upstream update feed disabled; leave installed/running apps unchanged. | still valuable |
 | `integration_test_alignment` | Keep fixtures faithful to checkpoint capability, transient grants, explicit card settlement and isolated ownership. Retire duplicate fixture edits when upstream is equivalent. | partially superseded upstream |
+
+## 2026-11-01 integration decisions
+
+**catalog_history**: Deferred discovery, original-schema validation and exact protocol history remain useful. Upstream MCP sign-in and phone names/switches reads do not supply equivalent catalog/history retention. Compact discovery/history cases pass.
+
+**context_capacity**: Provider marks improve identification but do not replace actual served capacity or endpoint/model manual overrides. Upstream compatible-provider UI is adopted without restoring retired picker ownership/billing UI. Capacity metadata remains admin-only.
+
+**cumulative_checkpoints**: Validated cumulative and idle checkpoint code is unchanged by this upstream diff. Preserve provenance, cancellation, protected replay and the existing validated warm-summary path; five idle cases remain in compact selection. Native-fork E2E contract remains outside this checkpoint-enabled qualification.
+
+**delegation_ceiling**: Adopted teammate question/follow-up routing and bot-access controls while keeping unsaved revocable source grants, consultation origin/mode and dispatched ceilings. Phone MCP reads only expose names and switches and do not create tool authority.
+
+**isolated_review**: Kept exact-action reviewer and Ask failure behavior. FollowUp queue/restart choices use upstream shared send types while local review/session boundaries remain; synthetic workflow and approval compact checks pass.
+
+**live_approval**: Retained live app gates and native ceilings. Upstream room waits now hold for a running tool, and direct sends can steer/queue/restart; these do not supersede permission transition guards.
+
+**model_agent_picker**: Explicit October 28 retirement remains. Upstream provider marks and settings are accepted without arrangement cards, ownership groups or local billing explanations.
+
+**opencode_reviewer**: Separate tool-denied ACP review session with exact model/variant retained. Copilot Auto and unadvertised ACP config-option fixes adopted; compact background-text and focused Copilot tests pass.
+
+**acp_quiet_timer**: Previously reconciled with upstream #3358. No duplicate patch reintroduced; room tool-wait handling is a separate boundary.
+
+**supporting_refactors**: Adopted shared DirectSendInput/Receipt types and retained background-task disable flag once at its new upstream position. Removed unused isEffortLevel import. Settings count includes both upstream Bot access and local Approval review.
+
+**diagnostics**: Dated catalog/history measurements retained as historical evidence. Current upstream latency claims do not constitute fresh local benefit measurements; a current comparison remains a future opportunity.
+
+**maintenance_policy**: Pinned pnpm 10.33.0, three compact groups, exact receipts, recovery bundle and no-install signed delivery retained. Main identifies 0.1.138 while latest fetched release is 0.1.137; this is explicitly a build from pinned main.
+
+**integration_test_alignment**: Only settings-group cardinality/assertions aligned to the combined feature set; both Bot access and Approval review asserted. Existing safety/source guards unchanged. Focused redaction, followUp, phone permissions and desktop bridge/frame checks cover changed seams.
 
 ## 2026-10-31 integration decisions
 

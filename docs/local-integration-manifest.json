@@ -742,5 +742,43 @@
       }
     },
     "nativeMachOFiles": 38
+  },
+  "dailyMaintenance20261101": {
+    "previousIntegration": "824fb59754a8cfe642a1eb6ec075159c6d280013",
+    "previousUpstream": "8c663d2b7647dcea04a2278dd0f794f591ae95e0",
+    "pinnedUpstream": "ac08cf72a70f4d334ea39e9044ecc514c0c1056c",
+    "mainVersion": "0.1.138",
+    "latestFetchedRelease": "v0.1.137",
+    "upstreamCommits": 50,
+    "upstreamChangedFiles": 376,
+    "conflictedFiles": 3,
+    "localDifferencePaths": 239,
+    "unmappedLocalPaths": [],
+    "localBehaviorsRetired": [],
+    "equivalentExtractionsAdopted": [
+      "DirectSendInput/DirectSendReceipt types",
+      "duplicate CLAUDE_CODE_DISABLE_BACKGROUND_TASKS assignment removed; upstream assignment retained"
+    ],
+    "purposeDecisions": {
+      "catalog_history": "Deferred discovery, original-schema validation and exact protocol history remain useful. Upstream MCP sign-in and phone names/switches reads do not supply equivalent catalog/history retention. Compact discovery/history cases pass.",
+      "context_capacity": "Provider marks improve identification but do not replace actual served capacity or endpoint/model manual overrides. Upstream compatible-provider UI is adopted without restoring retired picker ownership/billing UI. Capacity metadata remains admin-only.",
+      "cumulative_checkpoints": "Validated cumulative and idle checkpoint code is unchanged by this upstream diff. Preserve provenance, cancellation, protected replay and the existing validated warm-summary path; five idle cases remain in compact selection. Native-fork E2E contract remains outside this checkpoint-enabled qualification.",
+      "delegation_ceiling": "Adopted teammate question/follow-up routing and bot-access controls while keeping unsaved revocable source grants, consultation origin/mode and dispatched ceilings. Phone MCP reads only expose names and switches and do not create tool authority.",
+      "isolated_review": "Kept exact-action reviewer and Ask failure behavior. FollowUp queue/restart choices use upstream shared send types while local review/session boundaries remain; synthetic workflow and approval compact checks pass.",
+      "live_approval": "Retained live app gates and native ceilings. Upstream room waits now hold for a running tool, and direct sends can steer/queue/restart; these do not supersede permission transition guards.",
+      "model_agent_picker": "Explicit October 28 retirement remains. Upstream provider marks and settings are accepted without arrangement cards, ownership groups or local billing explanations.",
+      "opencode_reviewer": "Separate tool-denied ACP review session with exact model/variant retained. Copilot Auto and unadvertised ACP config-option fixes adopted; compact background-text and focused Copilot tests pass.",
+      "acp_quiet_timer": "Previously reconciled with upstream #3358. No duplicate patch reintroduced; room tool-wait handling is a separate boundary.",
+      "supporting_refactors": "Adopted shared DirectSendInput/Receipt types and retained background-task disable flag once at its new upstream position. Removed unused isEffortLevel import. Settings count includes both upstream Bot access and local Approval review.",
+      "diagnostics": "Dated catalog/history measurements retained as historical evidence. Current upstream latency claims do not constitute fresh local benefit measurements; a current comparison remains a future opportunity.",
+      "maintenance_policy": "Pinned pnpm 10.33.0, three compact groups, exact receipts, recovery bundle and no-install signed delivery retained. Main identifies 0.1.138 while latest fetched release is 0.1.137; this is explicitly a build from pinned main.",
+      "integration_test_alignment": "Only settings-group cardinality/assertions aligned to the combined feature set; both Bot access and Approval review asserted. Existing safety/source guards unchanged. Focused redaction, followUp, phone permissions and desktop bridge/frame checks cover changed seams."
+    },
+    "recoveryBranch": "codex/recovery-20261101",
+    "recoveryBundleSha256": "6a77906264f39d9be8b11c036856373d74a9ce4d229204e001271c0420f07690",
+    "qualificationStatus": "candidate validation passed; build pending",
+    "candidateBranch": "codex/integration-20261101-candidate",
+    "prBranchesChanged": false,
+    "jpegWorkaroundImported": false
   }
 }
