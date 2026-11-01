@@ -776,9 +776,109 @@
     },
     "recoveryBranch": "codex/recovery-20261101",
     "recoveryBundleSha256": "6a77906264f39d9be8b11c036856373d74a9ce4d229204e001271c0420f07690",
-    "qualificationStatus": "candidate validation passed; build pending",
+    "qualificationStatus": "passed; signed main build ready for guarded promotion and delivery",
     "candidateBranch": "codex/integration-20261101-candidate",
     "prBranchesChanged": false,
-    "jpegWorkaroundImported": false
+    "jpegWorkaroundImported": false,
+    "qualification": {
+      "status": "passed",
+      "buildSourceCommit": "c4f21448db8b7acfd766f8ceeeaadaa059bd05f6",
+      "compactCommand": "corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt ../compact-receipt.json",
+      "compactPassed": 285,
+      "compactFailed": 0,
+      "compactDurationSeconds": 43.041,
+      "excludedByNameFilter": 108,
+      "focusedBatches": [
+        {
+          "log": "affected.log",
+          "files": [
+            "server/redact.test.ts",
+            "server/drivers/claude-bot-settings.test.ts",
+            "server/room-turn-timeout.test.ts",
+            "server/bot-access.test.ts",
+            "server/drivers/acp/copilot.test.ts",
+            "shared/follow-up.test.ts",
+            "src/components/SettingsModal.groups.test.ts"
+          ],
+          "passed": 92,
+          "durationSeconds": 18.72
+        },
+        {
+          "log": "followup-workflow.log",
+          "files": [
+            "server/steer-e2e.test.ts"
+          ],
+          "namePattern": "followUp",
+          "passed": 4,
+          "excludedByNameFilter": 19,
+          "durationSeconds": 3.61
+        },
+        {
+          "log": "access-desktop-focused.log",
+          "files": [
+            "server/routes/mcp-servers.test.ts",
+            "server/request-auth.test.ts",
+            "companion/test/routes.test.ts",
+            "electron/window-chrome.test.mjs"
+          ],
+          "passed": 204,
+          "durationSeconds": 2.86
+        },
+        {
+          "log": "desktop-node.log",
+          "files": [
+            "electron/preload-contract.node-test.mjs",
+            "electron/cloud-rail.node-test.mjs",
+            "electron/home-window-states.node-test.mjs"
+          ],
+          "passed": 22
+        },
+        {
+          "log": "runner-guards.log",
+          "passed": 5
+        },
+        {
+          "log": "docs-check.log",
+          "passed": 7
+        }
+      ],
+      "staticExitCodes": {
+        "typecheck": 0,
+        "lint": 0,
+        "i18n": 0,
+        "checkElectron": 0
+      },
+      "localeCatalogs": 16,
+      "englishStrings": 7320,
+      "electronSyntaxModules": 342,
+      "packagingExitCode": 0,
+      "signature": "strict/deep host codesign passed",
+      "packagedServerSmokeExitCode": 0,
+      "sourceComparisons": {
+        "dist": {
+          "files": 242,
+          "mismatches": []
+        },
+        "dist-server": {
+          "files": 1246,
+          "mismatches": []
+        },
+        "dist-companion": {
+          "files": 19,
+          "mismatches": []
+        }
+      },
+      "electronModulesCompared": 382,
+      "nativeMachOFilesArm64": 38,
+      "nativeSourceReuse": "924 dist-native files and 3 Speech helper files hash-identical to the verified October 31 candidate; unchanged preparation scripts reverify current pins",
+      "appAsarSha256": "e78b8fbdbe62a89042097fbbe45881e7998de4e7113ec1cadfc3cbc63a854711",
+      "fullUpstreamSuiteRun": false,
+      "qualificationLimits": [
+        "Name-filter exclusions are not tests skipped by test declarations.",
+        "No live paid provider/model or manual visual UI qualification.",
+        "Existing cumulative-checkpoint idle contract is qualified; native-fork-only warm-summary recipe is not enabled for checkpoint-capable sessions.",
+        "Build is pinned main 0.1.138; latest fetched published release is 0.1.137."
+      ]
+    }
   }
 }

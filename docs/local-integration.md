@@ -169,3 +169,5 @@ Cloudflare worker type generation and callback test needed the host's permitted
 local logging/loopback paths; no deployed or paid service was used. This is the
 intended compact-plus-affected pattern, and it is not an exhaustive suite claim.
 The task receipt records the exact pinned upstream, source, build and delivery.
+
+November 1 build qualification: source `c4f21448db8b7acfd766f8ceeeaadaa059bd05f6` passed the compact command (285 selected tests, 43.041 seconds), focused changed-behavior/desktop checks, types/lint/locales/Electron syntax, strict/deep development signature, exact packaged-source comparison and disposable packaged-server/browser smoke. Source and final documentation-only heads are recorded separately. Delivery is guarded by unchanged maintained HEAD, original worktree/ref preservation, and an absent output destination; the installed app remains untouched.
