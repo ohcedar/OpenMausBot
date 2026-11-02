@@ -1,3 +1,4 @@
+import { ModelRouteRefused, readResponsesStream, responsesRequest, routeRefusal, type ModelRoute, type ResponseItem } from "./openai-responses.ts";
 import { Agent, fetch as fetchWithoutLimits } from "undici";
 import { refusesRequestSize, RequestTooLargeError } from "./chat-size-limit.ts";
 import type { CheckpointGenerationOptions, TextGenerationOptions } from "../contracts.ts";
@@ -20,7 +21,7 @@ function fetchPastLimit(url: string, init: RequestInit): Promise<Response> {
 }
 
 
-export function createChatCompletion<Config>(options: RuntimeOptions<Config>) {
+export function createChatCompletion<Config>(options: RuntimeOptions<Config>, responses: { replay(message: OpenAIChatMessage): ResponseItem[] | undefined; summaries(model: string): boolean }) {
   const watchServer = (everyMs: number, stop: (reason: Error) => void) => {
     let misses = 0;
     const timer = setInterval(() => {
@@ -35,6 +36,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>) {
   };
 
   return async (
+    route: ModelRoute,
     messages: OpenAIChatMessage[],
     model: string,
     stream: boolean,
@@ -66,8 +68,11 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>) {
         ? AbortSignal.any([signal, timeoutController.signal])
         : timeoutController.signal;
 
-      const requestBody = {
-        ...options.requestBody(model, messages, stream),
+      const served = options.servedModel ? await options.servedModel(model) : model;
+      const requestBody = route === "responses"
+        ? responsesRequest({ model: served, messages, tools, replay: responses.replay, summaries: responses.summaries(model) }) : {
+        ...options.requestBody(served, messages, stream),
+        ...(route === "chat-reasoning-off" ? { reasoning_effort: "none" } : {}),
         ...(tools.length ? { tools } : {}),
         ...(checkpoint ? { ...(options.completionTokenLimit?.(model, checkpoint.maxTokens) ?? { max_tokens: checkpoint.maxTokens }), stream_options: { include_usage: true },
           ...(checkpoint.effort ? { reasoning_effort: checkpoint.effort } : {}) } : {}),
@@ -80,30 +85,36 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>) {
         signal: activeSignal,
       };
       const send = Math.max(options.timeoutMs, checkpoint?.prefillTimeoutMs === null ? Infinity : checkpoint?.prefillTimeoutMs ?? 0, checkpoint?.idleTimeoutMs ?? 0) > FETCH_LIMIT_MS ? fetchPastLimit : fetch;
-      let response = await send(`${options.apiUrl}/chat/completions`, request);
+      const url = `${options.apiUrl}/${route === "responses" ? "responses" : "chat/completions"}`;
+      let response = await send(url, request);
       if (options.driverKind === "openai-compat" && checkpoint?.effort && [400, 422].includes(response.status)) {
         const detail = await response.clone().text();
         if (/reasoning_effort/i.test(detail) && /unsupported|not supported|unknown parameter|unrecognized/i.test(detail)) {
           await response.body?.cancel();
           delete requestBody.reasoning_effort;
-          response = await send(`${options.apiUrl}/chat/completions`, { ...request, body: JSON.stringify(requestBody) });
+          response = await send(url, { ...request, body: JSON.stringify(requestBody) });
         }
       }
-      if (!response.ok) {
-        const body = await response.text().catch(() => "");
-        if (rejectsKey(response.status, body)) noteKeyRejected(options.apiUrl, options.apiKey);
-        const message = `${options.httpErrorLabel} HTTP ${response.status}${body ? `: ${httpErrorDetail(body)}` : ""}`;
-        if (refusesRequestSize(response.status, body)) throw new RequestTooLargeError(message, Buffer.byteLength(request.body));
-        if (rejectsContextLimit(response.status, body)) throw new ChatContextLimitError(message);
-        if (rejectsToolsParameter(response.status, body)) throw new UnsupportedChatToolsError(message);
-        const refusal = refusedToolCall(response.status, body);
-        if (refusal) throw new RejectedToolCallError(message, refusal);
-        if (messages.some((entry) => entry.reasoning_content !== undefined) && rejectsReasoningReplay(response.status, body)) {
-          throw new UnsupportedReasoningReplayError(message);
-        }
-        throw new Error(message);
-      }
+      const failure = (status: number, body: string): Error => {
+        const message = `${options.httpErrorLabel} HTTP ${status}${body ? `: ${httpErrorDetail(body)}` : ""}`;
+        const routeRejected = tools.length ? routeRefusal(route, status, body) : null;
+        if (routeRejected) return new ModelRouteRefused(routeRejected, message);
+        if (rejectsKey(status, body)) noteKeyRejected(options.apiUrl, options.apiKey);
+        if (refusesRequestSize(status, body)) return new RequestTooLargeError(message, Buffer.byteLength(request.body));
+        if (rejectsContextLimit(status, body)) return new ChatContextLimitError(message);
+        if (rejectsToolsParameter(status, body)) return new UnsupportedChatToolsError(message);
+        const refusal = refusedToolCall(status, body);
+        if (refusal) return new RejectedToolCallError(message, refusal);
+        if (messages.some((entry) => entry.reasoning_content !== undefined) && rejectsReasoningReplay(status, body)) return new UnsupportedReasoningReplayError(message);
+        return new Error(message);
+      };
+      if (!response.ok) throw failure(response.status, await response.text().catch(() => ""));
       noteKeyAccepted(options.apiUrl, options.apiKey);
+      if (route === "responses") {
+        const reply = await readResponsesStream(response.body, { reasoning: Boolean(options.reasoning), onBytes: () => { onProtocolOutput?.(); resetIdleTimer(); }, onDelta: (text, kind) => onDelta?.(text, kind), fail: failure });
+        activeSignal.throwIfAborted();
+        return reply;
+      }
 
       if (!stream || response.headers.get("content-type")?.includes("application/json")) {
         const json = await response.json() as CompletionJson;

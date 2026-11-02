@@ -1,3 +1,4 @@
+import type { ResponseItem } from "./openai-responses.ts";
 import { createHash } from "node:crypto";
 import type { DriverCreateInput, ModelCatalog, SendTurnInput } from "../contracts.ts";
 
@@ -31,6 +32,7 @@ export interface Usage {
 }
 
 export interface Completion {
+  responseOutput?: ResponseItem[];
   text: string;
   reasoning: string;
   usage: Usage | null;
@@ -157,6 +159,8 @@ export interface RuntimeOptions<Config> {
   computerUse?: boolean;
   imageInput?: (model: string) => boolean;
   nudgeAnnouncedAction?: boolean;
+  localModel?: boolean;
+  servedModel?: (model: string) => Promise<string>;
 }
 
 export const usageFrom = (usage: CompletionJson["usage"]): Usage | null =>

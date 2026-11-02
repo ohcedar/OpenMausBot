@@ -880,5 +880,129 @@
         "Build is pinned main 0.1.138; latest fetched published release is 0.1.137."
       ]
     }
+  },
+  "dailyMaintenance20261102": {
+    "previousIntegration": "be04b663845b3913f42361c855a22bf8e340265e",
+    "previousUpstream": "ac08cf72a70f4d334ea39e9044ecc514c0c1056c",
+    "pinnedUpstream": "a046dc5df29fd29ac48160d67b485b0437d3d4d1",
+    "mainVersion": "0.1.139",
+    "latestFetchedRelease": "v0.1.138",
+    "upstreamCommits": 91,
+    "upstreamChangedFiles": 565,
+    "conflictedFiles": 11,
+    "localDifferencePaths": 241,
+    "unmappedLocalPaths": [],
+    "localBehaviorsRetired": [],
+    "equivalentExtractionsAdopted": [
+      "settled-file config cache/stamp",
+      "OwnedFile save batching and adaptive handoff pacing",
+      "teammate prompt and internal MCP route modules",
+      "single upstream Claude-version refusal helper"
+    ],
+    "purposeDecisions": {
+      "catalog_history": "Upstream now searches configured servers past the count cap, partially mitigating the original reachability complaint. Keep the residual byte-budget deferral of built-ins/configured catalogs, complete original catalog fingerprint and exact retained protocol history. Adopt budget reporting, configured-server sandbox environment and tolerant server-schema validation. Local no-trim capability reachability intentionally differs from upstream built-in truncation.",
+      "context_capacity": "Adopt upstream Ollama served aliases/windows and hidden-alias filtering. The existing models() override layer remains higher priority than automatic served-window updates; endpoint/model manual overrides and admin-only metadata remain. No duplicate automatic detector added.",
+      "cumulative_checkpoints": "Route-aware chat completion retains tool-free checkpoint controls, max-token/effort limits, prefill/semantic-idle clocks, token accounting and cancellation. Responses routes are used only for tool-bearing requests. Public tool exchanges remain reusable across canonical turns; opaque encrypted Responses output is cleared after the active turn. A synthetic cross-turn regression and checkpoint suite passed.",
+      "delegation_ceiling": "Adopt upstream Chief question handling and extracted teammate prompts through the existing sourceApprovalMode/fullAccessForSource gate. Keep transient unsaved source grants, revocation, consultation isolation, outside-origin restrictions and dispatched native ceilings. Bot access/organization/team policy remains an independent restriction.",
+      "isolated_review": "Keep exact-action native/isolated review and Ask fallback. New MCP mutation routes are adopted with their policy, internal capability and consent checks; they do not grant reviewer tool access or bypass transient authority.",
+      "live_approval": "Retain per-dispatch app gates, explicit card settlement and native ceilings. Upstream local-computer and question-routing improvements do not supersede these safeguards.",
+      "model_agent_picker": "October 28 explicit retirement remains. Adopt upstream organization-blocked model fields, teams restriction markers, model refresh and title fixes; do not restore arrangement cards, ownership groups or billing feature UI.",
+      "opencode_reviewer": "Adopt upstream refreshed catalogs, typed custom model IDs and short ACP provider-error classification. Preserve separate tool-denied ACP review with exact model/variant and background helper limits.",
+      "acp_quiet_timer": "Already superseded by #3358; no duplicate restored. Upstream shared session-idle and handoff pacing adopted separately.",
+      "supporting_refactors": "Adopt settled-file caching, OwnedFile/save batching, adaptive handoff ticks and extracted MCP/teammate prompt modules. Retain extracted config, instance-info, completion/support modules to meet source size guards. Propagate upstream orgBlocked/team fields into the local exported types; eliminate duplicate declarations.",
+      "diagnostics": "Historical token/history evidence is preserved as dated evidence only. Upstream short local catalogs and server/desktop performance work reduce the original pain; a fresh comparative benchmark is needed before claiming current cache/latency savings.",
+      "maintenance_policy": "Keep single integration, frozen PRs, pnpm 10.33.0 including collector child, recovery branch/bundle and compact receipts. Pinned main is 0.1.139; latest fetched published release is 0.1.138. Reuse verified unchanged native staging and verify the final signed arm64 package before delivery.",
+      "integration_test_alignment": "Align mocked ChatToolSession with required budget metadata. Fake compatible HTTP fixtures explicitly answer the new Ollama /api/version probe as non-Ollama, preserving chat/Responses assertions. Refresh five Chinese translations/hashes for the retained English contracts. Keep upstream guards, no full-suite or JPEG workaround import."
+    },
+    "recoveryBranch": "codex/recovery-20261102",
+    "recoveryBundleSha256": "8e6044d3ee50a1e4d3df16bea82e80bcc73b2825ab12b7bf49284e0822b37877",
+    "qualificationStatus": "compact/static/affected tests passed; signed build pending",
+    "candidateBranch": "codex/integration-20261102-candidate",
+    "prBranchesChanged": false,
+    "jpegWorkaroundImported": false,
+    "validation": {
+      "compact": {
+        "command": "corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt ../compact-receipt2.json",
+        "passed": 285,
+        "failed": 0,
+        "excludedByNameFilter": 108,
+        "durationSeconds": 46.327,
+        "receipt": "compact-receipt2.json"
+      },
+      "focused": {
+        "protocol-final.log": {
+          "files": [
+            "server/drivers/chat-mcp-tools.test.ts",
+            "server/drivers/openai-chat.test.ts",
+            "server/drivers/openai-chat-tools.test.ts",
+            "server/drivers/openai-chat-local-model.test.ts"
+          ],
+          "passed": 312,
+          "durationSeconds": 61.75
+        },
+        "responses-checkpoint-final2.log": {
+          "files": [
+            "server/drivers/openai-responses.test.ts",
+            "server/drivers/checkpoint-generation.test.ts"
+          ],
+          "passed": 60,
+          "durationSeconds": 8.93
+        },
+        "affected-final.log": {
+          "files": [
+            "server/host/teammate-prompts.test.ts",
+            "server/host/question-routing.test.ts",
+            "server/routes/internal-mcp.test.ts",
+            "server/host/mcp-config.test.ts",
+            "server/settled-file.test.ts",
+            "server/drivers/ollama-context.test.ts",
+            "server/drivers/chat-text-tool-calls.test.ts",
+            "server/drivers/chat-repeat-guard.test.ts",
+            "src/components/SettingsModal.groups.test.ts"
+          ],
+          "passed": 159,
+          "durationSeconds": 5.24
+        },
+        "desktop-node.log": {
+          "files": [
+            "electron/preload-contract.node-test.mjs",
+            "electron/cloud-rail.node-test.mjs",
+            "electron/home-window-states.node-test.mjs"
+          ],
+          "passed": 25,
+          "durationSeconds": 0.146
+        },
+        "runner-guards.log": {
+          "files": [
+            "scripts/testing/local-maintenance.node-test.mjs"
+          ],
+          "passed": 5
+        },
+        "catalog-docs-final.log": {
+          "files": [
+            "scripts/testing/verification-docs.test.ts",
+            "server/drivers/openai-chat-catalog.test.ts"
+          ],
+          "passed": 10,
+          "durationSeconds": 1.91
+        }
+      },
+      "staticExitCodes": {
+        "typecheck": 0,
+        "lint": 0,
+        "i18n": 0,
+        "checkElectron": 0
+      },
+      "electronSyntaxModules": 343,
+      "localeCatalogs": 16,
+      "englishStrings": 7413,
+      "fullSuiteRun": false,
+      "limits": [
+        "No live paid model/integration or manual visual qualification.",
+        "108 compact name-filter exclusions are not skipped selected tests.",
+        "Native-fork-only warm-summary recipe is intentionally outside cumulative checkpoint contract qualification."
+      ],
+      "earlierFailures": "Initial merge wiring errors and negative Ollama metadata fixture routes corrected. Seven exact catalog assertions aligned to retained byte-budget/per-server reachability, with all argument-validation, denied-tool and real-execution assertions retained. Failed and interrupted logs preserved."
+    }
   }
 }

@@ -26,6 +26,7 @@ async function openai(handler: (res: ServerResponse, body: any) => void, compati
   const requests: any[] = [];
   const server = createServer(async (req, res) => {
     if (req.url?.endsWith("/models")) { res.end('{"data":[]}'); return; }
+    if (req.url === "/api/version") { res.writeHead(404); res.end('{"error":"not Ollama"}'); return; }
     let raw = "";
     for await (const part of req) raw += part;
     const body = JSON.parse(raw);

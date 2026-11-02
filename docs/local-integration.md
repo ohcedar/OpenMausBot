@@ -52,6 +52,8 @@ The October 31 candidate pins `8c663d2b7647dcea04a2278dd0f794f591ae95e0` (0.1.13
 
 The November 1 candidate pins `ac08cf72a70f4d334ea39e9044ecc514c0c1056c`. Main identifies as 0.1.138 while the latest fetched published release is 0.1.137; build provenance must state this distinction. Shared direct-send types and the upstream relocated background-task safeguard replace only duplicate plumbing. The validated idle checkpoint path, manual capacity overrides, transient authority and exact reviewer remain; #3291 stays retired.
 
+The November 2 candidate pins `a046dc5df29fd29ac48160d67b485b0437d3d4d1` (main 0.1.139; latest fetched published release 0.1.138). Keep route-aware Responses/local-model improvements together with the extracted tool-free checkpoint deadlines/accounting and exact protocol history. Upstream count-based MCP search partially overlaps deferral; retain byte-budget and built-in capability reachability with original validation/fingerprints and report actual budgets. Settled-file/save batching and teammate/MCP extractions replace duplicate plumbing. Mock HTTP fixtures must answer the new Ollama metadata probe explicitly; unexpected fixture exceptions are failures, not passing qualification. Manual capacity overrides, source constraints and #3291 retirement remain.
+
 ## Compact default validation
 
 Routine maintenance uses the recorded local-purpose selection, not an exhaustive

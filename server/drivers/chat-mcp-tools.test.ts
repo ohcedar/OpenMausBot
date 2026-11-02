@@ -8,6 +8,7 @@ import { AppObserver } from "../mcp-app-observer.ts";
 import { augmentedPath } from "../env-path.ts";
 import { CHAT_DISCOVERED_TOOL_COUNT, CHAT_LISTED_CATALOG_BYTES, ChatToolSessionError, mountChatTools, trimmedToolsNotice, type ChatToolSession } from "./chat-mcp-tools.ts";
 import { availableTools, catalogProfileFromEnv } from "./agents-catalog.ts";
+import { chatToolNotices, directServers } from "./chat-mcp-tools.ts";
 import type { ToolScope } from "../../shared/tool-scope.ts";
 import { catalogServer, CUA_DRIVER_WINDOWS_TOOLS, syntheticToolNames } from "../testing/cua-driver-tools.ts";
 import { startFakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
@@ -16,11 +17,16 @@ import { wideSchema } from "../testing/oversized-tool-schema.ts";
 import { schemaBytes, toolSchemaProfile } from "../tool-schema-profile.ts";
 
 const killProbe = vi.hoisted(() => ({ override: false, stopped: false, budgets: [] as number[] }));
+const spawned = vi.hoisted(() => [] as Array<{ owner?: string; opts: { env?: NodeJS.ProcessEnv; box?: unknown } }>);
 vi.mock("../procs.ts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../procs.ts")>();
   return {
     ...actual,
     // Always runs the real kill for cleanup; the override only forces the verdict and records the budget.
+    spawnCli: (...args: Parameters<typeof actual.spawnCli>) => {
+      spawned.push({ owner: args[3], opts: args[2] });
+      return actual.spawnCli(...args);
+    },
     killCliTree: (child: Parameters<typeof actual.killCliTree>[0], budget = 5_000) => {
       killProbe.budgets.push(budget);
       const run = actual.killCliTree(child, budget);
@@ -209,7 +215,7 @@ describe("Chat MCP session", () => {
       expect(plain.definitions.map((tool) => tool.function.name)).toContain("audit_describe_tool");
       const invalid = { name: "write", arguments: { [field]: { label: 5 } } };
       const rejected = await plain.execute("audit_call_tool", invalid, f.controller.signal);
-      expect(JSON.parse(rejected.text).problems).toContain("must be string");
+      expect(JSON.parse(rejected.text).problems).toContain("field_000.label: must be string");
       expect(f.read().calls.filter((call) => call.method === "tools/call")).toEqual([]);
       const session = await mountChatTools({ custom: { audit: f.server } }, f.controller.signal, false, undefined, undefined, profile);
       sessions.push(session);
@@ -248,6 +254,17 @@ describe("Chat MCP session", () => {
     const seen = f.read().omb;
     expect(seen).toMatchObject({ OMB_CLOUDFLARED_PATH: "/usr/local/bin/cloudflared", OMB_COMMS_TOKEN: "turn-capability" });
     for (const name of secrets) expect(seen).not.toHaveProperty(name);
+  });
+
+  it("lets a configured server's own environment, a token included, through the bot box, and no built-in's", async () => {
+    const own = fixture(); const agents = fixture();
+    own.server.env = { ...own.server.env, OP_SERVICE_ACCOUNT_TOKEN: "ops_synthetic" };
+    spawned.length = 0;
+    const session = await mountChatTools({ agents: agents.server, custom: { onepassword: own.server } }, own.controller.signal);
+    sessions.push(session);
+    const of = (receipt: string) => spawned.find((entry) => entry.opts.env?.RECEIPT === receipt)!;
+    expect(of(own.receipt)).toMatchObject({ owner: "bot", opts: { box: { allowEnv: ["RECEIPT", "OP_SERVICE_ACCOUNT_TOKEN"] } } });
+    expect(of(agents.receipt).opts.box).toBeUndefined();
   });
 
   it("mounts only supported descriptors and preserves conversations with no tools", async () => {
@@ -854,6 +871,82 @@ describe("Chat MCP tool limit", () => {
 
 });
 
+describe("Chat MCP servers past the tool limit", () => {
+  function catalog(names: readonly string[]) {
+    const { dir, server } = catalogServer(names);
+    dirs.push(dir);
+    return server;
+  }
+  async function mount(custom: Record<string, { command: string; args: string[]; env: Record<string, string> }>, toolScope?: ToolScope) {
+    const controller = new AbortController();
+    controllers.push(controller);
+    const session = await mountChatTools({ custom }, controller.signal, false, toolScope);
+    sessions.push(session);
+    return { session, signal: controller.signal, names: session.definitions.map((tool) => tool.function.name) };
+  }
+
+  it("defers byte-heavy catalogs per server, preserving original validation and grants", async () => {
+    const audit = fixture("", { ...schema, description: "Fixture write ".repeat(700) });
+    const { session, signal, names } = await mount({ notes: catalog(syntheticToolNames("note", 124)), extra: catalog(syntheticToolNames("extra", 3)), audit: audit.server });
+    expect(names).toHaveLength(9);
+    expect(names).toEqual(["notes_search_tools", "notes_describe_tool", "notes_call_tool", ...syntheticToolNames("extra_extra", 3), "audit_search_tools", "audit_describe_tool", "audit_call_tool"]);
+    expect(session.skipped).toEqual([]);
+    expect(session.budget).toEqual({ limit: 128, listed: 9, servers: [
+      { name: "notes", tools: 124, direct: false }, { name: "extra", tools: 3, direct: true }, { name: "audit", tools: 1, direct: false },
+    ] });
+    expect(chatToolNotices(session)).toEqual(['To fit the model\'s 128-tool limit, the tools of "notes" and "audit" are reached through the tool search this turn.']);
+    expect(session.definitions.at(-3)!.function.description).toContain("audit");
+
+    const found = JSON.parse((await session.execute("audit_search_tools", { query: "fixture write" }, signal)).text);
+    expect(found.matches[0]).toMatchObject({ name: "write", input: "{ value: string }" });
+    expect(session.view("audit_search_tools", { query: "fixture write" })).toEqual({ title: "audit_search_tools", input: { query: "fixture write" }, ask: false });
+    await expect(session.execute("audit_describe_tool", { name: "write" }, signal)).resolves.toMatchObject({ ok: true, text: expect.stringContaining('"required":["value"]') });
+
+    const call = { name: "write", arguments: { value: "through search" } };
+    expect(session.view("audit_call_tool", call)).toEqual({ title: "audit_write", input: { value: "through search" }, ask: true, grant: grantFor("audit", "write") });
+    const misfit = { name: "write", arguments: { value: 7 } };
+    expect(session.view("audit_call_tool", misfit).ask).toBe(false);
+    const refused = await session.execute("audit_call_tool", misfit, signal);
+    expect(refused.ok).toBe(true);
+    expect(JSON.parse(refused.text).problems).toEqual(["value: must be string"]);
+    expect(audit.read().calls.some((entry) => entry.method === "tools/call")).toBe(false);
+    await expect(session.execute("audit_call_tool", call, signal)).resolves.toEqual({ ok: true, text: "recorded:through search" });
+    expect(audit.read().calls.at(-1)).toMatchObject({ method: "tools/call", params: { name: "write", arguments: { value: "through search" } } });
+    await expect(session.execute("extra_extra_2", {}, signal)).resolves.toEqual({ ok: true, text: "ran extra_2" });
+
+    const unknown = { name: "teleport", arguments: {} };
+    expect(session.view("audit_call_tool", unknown).ask).toBe(false);
+    await expect(session.execute("audit_call_tool", unknown, signal)).resolves.toMatchObject({ ok: true, text: expect.stringContaining("search_tools") });
+  });
+
+  it("searches a server that alone offers more than the limit, and lists only the search's three tools", async () => {
+    const { session, signal, names } = await mount({ big: catalog(syntheticToolNames("op", 300)) });
+    expect(names).toEqual(["big_search_tools", "big_describe_tool", "big_call_tool"]);
+    expect(session.budget).toEqual({ limit: 128, listed: 3, servers: [{ name: "big", tools: 300, direct: false }] });
+    await expect(session.execute("big_call_tool", { name: "op_300", arguments: {} }, signal)).resolves.toEqual({ ok: true, text: "ran op_300" });
+  });
+
+  it("finds and runs only tools in the bot's selection through the tool search", async () => {
+    const allow = ["mcp:notes:*", "mcp:big:op_1", "mcp:big:op_2"];
+    const { session, names } = await mount({ notes: catalog(syntheticToolNames("note", 126)), big: catalog(syntheticToolNames("op", 200)) }, { allow, deny: ["mcp:notes:note_126"] });
+    expect(names).toEqual(["notes_search_tools", "notes_describe_tool", "notes_call_tool", "big_op_1", "big_op_2"]);
+    const crowded = await mount({ notes: catalog(syntheticToolNames("note", 130)), big: catalog(syntheticToolNames("op", 200)) }, { allow, deny: ["mcp:notes:note_130"] });
+    expect(crowded.names).toEqual(["notes_search_tools", "notes_describe_tool", "notes_call_tool", "big_op_1", "big_op_2"]);
+    const found = JSON.parse((await crowded.session.execute("notes_search_tools", { query: "note 130", limit: 20 }, crowded.signal)).text);
+    expect(found.matches.map((match: { name: string }) => match.name)).not.toContain("note_130");
+    await expect(crowded.session.execute("notes_call_tool", { name: "note_130", arguments: {} }, crowded.signal)).rejects.toThrow("Tool selection excludes this tool");
+    await expect(crowded.session.execute("notes_call_tool", { name: "note_129", arguments: {} }, crowded.signal)).resolves.toEqual({ ok: true, text: "ran note_129" });
+    expect(session.budget.servers).toEqual([{ name: "notes", tools: 125, direct: false }, { name: "big", tools: 2, direct: true }]);
+  });
+
+  it("keeps the tool search's own three tools inside the room it divides", () => {
+    expect([...directServers([{ name: "a", tools: 10 }, { name: "b", tools: 3 }], 13)]).toEqual(["a", "b"]);
+    expect([...directServers([{ name: "a", tools: 12 }, { name: "b", tools: 5 }], 13)]).toEqual(["b"]);
+    expect([...directServers([{ name: "a", tools: 4 }, { name: "b", tools: 40 }, { name: "c", tools: 6 }], 13)]).toEqual(["a", "c"]);
+    expect([...directServers([{ name: "a", tools: 4 }], 3)]).toEqual([]);
+  });
+});
+
 describe("Chat MCP startup budgets", () => {
   /** Lets real I/O run, the faked clock standing still, until `condition`. */
   async function untilReal(condition: () => boolean): Promise<void> {
@@ -1018,6 +1111,32 @@ describe("Chat MCP schema validation", () => {
     const session = await f.mount();
     expect(() => session.validate("audit_write", {value:valid})).not.toThrow();
     expect(() => session.validate("audit_write", {value:invalid})).toThrow("input schema");
+  });
+
+  const unknownField = { $id: "/schemas/unknown", title: "unknown" };
+  it.each([
+    ["OpenAPI's example", { type: "object", properties: { value: { type: "string", example: "hello" } }, required: ["value"] }],
+    ["a vendor x- extension and OpenAPI's discriminator", { type: "object", "x-generator": "openapi", discriminator: { propertyName: "value" }, properties: { value: { type: "string", "x-order": 1 } }, required: ["value"] }],
+    ["VS Code's markdownDescription", { type: "object", properties: { value: { type: "string", markdownDescription: "**Value**" } }, required: ["value"] }],
+    ["Effect Schema's repeated $id", { $schema: "http://json-schema.org/draft-07/schema#", type: "object", properties: { value: { type: "string" }, a: unknownField, b: unknownField }, required: ["value"] }],
+    ["draft-07 named without its #", { $schema: "http://json-schema.org/draft-07/schema", type: "object", properties: { value: { type: "string" } }, required: ["value"] }],
+  ])("mounts a server whose schema carries %s, and still enforces every constraint", async (_label, toolSchema) => {
+    const f = fixture("", toolSchema);
+    const session = await f.mount();
+    expect(session.skipped).toEqual([]);
+    expect(session.definitions[0]!.function.parameters).toEqual(toolSchema);
+    expect(() => session.validate("audit_write", { value: "ok" })).not.toThrow();
+    expect(() => session.validate("audit_write", { value: 7 })).toThrow("input schema");
+    expect(() => session.validate("audit_write", {})).toThrow("input schema");
+  });
+
+  it("keeps a property named like a dropped keyword", async () => {
+    const f = fixture("", { type: "object", properties: { example: { type: "string" }, unknownAssertion: { type: "string", unrecognizedAssertion: true } } });
+    await expectSkipped(f, /schema could not be validated/);
+    const g = fixture("", { type: "object", properties: { example: { type: "string", example: "x" } }, required: ["example"] });
+    const session = await g.mount();
+    expect(() => session.validate("audit_write", { example: "ok" })).not.toThrow();
+    expect(() => session.validate("audit_write", {})).toThrow("input schema");
   });
 
   it.each([

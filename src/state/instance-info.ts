@@ -14,7 +14,7 @@ export interface InstanceInfo {
   readOnly?: boolean;
   trialCredit?: "active" | "used_up" | "ended";
   managed?: { organizationId: string; organizationName: string };
-  policy?: { organizationName: string; reason: string };
+  policy?: { organizationName: string; reason: string; team?: boolean };
   snapshot: {
     state: "available" | "unavailable";
     reason?: string;
@@ -39,7 +39,7 @@ export interface InstanceInfo {
   /** Result of a small connection check for this AI, when one has been run. */
   aiTest?: import("../../shared/ai-ranking").AiTestState;
   aiTestError?: string;
-  models: { default: string; options: Array<{ id: string; label: string; custom?: boolean; loaded?: boolean; provider?: string; contextWindow?: number; variants?: ModelVariantOption[] }> };
+  models: { default: string; options: Array<{ id: string; label: string; custom?: boolean; loaded?: boolean; provider?: string; contextWindow?: number; variants?: ModelVariantOption[]; orgBlocked?: true }> };
   capabilities?: {
     computerMcp?: boolean;
     agentsMcp?: boolean;

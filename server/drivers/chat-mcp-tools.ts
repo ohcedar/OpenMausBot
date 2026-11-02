@@ -1,3 +1,4 @@
+import { CHAT_TOOL_LIMIT, type ToolBudget } from "../../shared/tool-budget.ts";
   import { createHash } from "node:crypto";
 import type { ValidateFunction } from "ajv";
 import { stripControlPlaneEnv } from "../config.ts";
@@ -10,7 +11,7 @@ import { CALL_TOOL, DESCRIBE_TOOL, LISTED_TOOLS_MAX, SEARCH_TOOL, ToolDirectory,
 import { appMountFor, mcpStdioServer } from "../mcp-gate-config.ts";
 import { AppObserver, modelVisible, withUiExtension } from "../mcp-app-observer.ts";
 import { REMOTE_MCP_STARTUP_MS, remoteMcpSpec } from "../mcp-http.ts";
-import { compileToolSchema } from "../mcp-schema-validator.ts";
+import { compileServerToolSchema, schemaProblems } from "../mcp-schema-validator.ts";
 import { fitToolList } from "../mcp-tool-schema.ts";
 import { listsComputerTool } from "../computer-tool-list.ts";
 import type { ToolSchemaProfile } from "../tool-schema-profile.ts";
@@ -32,6 +33,7 @@ export interface SkippedChatMcpServer { server: string; reason: string }
 /** A built-in server that listed only its first `listed` of `of` tools, so the turn fits the model's tool limit. */
 export interface TrimmedChatMcpServer { server: string; listed: number; of: number }
 export interface ChatToolSession {
+  budget: ToolBudget;
   definitions: ChatToolDefinition[];
   skipped: SkippedChatMcpServer[];
   /** Host-only identity of the authorized original catalogs, including hidden definitions. */
@@ -52,7 +54,7 @@ const STARTUP_MS = 8_000;
  const DEFAULT_CALL_MS = 10 * 60_000;
 const FRAME_BYTES = 2 * 1024 * 1024;
 const OUTPUT_BYTES = 50 * 1024;
-const TOOL_COUNT = 128;
+const TOOL_COUNT = CHAT_TOOL_LIMIT;
 export const CHAT_DISCOVERED_TOOL_COUNT = 4096;
 /** Large local catalogs stay in the host, just like searched remote MCP.
  * A small selected catalog still supports direct calls without discovery. */
@@ -90,11 +92,12 @@ export class ChatMcpClient {
   private closing?: Promise<void>;
   private pending = new Map<number, { resolve(value: unknown): void; reject(error: Error): void }>();
 
-  constructor(server: Server, computerUse = false) {
+  constructor(server: Server, computerUse = false, configured = false) {
     this.frameBytes = computerUse ? 32 * 1024 * 1024 : FRAME_BYTES;
     try {
       this.child = spawnCli(server.command, server.args, {
         stdio: ["pipe", "pipe", "pipe"], env: chatMcpEnvironment(server.env),
+        ...(configured ? { box: { allowEnv: Object.keys(server.env) } } : {}),
       }, "bot");
     } catch { throw new Error("MCP server could not start; check its command and installation"); }
     this.child.stdout.setEncoding("utf8");
@@ -251,6 +254,21 @@ export function trimmedToolsNotice(trimmed: readonly TrimmedChatMcpServer[]): st
   return `${servers} to fit the model's ${TOOL_COUNT}-tool limit; the rest are left out of this turn.`;
 }
 
+export function searchedServersNotice(budget: ToolBudget): string | undefined {
+  const names = budget.servers.filter((server) => !server.direct).map((server) => `"${server.name}"`);
+  if (!names.length) return undefined;
+  const listed = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+  return `To fit the model's ${budget.limit}-tool limit, the tools of ${listed} are reached through the tool search this turn.`;
+}
+
+/** What the person hears about a turn's MCP servers before the model runs, one line each. */
+export function chatToolNotices(session: Pick<ChatToolSession, "skipped" | "trimmed" | "budget">): string[] {
+  return [
+    ...session.skipped.map(({ server, reason }) => `MCP server "${server}" was skipped for this turn: ${reason}`),
+    trimmedToolsNotice(session.trimmed), searchedServersNotice(session.budget),
+  ].filter((line): line is string => line !== undefined);
+}
+
 function boundedText(value: string): string {
   const bytes = Buffer.from(value);
   if (bytes.length <= OUTPUT_BYTES) return value;
@@ -269,6 +287,19 @@ function omitBlankDefaults(builtInBrowser: boolean, tool: string, args: unknown)
     const value = args[field];
     if (typeof value === "string" && !value.trim()) delete args[field];
   }
+}
+
+const DIRECTORY_TOOL_COUNT = 3;
+export function directServers(servers: ReadonlyArray<{ name: string; tools: number }>, room: number): Set<string> {
+  if (servers.reduce((sum, server) => sum + server.tools, 0) <= room) return new Set(servers.map((server) => server.name));
+  let left = room - DIRECTORY_TOOL_COUNT;
+  const direct = new Set<string>();
+  for (const server of servers) {
+    if (server.tools > left) continue;
+    direct.add(server.name);
+    left -= server.tools;
+  }
+  return direct;
 }
 
 /** Under `schemaProfile` the model reads each tool's schema fitted to its provider; calls are still checked against the full one. */
@@ -291,6 +322,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   if (integrations?.data && eligible("data")) servers.push(["data", integrations.data]);
   if (integrations?.highlevel && eligible("highlevel")) servers.push(["highlevel", integrations.highlevel]);
   if (integrations?.device && eligible("device")) servers.push(["device", integrations.device]);
+  const builtIns = servers.length;
   const besideBrowser = servers.some(([, descriptor]) => descriptor === integrations?.browser);
   for (const [name, server] of Object.entries(integrations?.custom ?? {})) {
     if (!eligible(name)) continue;
@@ -324,13 +356,14 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   const definitions: ChatToolDefinition[] = [];
   const registered = new Map<string, RegisteredTool>();
   const directories = new Map<string, { directory: ToolDirectory; operation: string; server: string; byOriginal: Map<string, string> }>();
+  const budget: ToolBudget = { limit: TOOL_COUNT, listed: 0, servers: [] };
   let catalogBytes = 0;
   let catalogHash = createHash("sha256");
   try {
     if (signal.aborted) throw aborted();
-    const mounts = await Promise.allSettled(servers.map(async ([name, descriptor]) => {
+    const mounts = await Promise.allSettled(servers.map(async ([name, descriptor], index) => {
       if (signal.aborted || closed) throw aborted();
-      const client = new ChatMcpClient(descriptor, computerUse);
+      const client = new ChatMcpClient(descriptor, computerUse, index >= builtIns);
       clients.push(client);
       started.set(name, client);
       const computer = descriptor === integrations?.localComputer;
@@ -363,6 +396,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       const registeredBefore = new Set(registered.keys());
       const directoriesBefore = new Set(directories.keys());
       const definitionsBefore = definitions.length;
+      const budgetBefore = budget.servers.length;
       const bytesBefore = catalogBytes;
       const hashBefore = catalogHash.copy();
       try {
@@ -377,7 +411,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         if (catalogBytes > CATALOG_BYTES) throw new Error("MCP tool catalog exceeds the 1MB limit");
         if (!object(tool.inputSchema) || tool.inputSchema.type !== "object") throw new Error("MCP tools require an object input schema");
         if (Buffer.byteLength(JSON.stringify(tool.inputSchema)) > SCHEMA_BYTES) throw new Error("MCP tool schema exceeds the 64KB limit");
-        const schema = compileToolSchema(tool.inputSchema);
+        const schema = compileServerToolSchema(tool.inputSchema);
         const [listed] = schemaProfile ? fitToolList([tool], schemaProfile, (line) => console.warn(`chat-mcp: ${server}: ${line}`)) : [tool];
         if (!object(listed) || !object(listed.inputSchema)) continue;
         const parameters = { ...listed.inputSchema };
@@ -401,11 +435,12 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         searchable.has(server) ? client.catalogFingerprint : undefined]));
       const alreadySearched = searchable.has(server) && catalog.every((tool) => isDirectoryTool(tool.name));
       const deferred = !alreadySearched && (direct.length > Math.min(LISTED_TOOLS_MAX, MCP_TOOL_COUNT - definitions.length - (mounts.length - index - 1) * 3) || Buffer.byteLength(JSON.stringify(direct)) > CHAT_LISTED_CATALOG_BYTES);
+      if (index >= builtIns) budget.servers.push({ name: server, tools: catalog.length, direct: !deferred });
       if (deferred) {
         const directory = new ToolDirectory(catalog, { check: (tool, args) => {
           const entry = registered.get(byOriginal.get(tool.name)!)!;
           omitBlankDefaults(entry.builtInBrowser, entry.name, args);
-          return entry.schema(args) ? undefined : (entry.schema.errors ?? []).map((error) => error.message ?? "Invalid arguments");
+          return entry.schema(args) ? undefined : schemaProblems(entry.schema.errors);
         } });
         for (const tool of directory.listed({ server })) {
           const original = tool.name as string;
@@ -425,6 +460,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         for (const key of registered.keys()) if (!registeredBefore.has(key)) registered.delete(key);
         for (const key of directories.keys()) if (!directoriesBefore.has(key)) directories.delete(key);
         definitions.length = definitionsBefore;
+        budget.servers.length = budgetBefore;
         catalogBytes = bytesBefore;
         catalogHash = hashBefore;
         if (!skippable.has(server)) throw error;
@@ -475,8 +511,9 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     if (!tool?.searched || tool.name !== CALL_TOOL) return { title: name, input: args, ask: true, ...(grant ? { grant } : {}) };
     return { title: chatToolName(tool.server, runs), input: object(args.arguments) ? args.arguments : {}, ask: true, ...(grant ? { grant } : {}) };
   };
+  budget.listed = definitions.length;
   return {
-    definitions, skipped, trimmed, catalogFingerprint: catalogHash.digest("hex"), validate, view, close,
+    definitions, skipped, trimmed, budget, catalogFingerprint: catalogHash.digest("hex"), validate, view, close,
     async execute(name, args, callSignal) {
       validate(name, args);
       if (callSignal.aborted) { await close(); throw aborted(); }

@@ -6,17 +6,23 @@ import type {
   RuntimeEvent,
   RuntimeEventListener,
   SendTurnInput,
+  TextGenerationOptions,
 } from "../contracts.ts";
 import { newEventId, newId, PERMISSION_REVIEW_MAX_TOKENS, PERMISSION_REVIEW_IDLE_TIMEOUT_MS, PERMISSION_REVIEW_SYSTEM_PROMPT } from "../contracts.ts";
 import { ASK_USER_TOOL, ASK_USER_TOOL_DEFINITION, askQuestionSummary, parseAskQuestions, questionChoices } from "../../shared/ask-question.ts";
 import { allowsTool, parseToolScope } from "../../shared/tool-scope.ts";
 import { redactSecretsInText } from "../redact.ts";
 import { toolDetailPreview } from "../tool-summary.ts";
-import { CHAT_TOOL_DISCOVERY_PROMPT, ChatToolSessionError, mountChatTools, trimmedToolsNotice, type ChatToolSession, type ChatToolResult } from "./chat-mcp-tools.ts";
+import { CHAT_TOOL_DISCOVERY_PROMPT, ChatToolSessionError, mountChatTools, chatToolNotices, type ChatToolDefinition, type ChatToolSession, type ChatToolResult } from "./chat-mcp-tools.ts";
 import { assertImageTransport, chatImageBudget, chatToolImages, chatUserContent, type ChatContentPart } from "./chat-images.ts";
 import { promptHalves, volatileContextNote, withContextNote } from "./prompt-split.ts";
 import { createChatToolApproval, refusal } from "./chat-tool-approval.ts";
 import { ChatProtocolError, object } from "./openai-chat-protocol.ts";
+import { noteToolBudget } from "../tool-budgets.ts";
+import { ChatRepeatGuard } from "./chat-repeat-guard.ts";
+import { TextCallHoldback, textToolCalls } from "./chat-text-tool-calls.ts";
+import { createModelRoutes, ModelRouteRefused, noRouteLeft, type ResponseItem } from "./openai-responses.ts";
+import type { ChatToolCall } from "./openai-chat-protocol.ts";
 import { appendNative } from "./native.ts";
 import { classifyError, computeBackoff, interruptibleDelay, RETRY_MAX_ATTEMPTS } from "./retry.ts";
 import { plainFailureMessage } from "./engine-errors.ts"; import { toolFailureMessage } from "./tool-failure.ts";
@@ -56,10 +62,14 @@ import {
   RejectedToolCallError,
   refusedToolCallFailure,
 } from "./openai-chat-support.ts";
-export { type OpenAIChatMessage, announcesAction } from "./openai-chat-support.ts";
+export { type Completion, type OpenAIChatMessage, announcesAction } from "./openai-chat-support.ts";
 const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its result is marked ok:false). Re-run the failed operations with corrected inputs where possible, check the results, then give your final answer. Do not report results you did not get.]";
 
- export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>): ProviderInstance {
+const UNREADABLE_CALL = "[OpenMausBot: your last tool call could not be read, so nothing ran. Call the tool again using only the tools you were given, with valid JSON arguments.]";
+const LOCAL_CORRECTIVE_ROUNDS = 2;
+
+
+export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>): ProviderInstance {
   const { input } = options;
   const listeners = new Set<RuntimeEventListener>();
   // Retain complete protocol histories, including denied/failed tool results.
@@ -76,9 +86,17 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
     ending: boolean;
   }>();
   const reasoningReplayRejected = new Set<string>();
-  const assistantReply = (model: string, completion: Completion, content: string | null): OpenAIChatMessage => ({ role: "assistant", content,
-    ...(completion.protocolReasoning && !reasoningReplayRejected.has(model) ? { [options.reasoningReplayField ?? "reasoning_content"]: completion.protocolReasoning } : {}),
-    ...(completion.protocolReasoningDetails.length ? { reasoning_details: completion.protocolReasoningDetails } : {}) });
+  const routes = createModelRoutes(options.apiUrl);
+  /** Beside the messages, not on them, so encrypted reasoning never reaches a Chat Completions body, a log or a handoff. */
+  const responseOutputs = new WeakMap<OpenAIChatMessage, ResponseItem[]>();
+  const assistantReply = (model: string, completion: Completion, content: string | null, toolCalls?: ChatToolCall[]): OpenAIChatMessage => {
+    const reply: OpenAIChatMessage = { role: "assistant", content,
+      ...(completion.protocolReasoning && !reasoningReplayRejected.has(model) ? { [options.reasoningReplayField ?? "reasoning_content"]: completion.protocolReasoning } : {}),
+      ...(completion.protocolReasoningDetails.length ? { reasoning_details: completion.protocolReasoningDetails } : {}),
+      ...(toolCalls ? { tool_calls: toolCalls } : {}) };
+    if (completion.responseOutput) responseOutputs.set(reply, completion.responseOutput);
+    return reply;
+  };
   const delivered = new Map<string, { signature: string; records: DeliveredUserMessage[] }>();
   /** Not cleared on `sessionReset`: with no cursor the harness sends it on nearly every turn. */
   const sessionGrants = new Map<string, Set<string>>();
@@ -94,7 +112,33 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
     createdAt: new Date().toISOString(),
   });
 
-  const complete = createChatCompletion(options);
+  const completeOn = createChatCompletion(options, { replay: (message) => responseOutputs.get(message), summaries: (model) => routes.summaries(model) });
+
+  const complete = async (
+    messages: OpenAIChatMessage[],
+    model: string,
+    stream: boolean,
+    signal?: AbortSignal,
+    onDelta?: (delta: string, kind: "assistant_text" | "reasoning_text") => void,
+    tools: ChatToolDefinition[] = [],
+    onUsage?: TextGenerationOptions["onUsage"],
+    checkpoint?: CheckpointGenerationOptions,
+    onProtocolOutput?: () => void,
+  ): Promise<Completion> => {
+    for (;;) {
+      let replied = false;
+      try {
+        return await completeOn(routes.routeFor(model, tools.length > 0), messages, model, stream, signal, onDelta && ((text, kind) => {
+          replied = true;
+          onDelta(text, kind);
+        }), tools, onUsage, checkpoint, () => { replied = true; onProtocolOutput?.(); });
+      } catch (error) {
+        if (!(error instanceof ModelRouteRefused) || replied || signal?.aborted) throw error;
+        if (!routes.advance(model, error.refusal)) throw new ChatProtocolError(noRouteLeft(error.message));
+        console.warn(`${options.driverKind}: ${model} answered ${error.refusal}; now on ${routes.routeFor(model, true)}`);
+      }
+    }
+  };
 
   const seesImages = (turn: SendTurnInput) =>
     options.imageInput?.(turn.model || options.models().default) ?? true;
@@ -251,17 +295,16 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
       let steered = false;
       let finalMessage: OpenAIChatMessage | undefined;
       const assistantTexts: string[] = [];
+      const repeats = options.localModel ? new ChatRepeatGuard() : undefined;
+      let unreadable = false, askedAgain = false;
       try {
         const parsed = parseToolScope(turn.toolScope);
         if (!parsed.ok) throw new Error(parsed.error);
         const scope = parsed.scope;
         tools = await mountChatTools(options.tools === false ? undefined : turn.integrations, abort.signal, options.computerUse, scope, turn.mcpCallTimeoutMs,
           toolSchemaProfileFor({ url: options.apiUrl, model }));
-        for (const { server, reason } of tools.skipped) {
-          emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: `MCP server "${server}" was skipped for this turn: ${safeText(reason)}` });
-        }
-        const trimmedNotice = trimmedToolsNotice(tools.trimmed);
-        if (trimmedNotice) emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: trimmedNotice });
+        noteToolBudget(turn.botId, tools.budget);
+        for (const message of chatToolNotices(tools)) emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: safeText(message) });
         const questionAllowed = options.tools !== false && allowsTool(scope, { kind: "native", name: ASK_USER_TOOL });
         let optionalQuestionOnly = questionAllowed && tools.definitions.length === 0;
         if (questionAllowed && !tools.definitions.some((definition) => definition.function.name === ASK_USER_TOOL)) {
@@ -292,6 +335,7 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
           for (;;) {
             let streamed = false;
             let answerStreamed = false;
+            const holdback = options.localModel && tools.definitions.length ? new TextCallHoldback() : undefined;
             const pending = { assistant_text: "", reasoning_text: "" };
             const delta = (text: string, streamKind: keyof typeof pending, flush = false) => {
               let combined = pending[streamKind] + text;
@@ -311,8 +355,22 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
                 streamed = true;
                 responseOutput = true;
                 if (streamKind === "assistant_text") answerStreamed = true;
-                delta(text, streamKind);
+                const shown = holdback && streamKind === "assistant_text" ? holdback.feed(text) : text;
+                if (shown) delta(shown, streamKind);
               }, tools.definitions, undefined, undefined, () => { responseOutput = true; });
+              // A reply cut off at the token limit may be a call cut short; running half of one is worse than saying so.
+              const written = holdback && !completion.toolCalls.length && completion.finishReason !== "length" ? textToolCalls(completion.text, tools.definitions) : null;
+              unreadable = written?.kind === "unreadable" && !askedAgain;
+              if (written?.kind === "calls") {
+                completion = { ...completion, text: written.text, toolCalls: written.calls, finishReason: "tool_calls" };
+                native("in", { recovered: "text_tool_calls", calls: written.calls.map((call) => call.function.name) });
+              } else if (unreadable) {
+                completion = { ...completion, text: written!.text };
+                native("in", { recovered: "unreadable_tool_call" });
+              } else {
+                const rest = holdback?.rest();
+                if (rest) delta(rest, "assistant_text");
+              }
               delta("", "assistant_text", true);
               delta("", "reasoning_text", true);
               break;
@@ -388,12 +446,17 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
               contextTokens: completion.usage.input + completion.usage.output, ...(contextWindow ? { contextWindow } : {}) });
           }
           // Reasoning on a tool-call round belongs to the protocol, not a final reply.
-          const reply = completion.text.trim() ? completion.text : completion.toolCalls.length ? "" : completion.reasoning;
+          const reply = completion.text.trim() ? completion.text : completion.toolCalls.length || unreadable ? "" : completion.reasoning;
           if (reply.trim()) {
             assistantTexts.push(safeText(reply));
             emit({ ...base(turn.threadId, turnId), type: "item.completed", itemType: "assistant_text", text: safeText(reply) });
           }
           abort.signal.throwIfAborted();
+          if (unreadable) {
+            askedAgain = true;
+            messages.push(assistantReply(model, completion, completion.text), { role: "user", content: UNREADABLE_CALL });
+            continue;
+          }
           if (!completion.toolCalls.length) {
             if (!reply.trim()) throw new ChatProtocolError("provider returned an empty response");
             if (completion.finishReason && completion.finishReason !== "stop") {
@@ -407,7 +470,7 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
             };
             if (toolFailed) {
               // A person's "no" is never answered with another attempt; a failure may first get the configured corrective rounds.
-              if (!denials.length && !turnEntry.ending && correctiveRounds < (turn.toolErrorCorrectiveRounds ?? 0)) {
+              if (!denials.length && !turnEntry.ending && correctiveRounds < Math.max(turn.toolErrorCorrectiveRounds ?? 0, options.localModel ? LOCAL_CORRECTIVE_ROUNDS : 0)) {
                 correctiveRounds += 1;
                 messages.push(finalMessage, { role: "user", content: CORRECTIVE_ROUND });
                 finalMessage = undefined;
@@ -445,15 +508,16 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
             seenCalls.add(call.id);
           }
           if (seenCalls.size > MAX_TURN_TOOL_CALLS) throw new ChatProtocolError(stoppedAfter(`${MAX_TURN_TOOL_CALLS} tool calls`));
-          messages.push({ ...assistantReply(model, completion, completion.text || null), tool_calls: completion.toolCalls });
-          // After a corrective round, the failure stays pending only until the bot runs tools again.
-          if (correctiveRounds && !denials.length) { toolFailed = false; failedCalls.length = 0; }
+          messages.push(assistantReply(model, completion, completion.text || null, completion.toolCalls));
+          // After a corrective round, the failure stays pending only until the bot runs tools again. A local model that
+          // went on to use more tools has already reacted: a wrong guess, a search, then the right call is not a failed turn.
+          if ((correctiveRounds || options.localModel) && !denials.length) { toolFailed = false; failedCalls.length = 0; }
           const screenshotParts: ChatContentPart[] = [];
           for (const call of completion.toolCalls) {
             abort.signal.throwIfAborted();
             let result: ChatToolResult;
             let started = false;
-            let fatal: Error | undefined, title = call.function.name;
+            let fatal: Error | undefined, title = call.function.name, skipRepeatCount = false;
             try {
               let args: unknown;
               try { args = JSON.parse(call.function.arguments); }
@@ -481,6 +545,8 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
                   }
                 }
               } else {
+                const refused = repeats?.refuses(call.function.name, call.function.arguments);
+                if (refused) { skipRepeatCount = true; throw new Error(refused); }
                 tools.validate(call.function.name, args);
                 const shown = tools.view(call.function.name, args as Record<string, unknown>); title = shown.title;
                 const shownPreview = shown.input === args ? inputPreview : preview(shown.input);
@@ -539,14 +605,16 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
                 : safeText(asError(error).message).slice(0, 2_000) };
             }
             if (!started) emit({ ...base(turn.threadId, turnId), type: "item.started", itemType: "tool", itemId: call.id, title: call.function.name });
+            const repeatNote = skipRepeatCount ? undefined : repeats?.noteAfter(call.function.name, call.function.arguments, result);
             const text = safeText(result.text);
             const output = preview({ ok: result.ok, result: text });
             emit({ ...base(turn.threadId, turnId), type: "item.completed", itemType: "tool", itemId: call.id, ok: result.ok, output });
             if (!result.ok) { toolFailed = true; failedCalls.push(title); }
-            messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify({ ok: result.ok, result: text }) });
+            messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify({ ok: result.ok, result: repeatNote ? `${text}\n\n${repeatNote}` : text }) });
             screenshotParts.push(...chatToolImages(call.id, result.images));
             abort.signal.throwIfAborted();
             if (fatal) throw fatal;
+            if (repeats?.stopped) { stopReason = "incomplete_action"; throw new ChatProtocolError(repeats.stopped); }
           }
           if (screenshotParts.length) messages.push({ role: "user", content: screenshotParts });
         }
@@ -608,6 +676,8 @@ const CORRECTIVE_ROUND = "[OpenMausBot: a tool call in this turn failed (its res
             if (handoffPath) emit({ ...base(turn.threadId, turnId), type: "cap.exhausted", handoffPath, reason: continuable });
           }
         }
+        for (const message of messages) responseOutputs.delete(message);
+        if (finalMessage) responseOutputs.delete(finalMessage);
         active.delete(turn.threadId);
         emit({ ...base(turn.threadId, turnId), type: "turn.completed", ok, stopReason, cost: null,
           ...(hasUsage && (options.includeUsageInCompleted || seenCalls.size) ? { usage } : {}),

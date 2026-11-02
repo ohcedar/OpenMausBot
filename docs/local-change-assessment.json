@@ -1,8 +1,8 @@
 {
-  "date": "2026-11-01T13:00:00Z",
-  "upstream": "ac08cf72a70f4d334ea39e9044ecc514c0c1056c",
-  "previousIntegration": "824fb59754a8cfe642a1eb6ec075159c6d280013",
-  "previousIntegratedUpstream": "8c663d2b7647dcea04a2278dd0f794f591ae95e0",
+  "date": "2026-11-02T15:47:46.025806+00:00",
+  "upstream": "a046dc5df29fd29ac48160d67b485b0437d3d4d1",
+  "previousIntegration": "be04b663845b3913f42361c855a22bf8e340265e",
+  "previousIntegratedUpstream": "ac08cf72a70f4d334ea39e9044ecc514c0c1056c",
   "implementationReviewedAt": "20bd366bc6a0ae9804f9e4ea00977b3f9ef87bbb",
   "workflow": "integration-first; refresh existing PRs only on explicit user direction",
   "areas": [
@@ -37,7 +37,8 @@
       "review20261029": "Upstream #3773 compacts/merges action schemas and #3811 caps model tools. Adopted merged names and exact argument-aware action scopes; local discovery keeps all original authorized tools reachable within 127 MCP tools plus ask_user rather than dropping excess tools. Exact history/fingerprints remain. Focused tests prove reachability and denied create actions remain denied.",
       "review20261030": "Upstream #3871 makes the offered agents catalog stable across turns and complements exact history reuse; retained validated deferred discovery and protocol history. ChatMcpClient export adopted without dropping host catalog fingerprint. VM continuation test keeps complete discovery surface stable.",
       "review20261031": "Stable catalogs and exact protocol history remain distinct. Adopted upstream failed-tool messages and reconnect notices without discarding catalog fingerprints or original-schema validation; preserved tool-discovery prompt on dispatch.",
-      "review20261101": "Deferred discovery, original-schema validation and exact protocol history remain useful. Upstream MCP sign-in and phone names/switches reads do not supply equivalent catalog/history retention. Compact discovery/history cases pass."
+      "review20261101": "Deferred discovery, original-schema validation and exact protocol history remain useful. Upstream MCP sign-in and phone names/switches reads do not supply equivalent catalog/history retention. Compact discovery/history cases pass.",
+      "review20261102": "Upstream now searches configured servers past the count cap, partially mitigating the original reachability complaint. Keep the residual byte-budget deferral of built-ins/configured catalogs, complete original catalog fingerprint and exact retained protocol history. Adopt budget reporting, configured-server sandbox environment and tolerant server-schema validation. Local no-trim capability reachability intentionally differs from upstream built-in truncation."
     },
     {
       "id": "context_capacity",
@@ -70,7 +71,8 @@
       "review20261029": "Upstream #3805 adds per-instance reply wait, not serving capacity. Kept native LM Studio active capacity and per-endpoint manual override; incorporated replyWaitMinutes, upstream install descriptors and metadata without exposing admin-only resolved fields.",
       "review20261030": "Upstream fixes the actual five-minute undici cap and detects dead local servers. Adopted into extracted completion helper, retaining per-endpoint manual override, active serving metadata and admin-only resolved details. Upstream now uses shared Select for reply wait, superseding our identical local dropdown patch.",
       "review20261031": "Greenference and room-progress deadlines do not replace actual serving limits or per-endpoint/model manual override. Carried Greenference through extracted config and config-frame types while keeping capacity override UI beside upstream Boat offer.",
-      "review20261101": "Provider marks improve identification but do not replace actual served capacity or endpoint/model manual overrides. Upstream compatible-provider UI is adopted without restoring retired picker ownership/billing UI. Capacity metadata remains admin-only."
+      "review20261101": "Provider marks improve identification but do not replace actual served capacity or endpoint/model manual overrides. Upstream compatible-provider UI is adopted without restoring retired picker ownership/billing UI. Capacity metadata remains admin-only.",
+      "review20261102": "Adopt upstream Ollama served aliases/windows and hidden-alias filtering. The existing models() override layer remains higher priority than automatic served-window updates; endpoint/model manual overrides and admin-only metadata remain. No duplicate automatic detector added."
     },
     {
       "id": "cumulative_checkpoints",
@@ -110,7 +112,8 @@
       "review20261029": "Retained cumulative/provenance-preserving checkpoints and bounded unsupported-engine replay. Upstream replaySettings remains in the extracted config-context schema; no evidence the new watchdog or usage-limit recovery replaces validated checkpoints.",
       "review20261030": "Kept cumulative source-backed checkpoint validation, semantic prefill/idle watchdog and complete protected replay. Combined unlimited checkpoint prefill with transport-cap bypass and host cancellation; delta-context withhold is adopted for no-engine saved/wait turns.",
       "review20261031": "Upstream warm native fork summaries overlap latency reduction but do not validate cumulative requirement provenance. Checkpoint-capable conversations and protected records therefore use the existing validated compaction service while idle, with upstream scheduling/presence controls, early budget fraction, cancellation and ancestry checks. No parallel unvalidated compactor is used for these conversations.",
-      "review20261101": "Validated cumulative and idle checkpoint code is unchanged by this upstream diff. Preserve provenance, cancellation, protected replay and the existing validated warm-summary path; five idle cases remain in compact selection. Native-fork E2E contract remains outside this checkpoint-enabled qualification."
+      "review20261101": "Validated cumulative and idle checkpoint code is unchanged by this upstream diff. Preserve provenance, cancellation, protected replay and the existing validated warm-summary path; five idle cases remain in compact selection. Native-fork E2E contract remains outside this checkpoint-enabled qualification.",
+      "review20261102": "Route-aware chat completion retains tool-free checkpoint controls, max-token/effort limits, prefill/semantic-idle clocks, token accounting and cancellation. Responses routes are used only for tool-bearing requests. Public tool exchanges remain reusable across canonical turns; opaque encrypted Responses output is cleared after the active turn. A synthetic cross-turn regression and checkpoint suite passed."
     },
     {
       "id": "delegation_ceiling",
@@ -151,7 +154,8 @@
       "review20261029": "Retained transient revocable source-bound authority and native dispatch ceilings. Upstream askCards park/notification extraction adopted, retaining roomTurnLevel with origin/mode; no persistent recipient elevation restored.",
       "review20261030": "Upstream acting-person records authorize use of the initiating human connection across handed work, not elevated action permission. Combined with retained transient revocable source grants, origin restrictions and dispatched native ceiling; no permanent recipient elevation.",
       "review20261031": "Question routing and shared-answer dedup adopted with origin/mode and saved Ask invariant retained. Personal-app results now route to their initiating person, complementing source-bound action authority rather than granting elevated action permissions.",
-      "review20261101": "Adopted teammate question/follow-up routing and bot-access controls while keeping unsaved revocable source grants, consultation origin/mode and dispatched ceilings. Phone MCP reads only expose names and switches and do not create tool authority."
+      "review20261101": "Adopted teammate question/follow-up routing and bot-access controls while keeping unsaved revocable source grants, consultation origin/mode and dispatched ceilings. Phone MCP reads only expose names and switches and do not create tool authority.",
+      "review20261102": "Adopt upstream Chief question handling and extracted teammate prompts through the existing sourceApprovalMode/fullAccessForSource gate. Keep transient unsaved source grants, revocation, consultation isolation, outside-origin restrictions and dispatched native ceilings. Bot access/organization/team policy remains an independent restriction."
     },
     {
       "id": "isolated_review",
@@ -189,7 +193,8 @@
       "review20261029": "Retained exact isolated review, safety-floor and Ask fallback. Incorporated upstream own-file read metadata into the Claude approval event and extracted upstream secret-card routes; targeted own-file, secret and question-card tests pass.",
       "review20261030": "Retained isolated exact-action reviewer and Ask failure behavior. Applied upstream admin-only settings guard to local review in Simple and Advanced; member regression asserts hidden review controls, admin retains them.",
       "review20261031": "Kept isolated exact-action review, native reviewer preference, Ask fallback and model tracking. Combined native request/question routing changes without auto-answering an actual question through the approval reviewer.",
-      "review20261101": "Kept exact-action reviewer and Ask failure behavior. FollowUp queue/restart choices use upstream shared send types while local review/session boundaries remain; synthetic workflow and approval compact checks pass."
+      "review20261101": "Kept exact-action reviewer and Ask failure behavior. FollowUp queue/restart choices use upstream shared send types while local review/session boundaries remain; synthetic workflow and approval compact checks pass.",
+      "review20261102": "Keep exact-action native/isolated review and Ask fallback. New MCP mutation routes are adopted with their policy, internal capability and consent checks; they do not grant reviewer tool access or bypass transient authority."
     },
     {
       "id": "live_approval",
@@ -224,7 +229,8 @@
       "review20261029": "Kept live mode rechecks and native dispatched ceilings alongside upstream question cards, stored connector-scope revocations and recovery. No equivalent proven for local residual safeguards.",
       "review20261030": "Upstream settings/member restrictions and pending question behavior coexist with local live rechecks and native dispatch ceilings. No proven equivalent to retire residual guards.",
       "review20261031": "Retained live rechecks and dispatched ceilings. Adopted room progress deadline waiting state so waiting on human/computer does not count as inactivity; consultation authority regressions retained.",
-      "review20261101": "Retained live app gates and native ceilings. Upstream room waits now hold for a running tool, and direct sends can steer/queue/restart; these do not supersede permission transition guards."
+      "review20261101": "Retained live app gates and native ceilings. Upstream room waits now hold for a running tool, and direct sends can steer/queue/restart; these do not supersede permission transition guards.",
+      "review20261102": "Retain per-dispatch app gates, explicit card settlement and native ceilings. Upstream local-computer and question-routing improvements do not supersede these safeguards."
     },
     {
       "id": "model_agent_picker",
@@ -247,7 +253,8 @@
       "review20261029": "Remains retired by explicit October 28 user direction. Adopted upstream picker and standalone engine setup fields, without arrangement UI/helpers/tests.",
       "review20261030": "Explicit October 28 retirement remains. Upstream picker/UI adopted; no arrangement feature-only UI or tests restored.",
       "review20261031": "Still retired by explicit October 28 instruction. Adopted upstream picker and provider changes without restoring arrangement card, billing grouping or feature-only helpers/tests.",
-      "review20261101": "Explicit October 28 retirement remains. Upstream provider marks and settings are accepted without arrangement cards, ownership groups or local billing explanations."
+      "review20261101": "Explicit October 28 retirement remains. Upstream provider marks and settings are accepted without arrangement cards, ownership groups or local billing explanations.",
+      "review20261102": "October 28 explicit retirement remains. Adopt upstream organization-blocked model fields, teams restriction markers, model refresh and title fixes; do not restore arrangement cards, ownership groups or billing feature UI."
     },
     {
       "id": "opencode_reviewer",
@@ -275,7 +282,8 @@
       "review20261029": "Separate tool-denied ACP review session and exact model/variant remain; upstream Grok authentication and Copilot engine do not replace this capability.",
       "review20261030": "Retained separate tool-denied ACP review session and exact model/variant. New waits and saved-step bypasses do not replace review for model-requested actions.",
       "review20261031": "Separate tool-denied ACP session and exact model/variant remain. New native idle compact API is separate; no evidence replaces OpenCode review.",
-      "review20261101": "Separate tool-denied ACP review session with exact model/variant retained. Copilot Auto and unadvertised ACP config-option fixes adopted; compact background-text and focused Copilot tests pass."
+      "review20261101": "Separate tool-denied ACP review session with exact model/variant retained. Copilot Auto and unadvertised ACP config-option fixes adopted; compact background-text and focused Copilot tests pass.",
+      "review20261102": "Adopt upstream refreshed catalogs, typed custom model IDs and short ACP provider-error classification. Preserve separate tool-denied ACP review with exact model/variant and background helper limits."
     },
     {
       "id": "acp_quiet_timer",
@@ -299,7 +307,8 @@
       "review20261029": "Already superseded by upstream #3358; no duplicate introduced.",
       "review20261030": "Already reconciled with upstream #3358; no duplicate introduced.",
       "review20261031": "Previously superseded by upstream #3358 and not reintroduced. Room progress deadlines are a different responsibility.",
-      "review20261101": "Previously reconciled with upstream #3358. No duplicate patch reintroduced; room tool-wait handling is a separate boundary."
+      "review20261101": "Previously reconciled with upstream #3358. No duplicate patch reintroduced; room tool-wait handling is a separate boundary.",
+      "review20261102": "Already superseded by #3358; no duplicate restored. Upstream shared session-idle and handoff pacing adopted separately."
     },
     {
       "id": "supporting_refactors",
@@ -331,7 +340,8 @@
       "review20261029": "Adopted upstream instance-fleets, askCards, secretCards and snapshot-navigation extractions; carried new fields into local config/frame/type modules. Neutral EOF whitespace cleanup recorded explicitly.",
       "review20261030": "Adopted upstream local-vm-settings, room-routing and live-call helper extractions, keeping local config/checkpoint fields at extracted locations. Six Korean translations with local English source changes fall back to English, preserving locale freshness guard.",
       "review20261031": "Adopted cardsWaitedOn and native hook-token folder changes. Kept extracted local AppConfig/config-frame modules with Greenference and review fields. New share-answer fixture explicitly includes saved Ask authority.",
-      "review20261101": "Adopted shared DirectSendInput/Receipt types and retained background-task disable flag once at its new upstream position. Removed unused isEffortLevel import. Settings count includes both upstream Bot access and local Approval review."
+      "review20261101": "Adopted shared DirectSendInput/Receipt types and retained background-task disable flag once at its new upstream position. Removed unused isEffortLevel import. Settings count includes both upstream Bot access and local Approval review.",
+      "review20261102": "Adopt settled-file caching, OwnedFile/save batching, adaptive handoff ticks and extracted MCP/teammate prompt modules. Retain extracted config, instance-info, completion/support modules to meet source size guards. Propagate upstream orgBlocked/team fields into the local exported types; eliminate duplicate declarations."
     },
     {
       "id": "diagnostics",
@@ -355,7 +365,8 @@
       "review20261029": "Historical recipes retained with dated limitations. Upstream smaller tool catalogs reduce the original complaint; fresh measurement remains a future opportunity, not a new claim.",
       "review20261030": "Historical measurements remain dated evidence; stable smaller upstream catalogs further mitigate prompt churn but do not establish fresh local efficiency benefit. Fresh current-upstream comparison remains a future opportunity.",
       "review20261031": "Dated efficiency evidence remains historical; upstream warm summaries and stable catalogs further mitigate the original complaint. Fresh benefit measurements remain an opportunity, not a performance claim.",
-      "review20261101": "Dated catalog/history measurements retained as historical evidence. Current upstream latency claims do not constitute fresh local benefit measurements; a current comparison remains a future opportunity."
+      "review20261101": "Dated catalog/history measurements retained as historical evidence. Current upstream latency claims do not constitute fresh local benefit measurements; a current comparison remains a future opportunity.",
+      "review20261102": "Historical token/history evidence is preserved as dated evidence only. Upstream short local catalogs and server/desktop performance work reduce the original pain; a fresh comparative benchmark is needed before claiming current cache/latency savings."
     },
     {
       "id": "maintenance_policy",
@@ -380,7 +391,8 @@
       "review20261029": "Retained pinned manager, compact tests, isolated merge, recovery bundle, frozen branches and no-install Mac delivery. Task-local pnpm wrapper is required before packaging collector starts.",
       "review20261030": "Retain compact selection, focused concrete-risk checks, pinned pnpm child wrapper, recovery bundle, development signing, disabled publishing/update feed and user-controlled installation.",
       "review20261031": "Compact manifest remains three groups, now with five inexpensive validated idle-checkpoint regressions. Source/overlay commands, counts and native assets are recorded; frozen branches and user-controlled installation preserved.",
-      "review20261101": "Pinned pnpm 10.33.0, three compact groups, exact receipts, recovery bundle and no-install signed delivery retained. Main identifies 0.1.138 while latest fetched release is 0.1.137; this is explicitly a build from pinned main."
+      "review20261101": "Pinned pnpm 10.33.0, three compact groups, exact receipts, recovery bundle and no-install signed delivery retained. Main identifies 0.1.138 while latest fetched release is 0.1.137; this is explicitly a build from pinned main.",
+      "review20261102": "Keep single integration, frozen PRs, pnpm 10.33.0 including collector child, recovery branch/bundle and compact receipts. Pinned main is 0.1.139; latest fetched published release is 0.1.138. Reuse verified unchanged native staging and verify the final signed arm64 package before delivery."
     },
     {
       "id": "integration_test_alignment",
@@ -401,7 +413,8 @@
       "review20261029": "Adapted only deliberate discovery and current merged-tool name contracts; preserved scope-denial assertions and original source guards. Shared Select guard unchanged.",
       "review20261030": "Native browser fixture adopted upstream Ask setup/cleanup. Preserved source/security assertions and added only focused transport/cancellation, admin-review visibility and stable-catalog regressions; no full suite.",
       "review20261031": "Kept existing native-fork host tests and added validated-idle routing/service tests plus an isolated server checkpoint workflow. Native-fork warm-summary E2E recipe assumes a different session replacement contract; it is excluded from this checkpoint-enabled integration qualification, with validated checkpoint E2E used instead. No full-suite claim.",
-      "review20261101": "Only settings-group cardinality/assertions aligned to the combined feature set; both Bot access and Approval review asserted. Existing safety/source guards unchanged. Focused redaction, followUp, phone permissions and desktop bridge/frame checks cover changed seams."
+      "review20261101": "Only settings-group cardinality/assertions aligned to the combined feature set; both Bot access and Approval review asserted. Existing safety/source guards unchanged. Focused redaction, followUp, phone permissions and desktop bridge/frame checks cover changed seams.",
+      "review20261102": "Align mocked ChatToolSession with required budget metadata. Fake compatible HTTP fixtures explicitly answer the new Ollama /api/version probe as non-Ollama, preserving chat/Responses assertions. Refresh five Chinese translations/hashes for the retained English contracts. Keep upstream guards, no full-suite or JPEG workaround import."
     }
   ],
   "allLocalDifferencePaths": {
@@ -832,6 +845,10 @@
     "server/drivers/openai-chat-context.test.ts": [
       "catalog_history"
     ],
+    "server/drivers/openai-chat-local-model.test.ts": [
+      "catalog_history",
+      "integration_test_alignment"
+    ],
     "server/drivers/openai-chat-support.ts": [
       "catalog_history"
     ],
@@ -865,6 +882,10 @@
     ],
     "server/drivers/openai-context-window.test.ts": [
       "context_capacity"
+    ],
+    "server/drivers/openai-responses.test.ts": [
+      "catalog_history",
+      "integration_test_alignment"
     ],
     "server/full-access-workflows.e2e.test.ts": [
       "delegation_ceiling",
@@ -1239,7 +1260,7 @@
       "isolated_review"
     ]
   },
-  "coverageCount": 239,
+  "coverageCount": 241,
   "interpretation": "File membership records touched branches from actual snapshot diffs and semantic integration-only additions, not sole ownership of each hunk. Documentation/neutral changes are explicit supporting intents. Runtime readiness is recorded separately by final validation/build metadata.",
   "retirementDecision": "User explicitly retired local #3291 picker/ownership/billing feature in favor of upstream picker. Local arrangement card, grouping, special billing copy, opaque styling and feature-only tests were removed; frozen branch and evidence preserved. Other residual behavior retained where not demonstrably superseded. ACP quiet timer remains previously retired.",
   "compatibilityResolutions": [
@@ -2470,6 +2491,127 @@
         "Existing cumulative-checkpoint idle contract is qualified; native-fork-only warm-summary recipe is not enabled for checkpoint-capable sessions.",
         "Build is pinned main 0.1.138; latest fetched published release is 0.1.137."
       ]
+    }
+  },
+  "dailyMaintenance20261102": {
+    "previousIntegration": "be04b663845b3913f42361c855a22bf8e340265e",
+    "previousUpstream": "ac08cf72a70f4d334ea39e9044ecc514c0c1056c",
+    "pinnedUpstream": "a046dc5df29fd29ac48160d67b485b0437d3d4d1",
+    "mainVersion": "0.1.139",
+    "latestFetchedRelease": "v0.1.138",
+    "upstreamCommits": 91,
+    "upstreamChangedFiles": 565,
+    "conflictedFiles": 11,
+    "localDifferencePaths": 241,
+    "unmappedLocalPaths": [],
+    "localBehaviorsRetired": [],
+    "equivalentExtractionsAdopted": [
+      "settled-file config cache/stamp",
+      "OwnedFile save batching and adaptive handoff pacing",
+      "teammate prompt and internal MCP route modules",
+      "single upstream Claude-version refusal helper"
+    ],
+    "purposeDecisions": {
+      "catalog_history": "Upstream now searches configured servers past the count cap, partially mitigating the original reachability complaint. Keep the residual byte-budget deferral of built-ins/configured catalogs, complete original catalog fingerprint and exact retained protocol history. Adopt budget reporting, configured-server sandbox environment and tolerant server-schema validation. Local no-trim capability reachability intentionally differs from upstream built-in truncation.",
+      "context_capacity": "Adopt upstream Ollama served aliases/windows and hidden-alias filtering. The existing models() override layer remains higher priority than automatic served-window updates; endpoint/model manual overrides and admin-only metadata remain. No duplicate automatic detector added.",
+      "cumulative_checkpoints": "Route-aware chat completion retains tool-free checkpoint controls, max-token/effort limits, prefill/semantic-idle clocks, token accounting and cancellation. Responses routes are used only for tool-bearing requests. Public tool exchanges remain reusable across canonical turns; opaque encrypted Responses output is cleared after the active turn. A synthetic cross-turn regression and checkpoint suite passed.",
+      "delegation_ceiling": "Adopt upstream Chief question handling and extracted teammate prompts through the existing sourceApprovalMode/fullAccessForSource gate. Keep transient unsaved source grants, revocation, consultation isolation, outside-origin restrictions and dispatched native ceilings. Bot access/organization/team policy remains an independent restriction.",
+      "isolated_review": "Keep exact-action native/isolated review and Ask fallback. New MCP mutation routes are adopted with their policy, internal capability and consent checks; they do not grant reviewer tool access or bypass transient authority.",
+      "live_approval": "Retain per-dispatch app gates, explicit card settlement and native ceilings. Upstream local-computer and question-routing improvements do not supersede these safeguards.",
+      "model_agent_picker": "October 28 explicit retirement remains. Adopt upstream organization-blocked model fields, teams restriction markers, model refresh and title fixes; do not restore arrangement cards, ownership groups or billing feature UI.",
+      "opencode_reviewer": "Adopt upstream refreshed catalogs, typed custom model IDs and short ACP provider-error classification. Preserve separate tool-denied ACP review with exact model/variant and background helper limits.",
+      "acp_quiet_timer": "Already superseded by #3358; no duplicate restored. Upstream shared session-idle and handoff pacing adopted separately.",
+      "supporting_refactors": "Adopt settled-file caching, OwnedFile/save batching, adaptive handoff ticks and extracted MCP/teammate prompt modules. Retain extracted config, instance-info, completion/support modules to meet source size guards. Propagate upstream orgBlocked/team fields into the local exported types; eliminate duplicate declarations.",
+      "diagnostics": "Historical token/history evidence is preserved as dated evidence only. Upstream short local catalogs and server/desktop performance work reduce the original pain; a fresh comparative benchmark is needed before claiming current cache/latency savings.",
+      "maintenance_policy": "Keep single integration, frozen PRs, pnpm 10.33.0 including collector child, recovery branch/bundle and compact receipts. Pinned main is 0.1.139; latest fetched published release is 0.1.138. Reuse verified unchanged native staging and verify the final signed arm64 package before delivery.",
+      "integration_test_alignment": "Align mocked ChatToolSession with required budget metadata. Fake compatible HTTP fixtures explicitly answer the new Ollama /api/version probe as non-Ollama, preserving chat/Responses assertions. Refresh five Chinese translations/hashes for the retained English contracts. Keep upstream guards, no full-suite or JPEG workaround import."
+    },
+    "recoveryBranch": "codex/recovery-20261102",
+    "recoveryBundleSha256": "8e6044d3ee50a1e4d3df16bea82e80bcc73b2825ab12b7bf49284e0822b37877",
+    "qualificationStatus": "compact/static/affected tests passed; signed build pending",
+    "validation": {
+      "compact": {
+        "command": "corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt ../compact-receipt2.json",
+        "passed": 285,
+        "failed": 0,
+        "excludedByNameFilter": 108,
+        "durationSeconds": 46.327,
+        "receipt": "compact-receipt2.json"
+      },
+      "focused": {
+        "protocol-final.log": {
+          "files": [
+            "server/drivers/chat-mcp-tools.test.ts",
+            "server/drivers/openai-chat.test.ts",
+            "server/drivers/openai-chat-tools.test.ts",
+            "server/drivers/openai-chat-local-model.test.ts"
+          ],
+          "passed": 312,
+          "durationSeconds": 61.75
+        },
+        "responses-checkpoint-final2.log": {
+          "files": [
+            "server/drivers/openai-responses.test.ts",
+            "server/drivers/checkpoint-generation.test.ts"
+          ],
+          "passed": 60,
+          "durationSeconds": 8.93
+        },
+        "affected-final.log": {
+          "files": [
+            "server/host/teammate-prompts.test.ts",
+            "server/host/question-routing.test.ts",
+            "server/routes/internal-mcp.test.ts",
+            "server/host/mcp-config.test.ts",
+            "server/settled-file.test.ts",
+            "server/drivers/ollama-context.test.ts",
+            "server/drivers/chat-text-tool-calls.test.ts",
+            "server/drivers/chat-repeat-guard.test.ts",
+            "src/components/SettingsModal.groups.test.ts"
+          ],
+          "passed": 159,
+          "durationSeconds": 5.24
+        },
+        "desktop-node.log": {
+          "files": [
+            "electron/preload-contract.node-test.mjs",
+            "electron/cloud-rail.node-test.mjs",
+            "electron/home-window-states.node-test.mjs"
+          ],
+          "passed": 25,
+          "durationSeconds": 0.146
+        },
+        "runner-guards.log": {
+          "files": [
+            "scripts/testing/local-maintenance.node-test.mjs"
+          ],
+          "passed": 5
+        },
+        "catalog-docs-final.log": {
+          "files": [
+            "scripts/testing/verification-docs.test.ts",
+            "server/drivers/openai-chat-catalog.test.ts"
+          ],
+          "passed": 10,
+          "durationSeconds": 1.91
+        }
+      },
+      "staticExitCodes": {
+        "typecheck": 0,
+        "lint": 0,
+        "i18n": 0,
+        "checkElectron": 0
+      },
+      "electronSyntaxModules": 343,
+      "localeCatalogs": 16,
+      "englishStrings": 7413,
+      "fullSuiteRun": false,
+      "limits": [
+        "No live paid model/integration or manual visual qualification.",
+        "108 compact name-filter exclusions are not skipped selected tests.",
+        "Native-fork-only warm-summary recipe is intentionally outside cumulative checkpoint contract qualification."
+      ],
+      "earlierFailures": "Initial merge wiring errors and negative Ollama metadata fixture routes corrected. Seven exact catalog assertions aligned to retained byte-budget/per-server reachability, with all argument-validation, denied-tool and real-execution assertions retained. Failed and interrupted logs preserved."
     }
   }
 }

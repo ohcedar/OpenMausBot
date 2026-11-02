@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-01**. Upstream is pinned at `ac08cf72a70f4d334ea39e9044ecc514c0c1056c`, 50 commits / 376 changed files after `8c663d2b7647dcea04a2278dd0f794f591ae95e0`. Main identifies as 0.1.138; the latest fetched release is 0.1.137. The maintained baseline is `824fb59754a8cfe642a1eb6ec075159c6d280013`. Recovery and original worktrees, including the separate JPEG workaround, are preserved. #3291 remains retired. Dated sections below remain historical.
+Assessment date: **2026-11-02**. Pinned upstream `a046dc5df29fd29ac48160d67b485b0437d3d4d1` adds 91 commits / 565 changed files after `ac08cf72a70f4d334ea39e9044ecc514c0c1056c`. Main is 0.1.139; latest fetched published release is 0.1.138. Maintained baseline `be04b663845b3913f42361c855a22bf8e340265e` and all original worktrees, including separate JPEG edits, are preserved. #3291 remains retired. Dated sections below are historical.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -21,6 +21,34 @@ Assessment date: **2026-11-01**. Upstream is pinned at `ac08cf72a70f4d334ea39e90
 | `diagnostics` | Keep reproducible synthetic token/catalog/history measurements and historical captures for evaluating the efficiency purpose without asserting unverified real-world cache or cost improvements. | still valuable as evidence |
 | `maintenance_policy` | Maintain one local integration branch, freeze published PR snapshots, preserve recovery/source/build provenance and stage signed arm64 builds at the fixed location with publishing/upstream update feed disabled; leave installed/running apps unchanged. | still valuable |
 | `integration_test_alignment` | Keep fixtures faithful to checkpoint capability, transient grants, explicit card settlement and isolated ownership. Retire duplicate fixture edits when upstream is equivalent. | partially superseded upstream |
+
+## 2026-11-02 integration decisions
+
+**catalog_history**: Upstream now searches configured servers past the count cap, partially mitigating the original reachability complaint. Keep the residual byte-budget deferral of built-ins/configured catalogs, complete original catalog fingerprint and exact retained protocol history. Adopt budget reporting, configured-server sandbox environment and tolerant server-schema validation. Local no-trim capability reachability intentionally differs from upstream built-in truncation.
+
+**context_capacity**: Adopt upstream Ollama served aliases/windows and hidden-alias filtering. The existing models() override layer remains higher priority than automatic served-window updates; endpoint/model manual overrides and admin-only metadata remain. No duplicate automatic detector added.
+
+**cumulative_checkpoints**: Route-aware chat completion retains tool-free checkpoint controls, max-token/effort limits, prefill/semantic-idle clocks, token accounting and cancellation. Responses routing is selected only for tool-bearing requests, keeping checkpoints on their existing route. Public tool exchanges remain reusable across canonical turns; opaque encrypted Responses output is cleared after the active turn, proven by a focused regression. Idle cumulative validation and protected replay remain distinct from native summaries.
+
+**delegation_ceiling**: Adopt upstream Chief question handling and extracted teammate prompts through the existing sourceApprovalMode/fullAccessForSource gate. Keep transient unsaved source grants, revocation, consultation isolation, outside-origin restrictions and dispatched native ceilings. Bot access/organization/team policy remains an independent restriction.
+
+**isolated_review**: Keep exact-action native/isolated review and Ask fallback. New MCP mutation routes are adopted with their policy, internal capability and consent checks; they do not grant reviewer tool access or bypass transient authority.
+
+**live_approval**: Retain per-dispatch app gates, explicit card settlement and native ceilings. Upstream local-computer and question-routing improvements do not supersede these safeguards.
+
+**model_agent_picker**: October 28 explicit retirement remains. Adopt upstream organization-blocked model fields, teams restriction markers, model refresh and title fixes; do not restore arrangement cards, ownership groups or billing feature UI.
+
+**opencode_reviewer**: Adopt upstream refreshed catalogs, typed custom model IDs and short ACP provider-error classification. Preserve separate tool-denied ACP review with exact model/variant and background helper limits.
+
+**acp_quiet_timer**: Already superseded by #3358; no duplicate restored. Upstream shared session-idle and handoff pacing adopted separately.
+
+**supporting_refactors**: Adopt settled-file caching, OwnedFile/save batching, adaptive handoff ticks and extracted MCP/teammate prompt modules. Retain extracted config, instance-info, completion/support modules to meet source size guards. Propagate upstream orgBlocked/team fields into the local exported types; eliminate duplicate declarations.
+
+**diagnostics**: Historical token/history evidence is preserved as dated evidence only. Upstream short local catalogs and server/desktop performance work reduce the original pain; a fresh comparative benchmark is needed before claiming current cache/latency savings.
+
+**maintenance_policy**: Keep single integration, frozen PRs, pnpm 10.33.0 including collector child, recovery branch/bundle and compact receipts. Pinned main is 0.1.139; latest fetched published release is 0.1.138. Reuse verified unchanged native staging and verify the final signed arm64 package before delivery.
+
+**integration_test_alignment**: Align mocked ChatToolSession with required budget metadata. Fake compatible HTTP fixtures explicitly answer the new Ollama /api/version probe as non-Ollama, preserving chat/Responses assertions. Refresh five Chinese translations/hashes for the retained English contracts. Keep upstream guards, no full-suite or JPEG workaround import.
 
 ## 2026-11-01 integration decisions
 
@@ -240,3 +268,5 @@ Pinned upstream `8b8d35608ffc4abf2e082ddfdbcc422987b5d1ab` advances main by 24 c
 Qualification of the merged source: compact maintenance selection 226/226 in 40.609 seconds; changed root tests 284/284; broker tests 99/99; control-plane callback tests 11/11; selected Electron tests 47/47. Root typecheck, lint, 13 locale catalogs, Electron syntax and broker/control-plane TypeScript checks pass. The Cloudflare focused test required the local worker's loopback permission; no paid or deployed service was used. The compact selection deliberately excludes 84 unrelated named cases and does not claim a full upstream-suite result. The arm64 app built from source `253e772` passed 219 UI, 1,068 server and 19 companion file comparisons, 285 Electron source-file comparisons, 38 native arm64 slice checks, host-permitted strict/deep signature verification and isolated packaged server/browser smoke. Build and delivery evidence live in the daily task receipt, not in the morning section above.
 
 November 1 qualification completed on source `c4f21448db8b7acfd766f8ceeeaadaa059bd05f6`: compact 285 passed in 43.041 seconds (108 name-filter exclusions), changed-behavior batches 92 + 4 + 204 passed, desktop bridge 22 passed, runner guards 5 and documentation guards 7 passed. Types, lint, 16 locale catalogs and 342 Electron syntax modules passed. The development-signed 0.1.138 main build passed strict/deep host signature, source comparisons (242 UI / 1,246 server / 19 companion / 382 Electron modules), all 38 native Mach-O arm64 checks, and packaged-server/browser smoke. Source native/Speech assets remain hash-identical to the verified October 31 candidate. No full upstream suite was run; name-filter exclusions, live-provider and visual qualification limits remain explicit in the JSON receipt.
+
+November 2 prebuild qualification: compact 285 passed in 46.327 seconds (108 explicit name-filter exclusions); focused protocol/catalog 312 passed in 61.75s, Responses/checkpoint 60 in 8.93s, authority/cache/MCP/settings 159 in 5.24s, desktop bridge 25, runner guards 5, and catalog/docs 10. Types, lint, locales (16 / 7,413 English strings) and 343 Electron syntax modules passed. Earlier failed/interrupted diagnostic logs are preserved in the dated task receipt. No full upstream suite or separate JPEG workaround was included.
