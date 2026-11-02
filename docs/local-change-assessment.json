@@ -3,7 +3,7 @@
   "upstream": "a046dc5df29fd29ac48160d67b485b0437d3d4d1",
   "previousIntegration": "be04b663845b3913f42361c855a22bf8e340265e",
   "previousIntegratedUpstream": "ac08cf72a70f4d334ea39e9044ecc514c0c1056c",
-  "implementationReviewedAt": "20bd366bc6a0ae9804f9e4ea00977b3f9ef87bbb",
+  "implementationReviewedAt": "6f18ec0a12ef2faa0f639ebbdafbd439136a1373",
   "workflow": "integration-first; refresh existing PRs only on explicit user direction",
   "areas": [
     {
@@ -1056,6 +1056,9 @@
     "server/routes/tasks.ts": [
       "live_approval"
     ],
+    "server/routes/team-owners.test.ts": [
+      "integration_test_alignment"
+    ],
     "server/runtime-coordinator.test.ts": [
       "delegation_ceiling",
       "isolated_review",
@@ -1204,6 +1207,9 @@
     "src/lib/cloud-extra.ts": [
       "supporting_refactors"
     ],
+    "src/lib/folder-read.test.ts": [
+      "integration_test_alignment"
+    ],
     "src/locales/en.json": [
       "context_capacity",
       "isolated_review",
@@ -1260,7 +1266,7 @@
       "isolated_review"
     ]
   },
-  "coverageCount": 241,
+  "coverageCount": 243,
   "interpretation": "File membership records touched branches from actual snapshot diffs and semantic integration-only additions, not sole ownership of each hunk. Documentation/neutral changes are explicit supporting intents. Runtime readiness is recorded separately by final validation/build metadata.",
   "retirementDecision": "User explicitly retired local #3291 picker/ownership/billing feature in favor of upstream picker. Local arrangement card, grouping, special billing copy, opaque styling and feature-only tests were removed; frozen branch and evidence preserved. Other residual behavior retained where not demonstrably superseded. ACP quiet timer remains previously retired.",
   "compatibilityResolutions": [
@@ -2502,7 +2508,7 @@
     "upstreamCommits": 91,
     "upstreamChangedFiles": 565,
     "conflictedFiles": 11,
-    "localDifferencePaths": 241,
+    "localDifferencePaths": 243,
     "unmappedLocalPaths": [],
     "localBehaviorsRetired": [],
     "equivalentExtractionsAdopted": [
@@ -2528,15 +2534,16 @@
     },
     "recoveryBranch": "codex/recovery-20261102",
     "recoveryBundleSha256": "8e6044d3ee50a1e4d3df16bea82e80bcc73b2825ab12b7bf49284e0822b37877",
-    "qualificationStatus": "compact/static/affected tests passed; signed build pending",
+    "qualificationStatus": "compact/static/affected tests, source/native/signature and packaged smoke passed; final promotion/delivery in dated external receipt",
     "validation": {
       "compact": {
         "command": "corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt ../compact-receipt2.json",
         "passed": 285,
         "failed": 0,
         "excludedByNameFilter": 108,
-        "durationSeconds": 46.327,
-        "receipt": "compact-receipt2.json"
+        "durationSeconds": 40.815,
+        "receipt": "compact-final-receipt.json",
+        "sourceCommit": "6f18ec0a12ef2faa0f639ebbdafbd439136a1373"
       },
       "focused": {
         "protocol-final.log": {
@@ -2611,7 +2618,216 @@
         "108 compact name-filter exclusions are not skipped selected tests.",
         "Native-fork-only warm-summary recipe is intentionally outside cumulative checkpoint contract qualification."
       ],
-      "earlierFailures": "Initial merge wiring errors and negative Ollama metadata fixture routes corrected. Seven exact catalog assertions aligned to retained byte-budget/per-server reachability, with all argument-validation, denied-tool and real-execution assertions retained. Failed and interrupted logs preserved."
-    }
+      "earlierFailures": "Initial merge wiring errors and negative Ollama metadata fixture routes corrected. Seven exact catalog assertions aligned to retained byte-budget/per-server reachability, with all argument-validation, denied-tool and real-execution assertions retained. Failed and interrupted logs preserved.",
+      "buildSourceCommit": "6f18ec0a12ef2faa0f639ebbdafbd439136a1373",
+      "packagingExitCode": 0,
+      "strictDeepCodesign": "passed using host trust services",
+      "artifact": {
+        "sourceCommit": "6f18ec0a12ef2faa0f639ebbdafbd439136a1373",
+        "appPath": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261102/candidate/release/mac-arm64/OpenMausBot.app",
+        "verifiedAtUtc": "2026-11-02T15:55:58.122046+00:00",
+        "sourceComparisons": {
+          "dist": {
+            "files": 275,
+            "mismatches": []
+          },
+          "dist-server": {
+            "files": 1278,
+            "mismatches": []
+          },
+          "dist-companion": {
+            "files": 19,
+            "mismatches": []
+          }
+        },
+        "version": "0.1.139",
+        "updateFeed": "disabled; app-update.yml absent",
+        "hashes": {
+          "app.asar": "68db656ff6ac8844a866e7736a29786b863d5f8a5ca1e7e207b23d49b482107c",
+          "server/index.js": "73b0d9333a469bfa74935922e3d8050b1e96b0ba5daf4b225efd02684be4c2e2"
+        },
+        "mainExecutableSha256": "f75668f94f46d8adcfafcda281e74031ed9137d5a28a5f83101cd177b926f82d",
+        "nativeMachOSlices": [
+          {
+            "path": "Contents/MacOS/OpenMausBot",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/cua-driver",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/OpenMausBot Speech.app/Contents/MacOS/speech-helper",
+            "arch": "x86_64 arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/mke2fs",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/make_f2fs_casefold",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/adb",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/etc1tool",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/fastboot",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/make_f2fs",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/sqlite3",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/hprof-conv",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/lib64/libc++.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/cua-sdk/native/cua_driver_node_runtime.node",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/cua-sdk/native/libcua_driver_sdk.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/browser-engine/agent-browser",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/browser-engine/chrome/chrome-headless-shell-mac-arm64/libEGL.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/browser-engine/chrome/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/browser-engine/chrome/chrome-headless-shell-mac-arm64/libvulkan.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/browser-engine/chrome/chrome-headless-shell-mac-arm64/libvk_swiftshader.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/browser-engine/chrome/chrome-headless-shell-mac-arm64/libGLESv2.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/cloudflared/cloudflared",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/duckdb/node_modules/@duckdb/node-bindings-darwin-arm64/libduckdb.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/duckdb/node_modules/@duckdb/node-bindings-darwin-arm64/duckdb.node",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/duckdb/node_modules/@resvg/resvg-js-darwin-arm64/resvgjs.darwin-arm64.node",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/OpenMausBot Helper (Plugin).app/Contents/MacOS/OpenMausBot Helper (Plugin)",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libEGL.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libvk_swiftshader.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libGLESv2.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libffmpeg.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/ReactiveObjC.framework/Versions/A/ReactiveObjC",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/OpenMausBot Helper (GPU).app/Contents/MacOS/OpenMausBot Helper (GPU)",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Squirrel.framework/Versions/A/Squirrel",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Squirrel.framework/Versions/A/Resources/ShipIt",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/OpenMausBot Helper (Renderer).app/Contents/MacOS/OpenMausBot Helper (Renderer)",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Mantle.framework/Versions/A/Mantle",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/OpenMausBot Helper.app/Contents/MacOS/OpenMausBot Helper",
+            "arch": "arm64"
+          }
+        ]
+      },
+      "asar": {
+        "archive": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261102/candidate/release/mac-arm64/OpenMausBot.app/Contents/Resources/app.asar",
+        "asarSha256": "68db656ff6ac8844a866e7736a29786b863d5f8a5ca1e7e207b23d49b482107c",
+        "asarEntries": 388,
+        "sourceModulesCompared": 383,
+        "missing": [],
+        "mismatches": []
+      },
+      "nativeSources": {
+        "dist-native": {
+          "previousSource": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261101/candidate/dist-native",
+          "files": 924,
+          "allHashesIdentical": true
+        },
+        "electron/resources/OpenMausBot Speech.app": {
+          "previousSource": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261101/candidate/electron/resources/OpenMausBot Speech.app",
+          "files": 3,
+          "allHashesIdentical": true
+        }
+      },
+      "packagedServerSmokeExitCode": 0
+    },
+    "buildSourceCommit": "6f18ec0a12ef2faa0f639ebbdafbd439136a1373",
+    "whitespaceOnlyAdaptations": [
+      "server/routes/team-owners.test.ts: trailing blank line removed for Git whitespace guard",
+      "src/lib/folder-read.test.ts: trailing blank line removed for Git whitespace guard"
+    ]
   }
 }
