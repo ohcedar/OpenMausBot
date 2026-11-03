@@ -1224,7 +1224,7 @@
     "upstreamCommits": 34,
     "upstreamChangedFiles": 359,
     "conflictedFiles": 16,
-    "localDifferencePaths": 241,
+    "localDifferencePaths": 242,
     "unmappedLocalPaths": [],
     "equivalentLocalPathsRetired": [
       "server/drivers/openai-chat-local-model.test.ts",
@@ -1255,7 +1255,7 @@
     },
     "recoveryBranch": "codex/recovery-20261103",
     "recoveryBundleSha256": "3fe8f75352669df9c158c4a666dcc90c527dac3f35ed214778944eee5467d5ad",
-    "qualificationStatus": "compact/static and focused validation passed; signed build pending",
+    "qualificationStatus": "compact/static/affected tests, signed source/native checks and packaged smoke passed; guarded promotion/delivery in external receipt",
     "compatibilityAttribution": {
       "appCreationDefaults": "local leftovers from 5c80ba8ba; upstream a046dc5df already removed them before appsFromCreator assignment",
       "fixtureFailures": "test-driver assumptions; assertions preserved or strengthened",
@@ -1266,12 +1266,13 @@
     "jpegWorkaroundImported": false,
     "validation": {
       "compact": {
-        "command": "corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt ../compact-receipt2.json",
+        "command": "corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt ../compact-final-receipt.json",
         "passed": 288,
         "failed": 0,
-        "durationSeconds": 40.16,
+        "durationSeconds": 44.219,
         "excludedByNameFilter": 119,
-        "receipt": "compact-receipt2.json"
+        "receipt": "compact-final-receipt.json",
+        "sourceCommit": "b3ebd14dfc5cbfe1db80566c4c589acc0a795e78"
       },
       "focused": {
         "affected2.log": {
@@ -1380,6 +1381,15 @@
             "scripts/testing/verification-docs.test.ts"
           ],
           "passed": 7
+        },
+        "chief-step-cap-final.log": {
+          "files": [
+            "server/long-running-chief.e2e.test.ts"
+          ],
+          "pattern": "consult-and-implement",
+          "passed": 1,
+          "excludedByNameFilter": 8,
+          "durationSeconds": 6.55
         }
       },
       "staticExitCodes": {
@@ -1397,7 +1407,245 @@
         "Name-filter exclusions are not test-declared skips.",
         "Native-fork-only warm-summary recipe is intentionally outside cumulative checkpoint contract qualification."
       ],
-      "earlierFailures": "Dependency installation initially lacked offline tarball; exact frozen online install passed. Focused Full workflow exposed obsolete local app-disable creation defaults; aligned with existing upstream inheritance policy and added regression without weakening assertions. Boat fake treated corrective prompt as a new screenshot request and inspected the wrong last message; fixed fake and asserted actual tool result/model capture, retaining human-hold checks. Logs retained."
-    }
+      "earlierFailures": "Dependency installation initially lacked offline tarball; exact frozen online install passed. Focused Full workflow exposed obsolete local app-disable creation defaults; aligned with existing upstream inheritance policy and added regression without weakening assertions. Boat fake treated corrective prompt as a new screenshot request and inspected the wrong last message; fixed fake and asserted actual tool result/model capture, retaining human-hold checks. Logs retained.",
+      "buildSourceCommit": "b3ebd14dfc5cbfe1db80566c4c589acc0a795e78",
+      "packagingExitCode": 0,
+      "hostSignatureVerification": {
+        "atUtc": "2026-11-03T13:24:42.013767+00:00",
+        "context": "permitted host execution; exact codesign binary and strict flags; no security changes",
+        "checks": {
+          "candidate": {
+            "command": [
+              "/usr/bin/codesign",
+              "--verify",
+              "--deep",
+              "--strict",
+              "--verbose=2",
+              "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app"
+            ],
+            "exitCode": 0,
+            "stderr": "--prepared:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/OpenMausBot Helper (Plugin).app\n--prepared:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/OpenMausBot Helper (Renderer).app\n--validated:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/OpenMausBot Helper (Plugin).app\n--validated:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/OpenMausBot Helper (Renderer).app\n--prepared:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/OpenMausBot Helper (GPU).app\n--prepared:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/Squirrel.framework/Versions/Current/.\n--validated:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/OpenMausBot Helper (GPU).app\n--prepared:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/ReactiveObjC.framework/Versions/Current/.\n--validated:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/Squirrel.framework/Versions/Current/.\n--prepared:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/OpenMausBot Helper.app\n--validated:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/ReactiveObjC.framework/Versions/Current/.\n--prepared:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/Mantle.framework/Versions/Current/.\n--validated:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/OpenMausBot Helper.app\n--validated:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/Mantle.framework/Versions/Current/.\n--prepared:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/.\n--prepared:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/chrome_crashpad_handler\n--validated:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/chrome_crashpad_handler\n--validated:/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/.\n/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app: valid on disk\n/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app: satisfies its Designated Requirement\n"
+          },
+          "calculator": {
+            "command": [
+              "/usr/bin/codesign",
+              "--verify",
+              "--deep",
+              "--strict",
+              "--verbose=2",
+              "/System/Applications/Calculator.app"
+            ],
+            "exitCode": 0,
+            "stderr": "/System/Applications/Calculator.app: valid on disk\n/System/Applications/Calculator.app: satisfies its Designated Requirement\n"
+          }
+        }
+      },
+      "artifact": {
+        "sourceCommit": "b3ebd14dfc5cbfe1db80566c4c589acc0a795e78",
+        "appPath": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app",
+        "verifiedAtUtc": "2026-11-03T13:24:38.906582+00:00",
+        "sourceComparisons": {
+          "dist": {
+            "files": 277,
+            "mismatches": []
+          },
+          "dist-server": {
+            "files": 1286,
+            "mismatches": []
+          },
+          "dist-companion": {
+            "files": 20,
+            "mismatches": []
+          }
+        },
+        "version": "0.1.139",
+        "updateFeed": "disabled; app-update.yml absent",
+        "hashes": {
+          "app.asar": "68db656ff6ac8844a866e7736a29786b863d5f8a5ca1e7e207b23d49b482107c",
+          "server/index.js": "ba54a5c00b7463e851b04d20e96bff8c8deea715495207f7ddbce2a843643332"
+        },
+        "mainExecutableSha256": "c010d72c660eb9077a74d7c5ae8e6729ab403a216d1a3cc60cf12a798c9f4829",
+        "nativeMachOSlices": [
+          {
+            "path": "Contents/MacOS/OpenMausBot",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/cua-driver",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/OpenMausBot Speech.app/Contents/MacOS/speech-helper",
+            "arch": "x86_64 arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/mke2fs",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/make_f2fs_casefold",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/adb",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/etc1tool",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/fastboot",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/make_f2fs",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/sqlite3",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/hprof-conv",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/android-platform-tools/darwin/lib64/libc++.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/cua-sdk/native/cua_driver_node_runtime.node",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/cua-sdk/native/libcua_driver_sdk.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/browser-engine/agent-browser",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/browser-engine/chrome/chrome-headless-shell-mac-arm64/libEGL.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/browser-engine/chrome/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/browser-engine/chrome/chrome-headless-shell-mac-arm64/libvulkan.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/browser-engine/chrome/chrome-headless-shell-mac-arm64/libvk_swiftshader.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/browser-engine/chrome/chrome-headless-shell-mac-arm64/libGLESv2.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/cloudflared/cloudflared",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/duckdb/node_modules/@duckdb/node-bindings-darwin-arm64/libduckdb.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/duckdb/node_modules/@duckdb/node-bindings-darwin-arm64/duckdb.node",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Resources/duckdb/node_modules/@resvg/resvg-js-darwin-arm64/resvgjs.darwin-arm64.node",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/OpenMausBot Helper (Plugin).app/Contents/MacOS/OpenMausBot Helper (Plugin)",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libEGL.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libvk_swiftshader.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libGLESv2.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libffmpeg.dylib",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/ReactiveObjC.framework/Versions/A/ReactiveObjC",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/OpenMausBot Helper (GPU).app/Contents/MacOS/OpenMausBot Helper (GPU)",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Squirrel.framework/Versions/A/Squirrel",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Squirrel.framework/Versions/A/Resources/ShipIt",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/OpenMausBot Helper (Renderer).app/Contents/MacOS/OpenMausBot Helper (Renderer)",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/Mantle.framework/Versions/A/Mantle",
+            "arch": "arm64"
+          },
+          {
+            "path": "Contents/Frameworks/OpenMausBot Helper.app/Contents/MacOS/OpenMausBot Helper",
+            "arch": "arm64"
+          }
+        ]
+      },
+      "asar": {
+        "archive": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261103/candidate/release/mac-arm64/OpenMausBot.app/Contents/Resources/app.asar",
+        "asarSha256": "68db656ff6ac8844a866e7736a29786b863d5f8a5ca1e7e207b23d49b482107c",
+        "asarEntries": 388,
+        "sourceModulesCompared": 383,
+        "missing": [],
+        "mismatches": []
+      },
+      "nativeSources": {
+        "dist-native": {
+          "source": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261102/candidate/dist-native",
+          "files": 924,
+          "allHashesMatch": true
+        },
+        "electron/resources/OpenMausBot Speech.app": {
+          "source": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261102/candidate/electron/resources/OpenMausBot Speech.app",
+          "files": 3,
+          "allHashesMatch": true
+        }
+      },
+      "packagedServerSmokeExitCode": 0
+    },
+    "buildSourceCommit": "b3ebd14dfc5cbfe1db80566c4c589acc0a795e78",
+    "whitespaceOnlyAdaptations": [
+      "server/default-model-selection.test.ts: removed upstream trailing blank line for Git whitespace guard",
+      "server/routes/instances.test.ts: removed upstream trailing blank line for Git whitespace guard"
+    ]
   }
 }
