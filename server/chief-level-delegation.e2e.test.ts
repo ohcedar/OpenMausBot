@@ -53,10 +53,10 @@ it("uses a Chief's recorded grant transiently, and a Chief on Ask raises nobody"
     expect(persistedTask(ada.id, adaTurn.threadId)?.approvalMode ?? "ask").toBe("ask");
     expect(readHandoffs(dataDir).find(row => row.botId === ada.id && row.parentId)).toMatchObject({ level: "auto", mode: "work" });
     const delegationNotes = (await messages(adaTurn.threadId)).filter(message => message.kind === "activity"
-      && /delegated by/.test(message.tool?.name ?? ""));
+      && /handed on by/.test(message.tool?.name ?? ""));
     expect(delegationNotes).toHaveLength(1);
     expect(delegationNotes[0].tool).toMatchObject({
-      name: "Approve for me — delegated by Clive, a Chief of Staff on Approve for me", ok: true,
+      name: "Approve for me — handed on by Clive, a Chief of Staff on Approve for me", ok: true,
     });
     expect((await api("GET", "/api/bots")).bots.find((bot: any) => bot.id === ada.id).approvalMode ?? "ask").toBe("ask");
 
@@ -64,7 +64,7 @@ it("uses a Chief's recorded grant transiently, and a Chief on Ask raises nobody"
     const beaTurn = await bringIn(chief, askThread.threadId, bea, "check-ask");
     expect(beaTurn.permissionMode).toBe("default");
     expect(persistedTask(bea.id, beaTurn.threadId)?.approvalMode ?? "ask").toBe("ask");
-    expect((await messages(beaTurn.threadId)).some(message => message.kind === "activity" && /delegated by/.test(message.tool?.name ?? ""))).toBe(false);
+    expect((await messages(beaTurn.threadId)).some(message => message.kind === "activity" && /handed on by/.test(message.tool?.name ?? ""))).toBe(false);
   } finally {
     await fixture.close();
   }

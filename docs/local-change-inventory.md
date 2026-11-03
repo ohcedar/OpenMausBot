@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-02**. Pinned upstream `a046dc5df29fd29ac48160d67b485b0437d3d4d1` adds 91 commits / 565 changed files after `ac08cf72a70f4d334ea39e9044ecc514c0c1056c`. Main is 0.1.139; latest fetched published release is 0.1.138. Maintained baseline `be04b663845b3913f42361c855a22bf8e340265e` and all original worktrees, including separate JPEG edits, are preserved. #3291 remains retired. Dated sections below are historical.
+Assessment date: **2026-11-03**. Pinned upstream `b6d45fa27de8d129d5520ce38ef370c79c7e908d` adds 34 commits / 359 changed files after `a046dc5df29fd29ac48160d67b485b0437d3d4d1`. Main and latest fetched published release are both 0.1.139, but this candidate contains newer main commits. Maintained baseline `a2c6001938ba54448556cdb7479e124f8602d2b5` and all original worktrees, including separate JPEG edits, are preserved. #3291 remains retired. Dated sections below are historical.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -21,6 +21,34 @@ Assessment date: **2026-11-02**. Pinned upstream `a046dc5df29fd29ac48160d67b485b
 | `diagnostics` | Keep reproducible synthetic token/catalog/history measurements and historical captures for evaluating the efficiency purpose without asserting unverified real-world cache or cost improvements. | still valuable as evidence |
 | `maintenance_policy` | Maintain one local integration branch, freeze published PR snapshots, preserve recovery/source/build provenance and stage signed arm64 builds at the fixed location with publishing/upstream update feed disabled; leave installed/running apps unchanged. | still valuable |
 | `integration_test_alignment` | Keep fixtures faithful to checkpoint capability, transient grants, explicit card settlement and isolated ownership. Retire duplicate fixture edits when upstream is equivalent. | partially superseded upstream |
+
+## 2026-11-03 integration decisions
+
+**catalog_history**: Retain byte-budget/per-server deferral, original-schema validation, fingerprint invalidation and complete protocol retention. Upstream now marks replies with failed steps as Partly done without claiming success. Provider hiding must not make an in-use bot silently choose another engine. Adopt generic POST-only fake handlers and retire duplicate negative Ollama handlers.
+
+**context_capacity**: No replacement for endpoint/model manual overrides or actual served windows in this diff. Preserve metadata privacy and manual precedence. Adopt upstream hidden-provider UI and context-independent thinking-level discovery without reviving the retired picker feature.
+
+**cumulative_checkpoints**: New one-note provenance labels identify person, bot, delegated work and information-only content. Preserve exact requirement/source references, validated cumulative/idle checkpoints and canonical replay. Changed delta-context workflow covers exactly-once delivery, restarts and rework; Responses opaque output remains turn-local.
+
+**delegation_ceiling**: Adopt From/provenance labels and handed-on wording while keeping saved recipient Ask, transient revocable source grants, outside-origin no-elevation, Custom isolation and native dispatched ceilings. Upstream delegation helper changes only wording here; the local resolver remains necessary. Retire stale creation-time app-disable defaults: upstream appsFromCreator already copies grants only for matching owner/audience, preserves explicit off/scopes and denies mismatches. Add implicit-grant persistence regression; never normalize off and absent as equivalent.
+
+**isolated_review**: Keep exact-action native/isolated reviewer, safety floor and Ask-on-failure. Multiple threads and member/owner changes keep review/authority scoped to the initiating thread and lineage; no permission card is answered as an ordinary question.
+
+**live_approval**: Keep app-owned live rechecks, explicit pending-card decisions and native dispatched ceilings. Adopt per-host/plan thread capacity with child-thread allowance to avoid a turn waiting behind itself; capacity never grants additional tool authority.
+
+**model_agent_picker**: User retirement of #3291 remains. Accept upstream provider hiding, model-menu thinking-level persistence and bot model-source explanations. Do not restore grouping, arrangement cards or billing feature copy.
+
+**opencode_reviewer**: Separate tool-denied ACP reviewer and exact model/variant selection retained. Upstream Antigravity thinking/sign-out changes and provider hiding are separate; no new reviewer capability inferred.
+
+**acp_quiet_timer**: Previously reconciled with upstream #3358; no duplicate reinstated.
+
+**supporting_refactors**: Adopt bot-thread-limits helper, lazy per-turn computer mounting, main-thread choice privacy and current config computerName field within local extracted types. Use upstream equivalent header/import/fixture changes. Old duplicate cloud-computer constants/mount wrapper are superseded by upstream power/mount helpers; preserve no-paid-machine-replacement and owner-selected destinations.
+
+**diagnostics**: Historical catalog/cache measurements remain historical. Upstream shorter local catalogs and count-based search mitigate the complaint; current comparative measurements are a future opportunity, not a claimed speedup.
+
+**maintenance_policy**: Keep compact manifest, recovery bundle, single integration/frozen PRs, pnpm 10.33.0 including collector child and signed arm64 delivery without install. Main and latest fetched release both say 0.1.139, but this new pinned-main build has newer code. Verify signatures explicitly in permitted host context; restricted-sandbox trust failure on Apple control is not a bundle repair instruction.
+
+**integration_test_alignment**: Keep saved Ask/outside no-grant assertions while adopting handed-on labels. Long-running fake calls vary round while preserving their original arguments. Boat fake answers corrective prompts without inventing a new screenshot request; assert hold failure on actual tool result and no model capture after release (viewer preview captures are separate). Keep all app-inheritance/scope assertions unchanged; fix stale production defaults instead. Generic upstream POST guards replace duplicate fixture-only probes.
 
 ## 2026-11-02 integration decisions
 
@@ -272,3 +300,5 @@ November 1 qualification completed on source `c4f21448db8b7acfd766f8ceeeaadaa059
 November 2 prebuild qualification: compact 285 passed in 46.327 seconds (108 explicit name-filter exclusions); focused protocol/catalog 312 passed in 61.75s, Responses/checkpoint 60 in 8.93s, authority/cache/MCP/settings 159 in 5.24s, desktop bridge 25, runner guards 5, and catalog/docs 10. Types, lint, locales (16 / 7,413 English strings) and 343 Electron syntax modules passed. Earlier failed/interrupted diagnostic logs are preserved in the dated task receipt. No full upstream suite or separate JPEG workaround was included.
 
 November 2 artifact qualification: committed source `6f18ec0a12ef2faa0f639ebbdafbd439136a1373` passed the compact selection again (285 tests / 40.815s, no tracked overlay), strict/deep host codesign and exact source comparisons (275 UI / 1,278 server / 19 companion / 383 Electron modules), with all 38 native Mach-O files including arm64. Native staging is hash-identical to the verified prior candidate and current preparation pins passed. This is a development-signed 0.1.139 main build, with publishing/update feeds disabled, not a claim of published release 0.1.139. Two upstream test-file trailing blank lines were removed only for the Git whitespace guard; no assertion changed there. The dated external receipt records packaged smoke, source/final documentation heads, recoverability and delivery.
+
+November 3 prebuild validation: compact 288 passed in 40.160 seconds (119 name-filter exclusions); affected concurrency/authority/browser/provider 215, thread-limit settings 5, protocol/provenance/restart 122, MCP/Select/phone 43, app-inheritance 17, outside-origin Full workflow 1, Boat human-control workflow 1, desktop bridge 25, runner guards 5 and documentation guards 7 passed. Types/lint/locales (16 / 7,441 English strings) and 343 Electron syntax modules passed. Exact commands, exclusions, missing-path resolution and earlier failures are in the dated task validation receipt; no full suite was run. The delta-context batch took 250.40 seconds, longer than estimated, and was not rerun.

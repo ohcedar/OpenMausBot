@@ -105,12 +105,9 @@ async function fixture(script: Script, apiUrl = OPENAI) {
       response.end('{"data":[]}');
       return;
     }
-    if (request.url === "/api/version") {
-      response.writeHead(404, { "content-type": "application/json" });
-      response.end('{"error":"not Ollama"}');
-      return;
-    }
     let data = "";
+    // Only a turn's POST carries a body; the Ollama probe GETs /api/version first (ollama-context.ts).
+    if (request.method !== "POST") { response.writeHead(404); response.end(); return; }
     for await (const part of request) data += part.toString();
     const call = { path: request.url ?? "", body: JSON.parse(data) as Record<string, any> };
     calls.push(call);

@@ -2647,6 +2647,17 @@ describe("soul", () => {
     expect(grantsOf(createdBy(store, chief, "off")), "off stays off, even once the switch is turned on").toEqual({ composio: false, connectorTools: {} });
   });
 
+  it("copies a Chief's implicit app grants without retaining disabled creation defaults", () => {
+    const store = new Store(selection);
+    const chief = store.createBot({ name: "Ops", section: "Ops" });
+    store.patchBot(chief.id, { chiefOfStaff: true });
+    const helper = createdBy(store, chief, "implicit-helper");
+    expect(grantsOf(helper)).toEqual(grantsOf(chief));
+    expect(helper).not.toHaveProperty("composio");
+    expect(helper).not.toHaveProperty("connectorTools");
+    expect(grantsOf(new Store(selection).bot(helper.id)!)).toEqual(grantsOf(chief));
+  });
+
   it("leaves a bot the person creates with today's defaults, whatever a Chief has", () => {
     const store = new Store(selection);
     const chief = store.createBot({ name: "Ops", section: "Ops" });

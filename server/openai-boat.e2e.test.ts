@@ -43,7 +43,8 @@ it("keeps the selected API model for direct, group and scheduled Boat turns and 
       } else if (last.role === "tool" && previousCall?.function.name === "computer_describe_tool") {
         const definition = JSON.parse(JSON.parse(last.content).result);
         call = { name: "computer_call_tool", arguments: JSON.stringify({ name: definition.name, arguments: {} }) };
-      } else if (last.role === "user" && typeof last.content === "string") {
+      } else if (last.role === "user" && typeof last.content === "string" &&
+          !last.content.startsWith("[OpenMausBot: a tool call in this turn failed")) {
         call = tool ? { name: tool.function.name, arguments: "{}" }
           : { name: "computer_search_tools", arguments: JSON.stringify({ query: "screenshot" }) };
       }
@@ -74,7 +75,7 @@ it("keeps the selected API model for direct, group and scheduled Boat turns and 
   const address = upstream.address();
   if (!address || typeof address === "string") throw new Error("fixture failed to bind");
   const origin = `http://127.0.0.1:${address.port}`;
-  const fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, undefined, [], origin).catch(async error => {
+  const fixture = await launchVerificationServer({ ...process.env, OMB_AGENTS_TOOL_BRIDGE: "0" }, undefined, undefined, undefined, undefined, undefined, [], origin).catch(async error => {
     upstream.closeAllConnections(); await new Promise<void>(resolve => upstream.close(() => resolve())); throw error;
   });
   const api = async (method: string, path: string, body?: unknown) => {
@@ -108,16 +109,18 @@ it("keeps the selected API model for direct, group and scheduled Boat turns and 
       await api("POST", `/api/threads/${scenario === "group" ? group.threadId : bot.activeTaskId}/respond`, { requestId: card.requestId, behavior: "allow" });
       if (scenario === "held") {
         await new Promise(resolve => setTimeout(resolve, 1_000));
-        expect(commands).toHaveLength(commandsBefore);
+        expect(commands.slice(commandsBefore).filter(command => command.includes(".model.jpg"))).toEqual([]);
         await api("POST", `/api/bots/${bot.id}/computer/control`, { action: "release" });
       }
       const settled = await control(["wait", ...destination, "--timeout", "20"]);
       expect(settled.status).toBe(scenario === "held" ? "failed" : "settled");
-      expect(requests.length).toBeGreaterThan(before + 1);
+      // This fake is on loopback, so it counts as a local model: a failed call gets up to two rounds to correct it.
+      expect(requests.slice(before)).toHaveLength(scenario === "held" ? 4 : 2);
       expect(requests.slice(before).every(request => request.model === "chosen-vision-model")).toBe(true);
       const followup = requests.at(-1).messages;
       if (scenario === "held") {
-        expect(followup.at(-1).content).toContain("The person has handed this computer back. This call was NOT performed");
+        expect(followup.filter((message: any) => message.role === "tool").at(-1)?.content).toContain("The person has handed this computer back. This call was NOT performed");
+        expect(commands.slice(commandsBefore).filter(command => command.includes(".model.jpg"))).toEqual([]);
       } else {
         expect(followup.at(-1).content[1].type).toBe("image_url");
       }

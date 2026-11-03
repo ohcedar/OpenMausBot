@@ -44,7 +44,7 @@ function noteDelegation(bot: BotRecord, threadId: string, handoffId: string, sel
   const name = DELEGATED_LEVEL_NAMES[selected] ?? selected;
   const via = chief.id === from.id ? "" : `from ${chief.name}, `;
   deps.store().appendMessage(threadId, { role: "bot", kind: "activity",
-    tool: { name: `${name} — delegated by ${from.name}, ${via}a Chief of Staff on ${name}`, ok: true } },
+    tool: { name: `${name} — handed on by ${from.name}, ${via}a Chief of Staff on ${name}`, ok: true } },
     { kind: "delegation.note", key: handoff.id });
 }
 

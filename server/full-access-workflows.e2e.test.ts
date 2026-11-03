@@ -211,7 +211,7 @@ it.each(["ask", "full"] as const)("applies Full workflows while outside API dele
     expect(handoffs.find(node => node.botId === peer.id)).toMatchObject({ origin: { kind: "outside" } });
     expect((await bots()).find(bot => bot.id === peer.id).approvalMode ?? "ask").toBe(teammateMode);
     expect(await unanswered(peerTurn.threadId)).toHaveLength(0);
-    expect((await messages(peerTurn.threadId)).some(message => message.kind === "activity" && /^Full access — delegated by Clive, a Chief of Staff on Full access$/.test(message.tool?.name ?? ""))).toBe(false);
+    expect((await messages(peerTurn.threadId)).some(message => message.kind === "activity" && /^Full access — handed on by Clive, a Chief of Staff on Full access$/.test(message.tool?.name ?? ""))).toBe(false);
     evidence.push({ delegatedFullAccess: { peerThreadId: peerTurn.threadId, permissionMode: peerTurn.permissionMode } });
 
     const askTurn = await run(chief, ask.threadId, "Change my own profile, routine and named skill, and add a specialist in this Ask task.", [

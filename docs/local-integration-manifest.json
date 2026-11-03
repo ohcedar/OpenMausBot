@@ -1214,5 +1214,190 @@
       "server/routes/team-owners.test.ts: trailing blank line removed for Git whitespace guard",
       "src/lib/folder-read.test.ts: trailing blank line removed for Git whitespace guard"
     ]
+  },
+  "dailyMaintenance20261103": {
+    "previousIntegration": "a2c6001938ba54448556cdb7479e124f8602d2b5",
+    "previousUpstream": "a046dc5df29fd29ac48160d67b485b0437d3d4d1",
+    "pinnedUpstream": "b6d45fa27de8d129d5520ce38ef370c79c7e908d",
+    "mainVersion": "0.1.139",
+    "latestFetchedRelease": "v0.1.139",
+    "upstreamCommits": 34,
+    "upstreamChangedFiles": 359,
+    "conflictedFiles": 16,
+    "localDifferencePaths": 241,
+    "unmappedLocalPaths": [],
+    "equivalentLocalPathsRetired": [
+      "server/drivers/openai-chat-local-model.test.ts",
+      "src/components/bot-settings/PermissionsSection.tsx"
+    ],
+    "localBehaviorsRetired": [
+      "obsolete app-disable creation defaults superseded by the verified upstream owner/audience-checked appsFromCreator policy"
+    ],
+    "equivalentExtractionsAdopted": [
+      "bot-thread-limits helper",
+      "lazy computer mounting and cloud-power constants",
+      "generic POST-only fake-provider handlers"
+    ],
+    "purposeDecisions": {
+      "catalog_history": "Retain byte-budget/per-server deferral, original-schema validation, fingerprint invalidation and complete protocol retention. Upstream now marks replies with failed steps as Partly done without claiming success. Provider hiding must not make an in-use bot silently choose another engine. Adopt generic POST-only fake handlers and retire duplicate negative Ollama handlers.",
+      "context_capacity": "No replacement for endpoint/model manual overrides or actual served windows in this diff. Preserve metadata privacy and manual precedence. Adopt upstream hidden-provider UI and context-independent thinking-level discovery without reviving the retired picker feature.",
+      "cumulative_checkpoints": "New one-note provenance labels identify person, bot, delegated work and information-only content. Preserve exact requirement/source references, validated cumulative/idle checkpoints and canonical replay. Changed delta-context workflow covers exactly-once delivery, restarts and rework; Responses opaque output remains turn-local.",
+      "delegation_ceiling": "Adopt From/provenance labels and handed-on wording while keeping saved recipient Ask, transient revocable source grants, outside-origin no-elevation, Custom isolation and native dispatched ceilings. Upstream delegation helper changes only wording here; the local resolver remains necessary. Retire stale creation-time app-disable defaults: upstream appsFromCreator already copies grants only for matching owner/audience, preserves explicit off/scopes and denies mismatches. Add implicit-grant persistence regression; never normalize off and absent as equivalent.",
+      "isolated_review": "Keep exact-action native/isolated reviewer, safety floor and Ask-on-failure. Multiple threads and member/owner changes keep review/authority scoped to the initiating thread and lineage; no permission card is answered as an ordinary question.",
+      "live_approval": "Keep app-owned live rechecks, explicit pending-card decisions and native dispatched ceilings. Adopt per-host/plan thread capacity with child-thread allowance to avoid a turn waiting behind itself; capacity never grants additional tool authority.",
+      "model_agent_picker": "User retirement of #3291 remains. Accept upstream provider hiding, model-menu thinking-level persistence and bot model-source explanations. Do not restore grouping, arrangement cards or billing feature copy.",
+      "opencode_reviewer": "Separate tool-denied ACP reviewer and exact model/variant selection retained. Upstream Antigravity thinking/sign-out changes and provider hiding are separate; no new reviewer capability inferred.",
+      "acp_quiet_timer": "Previously reconciled with upstream #3358; no duplicate reinstated.",
+      "supporting_refactors": "Adopt bot-thread-limits helper, lazy per-turn computer mounting, main-thread choice privacy and current config computerName field within local extracted types. Use upstream equivalent header/import/fixture changes. Old duplicate cloud-computer constants/mount wrapper are superseded by upstream power/mount helpers; preserve no-paid-machine-replacement and owner-selected destinations.",
+      "diagnostics": "Historical catalog/cache measurements remain historical. Upstream shorter local catalogs and count-based search mitigate the complaint; current comparative measurements are a future opportunity, not a claimed speedup.",
+      "maintenance_policy": "Keep compact manifest, recovery bundle, single integration/frozen PRs, pnpm 10.33.0 including collector child and signed arm64 delivery without install. Main and latest fetched release both say 0.1.139, but this new pinned-main build has newer code. Verify signatures explicitly in permitted host context; restricted-sandbox trust failure on Apple control is not a bundle repair instruction.",
+      "integration_test_alignment": "Keep saved Ask/outside no-grant assertions while adopting handed-on labels. Long-running fake calls vary round while preserving their original arguments. Boat fake answers corrective prompts without inventing a new screenshot request; assert hold failure on actual tool result and no model capture after release (viewer preview captures are separate). Keep all app-inheritance/scope assertions unchanged; fix stale production defaults instead. Generic upstream POST guards replace duplicate fixture-only probes."
+    },
+    "recoveryBranch": "codex/recovery-20261103",
+    "recoveryBundleSha256": "3fe8f75352669df9c158c4a666dcc90c527dac3f35ed214778944eee5467d5ad",
+    "qualificationStatus": "compact/static and focused validation passed; signed build pending",
+    "compatibilityAttribution": {
+      "appCreationDefaults": "local leftovers from 5c80ba8ba; upstream a046dc5df already removed them before appsFromCreator assignment",
+      "fixtureFailures": "test-driver assumptions; assertions preserved or strengthened",
+      "initialDependencyFailure": "offline store lacked @1password/sdk 0.5.0; pinned frozen online install passed with scripts ignored"
+    },
+    "candidateBranch": "codex/integration-20261103-candidate",
+    "prBranchesChanged": false,
+    "jpegWorkaroundImported": false,
+    "validation": {
+      "compact": {
+        "command": "corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt ../compact-receipt2.json",
+        "passed": 288,
+        "failed": 0,
+        "durationSeconds": 40.16,
+        "excludedByNameFilter": 119,
+        "receipt": "compact-receipt2.json"
+      },
+      "focused": {
+        "affected2.log": {
+          "requestedFiles": [
+            "server/bot-thread-limits.test.ts",
+            "server/thread-capacity-api.test.ts",
+            "server/host/delegated-level.test.ts",
+            "server/provenance-label.test.ts",
+            "server/peer-provenance.test.ts",
+            "server/host/line-labels.test.ts",
+            "server/host/browser-seats.test.ts",
+            "server/host/cloud-computer-power.test.ts",
+            "server/routes/instances.test.ts",
+            "server/browser/egress/policy.test.ts"
+          ],
+          "actualFiles": [
+            "server/thread-capacity-api.test.ts",
+            "server/host/delegated-level.test.ts",
+            "server/provenance-label.test.ts",
+            "server/peer-provenance.test.ts",
+            "server/host/browser-seats.test.ts",
+            "server/host/cloud-computer-power.test.ts",
+            "server/routes/instances.test.ts",
+            "server/browser/egress/policy.test.ts"
+          ],
+          "passed": 215,
+          "durationSeconds": 64.13,
+          "missingRequestedPaths": [
+            "server/bot-thread-limits.test.ts",
+            "server/host/line-labels.test.ts"
+          ],
+          "coverageResolution": "bot-thread-limits assertions live in server/config.test.ts and are covered in config-thread-limits2.log; line labels are covered by provenance-label and delta-context E2E, not a nonexistent file"
+        },
+        "config-thread-limits2.log": {
+          "files": [
+            "server/config.test.ts"
+          ],
+          "pattern": "what each host holds|thread|parallel",
+          "passed": 5,
+          "excludedByNameFilter": 210,
+          "durationSeconds": 0.527
+        },
+        "protocol-provenance.log": {
+          "files": [
+            "server/drivers/openai-responses.test.ts",
+            "server/drivers/checkpoint-generation.test.ts",
+            "server/drivers/openai-chat-local-model.test.ts",
+            "server/delta-context.e2e.test.ts"
+          ],
+          "passed": 122,
+          "durationSeconds": 250.4
+        },
+        "mcp-ui-phone.log": {
+          "files": [
+            "server/mcp-probe.test.ts",
+            "src/components/Select.test.ts",
+            "src/components/BrowserSettingsRows.test.ts",
+            "companion/test/machine-name.test.ts"
+          ],
+          "passed": 43,
+          "durationSeconds": 10.18
+        },
+        "app-inheritance-regressions2.log": {
+          "files": [
+            "server/inherited-apps.test.ts",
+            "server/store.test.ts"
+          ],
+          "pattern": "Chief|connected apps|implicit|person creates",
+          "passed": 17,
+          "excludedByNameFilter": 146,
+          "durationSeconds": 2.12
+        },
+        "outside-authority-workflow3.log": {
+          "files": [
+            "server/full-access-workflows.e2e.test.ts"
+          ],
+          "pattern": "teammate ask",
+          "passed": 1,
+          "excludedByNameFilter": 1,
+          "durationSeconds": 11.19
+        },
+        "boat-workflow-final.log": {
+          "files": [
+            "server/openai-boat.e2e.test.ts"
+          ],
+          "passed": 1,
+          "durationSeconds": 23.49
+        },
+        "desktop-node.log": {
+          "files": [
+            "electron/preload-contract.node-test.mjs",
+            "electron/cloud-rail.node-test.mjs",
+            "electron/home-window-states.node-test.mjs"
+          ],
+          "passed": 25,
+          "durationSeconds": 0.136
+        },
+        "runner-guards.log": {
+          "files": [
+            "scripts/testing/local-maintenance.node-test.mjs"
+          ],
+          "passed": 5
+        },
+        "docs-check.log": {
+          "files": [
+            "scripts/testing/verification-docs.test.ts"
+          ],
+          "passed": 7
+        }
+      },
+      "staticExitCodes": {
+        "typecheck": 0,
+        "lint": 0,
+        "i18n": 0,
+        "checkElectron": 0
+      },
+      "electronSyntaxModules": 343,
+      "localeCatalogs": 16,
+      "englishStrings": 7441,
+      "fullUpstreamSuiteRun": false,
+      "qualificationLimits": [
+        "No live paid provider/model or manual visual qualification.",
+        "Name-filter exclusions are not test-declared skips.",
+        "Native-fork-only warm-summary recipe is intentionally outside cumulative checkpoint contract qualification."
+      ],
+      "earlierFailures": "Dependency installation initially lacked offline tarball; exact frozen online install passed. Focused Full workflow exposed obsolete local app-disable creation defaults; aligned with existing upstream inheritance policy and added regression without weakening assertions. Boat fake treated corrective prompt as a new screenshot request and inspected the wrong last message; fixed fake and asserted actual tool result/model capture, retaining human-hold checks. Logs retained."
+    }
   }
 }
