@@ -3,7 +3,7 @@
   "upstream": "597e70d7930db632747acfb4ea047ca520bd958c",
   "previousIntegration": "67ae74bf44ee694f4a1b129ea80adcbf4a2d69a9",
   "previousIntegratedUpstream": "b6d45fa27de8d129d5520ce38ef370c79c7e908d",
-  "implementationReviewedAt": "b3ebd14dfc5cbfe1db80566c4c589acc0a795e78",
+  "implementationReviewedAt": "5c3100380dbac3d03bb71c0a699619b5b0f6ac91",
   "workflow": "integration-first; refresh existing PRs only on explicit user direction",
   "areas": [
     {
@@ -1302,9 +1302,13 @@
     "src/components/keys/KeysPage.dom.test.ts": [
       "context_capacity",
       "integration_test_alignment"
+    ],
+    "docs/composio.md": [
+      "delegation_ceiling",
+      "isolated_review"
     ]
   },
-  "coverageCount": 247,
+  "coverageCount": 248,
   "interpretation": "File membership records touched branches from actual snapshot diffs and semantic integration-only additions, not sole ownership of each hunk. Documentation/neutral changes are explicit supporting intents. Runtime readiness is recorded separately by final validation/build metadata.",
   "retirementDecision": "User explicitly retired local #3291 picker/ownership/billing feature in favor of upstream picker. Local arrangement card, grouping, special billing copy, opaque styling and feature-only tests were removed; frozen branch and evidence preserved. Other residual behavior retained where not demonstrably superseded. ACP quiet timer remains previously retired.",
   "compatibilityResolutions": [
@@ -3307,7 +3311,7 @@
     "upstreamCommits": 54,
     "upstreamChangedFiles": 333,
     "conflictedFiles": 6,
-    "localDifferencePaths": 247,
+    "localDifferencePaths": 248,
     "unmappedLocalPaths": [],
     "equivalentLocalPathsRetired": [],
     "localBehaviorsRetired": [],
@@ -3336,7 +3340,11 @@
     "explicitPolicyDecision": "2026-11-04: retain current Full and exact isolated-review connected-app send bypass; do not adopt upstream Ask/cap-at-Full rule",
     "recoveryBranch": "codex/recovery-20261104",
     "recoveryBundleSha256": "5c92cb0c01c812f0af394a30d425f4b42f3e38cd853cb16c2c019328859e7d6f",
-    "qualificationStatus": "289 compact tests passed in 37.247s; changed boundary/static checks passed; packaging pending",
-    "uiMockAlignment": "Upstream KeysPage mock now supplies refreshInstances/refreshModels and model metadata required by retained manual override; original assertions preserved and both controls asserted."
+    "qualificationStatus": "qualified: compact/focused/static/build/source/native/signature/packaged server and isolated browser passed; promotion/delivery pending",
+    "uiMockAlignment": "Upstream KeysPage mock now supplies refreshInstances/refreshModels and model metadata required by retained manual override; original assertions preserved and both controls asserted.",
+    "appSource": "5c3100380dbac3d03bb71c0a699619b5b0f6ac91",
+    "compactTests": 289,
+    "compactDurationSeconds": 37.247,
+    "qualificationReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261104/qualification.json"
   }
 }
