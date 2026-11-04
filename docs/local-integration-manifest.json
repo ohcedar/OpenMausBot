@@ -1686,7 +1686,7 @@
     "explicitPolicyDecision": "2026-11-04: retain current Full and exact isolated-review connected-app send bypass; do not adopt upstream Ask/cap-at-Full rule",
     "recoveryBranch": "codex/recovery-20261104",
     "recoveryBundleSha256": "5c92cb0c01c812f0af394a30d425f4b42f3e38cd853cb16c2c019328859e7d6f",
-    "qualificationStatus": "qualified: compact/focused/static/build/source/native/signature/packaged server and isolated browser passed; promotion/delivery pending",
+    "qualificationStatus": "completed: qualified build delivered at usual release path; installed app untouched",
     "candidateBranch": "codex/integration-20261104-candidate",
     "prBranchesChanged": false,
     "jpegWorkaroundImported": false,
@@ -1694,6 +1694,11 @@
     "appSource": "5c3100380dbac3d03bb71c0a699619b5b0f6ac91",
     "compactTests": 289,
     "compactDurationSeconds": 37.247,
-    "qualificationReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261104/qualification.json"
+    "qualificationReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261104/qualification.json",
+    "deliveredAtUtc": "2026-11-04T13:23:50.624204+00:00",
+    "deliveryReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261104/delivery-receipt.json",
+    "deliveryManifestSha256": "c7a286a178821cda53f3c550bafa57f01b7ece9e27c1a6b9572a9b546ba9f3ef",
+    "installedAppUnchanged": true,
+    "frozenBranchesUnchanged": true
   }
 }
