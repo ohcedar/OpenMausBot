@@ -1647,5 +1647,48 @@
       "server/default-model-selection.test.ts: removed upstream trailing blank line for Git whitespace guard",
       "server/routes/instances.test.ts: removed upstream trailing blank line for Git whitespace guard"
     ]
+  },
+  "dailyMaintenance20261104": {
+    "previousIntegration": "67ae74bf44ee694f4a1b129ea80adcbf4a2d69a9",
+    "previousUpstream": "b6d45fa27de8d129d5520ce38ef370c79c7e908d",
+    "pinnedUpstream": "597e70d7930db632747acfb4ea047ca520bd958c",
+    "mainVersion": "0.1.140",
+    "latestFetchedRelease": "v0.1.140",
+    "upstreamCommits": 54,
+    "upstreamChangedFiles": 333,
+    "conflictedFiles": 6,
+    "localDifferencePaths": 246,
+    "unmappedLocalPaths": [],
+    "equivalentLocalPathsRetired": [],
+    "localBehaviorsRetired": [],
+    "equivalentExtractionsAdopted": [
+      "Claude cost-history",
+      "queued handoff status",
+      "message pagination",
+      "room thread opener",
+      "goal restart guard"
+    ],
+    "purposeDecisions": {
+      "catalog_history": "Retain deferred byte-budget catalogs, original-schema validation, policy/catalog fingerprinting and exact retained exchanges. Gemini model filtering and Claude MCP elicitation are adopted without granting hidden tools or answering permission questions as ordinary answers. The Claude cost-history module replaces the equivalent inline implementation.",
+      "context_capacity": "Keep actual served capacity, exact endpoint/model manual override and admin-only metadata. Adopt upstream Gemini preset/filtering and built-in Ollama reply wait. Keys page retains both manual context and reply-wait controls. No duplicate detector or retired picker UI is introduced.",
+      "cumulative_checkpoints": "Cumulative validated/idle checkpoints, source references and protected replay remain additional behavior; no upstream equivalent in this update. Preserve cancellation and tool-free helper controls. No ACP quiet timer duplication.",
+      "delegation_ceiling": "Explicit November 4 user choice retains Full send-gate bypass over new upstream #4326 Ask/cap-at-Full policy. Exact app/tool scopes, source revocation, saved recipient Ask, outside-origin confinement and dispatched native ceilings remain. New room-thread opener, queued handoff reasons and one-on-one goal handoffs use existing source-bound gates. New computer-consent Full check is wired to sourceApprovalMode, not upstream mutable recipient-only mode.",
+      "isolated_review": "Retain exact isolated/native review and one-use inner connector approval. Upstream Gmail app names now normalize to multi-execute frames. Review and grant matching normalize through the same appToolCall helper as execution; a changed argument or added batch action cannot consume the exact grant. Current authority/settings/time checks and Ask-on-failure remain. No reviewer executes tools.",
+      "live_approval": "Keep app gate rechecks and native dispatched ceilings. Full/send and local-computer consent recheck current source authority, not profile defaults or selected siblings. Pending cards remain explicit decisions.",
+      "model_agent_picker": "User retirement of #3291 remains. Adopt upstream Gemini provider and key controls; no local ownership/billing card, grouping or feature-only helpers restored.",
+      "opencode_reviewer": "Separate tool-denied ACP review with exact model/variant remains valuable and unchanged. New custom ACP documentation and DeepSeek active-session fix do not replace it.",
+      "acp_quiet_timer": "Already superseded by upstream #3358; not restored.",
+      "supporting_refactors": "Adopt upstream Claude cost-history extraction, queued status, room opener, pagination and goal restart helpers. Move the unchanged Composer supportsAgents predicate into existing group-routing helper because pinned upstream Composer is 1003 lines against its 1000-line guard; guard limits/assertions unchanged.",
+      "diagnostics": "Keep dated synthetic catalog/cache measurements as historical evidence; no new real latency, cost, live-model or paid-service claims.",
+      "maintenance_policy": "Keep recovery branch/bundle, frozen PRs, compact-plus-affected qualification, pinned pnpm10.33.0 including collector child, signed arm64 delivery with no publication/update feed or install. Native prep/signing inputs reverified; Mac DuckDB path/pins unchanged despite Linux architecture support. Extend current candidate builder config to retain new Downloads usage string.",
+      "integration_test_alignment": "Preserve local Full/scope/revocation assertions. New upstream Ask/cap/draft tests run below Full with independent Ask fixtures under explicit user policy divergence, retaining denial/privacy/delegation assertions. Gmail draft reservations apply even at Full. Update reviewer fixture to current native Gmail input schema and exact executed batch frame. Separate old JPEG workarounds stay unimported."
+    },
+    "explicitPolicyDecision": "2026-11-04: retain current Full and exact isolated-review connected-app send bypass; do not adopt upstream Ask/cap-at-Full rule",
+    "recoveryBranch": "codex/recovery-20261104",
+    "recoveryBundleSha256": "5c92cb0c01c812f0af394a30d425f4b42f3e38cd853cb16c2c019328859e7d6f",
+    "qualificationStatus": "qualification in progress; no build or promotion yet",
+    "candidateBranch": "codex/integration-20261104-candidate",
+    "prBranchesChanged": false,
+    "jpegWorkaroundImported": false
   }
 }

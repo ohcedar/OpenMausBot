@@ -61,3 +61,16 @@ it("allows explicit native-tool approval without reading unavailable checkpoint 
   expect(() => approve({ tool: "composio_GMAIL_FETCH_MESSAGE", arguments: {} }, new AbortController().signal)).toThrow("Checkpoint user authority");
   expect(() => f.service.approvedToolForTurn("member", "destination", () => false)({ tool: "native_read", arguments: {} }, new AbortController().signal)).toThrow("execution changed");
 });
+
+it("reviews normalized app execution once, without widening the exact connector grant", async () => {
+  const f = fixture();
+  const args = { to: "fixture@example.invalid", subject: "Reviewed", body: "Exact body" };
+  const action = { tool: "composio_GMAIL_SEND_EMAIL", arguments: args };
+  expect(await f.run(action, new AbortController().signal)).toMatchObject({ decision: "allow" });
+  const executed = { tools: [{ tool_slug: "GMAIL_SEND_EMAIL", arguments: { user_id: "me", recipient_email: args.to, subject: args.subject, body: args.body } }] };
+  expect(mocks.review.mock.calls[0]![0].action).toEqual({ tool: "composio_COMPOSIO_MULTI_EXECUTE_TOOL", arguments: executed });
+  expect(f.service.takeConnectorGrant("destination", "COMPOSIO_MULTI_EXECUTE_TOOL", { tools: [...executed.tools, ...executed.tools] })).toBeUndefined();
+  expect(f.service.takeConnectorGrant("destination", "COMPOSIO_MULTI_EXECUTE_TOOL", { tools: [{ ...executed.tools[0], arguments: { ...executed.tools[0].arguments, body: "Changed" } }] })).toBeUndefined();
+  expect(f.service.takeConnectorGrant("destination", "COMPOSIO_MULTI_EXECUTE_TOOL", executed)?.current()).toBe(true);
+  expect(f.service.takeConnectorGrant("destination", "COMPOSIO_MULTI_EXECUTE_TOOL", executed)).toBeUndefined();
+});

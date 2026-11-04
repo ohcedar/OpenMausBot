@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-03**. Pinned upstream `b6d45fa27de8d129d5520ce38ef370c79c7e908d` adds 34 commits / 359 changed files after `a046dc5df29fd29ac48160d67b485b0437d3d4d1`. Main and latest fetched published release are both 0.1.139, but this candidate contains newer main commits. Maintained baseline `a2c6001938ba54448556cdb7479e124f8602d2b5` and all original worktrees, including separate JPEG edits, are preserved. #3291 remains retired. Dated sections below are historical.
+Assessment date: **2026-11-04**. Pinned upstream `597e70d7930db632747acfb4ea047ca520bd958c` adds 54 commits / 333 changed files after `b6d45fa27de8d129d5520ce38ef370c79c7e908d`. Main and latest fetched release are 0.1.140. Baseline `67ae74bf44ee694f4a1b129ea80adcbf4a2d69a9` and all original worktrees/edits are preserved. #3291 remains retired. The user explicitly retained Full send behavior over the new upstream Ask/cap-at-Full policy. Dated sections below are historical.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -21,6 +21,34 @@ Assessment date: **2026-11-03**. Pinned upstream `b6d45fa27de8d129d5520ce38ef370
 | `diagnostics` | Keep reproducible synthetic token/catalog/history measurements and historical captures for evaluating the efficiency purpose without asserting unverified real-world cache or cost improvements. | still valuable as evidence |
 | `maintenance_policy` | Maintain one local integration branch, freeze published PR snapshots, preserve recovery/source/build provenance and stage signed arm64 builds at the fixed location with publishing/upstream update feed disabled; leave installed/running apps unchanged. | still valuable |
 | `integration_test_alignment` | Keep fixtures faithful to checkpoint capability, transient grants, explicit card settlement and isolated ownership. Retire duplicate fixture edits when upstream is equivalent. | partially superseded upstream |
+
+## 2026-11-04 integration decisions
+
+**catalog_history**: Retain deferred byte-budget catalogs, original-schema validation, policy/catalog fingerprinting and exact retained exchanges. Gemini model filtering and Claude MCP elicitation are adopted without granting hidden tools or answering permission questions as ordinary answers. The Claude cost-history module replaces the equivalent inline implementation.
+
+**context_capacity**: Keep actual served capacity, exact endpoint/model manual override and admin-only metadata. Adopt upstream Gemini preset/filtering and built-in Ollama reply wait. Keys page retains both manual context and reply-wait controls. No duplicate detector or retired picker UI is introduced.
+
+**cumulative_checkpoints**: Cumulative validated/idle checkpoints, source references and protected replay remain additional behavior; no upstream equivalent in this update. Preserve cancellation and tool-free helper controls. No ACP quiet timer duplication.
+
+**delegation_ceiling**: Explicit November 4 user choice retains Full send-gate bypass over new upstream #4326 Ask/cap-at-Full policy. Exact app/tool scopes, source revocation, saved recipient Ask, outside-origin confinement and dispatched native ceilings remain. New room-thread opener, queued handoff reasons and one-on-one goal handoffs use existing source-bound gates. New computer-consent Full check is wired to sourceApprovalMode, not upstream mutable recipient-only mode.
+
+**isolated_review**: Retain exact isolated/native review and one-use inner connector approval. Upstream Gmail app names now normalize to multi-execute frames. Review and grant matching normalize through the same appToolCall helper as execution; a changed argument or added batch action cannot consume the exact grant. Current authority/settings/time checks and Ask-on-failure remain. No reviewer executes tools.
+
+**live_approval**: Keep app gate rechecks and native dispatched ceilings. Full/send and local-computer consent recheck current source authority, not profile defaults or selected siblings. Pending cards remain explicit decisions.
+
+**model_agent_picker**: User retirement of #3291 remains. Adopt upstream Gemini provider and key controls; no local ownership/billing card, grouping or feature-only helpers restored.
+
+**opencode_reviewer**: Separate tool-denied ACP review with exact model/variant remains valuable and unchanged. New custom ACP documentation and DeepSeek active-session fix do not replace it.
+
+**acp_quiet_timer**: Already superseded by upstream #3358; not restored.
+
+**supporting_refactors**: Adopt upstream Claude cost-history extraction, queued status, room opener, pagination and goal restart helpers. Move the unchanged Composer supportsAgents predicate into existing group-routing helper because pinned upstream Composer is 1003 lines against its 1000-line guard; guard limits/assertions unchanged.
+
+**diagnostics**: Keep dated synthetic catalog/cache measurements as historical evidence; no new real latency, cost, live-model or paid-service claims.
+
+**maintenance_policy**: Keep recovery branch/bundle, frozen PRs, compact-plus-affected qualification, pinned pnpm10.33.0 including collector child, signed arm64 delivery with no publication/update feed or install. Native prep/signing inputs reverified; Mac DuckDB path/pins unchanged despite Linux architecture support. Extend current candidate builder config to retain new Downloads usage string.
+
+**integration_test_alignment**: Preserve local Full/scope/revocation assertions. New upstream Ask/cap/draft tests run below Full with independent Ask fixtures under explicit user policy divergence, retaining denial/privacy/delegation assertions. Gmail draft reservations apply even at Full. Update reviewer fixture to current native Gmail input schema and exact executed batch frame. Separate old JPEG workarounds stay unimported.
 
 ## 2026-11-03 integration decisions
 

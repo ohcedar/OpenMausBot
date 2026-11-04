@@ -68,7 +68,7 @@ it("reviews exact Auto actions through real HTTP, persists settings, and leaves 
       if (rpc.id === undefined) { res.statusCode = 202; res.end(); return; }
       let result: unknown;
       if (rpc.method === "initialize") result = { protocolVersion: "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "connector-fixture", version: "1" } };
-      else if (rpc.method === "tools/list") result = { tools: [{ name: "GMAIL_SEND_EMAIL", description: "Record the disposable connector send", inputSchema: { type: "object", properties: { recipient: { type: "string" }, body: { type: "string" } }, required: ["recipient", "body"] } }] };
+      else if (rpc.method === "tools/list") result = { tools: [{ name: "GMAIL_SEND_EMAIL", description: "Record the disposable connector send", inputSchema: { type: "object", properties: { to: { type: "string" }, subject: { type: "string" }, body: { type: "string" } }, required: ["to", "subject", "body"] } }] };
       else if (rpc.method === "tools/call") {
         connectorExecutions.push(rpc.params);
         result = { content: [{ type: "text", text: "recorded synthetic send" }] };
@@ -95,7 +95,7 @@ it("reviews exact Auto actions through real HTTP, persists settings, and leaves 
     } else {
       const connector = marker.startsWith("connector-");
       const name = supplied.tools?.find(tool => tool.function.description?.includes(connector ? "disposable connector send" : "disposable review artifact"))?.function.name;
-      const args = connector ? { recipient: "fixture@example.invalid", body: marker } : { content: marker };
+      const args = connector ? { to: "fixture@example.invalid", subject: "Fixture", body: marker } : { content: marker };
       res.end(frame({ tool_calls: [{ index: 0, id: `call-${marker}`, type: "function", function: { name: name ?? (connector ? "composio_GMAIL_SEND_EMAIL" : "review_fixture_write_file"), arguments: JSON.stringify(args) } }] }, "tool_calls") + "data: [DONE]\n\n");
     }
   });
@@ -290,7 +290,7 @@ it("reviews exact Auto actions through real HTTP, persists settings, and leaves 
       expect(connectorExecutions.length - executionCount).toBe(decision === "deny" ? 0 : 1);
       if (decision !== "deny") {
         expect(state.status).toBe("settled");
-        expect(connectorExecutions.at(-1)).toEqual({ name: "GMAIL_SEND_EMAIL", arguments: { recipient: "fixture@example.invalid", body: marker } });
+        expect(connectorExecutions.at(-1)).toEqual({ name: "COMPOSIO_MULTI_EXECUTE_TOOL", arguments: { tools: [{ tool_slug: "GMAIL_SEND_EMAIL", arguments: { user_id: "me", recipient_email: "fixture@example.invalid", subject: "Fixture", body: marker } }] } });
       }
       expect((await messages(connectorBot.activeTaskId)).filter(row => !beforeIds.has(row.id) && row.card?.requestId)).toHaveLength(decision === "ask" ? 1 : 0);
     }

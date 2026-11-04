@@ -1,4 +1,4 @@
-import type { Bot, ConfigStatus, Group, GroupDefaultResponder } from "@/state/store";
+import type { Bot, ConfigStatus, Group, GroupDefaultResponder, InstanceInfo } from "@/state/store";
 import { isMentionBoundary, isMentionNameContinuation } from "../../shared/mention-boundary";
 import { t } from "./i18n";
 
@@ -122,3 +122,6 @@ function mentionedMembers<T extends { name: string; hidden?: boolean }>(text: st
   }
   return found;
 }
+
+export const supportsAgents = (instances: InstanceInfo[], candidate?: Bot) =>
+  Boolean(candidate && instances.find((instance) => instance.instanceId === candidate.modelSelection.instanceId)?.capabilities?.agentsMcp);

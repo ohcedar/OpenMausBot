@@ -1,3 +1,4 @@
+import { appToolCall } from "../connector-app-tools.ts";
 import { randomUUID } from "node:crypto";
 import type { ApprovalMode } from "../../shared/approval-mode.ts";
 import { approvalEvidence, reviewApproval, type ReviewAction, type ReviewVerdict } from "../approval-review.ts";
@@ -26,10 +27,18 @@ export function createApprovalReviewService(deps: {
   const reviewSessionSelections = new Map<string, ModelSelection>();
   const approvalReviewControllers = new Map<string, Set<AbortController>>();
   const connectorReviewGrants = new Map<string, { settings: string; expiresAt: number; current(): boolean }>();
+function connectorReviewAction(action: ReviewAction): ReviewAction {
+  const name = /^(?:mcp__composio__|composio_)(.+)$/.exec(action.tool)?.[1];
+  const call = name && appToolCall(name, action.arguments);
+  if (!call) return action;
+  const { params } = call.frame(null) as { params: { name: string; arguments: Record<string, unknown> } };
+  return { tool: `composio_${params.name}`, arguments: params.arguments };
+}
 function reviewGrantKey(threadId: string, tool: string, args: Record<string, unknown>): string {
   const canonical = (value: unknown): unknown => Array.isArray(value) ? value.map(canonical)
     : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([key, part]) => [key, canonical(part)])) : value;
-  return `${threadId}:${JSON.stringify([tool.replace(/^(?:mcp__composio__|composio_)/i, "").toLowerCase(), canonical(args)])}`;
+  const action = connectorReviewAction({ tool: /^(?:mcp__composio__|composio_)/.test(tool) ? tool : `composio_${tool}`, arguments: args });
+  return `${threadId}:${JSON.stringify([action.tool.replace(/^(?:mcp__composio__|composio_)/, "").toLowerCase(), canonical(action.arguments)])}`;
 }
 
 function authority(botId: string, threadId: string) {
@@ -53,7 +62,7 @@ function authorizationCurrent(botId: string, threadId: string, isCurrent: () => 
   };
 }
 function carryConnectorApproval(threadId: string, action: ReviewAction, current: () => boolean) {
-  const tool = /^(?:mcp__composio__|composio_)(.+)$/i.exec(action.tool)?.[1];
+  const tool = /^(?:mcp__composio__|composio_)(.+)$/.exec(action.tool)?.[1];
   if (!tool) return;
   for (const [key, grant] of connectorReviewGrants) if (grant.expiresAt <= Date.now()) connectorReviewGrants.delete(key);
   const expiresAt = Date.now() + 60_000;
@@ -65,7 +74,7 @@ function approvedToolForTurn(botId: string, threadId: string, isCurrent: () => b
   return (action: ReviewAction, signal: AbortSignal) => {
     signal.throwIfAborted();
     if (!isCurrent()) throw new Error("The execution changed before approval could be used.");
-    const tool = /^(?:mcp__composio__|composio_)(.+)$/i.exec(action.tool)?.[1];
+    const tool = /^(?:mcp__composio__|composio_)(.+)$/.exec(action.tool)?.[1];
     if (!tool || connectorReviewGrants.has(reviewGrantKey(threadId, tool, action.arguments))) return;
     carryConnectorApproval(threadId, action, authorizationCurrent(botId, threadId, isCurrent));
   };
@@ -83,6 +92,7 @@ function reviewToolForTurn(botId: string, threadId: string, session: ModelSelect
     return { decision: floor.decision, reason: floor.reason };
   };
   return async (action: ReviewAction, signal: AbortSignal): Promise<ReviewVerdict> => {
+    action = connectorReviewAction(action);
     if (signal.aborted || !isCurrent()) return { decision: "ask", reason: "The execution changed before review." };
     let beforeReview: ReviewVerdict | null;
     try { beforeReview = floorVerdict(action); }

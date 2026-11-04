@@ -56,6 +56,14 @@ The November 2 candidate pins `a046dc5df29fd29ac48160d67b485b0437d3d4d1` (main 0
 
 The November 3 candidate pins `b6d45fa27de8d129d5520ce38ef370c79c7e908d` (newer main, still 0.1.139). Use upstream thread/plan capacity, provenance labels and lazy computer mounts while preserving transient unsaved delegation and native ceilings. Do not retain disabled app defaults ahead of appsFromCreator: that helper already enforces matching owner/audience and explicit off/scope grants. The implicit-grant regression and isolated outside-origin Full workflow qualify this retirement. Keep generic upstream POST-only fake handlers in place of duplicate Ollama-probe handlers. For signature receipts use the exact `/usr/bin/codesign --verify --deep --strict --verbose=2` in permitted host execution and record that context. The restricted executor previously failed trust evaluation even for Apple Calculator; never re-sign or alter security solely from that result.
 
+## November 4 outbound-policy reconciliation
+
+The user explicitly retained the local Full connected-app send behavior after upstream #4326 required Ask/caps even at Full. Full and exact isolated-review allows bypass only the inner send card/counter; app/tool scopes, source revocation, safety floors, stale settings and native dispatched ceilings remain enforced. Do not silently adopt the opposite upstream contract on the next merge. Gmail duplicate-draft reservations and existing-ID updates are independent and retained at all approval levels. Upstream Ask/cap fixtures run on Ask-source bots here; local Full/scope/revocation tests remain unchanged.
+
+App actions may normalize into a multi-execute frame. Approval review and one-use grants must use the same deterministic appToolCall conversion as connector dispatch, with exact normalized arguments and batch membership. A changed recipient/body or extra action cannot reuse that grant. The new regression is part of the compact authority file; run the isolated approval-review workflow and trust-controls cases when this boundary changes.
+
+The Composer helper extraction only moves supportsAgents into group-routing to satisfy the unchanged source-size guard; no UI behavior or guard limit changes. Package against the current candidate builder base, retaining its Downloads usage description, with the existing development identity and publishing/update feed disabled.
+
 ## Compact default validation
 
 Routine maintenance uses the recorded local-purpose selection, not an exhaustive
