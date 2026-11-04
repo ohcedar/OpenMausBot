@@ -11,6 +11,8 @@ const fx = vi.hoisted(() => ({
   listeners: new Set<() => void>(),
   api: vi.fn(),
   dispatch: vi.fn(),
+  refreshInstances: vi.fn().mockResolvedValue(undefined),
+  refreshModels: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("@/state/store", async (original) => {
   const actual = await original<typeof import("@/state/store")>();
@@ -21,7 +23,7 @@ vi.mock("@/state/store", async (original) => {
     api: (...args: unknown[]) => fx.api(...args),
     useStore: () => {
       const config = useSyncExternalStore(subscribe, () => fx.config);
-      return { state: { ...actual.initialState, config, instances: fx.instances as never }, dispatch: fx.dispatch };
+      return { state: { ...actual.initialState, config, instances: fx.instances as never }, dispatch: fx.dispatch, refreshInstances: fx.refreshInstances, refreshModels: fx.refreshModels };
     },
   };
 });
@@ -179,12 +181,14 @@ describe("the keys page", () => {
 describe("the OpenAI-compatible server row", () => {
   it("offers the reply wait for the built-in server once its base URL is set, such as a local Ollama", () => {
     const waitFor = () => host.querySelector('select[aria-label="How long to wait for Other (OpenAI-compatible) to reply"]');
-    fx.instances = [{ instanceId: "openaiCompat", driverKind: "openai-compat", displayName: "Other (OpenAI-compatible)", snapshot: { state: "available" } }];
+    fx.instances = [{ instanceId: "openaiCompat", models: { default: "fixture-model", options: [{ id: "fixture-model", label: "Fixture" }] }, driverKind: "openai-compat", displayName: "Other (OpenAI-compatible)", snapshot: { state: "available" } }];
     page();
     expect(waitFor()).toBeNull();
     flushSync(() => setConfig({ ...fx.config, openaiCompat: { url: "http://localhost:11434/v1" } }));
     expect(row("openaiCompat")).not.toBeNull();
     expect(waitFor()).not.toBeNull();
+    expect(host.querySelector<HTMLInputElement>('input[aria-label="Model ID for context limit"]')?.value).toBe("fixture-model");
+    expect(host.querySelector('input[aria-label="Context window (tokens)"]')).not.toBeNull();
     flushSync(() => setConfig({ ...fx.config, openaiCompat: { url: "" } }));
     expect(waitFor()).toBeNull();
   });

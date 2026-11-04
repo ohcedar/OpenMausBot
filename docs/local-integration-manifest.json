@@ -1657,7 +1657,7 @@
     "upstreamCommits": 54,
     "upstreamChangedFiles": 333,
     "conflictedFiles": 6,
-    "localDifferencePaths": 246,
+    "localDifferencePaths": 247,
     "unmappedLocalPaths": [],
     "equivalentLocalPathsRetired": [],
     "localBehaviorsRetired": [],
@@ -1686,9 +1686,10 @@
     "explicitPolicyDecision": "2026-11-04: retain current Full and exact isolated-review connected-app send bypass; do not adopt upstream Ask/cap-at-Full rule",
     "recoveryBranch": "codex/recovery-20261104",
     "recoveryBundleSha256": "5c92cb0c01c812f0af394a30d425f4b42f3e38cd853cb16c2c019328859e7d6f",
-    "qualificationStatus": "qualification in progress; no build or promotion yet",
+    "qualificationStatus": "289 compact tests passed in 37.247s; changed boundary/static checks passed; packaging pending",
     "candidateBranch": "codex/integration-20261104-candidate",
     "prBranchesChanged": false,
-    "jpegWorkaroundImported": false
+    "jpegWorkaroundImported": false,
+    "uiMockAlignment": "Upstream KeysPage mock now supplies refreshInstances/refreshModels and model metadata required by retained manual override; original assertions preserved and both controls asserted."
   }
 }

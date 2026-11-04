@@ -1298,9 +1298,13 @@
     "src/state/store.tsx": [
       "context_capacity",
       "isolated_review"
+    ],
+    "src/components/keys/KeysPage.dom.test.ts": [
+      "context_capacity",
+      "integration_test_alignment"
     ]
   },
-  "coverageCount": 246,
+  "coverageCount": 247,
   "interpretation": "File membership records touched branches from actual snapshot diffs and semantic integration-only additions, not sole ownership of each hunk. Documentation/neutral changes are explicit supporting intents. Runtime readiness is recorded separately by final validation/build metadata.",
   "retirementDecision": "User explicitly retired local #3291 picker/ownership/billing feature in favor of upstream picker. Local arrangement card, grouping, special billing copy, opaque styling and feature-only tests were removed; frozen branch and evidence preserved. Other residual behavior retained where not demonstrably superseded. ACP quiet timer remains previously retired.",
   "compatibilityResolutions": [
@@ -3303,7 +3307,7 @@
     "upstreamCommits": 54,
     "upstreamChangedFiles": 333,
     "conflictedFiles": 6,
-    "localDifferencePaths": 246,
+    "localDifferencePaths": 247,
     "unmappedLocalPaths": [],
     "equivalentLocalPathsRetired": [],
     "localBehaviorsRetired": [],
@@ -3332,6 +3336,7 @@
     "explicitPolicyDecision": "2026-11-04: retain current Full and exact isolated-review connected-app send bypass; do not adopt upstream Ask/cap-at-Full rule",
     "recoveryBranch": "codex/recovery-20261104",
     "recoveryBundleSha256": "5c92cb0c01c812f0af394a30d425f4b42f3e38cd853cb16c2c019328859e7d6f",
-    "qualificationStatus": "qualification in progress; no build or promotion yet"
+    "qualificationStatus": "289 compact tests passed in 37.247s; changed boundary/static checks passed; packaging pending",
+    "uiMockAlignment": "Upstream KeysPage mock now supplies refreshInstances/refreshModels and model metadata required by retained manual override; original assertions preserved and both controls asserted."
   }
 }
