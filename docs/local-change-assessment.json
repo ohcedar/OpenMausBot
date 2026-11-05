@@ -1319,9 +1319,13 @@
     "src/state/store.tsx": [
       "context_capacity",
       "isolated_review"
+    ],
+    "src/components/bot-settings/PermissionsSection.test.ts": [
+      "delegation_ceiling",
+      "integration_test_alignment"
     ]
   },
-  "coverageCount": 248,
+  "coverageCount": 249,
   "interpretation": "File membership records touched branches from actual snapshot diffs and semantic integration-only additions, not sole ownership of each hunk. Documentation/neutral changes are explicit supporting intents. Runtime readiness is recorded separately by final validation/build metadata.",
   "retirementDecision": "User explicitly retired local #3291 picker/ownership/billing feature in favor of upstream picker. Local arrangement card, grouping, special billing copy, opaque styling and feature-only tests were removed; frozen branch and evidence preserved. Other residual behavior retained where not demonstrably superseded. ACP quiet timer remains previously retired.",
   "compatibilityResolutions": [
@@ -3375,7 +3379,7 @@
     "upstreamFirstParentCommits": 16,
     "upstreamChangedFiles": 815,
     "conflictedFiles": 25,
-    "localDifferencePaths": 248,
+    "localDifferencePaths": 249,
     "unmappedLocalPaths": [],
     "equivalentLocalPathsRetired": [],
     "localBehaviorsRetired": [
@@ -3399,6 +3403,7 @@
     "policyDecision": "November4 explicit retain Full and exact isolated-review sends without cards/caps remains controlling; upstream Full25 cap not adopted",
     "recoveryBranch": "codex/recovery-20261105",
     "recoveryBundleSha256": "9d5c0fb2749c1b688b7ce377b298e5575de50a41ceec44c9b937ecfc64382771",
-    "qualificationStatus": "compact and focused qualification in progress; no build/promotion yet"
+    "qualificationStatus": "compact and focused qualification in progress; no build/promotion yet",
+    "copyAlignment": "Replace upstream unless-you-set-a-rule Full help with explicit below-Full rules and uncapped Full, verified through rendered PermissionsSection. Only English defines this key; other locales fall back to it."
   }
 }

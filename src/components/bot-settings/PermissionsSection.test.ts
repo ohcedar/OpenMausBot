@@ -145,3 +145,10 @@ describe("who a bot talks to", () => {
     expect(button()).toBeDefined();
   });
 });
+
+it("explains that sending rules apply below Full while Full has no cards or daily caps", () => {
+  render({ ...base, approvalMode: "full" });
+  expect(host.textContent).toContain("These sending rules apply below Full access.");
+  expect(host.textContent).toContain("Full access sends without approval cards or daily caps");
+  expect(host.textContent).toContain("app and tool restrictions still apply");
+});

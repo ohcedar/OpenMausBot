@@ -1711,7 +1711,7 @@
     "upstreamFirstParentCommits": 16,
     "upstreamChangedFiles": 815,
     "conflictedFiles": 25,
-    "localDifferencePaths": 248,
+    "localDifferencePaths": 249,
     "unmappedLocalPaths": [],
     "equivalentLocalPathsRetired": [],
     "localBehaviorsRetired": [
@@ -1738,6 +1738,7 @@
     "qualificationStatus": "compact and focused qualification in progress; no build/promotion yet",
     "candidateBranch": "codex/integration-20261105-candidate",
     "prBranchesChanged": false,
-    "jpegWorkaroundImported": false
+    "jpegWorkaroundImported": false,
+    "copyAlignment": "Replace upstream unless-you-set-a-rule Full help with explicit below-Full rules and uncapped Full, verified through rendered PermissionsSection. Only English defines this key; other locales fall back to it."
   }
 }
