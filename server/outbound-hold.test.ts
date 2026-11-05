@@ -156,3 +156,15 @@ describe("createOutboundHold", () => {
     expect(readDecisions(dataDir, 10)).toMatchObject([{ decision: "auto-approved", source: "outbound", rule: "full-access" }]);
   });
 });
+
+it.each([undefined, { policy: "ask" as const, dailyCap: 1 }, { policy: "allow" as const, dailyCap: 1 }])("Full bypasses cards and counters even after 26 sends with rule %j", async rule => {
+  const f = setup(bot(rule));
+  for (let i = 0; i < 26; i++) {
+    await expect(f.hold.hold({ ...f.input, fullAccess: true, active: () => true })).resolves.toEqual({ ok: true, approved: false });
+    f.hold.reserve({ ...f.input, fullAccess: true, approved: false });
+  }
+  expect(f.appended).toEqual([]);
+  expect(f.notified).toEqual([]);
+  expect(new OutboundCounts(join(f.dataDir, "outbound-counts.json")).today("b1")).toBe(0);
+  await flushDecisionLog(f.dataDir);
+});

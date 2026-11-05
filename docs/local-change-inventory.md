@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-04**. Pinned upstream `597e70d7930db632747acfb4ea047ca520bd958c` adds 54 commits / 333 changed files after `b6d45fa27de8d129d5520ce38ef370c79c7e908d`. Main and latest fetched release are 0.1.140. Baseline `67ae74bf44ee694f4a1b129ea80adcbf4a2d69a9` and all original worktrees/edits are preserved. #3291 remains retired. The user explicitly retained Full send behavior over the new upstream Ask/cap-at-Full policy. Dated sections below are historical.
+Assessment date: **2026-11-05**. Pinned upstream `e7317a7fd23495ce6cb159279aa0ef9b8f086b06` changes 815 files after `597e70d7930db632747acfb4ea047ca520bd958c` through 16 first-parent updates (506 reachable commits including merged branch history), main/release 0.1.141. Baseline `bc57490a7ba4c49a095e9cf6e22986368e028329` and all user changes/frozen branches are preserved. The November4 Full send decision remains: no new default25 cap at Full. #3291 stays retired. Dated sections below are historical.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -21,6 +21,34 @@ Assessment date: **2026-11-04**. Pinned upstream `597e70d7930db632747acfb4ea047c
 | `diagnostics` | Keep reproducible synthetic token/catalog/history measurements and historical captures for evaluating the efficiency purpose without asserting unverified real-world cache or cost improvements. | still valuable as evidence |
 | `maintenance_policy` | Maintain one local integration branch, freeze published PR snapshots, preserve recovery/source/build provenance and stage signed arm64 builds at the fixed location with publishing/upstream update feed disabled; leave installed/running apps unchanged. | still valuable |
 | `integration_test_alignment` | Keep fixtures faithful to checkpoint capability, transient grants, explicit card settlement and isolated ownership. Retire duplicate fixture edits when upstream is equivalent. | partially superseded upstream |
+
+## 2026-11-05 integration decisions
+
+**catalog_history**: Retain byte-budget deferral, complete catalog fingerprints, original argument/schema/grant checks and exact protocol history. Adopt upstream full oversized MCP result files, redacted before writing, bounded retention, symlink rejection and 25MB attachment limit. Deferred calls still execute and notify observers with inner original arguments. Upstream same-role prompt cache does not replace per-thread exact tool exchanges.
+
+**context_capacity**: Actual served capacity, manual endpoint/model override, precedence and member-only redaction remain additional behavior. Gemini/LM Studio discovery code is unchanged here. Keep provider key/metadata types current without restoring retired picker UI.
+
+**cumulative_checkpoints**: Validated cumulative and idle checkpoints, source requirements, protected canonical replay, bounded unsupported fallback and cancellation remain. Room-native context settings are adopted through extracted schemas without bypassing validated checkpoint routing. No fresh live-model quality claim.
+
+**delegation_ceiling**: Keep transient unsaved Chief grants, source revocation, Custom/consult isolation and native dispatched/queued ceilings. New durable outsideLineage markers now bar inherited authority on every ancestor and destination, not just active root origin. Upstream persistent recipient elevation is not adopted. Stop now cancels the entire requester subtree and remembers the stopped request, superseding old leave-running/orphan reporting behavior.
+
+**isolated_review**: Keep exact one-use normalized app approvals, source/evidence/settings identity, safety floor and Ask on review failure. Retain Full/exact-review connected-send bypass under the explicit November4 instruction; new upstream default25 Full cap and stored Ask-at-Full policy are intentionally not adopted. Independent daily caps, unavailable counters and new waiting-state cleanup remain below Full.
+
+**live_approval**: Retain immediate app gate rechecks and native dispatched ceilings. Bot API threads remain Ask after whole-bot Full selection and are fenced from person/workspace/conversation tools. Stop cancellation revokes the underlying source authority rather than saving recipient Full.
+
+**model_agent_picker**: Explicit October28 retirement remains. Adopt upstream account/variant controls and picked-name routing; no ownership/billing card or agent/direct grouping restored.
+
+**opencode_reviewer**: Keep separate tool-denied ACP review and exact model/variant. Upstream ACP model catalog extraction now supplies catalog.models to the background helper; oneShotFolder and child environment changes are already carried in the extracted background-session module. No stale models closure or unvalidated native reviewer substitute.
+
+**acp_quiet_timer**: Already superseded by upstream3358; no duplicate timer restored.
+
+**supporting_refactors**: Keep extracted config types, instance-info and config-frame modules within source limits while carrying LiveConfig/Gemini/data model fields. Adopt upstream roomy-disk test helper and mention resolver, preserving supportsAgents predicate. Combine queued hold reasons with local runtime approvalLevel revalidation; these are separate concerns.
+
+**diagnostics**: Historical catalog/cache measurements stay historical. New role cache and quieter acknowledgments further mitigate prompt overhead; retain residual reachability/history functionality, but a current comparative benchmark remains an opportunity, not a claimed measured saving.
+
+**maintenance_policy**: Single integration/frozen PR policy remains. Recovery branch and verified full Git bundle precede isolated merge. Current pnpm10.33.0 is used for outer and collector commands. Native preparation/signing/builder inputs are byte-identical to Nov4; only package dependencies add upstream mail libraries. Safe prior native assets are hash-compared and current preparation reruns. No full upstream suite or live paid service as routine gate.
+
+**integration_test_alignment**: Use current upstream Stop-across-restart assertions, replacing obsolete expectation that running teammates continue after source Stop. Keep scope/privacy/Ask/native ceiling assertions. New Full-cap routine case runs below Full with an explicit25 allowance; Full unit checks separately prove26 sends do not count or prompt. Tests are not skipped to hide the intentional policy divergence. Preserve both separate JPEG edits unimported.
 
 ## 2026-11-04 integration decisions
 

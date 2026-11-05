@@ -64,6 +64,14 @@ App actions may normalize into a multi-execute frame. Approval review and one-us
 
 The Composer helper extraction only moves supportsAgents into group-routing to satisfy the unchanged source-size guard; no UI behavior or guard limit changes. Package against the current candidate builder base, retaining its Downloads usage description, with the existing development identity and publishing/update feed disabled.
 
+## November 5 integration boundaries
+
+The new upstream Full25 sending allowance does not supersede the user's November4 Full contract. Keep Full and exact-review sends uncapped/unprompted, while applying explicit scope/authority revocation and below-Full daily policies. Validate the new routine-at-cap case below Full with an explicit allowance; keep separate Full26-send assertions. Native Email uses its normal tool and per-call scope gates, not a new inherited grant.
+
+Adopt Stop cancellation of the request's entire subtree and its same-request memory. Running teammates do not continue as orphans or report a late result after source Stop. Their source grant is also revoked. Combine upstream hold reasons with the existing runtime approvalLevel callback; never lose its dispatch-time ceiling recheck. Persistent outside markers bar inherited grants on intermediate ancestors and target threads even after the originating run ended. Keep recipient policy unsaved.
+
+Oversized MCP results may be saved redacted in the bot's working/result folder; retain upstream symlink, retention and25MB bounds. Deferred execution must still use original arguments and observer identity. Use catalog.models in the extracted ACP background helper after catalog refactoring. Native/signing preparation inputs are unchanged from the qualified November4 build; reverify copied assets and run current preparation.
+
 ## Compact default validation
 
 Routine maintenance uses the recorded local-purpose selection, not an exhaustive

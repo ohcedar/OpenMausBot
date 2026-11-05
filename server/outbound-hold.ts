@@ -1,3 +1,4 @@
+import { turnWaitedOnPerson } from "./waiting-on-person.ts";
 import type { ConnectorCall } from "../shared/outbound.ts";
 import { DEFAULT_OUTBOUND_POLICY } from "../shared/outbound.ts";
 import type { Notification } from "../shared/notification.ts";
@@ -48,9 +49,11 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
       const policy = currentSender.outbound ?? DEFAULT_OUTBOUND_POLICY;
       const { app, calls, summary } = outboundCard(outboundCalls);
       const capNote = (count: number) =>
-        `OpenMausBot did not send this. ${currentSender.name} has reached its daily limit of ${count} outbound action${count === 1 ? "" : "s"}. Ask the user to raise the limit under the bot's Permissions before trying again.`;
+        `OpenMausBot did not send this. ${currentSender.name} has reached its daily limit of ${count} outbound action${count === 1 ? "" : "s"}. Tell the user it was not sent, and ask them to raise the limit under the bot's Permissions before trying again.`;
       if (policy.policy === "allow" && !opaque) {
-        const today = outboundCounts.today(currentSender.id);
+        let today: number;
+        try { today = outboundCounts.today(currentSender.id); }
+        catch { return refuseOutbound("OpenMausBot did not send this: the daily allowance could not be read. Nothing was sent."); }
         if (today + outboundCalls.length > policy.dailyCap) {
           appendDecision(DATA_DIR, {
             threadId, botId: currentSender.id, botName: currentSender.name,
@@ -91,8 +94,8 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
         if (active()) {
           const waiting = store.bot(currentSender.id);
           if (owner?.group) {
-            if (activeGroupTurnForBot(currentSender.id)?.threadId === threadId && waiting?.activity === "waiting-on-you") store.setActivity(waiting.id, "working");
-          } else if (store.taskByThread(currentSender.id, threadId)?.activity === "waiting-on-you") {
+            if (activeGroupTurnForBot(currentSender.id)?.threadId === threadId && turnWaitedOnPerson(waiting)) store.setActivity(waiting.id, "working");
+          } else if (turnWaitedOnPerson(store.taskByThread(currentSender.id, threadId))) {
             store.setTaskActivity(currentSender.id, threadId, "working");
           }
         }

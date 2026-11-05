@@ -12,6 +12,7 @@ export function createDelegatedApprovals(deps: {
   coordinator(): Coordinator;
   driverKind(selection: ModelSelection): string | undefined;
   cloudGuestDriven(threadId: string): boolean;
+  handsNoLevel?(threadId: string): boolean;
   sourceApprovalMode(botId: string, threadId: string): ApprovalMode;
   approvalModeForTurn(bot: BotRecord, peerInitiated?: boolean, threadId?: string): ApprovalMode;
 }) {
@@ -20,7 +21,7 @@ function chiefSource(source: GrantSource | undefined): GrantSource | undefined {
   let grantSource = source;
   const visited = new Set<string>();
   for (let steps = 0; grantSource && steps < 32; steps++) {
-    if (grantSource.mode === "consult" || grantSource.status === "failed" || grantSource.status === "cancelled") { grantSource = undefined; break; }
+    if (grantSource.mode === "consult" || grantSource.status === "failed" || grantSource.status === "cancelled" || deps.handsNoLevel?.(grantSource.threadId)) { grantSource = undefined; break; }
     if (chiefLevel(deps.store().bot(grantSource.botId))) break;
     const parent = grantSource.parentId;
     if (!parent || visited.has(parent)) { grantSource = undefined; break; }
@@ -50,7 +51,7 @@ function noteDelegation(bot: BotRecord, threadId: string, handoffId: string, sel
 
 // Only authorized Chief work can inherit a grant; outside work and Custom recipients keep their own policy.
 function delegatedLevel(from: BotRecord, fromThreadId: string, target: BotRecord, recipientMode: ApprovalMode, origin: "person" | "routine" | "outside" = "person"): ApprovalMode | null {
-  if (origin === "outside" || approvalModeFor(target) === "custom") return null;
+  if (origin === "outside" || deps.handsNoLevel?.(fromThreadId) || approvalModeFor(target) === "custom") return null;
   return delegatedApprovalMode({
     senderIsChief: chiefLevel(from),
     senderMode: deps.sourceApprovalMode(from.id, fromThreadId),
@@ -69,7 +70,7 @@ function delegatedLevel(from: BotRecord, fromThreadId: string, target: BotRecord
 
  function roomTurnLevel(bot: BotRecord, threadId: string, source: Pick<HandoffView, "botId" | "threadId"> & Partial<Pick<HandoffView, "parentId" | "mode" | "status">> | undefined, origin: "person" | "routine" | "outside" = "outside", mode?: HandoffView["mode"], ceiling?: ApprovalMode): ApprovalMode {
   if (deps.cloudGuestDriven(threadId)) return "ask";
-  const grantSource = chiefSource(source);
+  const grantSource = deps.handsNoLevel?.(threadId) ? undefined : chiefSource(source);
   const from = grantSource ? deps.store().bot(grantSource.botId) : undefined;
   const recipient = deps.store().projectBotForTask(bot.id, threadId) ?? bot;
   const own = deps.approvalModeForTurn(recipient, source !== undefined, threadId);

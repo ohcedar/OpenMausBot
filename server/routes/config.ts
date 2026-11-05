@@ -1,4 +1,5 @@
-        import * as boat from "../boat.ts";
+import { liveSavePatch } from "../live-config.ts";
+import * as boat from "../boat.ts";
 import { boatCreateRecoverySnapshot, retireDeletedBoatCreate } from "../boat-create-idempotency.ts";
 import { boatDeletionSnapshot } from "../boat-delete-journal.ts";
 import { browserEngineStatus, browserSessionId } from "../browser-engine.ts";
@@ -183,6 +184,7 @@ export function createConfigRoutes(deps: ConfigRouteDeps): RouteHandler {
       if (changingVoiceProvider && patch.tts?.voice === undefined) {
         patch.tts = { ...patch.tts, voice: "" };
       }
+      if (changingVoiceProvider && patch.tts?.model === undefined) patch.tts = { ...patch.tts, model: "" };
       if (providerConfigBusy.get()) return json(res, 409, { error: "provider settings are already being updated" });
       if (patch.openaiCompat?.contextWindows !== undefined && body.expectedContextWindows !== undefined &&
           JSON.stringify(body.expectedContextWindows) !== JSON.stringify(cfg.openaiCompat?.contextWindows ?? {})) {
@@ -529,6 +531,8 @@ export function createConfigRoutes(deps: ConfigRouteDeps): RouteHandler {
             error: "Finish active Approve for me turns before changing approval review settings.",
           });
         }
+        if (patch.live) patch.live = liveSavePatch(cfg.live, patch.live);
+        // Before the provider commit, so a failed write never leaves a foreign voice id to speak.
         if (changingVoiceProvider) store.clearVoiceSelections();
         if (externalSecretStorage) {
           const persisted = structuredClone(patch);
@@ -538,6 +542,7 @@ export function createConfigRoutes(deps: ConfigRouteDeps): RouteHandler {
           if (persisted.opencodeGo?.apiKey !== undefined) persisted.opencodeGo.apiKey = "";
           if (persisted.tts?.key !== undefined) persisted.tts.key = "";
           if (persisted.tts?.fishKey !== undefined) persisted.tts.fishKey = "";
+          if (persisted.tts?.geminiKey !== undefined) persisted.tts.geminiKey = "";
           if (persisted.decider?.key !== undefined) persisted.decider.key = "";
           if (persisted.decider?.openrouterKey !== undefined) persisted.decider.openrouterKey = "";
           if (persisted.decider?.workersAiToken !== undefined) persisted.decider.workersAiToken = "";

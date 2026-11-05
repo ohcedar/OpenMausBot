@@ -6,7 +6,7 @@ import type { BotRecord, Store } from "../store.ts";
 import type { Coordinator, HandoffView } from "../coordinator.ts";
 import { createDelegatedApprovals } from "./delegated-approval.ts";
 
-const fixture = (custom = false, outside = false, teamDefaultBot = false) => {
+const fixture = (custom = false, outside = false, teamDefaultBot = false, recordedOutside = "") => {
   const chief = { id: "chief", name: "Chief", ...(teamDefaultBot ? { defaultBot: { person: "chief@acme.test" } } : { chiefOfStaff: true }), approvalMode: "full", modelSelection: { instanceId: "codex" } } as BotRecord;
   const member = { id: "member", name: "Member", approvalMode: custom ? "custom" : "ask", modelSelection: { instanceId: "codex" } } as BotRecord;
   const bots = new Map([[chief.id, chief], [member.id, member]]);
@@ -17,7 +17,7 @@ const fixture = (custom = false, outside = false, teamDefaultBot = false) => {
     ["handoff", { id: "handoff", rootId: "root", parentId: "root", botId: member.id, threadId: "destination", mode: "work", level: "full" }],
   ]);
   const coordinator = { node: (id: string) => nodes.get(id) } as unknown as Coordinator;
-  const levels = createDelegatedApprovals({ store: () => store, coordinator: () => coordinator, driverKind: () => "codex", cloudGuestDriven: () => false,
+  const levels = createDelegatedApprovals({ store: () => store, coordinator: () => coordinator, driverKind: () => "codex", cloudGuestDriven: () => false, handsNoLevel: threadId => threadId === recordedOutside,
     sourceApprovalMode: () => approvalModeFor(chief), approvalModeForTurn: (bot, peerInitiated) => approvalModeForOrigin(approvalModeFor(bot), { peerInitiated: Boolean(peerInitiated) }) });
   return { nodes, levels, chief, member, patchTask, source: { botId: chief.id, threadId: "source" } };
 };
@@ -90,5 +90,11 @@ it("rechecks the nearest Chief through intermediate hops without saving a recipi
   expect(f.levels.roomTurnLevel(f.member, "destination", source, "outside", "work")).toBe("ask");
   Object.assign(source, { mode: "consult" });
   expect(f.levels.roomTurnLevel(f.member, "destination", source, "person", "work")).toBe("ask");
+  expect(f.patchTask).not.toHaveBeenCalled();
+});
+
+it.each(["source", "destination"])("does not inherit authority when the %s has a persistent outside marker", marked => {
+  const f = fixture(false, false, false, marked);
+  expect(f.levels.roomTurnApprovalMode(f.member, "destination", { roomHandoffId: "handoff" })).toBe("ask");
   expect(f.patchTask).not.toHaveBeenCalled();
 });
