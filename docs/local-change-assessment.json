@@ -3,7 +3,7 @@
   "upstream": "e7317a7fd23495ce6cb159279aa0ef9b8f086b06",
   "previousIntegration": "bc57490a7ba4c49a095e9cf6e22986368e028329",
   "previousIntegratedUpstream": "597e70d7930db632747acfb4ea047ca520bd958c",
-  "implementationReviewedAt": "5c3100380dbac3d03bb71c0a699619b5b0f6ac91",
+  "implementationReviewedAt": "4da171d4d5e099f4c7c556f4dc95641198fd9f14",
   "workflow": "integration-first; refresh existing PRs only on explicit user direction",
   "areas": [
     {
@@ -3403,7 +3403,16 @@
     "policyDecision": "November4 explicit retain Full and exact isolated-review sends without cards/caps remains controlling; upstream Full25 cap not adopted",
     "recoveryBranch": "codex/recovery-20261105",
     "recoveryBundleSha256": "9d5c0fb2749c1b688b7ce377b298e5575de50a41ceec44c9b937ecfc64382771",
-    "qualificationStatus": "compact and focused qualification in progress; no build/promotion yet",
-    "copyAlignment": "Replace upstream unless-you-set-a-rule Full help with explicit below-Full rules and uncapped Full, verified through rendered PermissionsSection. Only English defines this key; other locales fall back to it."
+    "qualificationStatus": "completed: qualified 0.1.141 delivered at usual release path; installed app untouched",
+    "copyAlignment": "Replace upstream unless-you-set-a-rule Full help with explicit below-Full rules and uncapped Full, verified through rendered PermissionsSection. Only English defines this key; other locales fall back to it.",
+    "appSource": "4da171d4d5e099f4c7c556f4dc95641198fd9f14",
+    "compactSource": "ea7c7f625af75089e6a18a33c3059b582c0eec91",
+    "compactTests": 293,
+    "compactDurationSeconds": 39.495,
+    "deliveredAtUtc": "2026-11-05T13:26:47.078458+00:00",
+    "deliveryReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261105/delivery-receipt.json",
+    "deliveryManifestSha256": "8ed43e1ea78cc8c88a7180767b444e796f220a36a2f73c61db381342c32675cd",
+    "frozenBranchesUnchanged": true,
+    "installedAppUnchanged": true
   }
 }
