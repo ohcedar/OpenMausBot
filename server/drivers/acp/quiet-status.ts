@@ -11,7 +11,7 @@ import { redactSecretsInText } from "../../redact.ts";
 // Prompt silence guard (0 disables). Healthy agents go quiet for minutes: Qwen Code 0.24 sends
 // nothing while it compresses history, backs off a rate limit (60 s up to 5 min per wait) or runs
 // one model request (its SDK waits up to 600 s); a wedged OpenCode turn goes silent forever.
-export const DEFAULT_ACP_PROMPT_IDLE_MS = 15 * 60_000;
+export const DEFAULT_ACP_PROMPT_IDLE_MS = 30 * 60_000;
 export const promptIdleTimeoutMs = (): number => {
   const raw = process.env.OPENMAUS_ACP_PROMPT_IDLE_TIMEOUT_MS;
   if (raw === undefined) return DEFAULT_ACP_PROMPT_IDLE_MS;
