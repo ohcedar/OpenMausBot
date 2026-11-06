@@ -1,10 +1,11 @@
+import type { InstanceEndpointInfo } from "../../shared/claude-endpoint";
 import type { EffortLevel } from "../../shared/wire";
 import type { ModelVariantOption } from "../../shared/runtime-events";
 
 import type { EngineInstall } from "./engine-install";
 export type { EngineInstall } from "./engine-install";
 
-export interface InstanceInfo {
+export interface InstanceInfo extends InstanceEndpointInfo {
   instanceId: string;
   driverKind: string;
   displayName: string;
@@ -19,6 +20,7 @@ export interface InstanceInfo {
     state: "available" | "unavailable";
     reason?: string;
     authenticated?: boolean;
+    notEngineCli?: true;
     chatgptPlan?: boolean;
     /** Available only through OpenCode's free no-login models: a backup rather than a tested primary AI. */
     freeFallback?: boolean;

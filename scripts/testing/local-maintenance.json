@@ -33,9 +33,10 @@
         "scripts/testing/file-size-ratchet.test.ts",
         "scripts/testing/index-route-ratchet.test.ts",
         "src/components/Select.guard.test.ts",
-        "scripts/testing/verification-docs.test.ts"
+        "scripts/testing/verification-docs.test.ts",
+        "server/drivers/acp/prompt-idle-default.test.ts"
       ],
-      "minimumTests": 200
+      "minimumTests": 204
     },
     {
       "id": "discovery-and-idle-checkpoints",

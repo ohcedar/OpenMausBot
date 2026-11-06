@@ -72,6 +72,16 @@ Adopt Stop cancellation of the request's entire subtree and its same-request mem
 
 Oversized MCP results may be saved redacted in the bot's working/result folder; retain upstream symlink, retention and 25 MB bounds. Deferred execution must still use original arguments and observer identity. Use catalog.models in the extracted ACP background helper after catalog refactoring. Native/signing preparation inputs are unchanged from the qualified November4 build; reverify copied assets and run current preparation.
 
+## November 6 integration boundaries
+
+Upstream 0.1.143 adds image-generation credential patches, Claude custom endpoints and localized runtime errors. Carry fields through extracted config/instance modules, retaining nullable review patches and scoped capacity overrides. Use upstream refusal/fetch/email/request-card helpers; preserve local definite-context classification, checkpoint tool denial, prefill/idle accounting and exact wire-history invalidation. Empty legacy relay fields are valid under upstream parsing; actual calls still require normal schema/grant checks.
+
+The completed local user change 3e54c48de extends the upstream #3358 current-prompt silence default from 15 to 30 minutes. Merge its history, apply the constant in the current quiet-status helper, and preserve explicit environment overrides, Stop and stalled-process diagnostics. This does not introduce a second timer. The compact manifest includes four immediate default/override checks.
+
+Keep Full/exact-review sends uncapped and the accurate permission-help explanation, with scope/revocation/native ceilings intact. Keep Stop subtree cancellation and stopped-request memory. #3291 remains retired; ordinary upstream picker/endpoint controls stay. Two stale Portuguese policy strings fall back to English rather than describing a cap/Ask-at-Full contract we do not implement.
+
+The builder now includes locale JSON in ASAR; compare every included locale to current source, exclude source-hashes, and verify current Electron modules as well as external UI/server. Native preparation/pins/lockfile match the qualified Nov5 source, with copied native assets hash-checked and current preparation rerun. Never treat a restricted-executor trust error alone as a signature defect; record exact host verification.
+
 ## Compact default validation
 
 Routine maintenance uses the recorded local-purpose selection, not an exhaustive

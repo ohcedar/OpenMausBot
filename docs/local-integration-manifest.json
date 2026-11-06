@@ -1749,5 +1749,47 @@
     "deliveryManifestSha256": "8ed43e1ea78cc8c88a7180767b444e796f220a36a2f73c61db381342c32675cd",
     "frozenBranchesUnchanged": true,
     "installedAppUnchanged": true
+  },
+  "dailyMaintenance20261106": {
+    "previousIntegration": "f5f1d44e656b25db2cc64ff0afc95f6ead64ee71",
+    "previousUpstream": "e7317a7fd23495ce6cb159279aa0ef9b8f086b06",
+    "pinnedUpstream": "fb31cb7dc56a90a00a6f07001219335a1afdff08",
+    "mainVersion": "0.1.143",
+    "latestFetchedRelease": "v0.1.143",
+    "upstreamReachableCommits": 413,
+    "upstreamFirstParentCommits": 52,
+    "upstreamChangedFiles": 1134,
+    "conflictedFiles": 18,
+    "localDifferencePaths": 251,
+    "unmappedLocalPaths": [],
+    "equivalentLocalPathsRetired": [],
+    "localBehaviorsRetired": [],
+    "duplicateImplementationsRetired": [
+      "provider refusal classes/parsers and unlimited fetch replaced by upstream shared helpers",
+      "inline static Claude catalog replaced by upstream helper",
+      "duplicate email sign-in and request-card display wiring replaced by upstream helpers"
+    ],
+    "purposeDecisions": {
+      "catalog_history": "Keep byte-budget discovery, original schema/arguments and exact bounded protocol history. Adopt upstream legacy relay parsing and localized liveness/refusal notices in extracted completion code; use the shared upstream refusal classes and unlimited-fetch helper instead of duplicate implementations. Preserve checkpoint-only tool denial, output accounting, native replay and model/catalog/policy invalidation. Current fixtures establish correctness, not fresh cost savings.",
+      "context_capacity": "Keep served-capacity precedence, endpoint/model manual overrides and member redaction. New Claude custom endpoint identity, CLI-not-engine status and static model catalog are carried from upstream into extracted local types; no retired picker ownership feature is restored. Current upstream still lacks the scoped manual override.",
+      "cumulative_checkpoints": "Keep validated cumulative requirements, protected replay, bounded unsupported fallback, idle cancellation and checkpoint-owned prefill/idle deadlines. Adopt video-frame preparation before the existing compaction service, new redacted localized message parameters and suspend-aware watchdog timing without discarding requirement redaction or checkpoint deadline ownership.",
+      "delegation_ceiling": "Keep transient unsaved source grants, outside-lineage restrictions, native/queued ceilings and revocation. Preserve upstream Stop-subtree cancellation and stopped-request memory. Upstream error localization and native request-card extraction replace duplicate display code, not authority checks.",
+      "isolated_review": "Keep exact one-use normalized action grants, safety-floor/Ask-on-failure and source/settings/evidence identity. Preserve the November4 user decision: Full/exact-review connected sends bypass inner approval cards/caps, while app/tool scope and revoked authority still refuse. New upstream image-generation config uses its own credential patch schema alongside nullable review settings; browser-cleanup rejection remains covered.",
+      "live_approval": "Keep app-owned live gates, busy Ask guards and dispatched native ceilings. Preserve upstream pending-change errors as structured localized responses, retaining the local all-thread/source/provider checks. No permanent recipient elevation.",
+      "model_agent_picker": "Retired by explicit October28 instruction. Adopt upstream image-generation settings section, Claude endpoint controls and labels. Remove a stale Claude Code API-key label assertion in favor of upstream Claude (API key); preserve credential-isolation assertions and ordinary upstream picker tests.",
+      "opencode_reviewer": "Keep isolated tool-denied ACP review with exact model/variant. The new Command Code engine and other upstream ACP changes do not substitute for app-level reviewer evidence/safety-floor behavior. Adopt current provider helpers without restoring the retired duplicate prompt timer.",
+      "acp_quiet_timer": "Upstream3358 remains the sole current-prompt timer. Preserve the separate completed user fix 3e54c48deace0f1bca34faa2bd4be3b70e2fed96 by merging its branch once and moving its 30-minute default to the current quiet-status helper; explicit env overrides, Stop and stalled-process diagnostics remain. Four new compact tests cover the default and overrides without waiting 30 minutes.",
+      "supporting_refactors": "Keep source-size-preserving config, instance-info, config-frame and completion modules. Carry new image-generation credential patches, OpenAI TTS/everyReply, Claude endpoint/notEngineCli metadata and upstream email/request-card helpers into those modules. Redact new textParams and existing checkpoint requirements together; do not duplicate AppConfig/InstanceInfo inline definitions.",
+      "diagnostics": "Retain historical measurements explicitly historical. Current upstream schema/model improvements mitigate overhead but do not demonstrate full equivalence to deferred catalogs or exact wire history; a fresh measured comparison remains an opportunity, not a delivery claim.",
+      "maintenance_policy": "Integration-only merge with dated verified bundle and frozen branches. pnpm10.33.0 for outer and collector processes. Native preparation/pins/lockfile unchanged from Nov5; copied files hash-verified, current preparation reruns. New ASAR locale inclusion must be verified byte-for-byte with source-hashes excluded. No exhaustive suite/live paid services, install, restart or push.",
+      "integration_test_alignment": "Retain all privacy/authority assertions. Transport fixture now explicitly responds404 to the new Ollama /api/version probe while still requiring the completion through the unlimited transport and asserting cancellation. Update only the retired picker label expectation and combined settings-section count; use accurate English fallback for two stale Portuguese policy strings. Preserve both separate JPEG edits unimported."
+    },
+    "recoveryBranch": "codex/recovery-20261106",
+    "recoveryBundleSha256": "f1875fccc09a8b22759e292b3ae38a3f8b81584b6afbe45d99bd1c768437cbd8",
+    "localTimeoutCommit": "3e54c48deace0f1bca34faa2bd4be3b70e2fed96",
+    "qualificationStatus": "compact passed; focused qualification in progress; no promotion/delivery",
+    "candidateBranch": "codex/integration-20261106-candidate",
+    "prBranchesChanged": false,
+    "jpegWorkaroundImported": false
   }
 }

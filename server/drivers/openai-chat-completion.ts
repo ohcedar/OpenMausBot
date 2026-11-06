@@ -1,5 +1,6 @@
 import { ModelRouteRefused, readResponsesStream, responsesRequest, routeRefusal, type ModelRoute, type ResponseItem } from "./openai-responses.ts";
-import { Agent, fetch as fetchWithoutLimits } from "undici";
+import { RuntimeNoticeError } from "./runtime-notice-error.ts";
+import { FETCH_LIMIT_MS, fetchPastLimit } from "./openai-chat-fetch.ts";
 import { refusesRequestSize, RequestTooLargeError } from "./chat-size-limit.ts";
 import type { CheckpointGenerationOptions, TextGenerationOptions } from "../contracts.ts";
 import type { ChatToolDefinition } from "./chat-mcp-tools.ts";
@@ -10,15 +11,7 @@ import { type RuntimeOptions, type OpenAIChatMessage, type Completion, type Comp
   UnsupportedChatToolsError, UnsupportedReasoningReplayError, RejectedToolCallError,
   rejectsToolsParameter, rejectsReasoningReplay, refusedToolCall, completionError } from "./openai-chat-support.ts";
 
-// Node's fetch (undici 7.29 in Electron 43, 8.9 in Node 26) fails a request after 300 s without response headers
-// or body bytes, whatever its signal allows. A local model sends nothing until its first token.
-const FETCH_LIMIT_MS = 300_000;
 const LIVENESS_MISSES = 3;
-let unlimitedAgent: Agent | undefined;
-function fetchPastLimit(url: string, init: RequestInit): Promise<Response> {
-  unlimitedAgent ??= new Agent({ headersTimeout: 0, bodyTimeout: 0 });
-  return fetchWithoutLimits(url, { ...init, dispatcher: unlimitedAgent } as Parameters<typeof fetchWithoutLimits>[1]) as unknown as Promise<Response>;
-}
 
 
 export function createChatCompletion<Config>(options: RuntimeOptions<Config>, responses: { replay(message: OpenAIChatMessage): ResponseItem[] | undefined; summaries(model: string): boolean }) {
@@ -28,7 +21,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
       fetch(`${options.apiUrl}/models`, { headers: { authorization: `Bearer ${options.apiKey}` }, signal: AbortSignal.timeout(everyMs) })
         .then((response) => { misses = 0; void response.body?.cancel(); })
         .catch(() => {
-          if (++misses === LIVENESS_MISSES) stop(new Error(`The model server at ${new URL(options.apiUrl).host} stopped answering, so the reply was stopped.`));
+          if (++misses === LIVENESS_MISSES) stop(new RuntimeNoticeError(`The model server at ${new URL(options.apiUrl).host} stopped answering, so the reply was stopped.`, "chat.notice.modelServerStoppedAnswering", { host: new URL(options.apiUrl).host }));
         });
     }, everyMs);
     timer.unref();
@@ -136,9 +129,9 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
         if (!message || !object(message) || !["content", "reasoning_content", "reasoning", "reasoning_details", "tool_calls", "function_call"].some((key) => key in message)) {
           throw new ChatProtocolError("provider returned no completion message");
         }
-        if (message?.function_call) throw new ChatProtocolError("legacy function_call is unsupported; use structured tool_calls");
         const calls = new ChatToolCalls();
         calls.add(message?.tool_calls, false);
+        calls.addLegacy(message.function_call);
         const details = new ChatReasoningDetails();
         details.add(message.reasoning_details);
         const reasoning = message.reasoning_content ?? message.reasoning;
@@ -200,8 +193,8 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
         if (object(delta)) sawChoice = true;
         if (checkpoint && Array.isArray(delta?.tool_calls) && delta.tool_calls.length) throw new ChatProtocolError("provider returned tool calls to a checkpoint helper");
         if (delta?.tool_calls || delta?.function_call || delta?.reasoning_details) onProtocolOutput?.();
-        if (delta?.function_call) throw new ChatProtocolError("legacy function_call is unsupported; use structured tool_calls");
         calls.add(delta?.tool_calls, true);
+        calls.addLegacy(delta?.function_call);
         details.add(delta?.reasoning_details);
         if (choice?.finish_reason) finishReason = choice.finish_reason;
         const reasoningPart = delta?.reasoning_content ?? delta?.reasoning;
@@ -268,6 +261,9 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
       activeSignal.throwIfAborted();
       if (!sawChoice) throw new ChatProtocolError("provider returned no streaming completion choice");
       return { text, reasoning, usage, toolCalls: calls.finish(finishReason, malformedFrame), finishReason, protocolReasoning, protocolReasoningDetails: details.blocks };
+    } catch (error) {
+      if (timeoutController.signal.reason instanceof RuntimeNoticeError) throw timeoutController.signal.reason;
+      throw error;
     } finally {
       if (idleTimer) clearTimeout(idleTimer);
       if (liveness) clearInterval(liveness);

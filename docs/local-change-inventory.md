@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-05**. Pinned upstream `e7317a7fd23495ce6cb159279aa0ef9b8f086b06` changes 815 files after `597e70d7930db632747acfb4ea047ca520bd958c` through 16 first-parent updates (506 reachable commits including merged branch history), main/release 0.1.141. Baseline `bc57490a7ba4c49a095e9cf6e22986368e028329` and all user changes/frozen branches are preserved. The November4 Full send decision remains: no new default25 cap at Full. #3291 stays retired. Dated sections below are historical.
+Assessment date: **2026-11-06**. Pinned upstream `fb31cb7dc56a90a00a6f07001219335a1afdff08` changes 1,134 files after `e7317a7fd23495ce6cb159279aa0ef9b8f086b06` through 52 first-parent updates (413 reachable commits), main/release 0.1.143. Baseline `f5f1d44e656b25db2cc64ff0afc95f6ead64ee71` and frozen branches are preserved. The separate user-requested 30-minute ACP silence default is merged from `3e54c48de`. Full stays uncapped; Stop cancels the subtree; #3291 remains retired. Dated sections below are historical.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -21,6 +21,34 @@ Assessment date: **2026-11-05**. Pinned upstream `e7317a7fd23495ce6cb159279aa0ef
 | `diagnostics` | Keep reproducible synthetic token/catalog/history measurements and historical captures for evaluating the efficiency purpose without asserting unverified real-world cache or cost improvements. | still valuable as evidence |
 | `maintenance_policy` | Maintain one local integration branch, freeze published PR snapshots, preserve recovery/source/build provenance and stage signed arm64 builds at the fixed location with publishing/upstream update feed disabled; leave installed/running apps unchanged. | still valuable |
 | `integration_test_alignment` | Keep fixtures faithful to checkpoint capability, transient grants, explicit card settlement and isolated ownership. Retire duplicate fixture edits when upstream is equivalent. | partially superseded upstream |
+
+## 2026-11-06 integration decisions
+
+**catalog_history**: Keep byte-budget discovery, original schema/arguments and exact bounded protocol history. Adopt upstream legacy relay parsing and localized liveness/refusal notices in extracted completion code; use the shared upstream refusal classes and unlimited-fetch helper instead of duplicate implementations. Preserve checkpoint-only tool denial, output accounting, native replay and model/catalog/policy invalidation. Current fixtures establish correctness, not fresh cost savings.
+
+**context_capacity**: Keep served-capacity precedence, endpoint/model manual overrides and member redaction. New Claude custom endpoint identity, CLI-not-engine status and static model catalog are carried from upstream into extracted local types; no retired picker ownership feature is restored. Current upstream still lacks the scoped manual override.
+
+**cumulative_checkpoints**: Keep validated cumulative requirements, protected replay, bounded unsupported fallback, idle cancellation and checkpoint-owned prefill/idle deadlines. Adopt video-frame preparation before the existing compaction service, new redacted localized message parameters and suspend-aware watchdog timing without discarding requirement redaction or checkpoint deadline ownership.
+
+**delegation_ceiling**: Keep transient unsaved source grants, outside-lineage restrictions, native/queued ceilings and revocation. Preserve upstream Stop-subtree cancellation and stopped-request memory. Upstream error localization and native request-card extraction replace duplicate display code, not authority checks.
+
+**isolated_review**: Keep exact one-use normalized action grants, safety-floor/Ask-on-failure and source/settings/evidence identity. Preserve the November4 user decision: Full/exact-review connected sends bypass inner approval cards/caps, while app/tool scope and revoked authority still refuse. New upstream image-generation config uses its own credential patch schema alongside nullable review settings; browser-cleanup rejection remains covered.
+
+**live_approval**: Keep app-owned live gates, busy Ask guards and dispatched native ceilings. Preserve upstream pending-change errors as structured localized responses, retaining the local all-thread/source/provider checks. No permanent recipient elevation.
+
+**model_agent_picker**: Retired by explicit October28 instruction. Adopt upstream image-generation settings section, Claude endpoint controls and labels. Remove a stale Claude Code API-key label assertion in favor of upstream Claude (API key); preserve credential-isolation assertions and ordinary upstream picker tests.
+
+**opencode_reviewer**: Keep isolated tool-denied ACP review with exact model/variant. The new Command Code engine and other upstream ACP changes do not substitute for app-level reviewer evidence/safety-floor behavior. Adopt current provider helpers without restoring the retired duplicate prompt timer.
+
+**acp_quiet_timer**: Upstream3358 remains the sole current-prompt timer. Preserve the separate completed user fix 3e54c48deace0f1bca34faa2bd4be3b70e2fed96 by merging its branch once and moving its 30-minute default to the current quiet-status helper; explicit env overrides, Stop and stalled-process diagnostics remain. Four new compact tests cover the default and overrides without waiting 30 minutes.
+
+**supporting_refactors**: Keep source-size-preserving config, instance-info, config-frame and completion modules. Carry new image-generation credential patches, OpenAI TTS/everyReply, Claude endpoint/notEngineCli metadata and upstream email/request-card helpers into those modules. Redact new textParams and existing checkpoint requirements together; do not duplicate AppConfig/InstanceInfo inline definitions.
+
+**diagnostics**: Retain historical measurements explicitly historical. Current upstream schema/model improvements mitigate overhead but do not demonstrate full equivalence to deferred catalogs or exact wire history; a fresh measured comparison remains an opportunity, not a delivery claim.
+
+**maintenance_policy**: Integration-only merge with dated verified bundle and frozen branches. pnpm10.33.0 for outer and collector processes. Native preparation/pins/lockfile unchanged from Nov5; copied files hash-verified, current preparation reruns. New ASAR locale inclusion must be verified byte-for-byte with source-hashes excluded. No exhaustive suite/live paid services, install, restart or push.
+
+**integration_test_alignment**: Retain all privacy/authority assertions. Transport fixture now explicitly responds404 to the new Ollama /api/version probe while still requiring the completion through the unlimited transport and asserting cancellation. Update only the retired picker label expectation and combined settings-section count; use accurate English fallback for two stale Portuguese policy strings. Preserve both separate JPEG edits unimported.
 
 ## 2026-11-05 integration decisions
 
@@ -40,7 +68,7 @@ Assessment date: **2026-11-05**. Pinned upstream `e7317a7fd23495ce6cb159279aa0ef
 
 **opencode_reviewer**: Keep separate tool-denied ACP review and exact model/variant. Upstream ACP model catalog extraction now supplies catalog.models to the background helper; oneShotFolder and child environment changes are already carried in the extracted background-session module. No stale models closure or unvalidated native reviewer substitute.
 
-**acp_quiet_timer**: Already superseded by upstream3358; no duplicate timer restored.
+**acp_quiet_timer**: Already superseded by upstream #3358; no duplicate timer restored.
 
 **supporting_refactors**: Keep extracted config types, instance-info and config-frame modules within source limits while carrying LiveConfig/Gemini/data model fields. Adopt upstream roomy-disk test helper and mention resolver, preserving supportsAgents predicate. Combine queued hold reasons with local runtime approvalLevel revalidation; these are separate concerns.
 

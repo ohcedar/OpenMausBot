@@ -1,3 +1,5 @@
+import { userError } from "../user-errors.ts";
+import type { ServerErrorBody } from "../../shared/server-text.ts";
 import { isEffortLevel } from "../../shared/wire.ts";
 import { approvalReviewEffortLevels } from "../../shared/approval-review.ts";
 import { isModelVariant, type ModelSelection, type ProviderInstance } from "../contracts.ts";
@@ -12,7 +14,7 @@ return function checkedModelSelection(
   current?: { selection: ModelSelection; busy: boolean },
   requireAvailableModel = false,
   purpose: "session" | "approval-review" = "session",
-): { ok: true; selection: ModelSelection } | { ok: false; status: number; error: string } {
+): { ok: true; selection: ModelSelection } | ({ ok: false; status: number } & ServerErrorBody) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return { ok: false, status: 400, error: "modelSelection must be an object" };
   }
@@ -51,11 +53,11 @@ return function checkedModelSelection(
     selection.variant !== current.selection.variant
   );
   if (current?.busy && changed) {
-    return { ok: false, status: 409, error: "the bot is working — stop it before changing models" };
+    return { ok: false, status: 409, ...userError("serverError.model.botBusy") };
   }
   const target = deps.getProvider(selection.instanceId);
   if (deps.changingInstance(selection.instanceId)) {
-    return { ok: false, status: 409, error: "this provider account is being updated — try again shortly" };
+    return { ok: false, status: 409, ...userError("serverError.model.accountUpdating") };
   }
   if (requireAvailableModel) {
     if (!target) {

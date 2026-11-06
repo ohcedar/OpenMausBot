@@ -1,3 +1,5 @@
+import { completionError as upstreamCompletionError, type ProviderBody } from "./openai-chat-refusals.ts";
+export { httpErrorDetail, UnsupportedChatToolsError, UnsupportedReasoningReplayError, RejectedToolCallError, rejectsToolsParameter, rejectsReasoningReplay, refusedToolCall, refusedToolCallFailure } from "./openai-chat-refusals.ts";
 import type { ResponseItem } from "./openai-responses.ts";
 import { createHash } from "node:crypto";
 import type { DriverCreateInput, ModelCatalog, SendTurnInput } from "../contracts.ts";
@@ -42,7 +44,7 @@ export interface Completion {
   protocolReasoningDetails: Record<string, unknown>[];
 }
 
-export interface CompletionJson {
+export interface CompletionJson extends ProviderBody {
   model?: string;
   choices?: Array<{
     index?: number;
@@ -50,35 +52,9 @@ export interface CompletionJson {
     delta?: { content?: unknown; reasoning_content?: unknown; reasoning?: unknown; reasoning_details?: unknown; tool_calls?: unknown; function_call?: unknown };
     finish_reason?: string | null;
   }>;
-  error?: unknown;
-  base_resp?: { status_code?: unknown; status_msg?: unknown };
   usage?: { prompt_tokens?: number; completion_tokens?: number; prompt_tokens_details?: { cached_tokens?: number }; cost?: number };
   /** Groq reports streaming usage in its final x_groq envelope. */
   x_groq?: { usage?: CompletionJson["usage"] };
-}
-
- export function providerError(json: CompletionJson): string | null {
-  if (typeof json.error === "string") return json.error;
-  const error = object(json.error);
-  if (error) return typeof error.message === "string" ? error.message : "unknown error";
-  const code = json.base_resp?.status_code;
-  if (typeof code === "number" && code !== 0) {
-    const msg = typeof json.base_resp?.status_msg === "string" ? json.base_resp.status_msg : "";
-    return `upstream error ${code}${msg ? `: ${msg}` : ""}`;
-  }
-  return null;
-}
-
- export const MACHINE_CODE = /^[a-z][a-z0-9_]*$/;
-
- export function httpErrorDetail(body: string, limit = 500): string {
-  let json: CompletionJson | undefined;
-  try { json = object(JSON.parse(body)); } catch { json = undefined; }
-  const message = json ? providerError(json) : null;
-  if (!message || message === "unknown error") return body.slice(0, limit);
-  const code = object(json?.error)?.code;
-  const suffix = typeof code === "string" && MACHINE_CODE.test(code) ? ` (${code})` : "";
-  return message.slice(0, limit) + suffix;
 }
 
 export interface NativeLog {
@@ -192,7 +168,6 @@ export function rejectsContextLimit(status: number, body: string): boolean {
   try { return contextLimitError(object(JSON.parse(body))?.error); } catch { return false; }
 }
 
-export class UnsupportedChatToolsError extends Error {}
 
  export const MAX_ANNOUNCEMENT_NUDGES = 3;
 export const MAX_CHAT_ROUNDS = 64;
@@ -263,64 +238,7 @@ export const NUDGE_ANNOUNCED_ACTION = "You said what you would do next but calle
 export const TEXT_ONLY_ATTACHMENT_NOTE = "[The person attached image(s), but this model cannot see images. Say so if the request depends on them.]";
 export const TEXT_ONLY_SCREENSHOT_NOTE = "[Screenshot not shown: this model cannot see images. Read the page with a snapshot or a text tool instead.]";
 
-export function rejectsToolsParameter(status: number, body: string): boolean {
-  if (status !== 400 && status !== 422) return false;
-  let envelope: Record<string, unknown> | undefined;
-  try { envelope = object(JSON.parse(body)); } catch { return false; }
-  const error = object(envelope?.error);
-  if (error?.param === "tools" && error.code === "unsupported_parameter") return true;
-  const message = error?.message ?? envelope?.error;
-  return typeof message === "string" && (
-    /\bdoes not support (?:tools|tool calling|function calling)(?:[.!]?$|[.!]?\s)/i.test(message) ||
-    /\b(?:tools|tool calling|function calling) (?:is|are) not supported\b/i.test(message) ||
-    /^(?:unsupported|unknown|unrecognized) (?:parameter|field):?\s*['"]?tools['"]?[.!]?$/i.test(message.trim())
-  );
-}
-
-export class UnsupportedReasoningReplayError extends Error {}
-
- export function rejectsReasoningReplay(status: number, body: string): boolean {
-  if (status !== 400 && status !== 422) return false;
-  let envelope: Record<string, unknown> | undefined;
-  try { envelope = object(JSON.parse(body)); } catch { return false; }
-  const message = object(envelope?.error)?.message ?? envelope?.error;
-  return typeof message === "string" && /\breasoning_content\b/.test(message) &&
-    /\b(?:unsupported|not supported|unknown|unrecognized|unexpected|not permitted|not allowed)\b/i.test(message);
-}
-
- export class RejectedToolCallError extends ChatProtocolError {
-  readonly refusal: Record<string, unknown>;
-  constructor(message: string, refusal: Record<string, unknown>) {
-    super(message);
-    this.refusal = refusal;
-  }
-}
-
-export const toolCallRefusal = (error: unknown) => {
-  const body = object(error);
-  return body?.code === "tool_use_failed" ? body : undefined;
-};
-
-export function refusedToolCall(status: number, body: string) {
-  if (status !== 400) return undefined;
-  try { return toolCallRefusal(object(JSON.parse(body))?.error); } catch { return undefined; }
-}
-
 export function completionError(json: CompletionJson, label: string): ChatProtocolError | null {
-  const message = providerError(json);
-  if (!message) return null;
-  const text = `provider returned a ${label}: ${message.slice(0, 200)}`;
-  if (contextLimitError(json.error)) return new ChatContextLimitError(text);
-  const refusal = toolCallRefusal(json.error);
-  return refusal ? new RejectedToolCallError(text, refusal) : new ChatProtocolError(text);
-}
-
- export function refusedToolCallFailure(error: RejectedToolCallError, earlierSteps: boolean): string {
-  const words = typeof error.refusal.message === "string" ? error.refusal.message : error.message;
-  const tool = /attempted to call tool '([^']+)'/.exec(words)?.[1];
-  const what = tool ? `tried to use a tool it was not given ("${tool}")` : "made a tool call the provider rejected";
-  const next = earlierSteps
-    ? "The steps before it already ran, so ask only for what's left."
-    : "Nothing ran. Retry; if it keeps happening, rephrase the request or choose another model.";
-  return `The model ${what}. ${next} Provider: ${words.slice(0, 200)}`;
+  const error = upstreamCompletionError(json, label);
+  return error && contextLimitError(json.error) ? new ChatContextLimitError(error.message) : error;
 }
