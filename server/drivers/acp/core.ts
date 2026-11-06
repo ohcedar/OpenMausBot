@@ -458,7 +458,7 @@ const ACP_COMPACTION_COLLAPSE_RATIO = 0.6;
 // and the retry redid it all. A false trip costs the whole turn; a real
 // wedge only costs waiting, and the user can press Stop - so the default
 // sits above the longest normal silence.
-export const DEFAULT_ACP_PROMPT_IDLE_MS = 15 * 60_000;
+export const DEFAULT_ACP_PROMPT_IDLE_MS = 30 * 60_000;
 const promptIdleTimeoutMs = (): number => {
   const raw = process.env.OPENMAUS_ACP_PROMPT_IDLE_TIMEOUT_MS;
   if (raw === undefined) return DEFAULT_ACP_PROMPT_IDLE_MS;
