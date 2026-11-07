@@ -1804,5 +1804,58 @@
     "qualificationReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261106/qualification.json",
     "deliveryReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261106/delivery-receipt.json",
     "signatureHostExitCode": 0
+  },
+  "dailyMaintenance20261107": {
+    "previousIntegration": "88a97a8901d060191a035ed0056893806db52934",
+    "previousUpstream": "fb31cb7dc56a90a00a6f07001219335a1afdff08",
+    "pinnedUpstream": "0b5424006a0949d70a11217c49101bef582d19bc",
+    "mainVersion": "0.1.146",
+    "latestFetchedRelease": "v0.1.146",
+    "upstreamReachableCommits": 64,
+    "upstreamFirstParentCommits": 31,
+    "upstreamChangedFiles": 474,
+    "conflictedFiles": 14,
+    "localDifferencePaths": 251,
+    "unmappedLocalPaths": [],
+    "equivalentLocalPathsRetired": [],
+    "localBehaviorsRetired": [
+      "daily sending counters and allowance-persistence handling: upstream4676 removes caps at all levels"
+    ],
+    "purposesRetained": [
+      "catalog_history",
+      "context_capacity",
+      "cumulative_checkpoints",
+      "delegation_ceiling",
+      "isolated_review",
+      "live_approval",
+      "model_agent_picker",
+      "opencode_reviewer",
+      "acp_quiet_timer",
+      "supporting_refactors",
+      "diagnostics",
+      "maintenance_policy",
+      "integration_test_alignment"
+    ],
+    "purposeDecisions": {
+      "catalog_history": "Retain 8KB/32-tool per-server deferral, complete capability reachability, original schema/argument/grant checks and protocol history. Adopt upstream learned provider limits and remote URL/auth deduplication, but never merge aliases with explicit scoped identities. Refit the already-mounted clients without repeating execution, rebuilding advertised identities and catalog fingerprints; a refitted turn cannot seed stale wire history. Strict compileServerToolSchema now handles upstream 2020-12 inference/harmless annotations; retain fail-closed refusal when the whole schema cannot be checked instead of adopting object-only/lenient fallback. Provider count-only trimming is not equivalent to retained capability reachability.",
+      "context_capacity": "Keep served capacity, exact endpoint/model override precedence and member redaction. No new upstream scoped manual override. Model discovery changes are adopted without restoring retired picker ownership UI.",
+      "cumulative_checkpoints": "Keep cumulative validated requirements, idle cancellation, protected replay, bounded unsupported fallback and checkpoint-owned deadlines. New upstream voice-note/parked-file settlement and room app display do not replace these context contracts. No live-model summary-quality claim.",
+      "delegation_ceiling": "Keep unsaved source-bound grants, outside-source isolation and revocation/native ceilings. Stop still cancels the subtree and remembers the request. Route upstream no-counter dispatch through the existing source/evidence checks; preserve the live Chief handoff test and subsequent ordinary Ask turn checks.",
+      "isolated_review": "Keep exact one-use normalized action grants, safety floor and Ask on unavailable review. Upstream4676 removes daily counters, so their implementation and counter-persistence tests are obsolete and retired. Upstream still honors stored Ask at Full; retain the user-selected stronger Full bypass and exact-review bypass. Scope, changed arguments/settings, disconnect/cancellation and source revocation continue to refuse.",
+      "live_approval": "Keep live app gates, native dispatched/queued ceilings and busy Ask safeguards. Upstream sender settings now offer Ask or uncapped allow rather than daily caps. Preserve below-Full Ask policy races and explicit Full/review bypasses with matching existing UI explanation.",
+      "model_agent_picker": "Remains retired by October28 instruction. Adopt upstream workspace rail/reopen behavior, ordinary picker and installed-engine update metadata without local ownership/billing cards. Read-only public installed-app provenance only; no engine/app installation performed during maintenance.",
+      "opencode_reviewer": "Keep the separate tool-denied review session and exact model/variant. Adopt OpenCode shared-host admission keyed by thread/folder, automatic catalog refresh and lock-safe discovery. The isolated background helper uses its own session/folder and is qualified along with shared-process and model-refresh fixtures.",
+      "acp_quiet_timer": "The upstream3358 current-prompt timer remains the only timer. Keep the30-minute default in quiet-status and four default/override tests. New shared-host admission does not justify restoring old core timing or a second timer.",
+      "supporting_refactors": "Keep extracted typed config/instance/frame modules. Carry native Email capability and autoUpdated metadata; adopt upstream HighLevel removal. Preserve source-sized helper extractions and validated original tool identity. Dynamic learned-limit compatibility is a bounded adaptation of the existing per-server layout, not a new discovery architecture.",
+      "diagnostics": "Historical token/cache measurements remain historical. Upstream tool-count/schema recovery mitigates some catalog complaints, but count-only trimming still drops built-ins and does not replace local reachable discovery or exact history. A fresh current-upstream performance comparison remains an opportunity, not a measured benefit claimed today.",
+      "maintenance_policy": "Integration-only isolated merge, dated recovery branch and verified full bundle; all individual PR branches frozen. Compact baseline plus concrete MCP/refit, Full/review, native OpenCode and desktop regressions. No exhaustive suite, paid API, credentials, usage checks, push or installed-app mutation. Reverify pinned manager/native preparation and current package contents/signature before delivery.",
+      "integration_test_alignment": "Retain strict unsupported-schema, original-argument, deferred Apps observer, grant and privacy assertions. Migrate generic HighLevel catalog fixtures to Email after upstream removal. Adapt learned-limit fixture to the local deferred layout (80-tool provider limit); retain exact learned counts, notices and next-turn reuse. Replace only obsolete daily-counter assertions/tests with upstream uncapped-send coverage; keep every scope, draft reservation, source revocation and below-Full consent check."
+    },
+    "recoveryBranch": "codex/recovery-20261107",
+    "recoveryBundleSha256": "737eeb0290410d5c95293ae62dc3e3f9290cfe0f01b6f0be7f838ef6ca0697b6",
+    "qualificationStatus": "compact passed; focused qualification in progress; no build/promotion/delivery",
+    "candidateBranch": "codex/integration-20261107-candidate",
+    "prBranchesChanged": false,
+    "jpegWorkaroundImported": false
   }
 }

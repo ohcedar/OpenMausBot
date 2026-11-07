@@ -105,9 +105,9 @@ Explicit connected-app scopes and tool grants still apply in Full access.
 Opaque Composio code cannot run against a restricted tool grant because its
 targets cannot be verified. The source thread's Full grant is checked again
 immediately before dispatch; revoking it while session setup waits stops the
-call. Below Full, sending still needs approval or a counted daily allowance,
+call. Below Full, sending still needs approval or an explicit Send without asking rule,
 and opaque code always needs explicit approval. Full actions do not consume
-that allowance, and are recorded in the decision log with `source: full-access`.
+the inner sending rule, and are recorded in the decision log with `source: full-access`.
 
 The effective setting belongs to the source conversation. An existing Ask
 thread remains Ask even if the bot default is Full; a Full thread works

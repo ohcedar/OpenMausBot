@@ -1,8 +1,8 @@
 {
-  "date": "2026-11-06T13:21:22.425335+00:00",
-  "upstream": "fb31cb7dc56a90a00a6f07001219335a1afdff08",
-  "previousIntegration": "f5f1d44e656b25db2cc64ff0afc95f6ead64ee71",
-  "previousIntegratedUpstream": "e7317a7fd23495ce6cb159279aa0ef9b8f086b06",
+  "date": "2026-11-07T13:18:16.343632+00:00",
+  "upstream": "0b5424006a0949d70a11217c49101bef582d19bc",
+  "previousIntegration": "88a97a8901d060191a035ed0056893806db52934",
+  "previousIntegratedUpstream": "fb31cb7dc56a90a00a6f07001219335a1afdff08",
   "implementationReviewedAt": "4da171d4d5e099f4c7c556f4dc95641198fd9f14",
   "workflow": "integration-first; refresh existing PRs only on explicit user direction",
   "areas": [
@@ -42,7 +42,8 @@
       "review20261103": "Retain byte-budget/per-server deferral, original-schema validation, fingerprint invalidation and complete protocol retention. Upstream now marks replies with failed steps as Partly done without claiming success. Provider hiding must not make an in-use bot silently choose another engine. Adopt generic POST-only fake handlers and retire duplicate negative Ollama handlers.",
       "review20261104": "Retain deferred byte-budget catalogs, original-schema validation, policy/catalog fingerprinting and exact retained exchanges. Gemini model filtering and Claude MCP elicitation are adopted without granting hidden tools or answering permission questions as ordinary answers. The Claude cost-history module replaces the equivalent inline implementation.",
       "review20261105": "Retain byte-budget deferral, complete catalog fingerprints, original argument/schema/grant checks and exact protocol history. Adopt upstream full oversized MCP result files, redacted before writing, bounded retention, symlink rejection and 25MB attachment limit. Deferred calls still execute and notify observers with inner original arguments. Upstream same-role prompt cache does not replace per-thread exact tool exchanges.",
-      "review20261106": "Keep byte-budget discovery, original schema/arguments and exact bounded protocol history. Adopt upstream legacy relay parsing and localized liveness/refusal notices in extracted completion code; use the shared upstream refusal classes and unlimited-fetch helper instead of duplicate implementations. Preserve checkpoint-only tool denial, output accounting, native replay and model/catalog/policy invalidation. Current fixtures establish correctness, not fresh cost savings."
+      "review20261106": "Keep byte-budget discovery, original schema/arguments and exact bounded protocol history. Adopt upstream legacy relay parsing and localized liveness/refusal notices in extracted completion code; use the shared upstream refusal classes and unlimited-fetch helper instead of duplicate implementations. Preserve checkpoint-only tool denial, output accounting, native replay and model/catalog/policy invalidation. Current fixtures establish correctness, not fresh cost savings.",
+      "review20261107": "Retain 8KB/32-tool per-server deferral, complete capability reachability, original schema/argument/grant checks and protocol history. Adopt upstream learned provider limits and remote URL/auth deduplication, but never merge aliases with explicit scoped identities. Refit the already-mounted clients without repeating execution, rebuilding advertised identities and catalog fingerprints; a refitted turn cannot seed stale wire history. Strict compileServerToolSchema now handles upstream 2020-12 inference/harmless annotations; retain fail-closed refusal when the whole schema cannot be checked instead of adopting object-only/lenient fallback. Provider count-only trimming is not equivalent to retained capability reachability."
     },
     {
       "id": "context_capacity",
@@ -80,7 +81,8 @@
       "review20261103": "No replacement for endpoint/model manual overrides or actual served windows in this diff. Preserve metadata privacy and manual precedence. Adopt upstream hidden-provider UI and context-independent thinking-level discovery without reviving the retired picker feature.",
       "review20261104": "Keep actual served capacity, exact endpoint/model manual override and admin-only metadata. Adopt upstream Gemini preset/filtering and built-in Ollama reply wait. Keys page retains both manual context and reply-wait controls. No duplicate detector or retired picker UI is introduced.",
       "review20261105": "Actual served capacity, manual endpoint/model override, precedence and member-only redaction remain additional behavior. Gemini/LM Studio discovery code is unchanged here. Keep provider key/metadata types current without restoring retired picker UI.",
-      "review20261106": "Keep served-capacity precedence, endpoint/model manual overrides and member redaction. New Claude custom endpoint identity, CLI-not-engine status and static model catalog are carried from upstream into extracted local types; no retired picker ownership feature is restored. Current upstream still lacks the scoped manual override."
+      "review20261106": "Keep served-capacity precedence, endpoint/model manual overrides and member redaction. New Claude custom endpoint identity, CLI-not-engine status and static model catalog are carried from upstream into extracted local types; no retired picker ownership feature is restored. Current upstream still lacks the scoped manual override.",
+      "review20261107": "Keep served capacity, exact endpoint/model override precedence and member redaction. No new upstream scoped manual override. Model discovery changes are adopted without restoring retired picker ownership UI."
     },
     {
       "id": "cumulative_checkpoints",
@@ -125,7 +127,8 @@
       "review20261103": "New one-note provenance labels identify person, bot, delegated work and information-only content. Preserve exact requirement/source references, validated cumulative/idle checkpoints and canonical replay. Changed delta-context workflow covers exactly-once delivery, restarts and rework; Responses opaque output remains turn-local.",
       "review20261104": "Cumulative validated/idle checkpoints, source references and protected replay remain additional behavior; no upstream equivalent in this update. Preserve cancellation and tool-free helper controls. No ACP quiet timer duplication.",
       "review20261105": "Validated cumulative and idle checkpoints, source requirements, protected canonical replay, bounded unsupported fallback and cancellation remain. Room-native context settings are adopted through extracted schemas without bypassing validated checkpoint routing. No fresh live-model quality claim.",
-      "review20261106": "Keep validated cumulative requirements, protected replay, bounded unsupported fallback, idle cancellation and checkpoint-owned prefill/idle deadlines. Adopt video-frame preparation before the existing compaction service, new redacted localized message parameters and suspend-aware watchdog timing without discarding requirement redaction or checkpoint deadline ownership."
+      "review20261106": "Keep validated cumulative requirements, protected replay, bounded unsupported fallback, idle cancellation and checkpoint-owned prefill/idle deadlines. Adopt video-frame preparation before the existing compaction service, new redacted localized message parameters and suspend-aware watchdog timing without discarding requirement redaction or checkpoint deadline ownership.",
+      "review20261107": "Keep cumulative validated requirements, idle cancellation, protected replay, bounded unsupported fallback and checkpoint-owned deadlines. New upstream voice-note/parked-file settlement and room app display do not replace these context contracts. No live-model summary-quality claim."
     },
     {
       "id": "delegation_ceiling",
@@ -171,7 +174,8 @@
       "review20261103": "Adopt From/provenance labels and handed-on wording while keeping saved recipient Ask, transient revocable source grants, outside-origin no-elevation, Custom isolation and native dispatched ceilings. Upstream delegation helper changes only wording here; the local resolver remains necessary. Retire stale creation-time app-disable defaults: upstream appsFromCreator already copies grants only for matching owner/audience, preserves explicit off/scopes and denies mismatches. Add implicit-grant persistence regression; never normalize off and absent as equivalent.",
       "review20261104": "Explicit November 4 user choice retains Full send-gate bypass over new upstream #4326 Ask/cap-at-Full policy. Exact app/tool scopes, source revocation, saved recipient Ask, outside-origin confinement and dispatched native ceilings remain. New room-thread opener, queued handoff reasons and one-on-one goal handoffs use existing source-bound gates. New computer-consent Full check is wired to sourceApprovalMode, not upstream mutable recipient-only mode.",
       "review20261105": "Keep transient unsaved Chief grants, source revocation, Custom/consult isolation and native dispatched/queued ceilings. New durable outsideLineage markers now bar inherited authority on every ancestor and destination, not just active root origin. Upstream persistent recipient elevation is not adopted. Stop now cancels the entire requester subtree and remembers the stopped request, superseding old leave-running/orphan reporting behavior.",
-      "review20261106": "Keep transient unsaved source grants, outside-lineage restrictions, native/queued ceilings and revocation. Preserve upstream Stop-subtree cancellation and stopped-request memory. Upstream error localization and native request-card extraction replace duplicate display code, not authority checks."
+      "review20261106": "Keep transient unsaved source grants, outside-lineage restrictions, native/queued ceilings and revocation. Preserve upstream Stop-subtree cancellation and stopped-request memory. Upstream error localization and native request-card extraction replace duplicate display code, not authority checks.",
+      "review20261107": "Keep unsaved source-bound grants, outside-source isolation and revocation/native ceilings. Stop still cancels the subtree and remembers the request. Route upstream no-counter dispatch through the existing source/evidence checks; preserve the live Chief handoff test and subsequent ordinary Ask turn checks."
     },
     {
       "id": "isolated_review",
@@ -214,7 +218,8 @@
       "review20261103": "Keep exact-action native/isolated reviewer, safety floor and Ask-on-failure. Multiple threads and member/owner changes keep review/authority scoped to the initiating thread and lineage; no permission card is answered as an ordinary question.",
       "review20261104": "Retain exact isolated/native review and one-use inner connector approval. Upstream Gmail app names now normalize to multi-execute frames. Review and grant matching normalize through the same appToolCall helper as execution; a changed argument or added batch action cannot consume the exact grant. Current authority/settings/time checks and Ask-on-failure remain. No reviewer executes tools.",
       "review20261105": "Keep exact one-use normalized app approvals, source/evidence/settings identity, safety floor and Ask on review failure. Retain Full/exact-review connected-send bypass under the explicit November4 instruction; new upstream default25 Full cap and stored Ask-at-Full policy are intentionally not adopted. Independent daily caps, unavailable counters and new waiting-state cleanup remain below Full.",
-      "review20261106": "Keep exact one-use normalized action grants, safety-floor/Ask-on-failure and source/settings/evidence identity. Preserve the November4 user decision: Full/exact-review connected sends bypass inner approval cards/caps, while app/tool scope and revoked authority still refuse. New upstream image-generation config uses its own credential patch schema alongside nullable review settings; browser-cleanup rejection remains covered."
+      "review20261106": "Keep exact one-use normalized action grants, safety-floor/Ask-on-failure and source/settings/evidence identity. Preserve the November4 user decision: Full/exact-review connected sends bypass inner approval cards/caps, while app/tool scope and revoked authority still refuse. New upstream image-generation config uses its own credential patch schema alongside nullable review settings; browser-cleanup rejection remains covered.",
+      "review20261107": "Keep exact one-use normalized action grants, safety floor and Ask on unavailable review. Upstream4676 removes daily counters, so their implementation and counter-persistence tests are obsolete and retired. Upstream still honors stored Ask at Full; retain the user-selected stronger Full bypass and exact-review bypass. Scope, changed arguments/settings, disconnect/cancellation and source revocation continue to refuse."
     },
     {
       "id": "live_approval",
@@ -254,7 +259,8 @@
       "review20261103": "Keep app-owned live rechecks, explicit pending-card decisions and native dispatched ceilings. Adopt per-host/plan thread capacity with child-thread allowance to avoid a turn waiting behind itself; capacity never grants additional tool authority.",
       "review20261104": "Keep app gate rechecks and native dispatched ceilings. Full/send and local-computer consent recheck current source authority, not profile defaults or selected siblings. Pending cards remain explicit decisions.",
       "review20261105": "Retain immediate app gate rechecks and native dispatched ceilings. Bot API threads remain Ask after whole-bot Full selection and are fenced from person/workspace/conversation tools. Stop cancellation revokes the underlying source authority rather than saving recipient Full.",
-      "review20261106": "Keep app-owned live gates, busy Ask guards and dispatched native ceilings. Preserve upstream pending-change errors as structured localized responses, retaining the local all-thread/source/provider checks. No permanent recipient elevation."
+      "review20261106": "Keep app-owned live gates, busy Ask guards and dispatched native ceilings. Preserve upstream pending-change errors as structured localized responses, retaining the local all-thread/source/provider checks. No permanent recipient elevation.",
+      "review20261107": "Keep live app gates, native dispatched/queued ceilings and busy Ask safeguards. Upstream sender settings now offer Ask or uncapped allow rather than daily caps. Preserve below-Full Ask policy races and explicit Full/review bypasses with matching existing UI explanation."
     },
     {
       "id": "model_agent_picker",
@@ -282,7 +288,8 @@
       "review20261103": "User retirement of #3291 remains. Accept upstream provider hiding, model-menu thinking-level persistence and bot model-source explanations. Do not restore grouping, arrangement cards or billing feature copy.",
       "review20261104": "User retirement of #3291 remains. Adopt upstream Gemini provider and key controls; no local ownership/billing card, grouping or feature-only helpers restored.",
       "review20261105": "Explicit October28 retirement remains. Adopt upstream account/variant controls and picked-name routing; no ownership/billing card or agent/direct grouping restored.",
-      "review20261106": "Retired by explicit October28 instruction. Adopt upstream image-generation settings section, Claude endpoint controls and labels. Remove a stale Claude Code API-key label assertion in favor of upstream Claude (API key); preserve credential-isolation assertions and ordinary upstream picker tests."
+      "review20261106": "Retired by explicit October28 instruction. Adopt upstream image-generation settings section, Claude endpoint controls and labels. Remove a stale Claude Code API-key label assertion in favor of upstream Claude (API key); preserve credential-isolation assertions and ordinary upstream picker tests.",
+      "review20261107": "Remains retired by October28 instruction. Adopt upstream workspace rail/reopen behavior, ordinary picker and installed-engine update metadata without local ownership/billing cards. Read-only public installed-app provenance only; no engine/app installation performed during maintenance."
     },
     {
       "id": "opencode_reviewer",
@@ -315,7 +322,8 @@
       "review20261103": "Separate tool-denied ACP reviewer and exact model/variant selection retained. Upstream Antigravity thinking/sign-out changes and provider hiding are separate; no new reviewer capability inferred.",
       "review20261104": "Separate tool-denied ACP review with exact model/variant remains valuable and unchanged. New custom ACP documentation and DeepSeek active-session fix do not replace it.",
       "review20261105": "Keep separate tool-denied ACP review and exact model/variant. Upstream ACP model catalog extraction now supplies catalog.models to the background helper; oneShotFolder and child environment changes are already carried in the extracted background-session module. No stale models closure or unvalidated native reviewer substitute.",
-      "review20261106": "Keep isolated tool-denied ACP review with exact model/variant. The new Command Code engine and other upstream ACP changes do not substitute for app-level reviewer evidence/safety-floor behavior. Adopt current provider helpers without restoring the retired duplicate prompt timer."
+      "review20261106": "Keep isolated tool-denied ACP review with exact model/variant. The new Command Code engine and other upstream ACP changes do not substitute for app-level reviewer evidence/safety-floor behavior. Adopt current provider helpers without restoring the retired duplicate prompt timer.",
+      "review20261107": "Keep the separate tool-denied review session and exact model/variant. Adopt OpenCode shared-host admission keyed by thread/folder, automatic catalog refresh and lock-safe discovery. The isolated background helper uses its own session/folder and is qualified along with shared-process and model-refresh fixtures."
     },
     {
       "id": "acp_quiet_timer",
@@ -344,7 +352,8 @@
       "review20261103": "Previously reconciled with upstream #3358; no duplicate reinstated.",
       "review20261104": "Already superseded by upstream #3358; not restored.",
       "review20261105": "Already superseded by upstream3358; no duplicate timer restored.",
-      "review20261106": "Upstream3358 remains the sole current-prompt timer. Preserve the separate completed user fix 3e54c48deace0f1bca34faa2bd4be3b70e2fed96 by merging its branch once and moving its 30-minute default to the current quiet-status helper; explicit env overrides, Stop and stalled-process diagnostics remain. Four new compact tests cover the default and overrides without waiting 30 minutes."
+      "review20261106": "Upstream3358 remains the sole current-prompt timer. Preserve the separate completed user fix 3e54c48deace0f1bca34faa2bd4be3b70e2fed96 by merging its branch once and moving its 30-minute default to the current quiet-status helper; explicit env overrides, Stop and stalled-process diagnostics remain. Four new compact tests cover the default and overrides without waiting 30 minutes.",
+      "review20261107": "The upstream3358 current-prompt timer remains the only timer. Keep the30-minute default in quiet-status and four default/override tests. New shared-host admission does not justify restoring old core timing or a second timer."
     },
     {
       "id": "supporting_refactors",
@@ -381,7 +390,8 @@
       "review20261103": "Adopt bot-thread-limits helper, lazy per-turn computer mounting, main-thread choice privacy and current config computerName field within local extracted types. Use upstream equivalent header/import/fixture changes. Old duplicate cloud-computer constants/mount wrapper are superseded by upstream power/mount helpers; preserve no-paid-machine-replacement and owner-selected destinations.",
       "review20261104": "Adopt upstream Claude cost-history extraction, queued status, room opener, pagination and goal restart helpers. Move the unchanged Composer supportsAgents predicate into existing group-routing helper because pinned upstream Composer is 1003 lines against its 1000-line guard; guard limits/assertions unchanged.",
       "review20261105": "Keep extracted config types, instance-info and config-frame modules within source limits while carrying LiveConfig/Gemini/data model fields. Adopt upstream roomy-disk test helper and mention resolver, preserving supportsAgents predicate. Combine queued hold reasons with local runtime approvalLevel revalidation; these are separate concerns.",
-      "review20261106": "Keep source-size-preserving config, instance-info, config-frame and completion modules. Carry new image-generation credential patches, OpenAI TTS/everyReply, Claude endpoint/notEngineCli metadata and upstream email/request-card helpers into those modules. Redact new textParams and existing checkpoint requirements together; do not duplicate AppConfig/InstanceInfo inline definitions."
+      "review20261106": "Keep source-size-preserving config, instance-info, config-frame and completion modules. Carry new image-generation credential patches, OpenAI TTS/everyReply, Claude endpoint/notEngineCli metadata and upstream email/request-card helpers into those modules. Redact new textParams and existing checkpoint requirements together; do not duplicate AppConfig/InstanceInfo inline definitions.",
+      "review20261107": "Keep extracted typed config/instance/frame modules. Carry native Email capability and autoUpdated metadata; adopt upstream HighLevel removal. Preserve source-sized helper extractions and validated original tool identity. Dynamic learned-limit compatibility is a bounded adaptation of the existing per-server layout, not a new discovery architecture."
     },
     {
       "id": "diagnostics",
@@ -410,7 +420,8 @@
       "review20261103": "Historical catalog/cache measurements remain historical. Upstream shorter local catalogs and count-based search mitigate the complaint; current comparative measurements are a future opportunity, not a claimed speedup.",
       "review20261104": "Keep dated synthetic catalog/cache measurements as historical evidence; no new real latency, cost, live-model or paid-service claims.",
       "review20261105": "Historical catalog/cache measurements stay historical. New role cache and quieter acknowledgments further mitigate prompt overhead; retain residual reachability/history functionality, but a current comparative benchmark remains an opportunity, not a claimed measured saving.",
-      "review20261106": "Retain historical measurements explicitly historical. Current upstream schema/model improvements mitigate overhead but do not demonstrate full equivalence to deferred catalogs or exact wire history; a fresh measured comparison remains an opportunity, not a delivery claim."
+      "review20261106": "Retain historical measurements explicitly historical. Current upstream schema/model improvements mitigate overhead but do not demonstrate full equivalence to deferred catalogs or exact wire history; a fresh measured comparison remains an opportunity, not a delivery claim.",
+      "review20261107": "Historical token/cache measurements remain historical. Upstream tool-count/schema recovery mitigates some catalog complaints, but count-only trimming still drops built-ins and does not replace local reachable discovery or exact history. A fresh current-upstream performance comparison remains an opportunity, not a measured benefit claimed today."
     },
     {
       "id": "maintenance_policy",
@@ -440,7 +451,8 @@
       "review20261103": "Keep compact manifest, recovery bundle, single integration/frozen PRs, pnpm 10.33.0 including collector child and signed arm64 delivery without install. Main and latest fetched release both say 0.1.139, but this new pinned-main build has newer code. Verify signatures explicitly in permitted host context; restricted-sandbox trust failure on Apple control is not a bundle repair instruction.",
       "review20261104": "Keep recovery branch/bundle, frozen PRs, compact-plus-affected qualification, pinned pnpm10.33.0 including collector child, signed arm64 delivery with no publication/update feed or install. Native prep/signing inputs reverified; Mac DuckDB path/pins unchanged despite Linux architecture support. Extend current candidate builder config to retain new Downloads usage string.",
       "review20261105": "Single integration/frozen PR policy remains. Recovery branch and verified full Git bundle precede isolated merge. Current pnpm10.33.0 is used for outer and collector commands. Native preparation/signing/builder inputs are byte-identical to Nov4; only package dependencies add upstream mail libraries. Safe prior native assets are hash-compared and current preparation reruns. No full upstream suite or live paid service as routine gate.",
-      "review20261106": "Integration-only merge with dated verified bundle and frozen branches. pnpm10.33.0 for outer and collector processes. Native preparation/pins/lockfile unchanged from Nov5; copied files hash-verified, current preparation reruns. New ASAR locale inclusion must be verified byte-for-byte with source-hashes excluded. No exhaustive suite/live paid services, install, restart or push."
+      "review20261106": "Integration-only merge with dated verified bundle and frozen branches. pnpm10.33.0 for outer and collector processes. Native preparation/pins/lockfile unchanged from Nov5; copied files hash-verified, current preparation reruns. New ASAR locale inclusion must be verified byte-for-byte with source-hashes excluded. No exhaustive suite/live paid services, install, restart or push.",
+      "review20261107": "Integration-only isolated merge, dated recovery branch and verified full bundle; all individual PR branches frozen. Compact baseline plus concrete MCP/refit, Full/review, native OpenCode and desktop regressions. No exhaustive suite, paid API, credentials, usage checks, push or installed-app mutation. Reverify pinned manager/native preparation and current package contents/signature before delivery."
     },
     {
       "id": "integration_test_alignment",
@@ -466,7 +478,8 @@
       "review20261103": "Keep saved Ask/outside no-grant assertions while adopting handed-on labels. Long-running fake calls vary round while preserving their original arguments. Boat fake answers corrective prompts without inventing a new screenshot request; assert hold failure on actual tool result and no model capture after release (viewer preview captures are separate). Keep all app-inheritance/scope assertions unchanged; fix stale production defaults instead. Generic upstream POST guards replace duplicate fixture-only probes.",
       "review20261104": "Preserve local Full/scope/revocation assertions. New upstream Ask/cap/draft tests run below Full with independent Ask fixtures under explicit user policy divergence, retaining denial/privacy/delegation assertions. Gmail draft reservations apply even at Full. Update reviewer fixture to current native Gmail input schema and exact executed batch frame. Separate old JPEG workarounds stay unimported.",
       "review20261105": "Use current upstream Stop-across-restart assertions, replacing obsolete expectation that running teammates continue after source Stop. Keep scope/privacy/Ask/native ceiling assertions. New Full-cap routine case runs below Full with an explicit25 allowance; Full unit checks separately prove26 sends do not count or prompt. Tests are not skipped to hide the intentional policy divergence. Preserve both separate JPEG edits unimported.",
-      "review20261106": "Retain all privacy/authority assertions. Transport fixture now explicitly responds404 to the new Ollama /api/version probe while still requiring the completion through the unlimited transport and asserting cancellation. Update only the retired picker label expectation and combined settings-section count; use accurate English fallback for two stale Portuguese policy strings. Preserve both separate JPEG edits unimported."
+      "review20261106": "Retain all privacy/authority assertions. Transport fixture now explicitly responds404 to the new Ollama /api/version probe while still requiring the completion through the unlimited transport and asserting cancellation. Update only the retired picker label expectation and combined settings-section count; use accurate English fallback for two stale Portuguese policy strings. Preserve both separate JPEG edits unimported.",
+      "review20261107": "Retain strict unsupported-schema, original-argument, deferred Apps observer, grant and privacy assertions. Migrate generic HighLevel catalog fixtures to Email after upstream removal. Adapt learned-limit fixture to the local deferred layout (80-tool provider limit); retain exact learned counts, notices and next-turn reuse. Replace only obsolete daily-counter assertions/tests with upstream uncapped-send coverage; keep every scope, draft reservation, source revocation and below-Full consent check."
     }
   ],
   "allLocalDifferencePaths": {
@@ -3486,5 +3499,55 @@
     "qualificationReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261106/qualification.json",
     "deliveryReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261106/delivery-receipt.json",
     "signatureHostExitCode": 0
+  },
+  "dailyMaintenance20261107": {
+    "previousIntegration": "88a97a8901d060191a035ed0056893806db52934",
+    "previousUpstream": "fb31cb7dc56a90a00a6f07001219335a1afdff08",
+    "pinnedUpstream": "0b5424006a0949d70a11217c49101bef582d19bc",
+    "mainVersion": "0.1.146",
+    "latestFetchedRelease": "v0.1.146",
+    "upstreamReachableCommits": 64,
+    "upstreamFirstParentCommits": 31,
+    "upstreamChangedFiles": 474,
+    "conflictedFiles": 14,
+    "localDifferencePaths": 251,
+    "unmappedLocalPaths": [],
+    "equivalentLocalPathsRetired": [],
+    "localBehaviorsRetired": [
+      "daily sending counters and allowance-persistence handling: upstream4676 removes caps at all levels"
+    ],
+    "purposesRetained": [
+      "catalog_history",
+      "context_capacity",
+      "cumulative_checkpoints",
+      "delegation_ceiling",
+      "isolated_review",
+      "live_approval",
+      "model_agent_picker",
+      "opencode_reviewer",
+      "acp_quiet_timer",
+      "supporting_refactors",
+      "diagnostics",
+      "maintenance_policy",
+      "integration_test_alignment"
+    ],
+    "purposeDecisions": {
+      "catalog_history": "Retain 8KB/32-tool per-server deferral, complete capability reachability, original schema/argument/grant checks and protocol history. Adopt upstream learned provider limits and remote URL/auth deduplication, but never merge aliases with explicit scoped identities. Refit the already-mounted clients without repeating execution, rebuilding advertised identities and catalog fingerprints; a refitted turn cannot seed stale wire history. Strict compileServerToolSchema now handles upstream 2020-12 inference/harmless annotations; retain fail-closed refusal when the whole schema cannot be checked instead of adopting object-only/lenient fallback. Provider count-only trimming is not equivalent to retained capability reachability.",
+      "context_capacity": "Keep served capacity, exact endpoint/model override precedence and member redaction. No new upstream scoped manual override. Model discovery changes are adopted without restoring retired picker ownership UI.",
+      "cumulative_checkpoints": "Keep cumulative validated requirements, idle cancellation, protected replay, bounded unsupported fallback and checkpoint-owned deadlines. New upstream voice-note/parked-file settlement and room app display do not replace these context contracts. No live-model summary-quality claim.",
+      "delegation_ceiling": "Keep unsaved source-bound grants, outside-source isolation and revocation/native ceilings. Stop still cancels the subtree and remembers the request. Route upstream no-counter dispatch through the existing source/evidence checks; preserve the live Chief handoff test and subsequent ordinary Ask turn checks.",
+      "isolated_review": "Keep exact one-use normalized action grants, safety floor and Ask on unavailable review. Upstream4676 removes daily counters, so their implementation and counter-persistence tests are obsolete and retired. Upstream still honors stored Ask at Full; retain the user-selected stronger Full bypass and exact-review bypass. Scope, changed arguments/settings, disconnect/cancellation and source revocation continue to refuse.",
+      "live_approval": "Keep live app gates, native dispatched/queued ceilings and busy Ask safeguards. Upstream sender settings now offer Ask or uncapped allow rather than daily caps. Preserve below-Full Ask policy races and explicit Full/review bypasses with matching existing UI explanation.",
+      "model_agent_picker": "Remains retired by October28 instruction. Adopt upstream workspace rail/reopen behavior, ordinary picker and installed-engine update metadata without local ownership/billing cards. Read-only public installed-app provenance only; no engine/app installation performed during maintenance.",
+      "opencode_reviewer": "Keep the separate tool-denied review session and exact model/variant. Adopt OpenCode shared-host admission keyed by thread/folder, automatic catalog refresh and lock-safe discovery. The isolated background helper uses its own session/folder and is qualified along with shared-process and model-refresh fixtures.",
+      "acp_quiet_timer": "The upstream3358 current-prompt timer remains the only timer. Keep the30-minute default in quiet-status and four default/override tests. New shared-host admission does not justify restoring old core timing or a second timer.",
+      "supporting_refactors": "Keep extracted typed config/instance/frame modules. Carry native Email capability and autoUpdated metadata; adopt upstream HighLevel removal. Preserve source-sized helper extractions and validated original tool identity. Dynamic learned-limit compatibility is a bounded adaptation of the existing per-server layout, not a new discovery architecture.",
+      "diagnostics": "Historical token/cache measurements remain historical. Upstream tool-count/schema recovery mitigates some catalog complaints, but count-only trimming still drops built-ins and does not replace local reachable discovery or exact history. A fresh current-upstream performance comparison remains an opportunity, not a measured benefit claimed today.",
+      "maintenance_policy": "Integration-only isolated merge, dated recovery branch and verified full bundle; all individual PR branches frozen. Compact baseline plus concrete MCP/refit, Full/review, native OpenCode and desktop regressions. No exhaustive suite, paid API, credentials, usage checks, push or installed-app mutation. Reverify pinned manager/native preparation and current package contents/signature before delivery.",
+      "integration_test_alignment": "Retain strict unsupported-schema, original-argument, deferred Apps observer, grant and privacy assertions. Migrate generic HighLevel catalog fixtures to Email after upstream removal. Adapt learned-limit fixture to the local deferred layout (80-tool provider limit); retain exact learned counts, notices and next-turn reuse. Replace only obsolete daily-counter assertions/tests with upstream uncapped-send coverage; keep every scope, draft reservation, source revocation and below-Full consent check."
+    },
+    "recoveryBranch": "codex/recovery-20261107",
+    "recoveryBundleSha256": "737eeb0290410d5c95293ae62dc3e3f9290cfe0f01b6f0be7f838ef6ca0697b6",
+    "qualificationStatus": "compact passed; focused qualification in progress; no build/promotion/delivery"
   }
 }

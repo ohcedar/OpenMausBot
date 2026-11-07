@@ -46,8 +46,8 @@ export interface InstanceInfo extends InstanceEndpointInfo {
     computerMcp?: boolean;
     agentsMcp?: boolean;
     composioMcp?: boolean;
-    /** the engine can mount the native HighLevel tools (a connected app without Composio) */
-    highlevelMcp?: boolean; deviceMcp?: boolean; dataMcp?: boolean;
+    /** the engine can mount the native Email tools (a connected app without Composio) */
+    emailMcp?: boolean; deviceMcp?: boolean; dataMcp?: boolean;
     browserMcp?: boolean;
     images?: boolean;
     effortLevels?: readonly EffortLevel[];
@@ -61,7 +61,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
   access?: "subscription" | "custom" | "api";
   authentication?: { method: "device-code" | "paste-code" | "browser" | "browser-pkce"; signOut?: boolean };
   install?: EngineInstall;
-  freeUpSpace?: boolean; replyWaitMinutes?: number; modelsUnconfirmed?: true;
+  freeUpSpace?: boolean; replyWaitMinutes?: number; modelsUnconfirmed?: true; autoUpdated?: { version: string; at: number };
   cli?: string;
   cliDefault?: string;
   cliCandidates?: string[];

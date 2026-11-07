@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-06**. Pinned upstream `fb31cb7dc56a90a00a6f07001219335a1afdff08` changes 1,134 files after `e7317a7fd23495ce6cb159279aa0ef9b8f086b06` through 52 first-parent updates (413 reachable commits), main/release 0.1.143. Baseline `f5f1d44e656b25db2cc64ff0afc95f6ead64ee71` and frozen branches are preserved. The separate user-requested 30-minute ACP silence default is merged from `3e54c48de`. Full stays uncapped; Stop cancels the subtree; #3291 remains retired. Dated sections below are historical.
+Assessment date: **2026-11-07**. Pinned upstream `0b5424006a0949d70a11217c49101bef582d19bc` (main/release 0.1.146), 64 reachable commits / 31 first-parent updates and 474 changed files after `fb31cb7dc56a90a00a6f07001219335a1afdff08`. Baseline `88a97a8901d060191a035ed0056893806db52934` and frozen branches preserved. Daily sending counters are superseded by upstream removal; retain uncapped/unprompted Full and exact review, native ceilings, source revocation and 30-minute ACP default. #3291 stays retired. Dated sections below are historical.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -21,6 +21,34 @@ Assessment date: **2026-11-06**. Pinned upstream `fb31cb7dc56a90a00a6f0700121933
 | `diagnostics` | Keep reproducible synthetic token/catalog/history measurements and historical captures for evaluating the efficiency purpose without asserting unverified real-world cache or cost improvements. | still valuable as evidence |
 | `maintenance_policy` | Maintain one local integration branch, freeze published PR snapshots, preserve recovery/source/build provenance and stage signed arm64 builds at the fixed location with publishing/upstream update feed disabled; leave installed/running apps unchanged. | still valuable |
 | `integration_test_alignment` | Keep fixtures faithful to checkpoint capability, transient grants, explicit card settlement and isolated ownership. Retire duplicate fixture edits when upstream is equivalent. | partially superseded upstream |
+
+## 2026-11-07 integration decisions
+
+**catalog_history**: Retain 8KB/32-tool per-server deferral, complete capability reachability, original schema/argument/grant checks and protocol history. Adopt upstream learned provider limits and remote URL/auth deduplication, but never merge aliases with explicit scoped identities. Refit the already-mounted clients without repeating execution, rebuilding advertised identities and catalog fingerprints; a refitted turn cannot seed stale wire history. Strict compileServerToolSchema now handles upstream 2020-12 inference/harmless annotations; retain fail-closed refusal when the whole schema cannot be checked instead of adopting object-only/lenient fallback. Provider count-only trimming is not equivalent to retained capability reachability.
+
+**context_capacity**: Keep served capacity, exact endpoint/model override precedence and member redaction. No new upstream scoped manual override. Model discovery changes are adopted without restoring retired picker ownership UI.
+
+**cumulative_checkpoints**: Keep cumulative validated requirements, idle cancellation, protected replay, bounded unsupported fallback and checkpoint-owned deadlines. New upstream voice-note/parked-file settlement and room app display do not replace these context contracts. No live-model summary-quality claim.
+
+**delegation_ceiling**: Keep unsaved source-bound grants, outside-source isolation and revocation/native ceilings. Stop still cancels the subtree and remembers the request. Route upstream no-counter dispatch through the existing source/evidence checks; preserve the live Chief handoff test and subsequent ordinary Ask turn checks.
+
+**isolated_review**: Keep exact one-use normalized action grants, safety floor and Ask on unavailable review. Upstream4676 removes daily counters, so their implementation and counter-persistence tests are obsolete and retired. Upstream still honors stored Ask at Full; retain the user-selected stronger Full bypass and exact-review bypass. Scope, changed arguments/settings, disconnect/cancellation and source revocation continue to refuse.
+
+**live_approval**: Keep live app gates, native dispatched/queued ceilings and busy Ask safeguards. Upstream sender settings now offer Ask or uncapped allow rather than daily caps. Preserve below-Full Ask policy races and explicit Full/review bypasses with matching existing UI explanation.
+
+**model_agent_picker**: Remains retired by October28 instruction. Adopt upstream workspace rail/reopen behavior, ordinary picker and installed-engine update metadata without local ownership/billing cards. Read-only public installed-app provenance only; no engine/app installation performed during maintenance.
+
+**opencode_reviewer**: Keep the separate tool-denied review session and exact model/variant. Adopt OpenCode shared-host admission keyed by thread/folder, automatic catalog refresh and lock-safe discovery. The isolated background helper uses its own session/folder and is qualified along with shared-process and model-refresh fixtures.
+
+**acp_quiet_timer**: The upstream #3358 current-prompt timer remains the only timer. Keep the 30-minute default in quiet-status and four default/override tests. New shared-host admission does not justify restoring old core timing or a second timer.
+
+**supporting_refactors**: Keep extracted typed config/instance/frame modules. Carry native Email capability and autoUpdated metadata; adopt upstream HighLevel removal. Preserve source-sized helper extractions and validated original tool identity. Dynamic learned-limit compatibility is a bounded adaptation of the existing per-server layout, not a new discovery architecture.
+
+**diagnostics**: Historical token/cache measurements remain historical. Upstream tool-count/schema recovery mitigates some catalog complaints, but count-only trimming still drops built-ins and does not replace local reachable discovery or exact history. A fresh current-upstream performance comparison remains an opportunity, not a measured benefit claimed today.
+
+**maintenance_policy**: Integration-only isolated merge, dated recovery branch and verified full bundle; all individual PR branches frozen. Compact baseline plus concrete MCP/refit, Full/review, native OpenCode and desktop regressions. No exhaustive suite, paid API, credentials, usage checks, push or installed-app mutation. Reverify pinned manager/native preparation and current package contents/signature before delivery.
+
+**integration_test_alignment**: Retain strict unsupported-schema, original-argument, deferred Apps observer, grant and privacy assertions. Migrate generic HighLevel catalog fixtures to Email after upstream removal. Adapt learned-limit fixture to the local deferred layout (80-tool provider limit); retain exact learned counts, notices and next-turn reuse. Replace only obsolete daily-counter assertions/tests with upstream uncapped-send coverage; keep every scope, draft reservation, source revocation and below-Full consent check.
 
 ## 2026-11-06 integration decisions
 

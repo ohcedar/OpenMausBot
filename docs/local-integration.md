@@ -82,6 +82,14 @@ Keep Full/exact-review sends uncapped and the accurate permission-help explanati
 
 The builder now includes locale JSON in ASAR; compare every included locale to current source, exclude source-hashes, and verify current Electron modules as well as external UI/server. Native preparation/pins/lockfile match the qualified Nov5 source, with copied native assets hash-checked and current preparation rerun. Never treat a restricted-executor trust error alone as a signature defect; record exact host verification.
 
+## November 7 integration boundaries
+
+Upstream #4676 removed daily sending caps. Adopt the counter removal and uncapped allow rule at all levels; do not revive outbound-counts storage or persistence failures. Retain the user-selected Full/exact-review bypass even for a saved Ask rule, with source revocation, tool/app scopes and native ceilings. Upstream stored-Ask-at-Full behavior still differs. Consent, policy races and scope tests run below Full; Full bypass and live Chief handoff tests run separately. Historical daily-cap instructions below are superseded.
+
+Keep the per-server 32-tool / 8KB deferral policy and full capability reachability. Adopt provider-specific count limits and refit mounted clients without execution or restart. Rebuild advertised identities and catalog fingerprints on refit and prevent that changed turn from seeding an old prefix. Deduplicate remote entries only without explicit scoped identities; scopes never transfer from one alias to another. Preserve strict original-schema checks: upstream 2020-12 inference and non-assertion stripping are acceptable, but a schema that cannot be checked whole still fails closed. Do not silently adopt the new object-only fallback or count-only built-in trimming.
+
+Keep the isolated OpenCode reviewer alongside upstream thread/folder admission, lock-safe discovery and catalog refresh. Preserve the 30-minute quiet-status default and current-prompt timer, Stop subtree cancellation and stopped-request memory. Carry Email and autoUpdated fields through extracted types after upstream HighLevel removal. Phone/relay configuration is not enabled or changed by maintenance.
+
 ## Compact default validation
 
 Routine maintenance uses the recorded local-purpose selection, not an exhaustive

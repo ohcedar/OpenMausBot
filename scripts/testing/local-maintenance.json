@@ -49,8 +49,8 @@
         "server/host/conversation-compaction-idle.test.ts",
         "server/host/warm-summary-host.test.ts"
       ],
-      "testNamePattern": "searches a 300-tool|neither finds nor runs|defers the real agent|fingerprints hidden|searches a large stdio|reports executed original|never exposes or executes excluded|writes one validated cumulative checkpoint while idle|cancels idle generation|rejects an idle result|uses the validated fold",
-      "minimumTests": 12,
+      "testNamePattern": "searches a 300-tool|neither finds nor runs|defers the real agent|fingerprints hidden|searches a large stdio|reports executed original|never exposes or executes excluded|writes one validated cumulative checkpoint while idle|cancels idle generation|rejects an idle result|uses the validated fold|refits a learned provider limit|mounts identical authenticated remote entries|fails closed rather than silently losing a server",
+      "minimumTests": 15,
       "requiredNamePatterns": [
         "searches a 300-tool",
         "neither finds nor runs",
@@ -62,7 +62,10 @@
         "writes one validated cumulative checkpoint while idle",
         "cancels idle generation",
         "rejects an idle result",
-        "uses the validated fold"
+        "uses the validated fold",
+        "refits a learned provider limit",
+        "mounts identical authenticated remote entries",
+        "fails closed rather than silently losing a server"
       ]
     },
     {

@@ -18,6 +18,7 @@ import { appMountFor, mcpStdioServer } from "../mcp-gate-config.ts";
 import { AppObserver, modelVisible, withUiExtension } from "../mcp-app-observer.ts";
 import { REMOTE_MCP_STARTUP_MS, remoteMcpSpec } from "../mcp-http.ts";
 import { compileServerToolSchema, schemaProblems } from "../mcp-schema-validator.ts";
+import { toolCountLimitFromError, learnToolCountLimit } from "../tool-count-limit.ts";
 import { fitToolList } from "../mcp-tool-schema.ts";
 import { listsComputerTool } from "../computer-tool-list.ts";
 import type { ToolSchemaProfile } from "../tool-schema-profile.ts";
@@ -35,10 +36,15 @@ export interface ChatToolResult { text: string; ok: boolean; images?: ChatImageP
 export interface ChatToolCallView { title: string; input: Record<string, unknown>; ask: boolean; grant?: string }
 /** A dispatched operation may already have taken effect: never retry it through a new round. */
 export class ChatToolSessionError extends Error {}
+class ChatToolCapacityError extends Error {}
 export interface SkippedChatMcpServer { server: string; reason: string }
+/** Configured servers at the same address with the same sign-in as `server`, mounted once under its name. */
+export interface MergedChatMcpServers { server: string; same: string[] }
 /** A built-in server that listed only its first `listed` of `of` tools, so the turn fits the model's tool limit. */
 export interface TrimmedChatMcpServer { server: string; listed: number; of: number }
 export interface ChatToolSession {
+  merged: MergedChatMcpServers[];
+  refit(limit: number): Promise<void>;
   budget: ToolBudget;
   definitions: ChatToolDefinition[];
   skipped: SkippedChatMcpServer[];
@@ -60,7 +66,6 @@ const STARTUP_MS = 8_000;
  const DEFAULT_CALL_MS = 10 * 60_000;
 const FRAME_BYTES = 2 * 1024 * 1024;
 const OUTPUT_BYTES = 50 * 1024;
-const TOOL_COUNT = CHAT_TOOL_LIMIT;
 export const CHAT_DISCOVERED_TOOL_COUNT = 4096;
 /** Large local catalogs stay in the host, just like searched remote MCP.
  * A small selected catalog still supports direct calls without discovery. */
@@ -69,7 +74,6 @@ export const CHAT_TOOL_DISCOVERY_PROMPT =
   "\nTool catalogs may be deferred. When a tool named in these instructions is absent from the offered tools, use that server's search_tools to find it, describe_tool for its full instructions and schema, and call_tool to run it by its original name. All available capabilities remain reachable through these tools; discovery grants no extra permissions.";
 /** ask_user, which the runtime lists after the MCP tools. */
 const RUNTIME_TOOLS = 1;
-const MCP_TOOL_COUNT = TOOL_COUNT - RUNTIME_TOOLS;
 const MAX_PAGES = 100;
 const SCHEMA_BYTES = 64 * 1024;
 const CATALOG_BYTES = 1024 * 1024;
@@ -254,25 +258,53 @@ export class ChatMcpClient {
   }
 }
 
-export function trimmedToolsNotice(trimmed: readonly TrimmedChatMcpServer[]): string | undefined {
+export function trimmedToolsNotice(trimmed: readonly TrimmedChatMcpServer[], limit: number | null = CHAT_TOOL_LIMIT): string | undefined {
   if (!trimmed.length) return undefined;
   const servers = trimmed.map(({ server, listed, of }) => `"${server}" listed ${listed} of ${of} tools`).join(", ");
-  return `${servers} to fit the model's ${TOOL_COUNT}-tool limit; the rest are left out of this turn.`;
+  return `${servers} to fit the model's ${limit}-tool limit; the rest are left out of this turn.`;
+}
+
+function quotedList(names: readonly string[]): string {
+  const quoted = names.map((name) => `"${name}"`);
+  return quoted.length === 1 ? quoted[0]! : `${quoted.slice(0, -1).join(", ")} and ${quoted.at(-1)}`;
+}
+
+export function mergedServersNotice({ server, same }: MergedChatMcpServers): string {
+  return `MCP ${same.length === 1 ? "server" : "servers"} ${quotedList(same)} ${same.length === 1 ? "connects" : "connect"} to the same address with the same sign-in as "${server}", so their tools are listed once, under "${server}".`;
 }
 
 export function searchedServersNotice(budget: ToolBudget): string | undefined {
-  const names = budget.servers.filter((server) => !server.direct).map((server) => `"${server.name}"`);
+  const names = budget.servers.filter((server) => !server.direct).map((server) => server.name);
   if (!names.length) return undefined;
-  const listed = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
-  return `To fit the model's ${budget.limit}-tool limit, the tools of ${listed} are reached through the tool search this turn.`;
+  return `To fit the model's ${budget.limit}-tool limit, the tools of ${quotedList(names)} are reached through the tool search this turn.`;
+}
+
+/** What the tool limit did to a turn's servers, one line each. */
+export function toolLimitNotices(session: Pick<ChatToolSession, "trimmed" | "budget">): string[] {
+  return [trimmedToolsNotice(session.trimmed, session.budget.limit), searchedServersNotice(session.budget)].filter((line): line is string => line !== undefined);
+}
+
+/** After a provider refused a request for the limit its `error` names, learns that limit under `key` and lists the turn's
+ * tools again within it, the runtime's own `runtime` definitions kept after them. The lines say what the limit did;
+ * undefined when the refusal was for something else. */
+export async function refitChatTools(session: ChatToolSession, error: unknown, key: string, runtime: readonly ChatToolDefinition[]): Promise<string[] | undefined> {
+  const limit = toolCountLimitFromError(error);
+  if (limit === undefined || limit >= session.definitions.length) return undefined;
+  learnToolCountLimit(key, limit);
+  console.warn(`chat-mcp: the model takes at most ${limit} tools; listing the turn's tools again within that`);
+  const kept = session.definitions.filter((definition) => runtime.includes(definition));
+  await session.refit(limit);
+  session.definitions.push(...kept);
+  return toolLimitNotices(session);
 }
 
 /** What the person hears about a turn's MCP servers before the model runs, one line each. */
-export function chatToolNotices(session: Pick<ChatToolSession, "skipped" | "trimmed" | "budget">): string[] {
+export function chatToolNotices(session: Pick<ChatToolSession, "skipped" | "trimmed" | "budget"> & Partial<Pick<ChatToolSession, "merged">>): string[] {
   return [
+    ...(session.merged ?? []).map(mergedServersNotice),
     ...session.skipped.map(({ server, reason }) => `MCP server "${server}" was skipped for this turn: ${reason}`),
-    trimmedToolsNotice(session.trimmed), searchedServersNotice(session.budget),
-  ].filter((line): line is string => line !== undefined);
+    ...toolLimitNotices(session),
+  ];
 }
 
 function preview(bytes: Buffer): string {
@@ -338,11 +370,13 @@ function omitBlankDefaults(builtInBrowser: boolean, tool: string, args: unknown)
 }
 
 const DIRECTORY_TOOL_COUNT = 3;
+/** Under `schemaProfile` the model reads each tool's schema fitted to its provider; calls are still checked against the full one.
+ * A tool result over 50KB is saved whole in `resultFolder`, the bot's working folder, after `scrub` masks secrets (see savedOrBounded). */
 export function directServers(servers: ReadonlyArray<{ name: string; tools: number }>, room: number): Set<string> {
   if (servers.reduce((sum, server) => sum + server.tools, 0) <= room) return new Set(servers.map((server) => server.name));
   let left = room - DIRECTORY_TOOL_COUNT;
   const direct = new Set<string>();
-  for (const server of servers) {
+  for (const server of [...servers].sort((a, b) => a.tools - b.tools)) {
     if (server.tools > left) continue;
     direct.add(server.name);
     left -= server.tools;
@@ -350,10 +384,16 @@ export function directServers(servers: ReadonlyArray<{ name: string; tools: numb
   return direct;
 }
 
-/** Under `schemaProfile` the model reads each tool's schema fitted to its provider; calls are still checked against the full one.
- * A tool result over 50KB is saved whole in `resultFolder`, the bot's working folder, after `scrub` masks secrets (see savedOrBounded). */
+/** Two configured URL servers are the same when they share the address and every header, the sign-in among them. */
+function sameServerKey(server: unknown): string | undefined {
+  const remote = remoteMcpSpec(server);
+  if (!remote) return undefined;
+  const headers = Object.entries(remote.headers).map(([name, value]) => [name.toLowerCase(), value]).sort(([a], [b]) => a! < b! ? -1 : a! > b! ? 1 : 0);
+  return JSON.stringify([new URL(remote.url).href, headers]);
+}
+
 export async function mountChatTools(integrations: SendTurnInput["integrations"], signal: AbortSignal, computerUse = false, toolScope?: ToolScope, callTimeoutMs: number = DEFAULT_CALL_MS,
-  schemaProfile?: ToolSchemaProfile, resultFolder?: string, scrub: (text: string) => string = redactSecretsInText): Promise<ChatToolSession> {
+  schemaProfile?: ToolSchemaProfile, resultFolder?: string, scrub: (text: string) => string = redactSecretsInText, toolLimit: number | null = CHAT_TOOL_LIMIT): Promise<ChatToolSession> {
   const parsed = parseToolScope(toolScope);
   if (!parsed.ok) throw new Error(parsed.error);
   const scope = parsed.scope;
@@ -369,13 +409,24 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   if (integrations?.composio && eligible("composio")) servers.push(["composio", integrations.composio]);
   if (integrations?.composioOwn && eligible(OWN_APPS_SERVER)) servers.push([OWN_APPS_SERVER, integrations.composioOwn]);
   if (integrations?.data && eligible("data")) servers.push(["data", integrations.data]);
-  if (integrations?.highlevel && eligible("highlevel")) servers.push(["highlevel", integrations.highlevel]);
   if (integrations?.email && eligible("email")) servers.push(["email", integrations.email]);
   if (integrations?.device && eligible("device")) servers.push(["device", integrations.device]);
   const builtIns = servers.length;
   const besideBrowser = servers.some(([, descriptor]) => descriptor === integrations?.browser);
+  const merged: MergedChatMcpServers[] = [];
+  const equivalent = new Map<string, string>();
   for (const [name, server] of Object.entries(integrations?.custom ?? {})) {
     if (!eligible(name)) continue;
+    const key = scope === undefined ? sameServerKey(server) : undefined;
+    if (key) {
+      const first = equivalent.get(key);
+      if (first) {
+        const row = merged.find(row => row.server === first);
+        if (row) row.same.push(name); else merged.push({ server: first, same: [name] });
+        continue;
+      }
+      equivalent.set(key, name);
+    }
     const remote = remoteMcpSpec(server) !== undefined;
     const apps = appMountFor(name, { integrations });
     if (apps && !remote) observers.set(name, new AppObserver(apps));
@@ -406,9 +457,12 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   const definitions: ChatToolDefinition[] = [];
   const registered = new Map<string, RegisteredTool>();
   const directories = new Map<string, { directory: ToolDirectory; operation: string; server: string; byOriginal: Map<string, string> }>();
-  const budget: ToolBudget = { limit: TOOL_COUNT, listed: 0, servers: [] };
+  const budget: ToolBudget = { limit: toolLimit, listed: 0, servers: [] };
   let catalogBytes = 0;
   let catalogHash = createHash("sha256");
+  let catalogDigest = "";
+  let advertised = new Set<string>();
+  let refit: (limit: number | null) => Promise<void>;
   try {
     if (signal.aborted) throw aborted();
     const mounts = await Promise.allSettled(servers.map(async ([name, descriptor], index) => {
@@ -428,8 +482,17 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       return { name, client, launch, builtInBrowser: descriptor === integrations?.browser, agents: descriptor === agentsServer,
         hostComputer: descriptor === integrations?.localComputer && integrations?.localComputer?.scope === "local-computer", tools };
     }));
+    const layout = async (limit: number | null) => {
+      definitions.length = 0;
+      registered.clear();
+      directories.clear();
+      budget.servers.length = 0;
+      budget.limit = limit;
+      catalogBytes = 0;
+      catalogHash = createHash("sha256");
     for (const [index, mount] of mounts.entries()) {
       const configured = servers[index]![0];
+      if (skipped.some(row => row.server === configured)) continue;
       if (signal.aborted || closed) throw aborted();
       const skip = async (error: unknown) => {
         const reason = error instanceof Error ? error.message : "MCP server failed to start";
@@ -484,7 +547,8 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       catalogHash.update(JSON.stringify([server, fingerprintCatalog(server, catalog),
         searchable.has(server) ? client.catalogFingerprint : undefined]));
       const alreadySearched = searchable.has(server) && catalog.every((tool) => isDirectoryTool(tool.name));
-      const deferred = !alreadySearched && (direct.length > Math.min(LISTED_TOOLS_MAX, MCP_TOOL_COUNT - definitions.length - (mounts.length - index - 1) * 3) || Buffer.byteLength(JSON.stringify(direct)) > CHAT_LISTED_CATALOG_BYTES);
+      const room = limit === null ? Infinity : Math.max(0, limit - RUNTIME_TOOLS);
+      const deferred = !alreadySearched && (direct.length > Math.min(LISTED_TOOLS_MAX, room - definitions.length - (mounts.length - index - 1) * 3) || Buffer.byteLength(JSON.stringify(direct)) > CHAT_LISTED_CATALOG_BYTES);
       if (index >= builtIns) budget.servers.push({ name: server, tools: catalog.length, direct: !deferred });
       if (deferred) {
         const directory = new ToolDirectory(catalog, { check: (tool, args) => {
@@ -505,7 +569,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       } else {
         definitions.push(...direct);
       }
-      if (definitions.length > MCP_TOOL_COUNT) throw new Error("MCP tool count exceeds the 128-tool limit");
+      if (limit !== null && definitions.length > limit - RUNTIME_TOOLS) throw new ChatToolCapacityError(`MCP discovery needs more than the model's ${limit}-tool limit`);
       } catch (error) {
         for (const key of registered.keys()) if (!registeredBefore.has(key)) registered.delete(key);
         for (const key of directories.keys()) if (!directoriesBefore.has(key)) directories.delete(key);
@@ -513,15 +577,20 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         budget.servers.length = budgetBefore;
         catalogBytes = bytesBefore;
         catalogHash = hashBefore;
-        if (!skippable.has(server)) throw error;
+        if (error instanceof ChatToolCapacityError || !skippable.has(server)) throw error;
         await skip(error);
       }
 
     }
+      budget.listed = definitions.length;
+      catalogDigest = catalogHash.digest("hex");
+      advertised = new Set(definitions.map(tool => tool.function.name));
+    };
+    await layout(toolLimit);
+    refit = layout;
     if (signal.aborted || closed) throw aborted();
   } catch (error) { await close(); throw error; }
   const target = (tool: { name: string; searched: boolean }, args: unknown) => tool.searched ? directoryCallTarget(tool.name, args) : tool.name;
-  const advertised = new Set(definitions.map((tool) => tool.function.name));
   const validate = (name: string, args: unknown) => {
     if (closed || signal.aborted) throw new ChatToolSessionError("MCP session closed");
     const deferred = directories.get(name);
@@ -563,7 +632,12 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   };
   budget.listed = definitions.length;
   return {
-    definitions, skipped, trimmed, budget, catalogFingerprint: catalogHash.digest("hex"), validate, view, close,
+    definitions, skipped, trimmed, merged, budget, validate, view, close,
+    get catalogFingerprint() { return createHash("sha256").update(catalogDigest).update(JSON.stringify(definitions)).digest("hex"); },
+    async refit(limit) {
+      if (closed || signal.aborted) throw new ChatToolSessionError("MCP session closed");
+      await refit(limit);
+    },
     async execute(name, args, callSignal) {
       validate(name, args);
       if (callSignal.aborted) { await close(); throw aborted(); }

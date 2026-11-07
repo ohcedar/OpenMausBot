@@ -50,7 +50,7 @@ of a real provider's planning quality or authentication.
   Revoking Full or connector write scope during session setup stops dispatch.
   Ask approvals, denial and concurrent daily-allowance limits remain enforced.
 
-In this integration, Full and exact isolated-review approvals retain their send-gate bypass. Explicit app/tool scopes and authority revocation still apply. Below Full, the [Gmail and outbound fixture](gmail-drafts.md) verifies human consent, daily allowances, draft reservations and changes before dispatch.
+In this integration, Full and exact isolated-review approvals retain their send-gate bypass. Explicit app/tool scopes and authority revocation still apply. Below Full, the [Gmail and outbound fixture](gmail-drafts.md) verifies human consent, uncapped allow rules, draft reservations and changes before dispatch.
 
 ## Evidence and limits
 
