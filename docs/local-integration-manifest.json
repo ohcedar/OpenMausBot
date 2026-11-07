@@ -1853,9 +1853,22 @@
     },
     "recoveryBranch": "codex/recovery-20261107",
     "recoveryBundleSha256": "737eeb0290410d5c95293ae62dc3e3f9290cfe0f01b6f0be7f838ef6ca0697b6",
-    "qualificationStatus": "compact passed; focused qualification in progress; no build/promotion/delivery",
+    "qualificationStatus": "compact/focused/static/build/packaged smoke and delivered host signature passed",
     "candidateBranch": "codex/integration-20261107-candidate",
     "prBranchesChanged": false,
-    "jpegWorkaroundImported": false
+    "jpegWorkaroundImported": false,
+    "appSourceCommit": "fe8c05151b35fd6c931377499a74f527da6ed36d",
+    "compactTests": 300,
+    "compactSeconds": 41.54,
+    "compactSelectedFiles": 23,
+    "focusedPassesIncludingRepeatedPurposeCoverage": 666,
+    "fullUpstreamSuiteRun": false,
+    "artifactAsarSha256": "2b3848e6318338d4f4a175ad0e0613762f888c938cbc35517f1eda13dfddb3a2",
+    "deliveryPath": "/Users/cedar/Documents/Software_Projects/OpenMausBot/release/mac-arm64/OpenMausBot.app",
+    "deliveryCompletedAtUtc": "2026-11-07T13:27:33.797580+00:00",
+    "previousBuildBackup": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261107/previous-delivered/OpenMausBot.app",
+    "qualificationReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261107/qualification.json",
+    "deliveryReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261107/delivery-receipt.json",
+    "signatureHostExitCode": 0
   }
 }
