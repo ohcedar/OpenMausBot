@@ -1,3 +1,4 @@
+import type { ModelSelection } from "./wire.ts";
 /**
  * Durable payload carried by a chat routine confirmation card. Tool input
  * arrives normalized (milliseconds, numeric weekdays, credential-scrubbed
@@ -51,6 +52,7 @@ export interface RoutineRequestDefinition {
   instructions: string;
   schedule: RoutineRequestSchedule;
   runOn: RoutineRequestRunOn;
+  modelSelection?: ModelSelection;
   /** Calendar/display length only: it does not stop an active run. */
   durationMinutes: number;
   /** Optional safety cap for active work. Missing means no timeout. */
@@ -64,9 +66,11 @@ export interface RoutineRequestDefinition {
 }
 
 export type RoutineRequestChanges =
-  & Omit<Partial<RoutineRequestDefinition>, "schedule" | "timeoutMinutes">
+  & Omit<Partial<RoutineRequestDefinition>, "schedule" | "timeoutMinutes" | "modelSelection">
   & {
     schedule?: RoutineRequestScheduleChanges;
+    /** null follows the bot’s current default again. */
+    modelSelection?: ModelSelection | null;
     /** `null` removes an existing safety cap. */
     timeoutMinutes?: number | null;
   };

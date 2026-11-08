@@ -137,6 +137,15 @@ const TRIGGER_FIELDS_SCHEMA = {
     enum: ["maus", "box"],
     description: "Omit normally: maus (default) keeps the bot's model and configured computer, INCLUDING a self-hosted VPS. box runs on the bot's cloud computer, same model, once cloud computers are set up; a legacy cloud value from trigger_info means box.",
   },
+  model_selection: {
+    type: "object", additionalProperties: false,
+    properties: {
+      instanceId: { type: "string", minLength: 1 }, model: { type: "string", minLength: 1 },
+      effort: { type: "string" }, variant: { type: "string" },
+    }, required: ["instanceId", "model"],
+    description: "Schedules only, except limit_reset: a specific available model for this routine, keeping its bot’s permissions. Omit to follow the bot’s default; choose effort or variant, not both.",
+  },
+  clear_model: { type: "boolean", description: "Schedule updates only: true follows the bot’s default again; do not combine with model_selection." },
   timeout_minutes: {
     type: "integer",
     minimum: 5,

@@ -1,4 +1,5 @@
 // The shapes a routine request takes: the tool input a bot sends, and the normalized operation a card stores.
+import { botDefaultModelSchema } from "./new-bot-defaults.ts";
 import { z } from "zod";
 
 import { normalizeCronSchedule } from "../shared/routine-schedule.ts";
@@ -45,6 +46,7 @@ export const routineToolDefinitionSchema = z.object({
   instructions: z.string().max(20_000),
   schedule: routineToolScheduleSchema,
   runOn: z.enum(["maus", "cloud"]).optional(),
+  modelSelection: botDefaultModelSchema.nullable().optional(),
   durationMinutes: z.number().optional(),
   timeoutMinutes: z.number().nullable().optional(),
   continuity: z.boolean().optional(),
@@ -174,6 +176,7 @@ export const storedDefinitionSchema = z.object({
   instructions: z.string().trim().min(1).max(20_000),
   schedule: storedScheduleSchema,
   runOn: z.enum(["maus", "cloud"]),
+  modelSelection: botDefaultModelSchema.optional(),
   durationMinutes: z.number().int().min(5).max(240),
   timeoutMinutes: z.number().int().min(5).max(240).optional(),
   continuity: z.boolean().optional(),
@@ -181,10 +184,11 @@ export const storedDefinitionSchema = z.object({
   runOnStartup: z.boolean().optional(),
 }).strict();
 export const storedChangesSchema = storedDefinitionSchema
-  .omit({ schedule: true, timeoutMinutes: true })
+  .omit({ schedule: true, timeoutMinutes: true, modelSelection: true })
   .partial()
   .extend({
     schedule: storedScheduleChangesSchema.optional(),
+    modelSelection: botDefaultModelSchema.nullable().optional(),
     timeoutMinutes: z.number().int().min(5).max(240).nullable().optional(),
   })
   .strict()

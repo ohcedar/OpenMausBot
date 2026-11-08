@@ -70,6 +70,7 @@ export function agentRoutine(routine: Routine, latestRun?: RoutineRun) {
     failureStreak: routine.failureStreak ?? 0,
     enabled: routine.enabled,
     runOn: routine.runOn,
+    modelSelection: routine.modelSelection ?? null,
     durationMinutes: routine.durationMinutes,
     ...(routine.timeoutMinutes === undefined ? {} : { timeoutMinutes: routine.timeoutMinutes }),
     schedule: agentSchedule(routine.schedule),

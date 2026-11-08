@@ -253,3 +253,34 @@ saved destination snapshots, captioned report lines, copied approval cards,
 deleted-thread fallback, and continued user conversations staying visible. Native decoding and
 thread-list tests retain hidden execution records for direct navigation and
 approvals while omitting them from ordinary iOS/Android thread pickers.
+
+
+## Model for one routine
+
+Creating and editing a bot routine offers **Bot’s current default** and
+**Specific model**, using the shared model picker and effort/variant controls
+in an unsaved form. Choosing there never writes the bot's model or permissions.
+Omitting `modelSelection` on creation follows the bot's current default;
+omitting it on updates preserves the choice, and null clears the choice.
+
+The bot's `trigger` tool accepts `model_selection` (`instanceId`, `model`,
+optional `effort` or `variant`) for a schedule. An update can use
+`clear_model: true`. `trigger_info` returns the saved choice. The service uses
+the API's existing model and permission checks, with the tool's discovered-model
+requirement, at proposal and confirmation. Undo includes the choice.
+Limit-reset routines continue their existing conversation and cannot choose an
+independent model; room goals keep their members' models. Existing dispatch-time
+permission fallback remains in place.
+
+```sh
+corepack pnpm exec vitest run server/routine-model.test.ts server/routine-model-tools.e2e.test.ts server/routine-requests.test.ts server/drivers/agents-call-triggers.test.ts server/cloud-lending.test.ts src/lib/bot-creation-draft.test.ts
+OMB_UI_E2E=1 corepack pnpm exec vitest run scripts/testing/cron-routines-ui.e2e.test.ts
+```
+
+The tool integration fixture checks actual CLI model arguments, independent
+routine and bot defaults, clearing the choice, permission refusals and limit-reset
+refusals. Its printed `.routine-model.json` evidence contains mutations and
+bounded transcripts. The renderer fixture saves and reopens a different model,
+returns to the default without changing the bot, checks the limit-reset field
+restriction, and retains a `.routine-model.png` screenshot. All use disposable
+fake-provider workspaces; live providers and installed-app mutations are excluded.

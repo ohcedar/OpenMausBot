@@ -13,6 +13,7 @@ const routineTemplate = (routine: Routine): BotRoutineTemplate => ({
   enabled: routine.enabled, runOn: routine.runOn, durationMinutes: routine.durationMinutes,
   timeoutMinutes: routine.timeoutMinutes, overlap: routine.overlap,
   attachments: routine.attachments,
+  modelSelection: routine.modelSelection,
 });
 
 export class BotCreationDraft {
@@ -103,6 +104,7 @@ export class BotCreationDraft {
       updatedAt: Date.now(), nextRunAt: null, runOn: "maus", ...previous, ...fields,
       enabled: input.enabled ?? previous?.enabled ?? true, target: "bot", botId: this.id,
       timeoutMinutes: input.timeoutMinutes ?? undefined,
+      modelSelection: input.modelSelection === undefined ? previous?.modelSelection : input.modelSelection ?? undefined,
       durationMinutes: input.durationMinutes ?? previous?.durationMinutes ?? 30,
       schedule: normalizedSchedule,
     };

@@ -124,3 +124,28 @@ describe("delete_trigger", () => {
     expect(calls).toEqual([{ path: "/api/internal/trigger-requests", body: { fromBotId: "scout", fromThreadId: "thread-1", action: "delete", triggerId: "t-1", forBotId: "helper" } }]);
   });
 });
+
+
+describe("a schedule's model selection", () => {
+  it("passes a specific model, preserves omission, and explicitly returns to the default", async () => {
+    const model_selection = { instanceId: "fixture", model: "specialist", effort: "low" };
+    const { calls, context: ctx } = context();
+    await callTool("trigger", { action: "create", when: "schedule", name: "Check", instructions: "Check.", schedule: { type: "interval", every_minutes: 60 }, model_selection }, ctx);
+    expect(calls[0].body).toMatchObject({ routine: { modelSelection: model_selection } });
+    await callTool("trigger", { action: "update", trigger_id: "r-1", name: "Renamed" }, ctx);
+    expect(calls[1].body).not.toHaveProperty("changes.modelSelection");
+    await callTool("trigger", { action: "update", trigger_id: "r-1", clear_model: true }, ctx);
+    expect(calls[2].body).toMatchObject({ changes: { modelSelection: null } });
+  });
+
+  it("refuses conflicting choices and model fields on other trigger kinds", async () => {
+    const { calls, context: ctx } = context();
+    const model_selection = { instanceId: "fixture", model: "specialist" };
+    for (const args of [
+      { action: "create", when: "schedule", model_selection, clear_model: true },
+      { action: "create", when: "webhook", name: "Check", instructions: "Check.", model_selection },
+      { action: "create", when: "app_event", name: "Check", instructions: "Check.", app: "gmail", event: "new", model_selection },
+    ]) expect((await callTool("trigger", args, ctx)).isError).toBe(true);
+    expect(calls).toEqual([]);
+  });
+});

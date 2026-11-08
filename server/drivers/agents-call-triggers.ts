@@ -15,7 +15,7 @@ const LIST_ROUTE = "/api/internal/triggers";
 const EVENTS_ROUTE = "/api/internal/trigger-events";
 const APP_ONLY = ["app", "event", "account"] as const;
 const REQUEST_ROUTE = "/api/internal/trigger-requests";
-const SCHEDULE_ONLY = ["schedule", "timeout_minutes", "timeoutMinutes", "clear_timeout", "continuity", "overlap", "run_on_startup", "runOnStartup"] as const;
+const SCHEDULE_ONLY = ["schedule", "timeout_minutes", "timeoutMinutes", "clear_timeout", "continuity", "overlap", "run_on_startup", "runOnStartup", "model_selection", "modelSelection", "clear_model"] as const;
 
 function jsonRecord(value: unknown): value is Json {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -251,6 +251,12 @@ function routineFields(args: Json): { fields: Json; error?: string } {
   if (args.clear_timeout === true && timeoutMinutes != null) {
     return { fields, error: "Choose timeout_minutes or clear_timeout, not both." };
   }
+  if (args.clear_model !== undefined && typeof args.clear_model !== "boolean") return { fields, error: "clear_model must be true or false." };
+  if (args.model_selection !== undefined && args.modelSelection !== undefined) return { fields, error: "Choose one model_selection field." };
+  const model = args.model_selection !== undefined ? args.model_selection : args.modelSelection;
+  if (args.clear_model === true && model != null) return { fields, error: "Choose model_selection or clear_model, not both." };
+  if (args.clear_model === true) fields.modelSelection = null;
+  else if (model !== undefined) fields.modelSelection = model;
   if (typeof args.name === "string") fields.name = args.name.trim();
   if (typeof args.instructions === "string") fields.instructions = args.instructions.trim();
   if (args.schedule !== undefined && args.schedule !== null) {

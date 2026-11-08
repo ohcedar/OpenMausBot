@@ -9860,5 +9860,11 @@
   "remote.client.endsDec7": "This connection type ends Dec 7. After that, pair this computer again from the other computer's Phone & devices.",
   "phone.code.pairingCode": "Pairing code",
   "phone.code.typeIntro": "Open the {app} app and type this pairing code.",
-  "phone.signIn.emailCode": "Sign-in code from your email"
+  "phone.signIn.emailCode": "Sign-in code from your email",
+  "routines.model.label": "Model for this routine",
+  "routines.model.control": "Routine model",
+  "routines.model.default": "Bot’s current default",
+  "routines.model.specific": "Specific model",
+  "routines.model.permissions": "Only this routine uses this model. It must support the bot’s existing permissions.",
+  "routines.model.follows": "Follows the bot’s default, including future changes."
 }

@@ -8759,9 +8759,9 @@ if (recoveryOwners.length > 0) {
   );
 }
 
-   async function cloudRoutineReadiness(botId: string, threadId?: string): Promise<{ ready: boolean; reason?: string }> {
+   async function cloudRoutineReadiness(botId: string, threadId?: string, routineModel?: ModelSelection): Promise<{ ready: boolean; reason?: string }> {
   const projected = threadId ? store.projectBotForTask(botId, threadId) : store.bot(botId);
-  const selection = threadId ? turnSelection(botId, threadId) : projected?.modelSelection;
+  const selection = routineModel ?? (threadId ? turnSelection(botId, threadId) : projected?.modelSelection);
   const bot = projected && selection ? { ...projected, modelSelection: selection } : projected;
   if (!bot || bot.hidden) return { ready: false, reason: "The routine's target bot no longer exists." };
   if (!boat.boatConfigured(cfg)) {
@@ -8796,7 +8796,8 @@ const routineRequests = new RoutineRequestService({
   store,
   routines, engines: { name: engineName, resetAt: (engine) => limitClock.resetAt(engine), botEngine: (botId) => store.bot(botId)?.modelSelection.instanceId },
   autoApply: routineAppliesDirectly,
-  cloudReady: cloudRoutineReadiness,
+  cloudReady: (botId, selection) => cloudRoutineReadiness(botId, undefined, selection),
+  modelRefusal: (input, existing) => routineModelRefusal(input, { ...routineModelChecks, check: raw => checkedModelSelection(raw, undefined, true) }, existing),
   canPersist: proposalPersistence,
   validateTarget: (proposerBotId, target) => {
     const proposer = store.bot(proposerBotId);

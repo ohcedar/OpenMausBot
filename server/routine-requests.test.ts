@@ -67,6 +67,7 @@ function harness(
     opensCard: boolean,
   ) => { ok: true } | { ok: false; status: number; error: string },
   autoApply?: DirectApplyCheck,
+  modelRefusal?: import("./routine-requests.ts").RoutineRequestServiceOptions["modelRefusal"],
 ) {
   const clock = { now: start };
   const dir = mkdtempSync(join(tmpdir(), "omb-routine-request-"));
@@ -88,6 +89,7 @@ function harness(
     cloudReady,
     canPersist,
     autoApply,
+    modelRefusal,
   });
   return { clock, routines, service, store };
 }
@@ -115,6 +117,19 @@ function cardFingerprint(card: RoutineRequestOptionCard, messageId: string): str
 }
 
 describe("RoutineRequestService", () => {
+  it("rechecks model permissions on confirmation and rejects limit-reset overrides", async () => {
+    const check = vi.fn((): { status: number; error: string } | null => null);
+    const { service, routines } = harness(undefined, undefined, undefined, undefined, check);
+    const modelSelection = { instanceId: "fixture", model: "specialist" };
+    const proposal = await service.propose({ botId: "bot-a", threadId: "thread-a", proposal: createProposal({ modelSelection }) });
+    check.mockReturnValue({ status: 400, error: "Incompatible permissions" });
+    expect(service.resolve({ botId: "bot-a", threadId: "thread-a", requestId: proposal.requestId, behavior: "allow" }))
+      .toMatchObject({ state: "invalid", error: "Incompatible permissions" });
+    expect(routines.listRoutines()).toEqual([]);
+    await expect(service.propose({ botId: "bot-a", threadId: "thread-a", proposal: createProposal({ modelSelection,
+      schedule: { type: "limit_reset", engine: "claude", repeat: "every_reset" } }) })).rejects.toThrow("continues its conversation");
+  });
+
   describe("duplicate creation", () => {
     const existingInput: RoutineInput = {
       botId: "bot-a", name: "Already scheduled", prompt: "Summarize the overnight support queue.",
@@ -1919,6 +1934,27 @@ describe("a bot's own routine changes", () => {
     store.messagesFor(threadId).filter((message) => message.card && !message.card.answered && !message.card.dismissed);
   const undo = (service: RoutineRequestService, requestId: string, threadId = "ask-thread") =>
     service.undo({ botId: "bot-a", threadId, requestId });
+
+  it("preserves the model in reviewed changes and Undo, including returning to the default", async () => {
+    const { service, routines } = own();
+    const model = { instanceId: "fixture", model: "specialist", effort: "low" as const };
+    const other = { ...model, model: "reviewer" };
+    const submit = (proposal: RoutineProposalInput) => service.submit({ botId: "bot-a", threadId: "ask-thread", proposal });
+    const created = await submit(createProposal({ modelSelection: model }));
+    const routineId = created.result!.resultId;
+    expect(routines.listRoutines()[0].modelSelection).toEqual(model);
+    const changed = await submit({ action: "update", routineId, changes: { modelSelection: other } });
+    expect(routines.listRoutines()[0].modelSelection).toEqual(other);
+    expect(undo(service, changed.requestId)).toMatchObject({ state: "undone" });
+    expect(routines.listRoutines()[0].modelSelection).toEqual(model);
+    const cleared = await submit({ action: "update", routineId, changes: { modelSelection: null } });
+    expect(routines.listRoutines()[0].modelSelection).toBeUndefined();
+    expect(undo(service, cleared.requestId)).toMatchObject({ state: "undone" });
+    expect(routines.listRoutines()[0].modelSelection).toEqual(model);
+    const deleted = await submit({ action: "delete", routineId });
+    expect(undo(service, deleted.requestId)).toMatchObject({ state: "undone" });
+    expect(routines.listRoutines()[0].modelSelection).toEqual(model);
+  });
 
   it("creates, updates, pauses, resumes and deletes its own routine at Ask with no open card", async () => {
     const { service, routines, store } = own();

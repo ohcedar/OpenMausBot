@@ -28,6 +28,18 @@ describe("isolated creation draft", () => {
     expect(network).not.toHaveBeenCalled();
   });
 
+  it("keeps a routine model through draft export and clears it independently of the bot", async () => {
+    const draft = new BotCreationDraft(EMPTY_BOT_DEFAULTS, vi.fn());
+    const modelSelection = { instanceId: "fixture", model: "specialist" };
+    await draft.request("/api/routines", { method: "POST", body: JSON.stringify({ botId: draft.id,
+      name: "Status", prompt: "Check status", modelSelection,
+      schedule: { type: "daily", time: "09:00", weekdays: [1] } }) });
+    expect(draft.export().routines[0].modelSelection).toEqual(modelSelection);
+    await draft.request(`/api/routines/${draft.routines[0].id}`, { method: "PATCH", body: JSON.stringify({ ...draft.routines[0], modelSelection: null }) });
+    expect(draft.export().routines[0].modelSelection).toBeUndefined();
+    expect(draft.bot.modelSelection).not.toEqual(modelSelection);
+  });
+
   it("makes independent copies and new routine identities for every draft", () => {
     const defaults = { ...EMPTY_BOT_DEFAULTS, profile: { name: "Default" }, routines: [{
       name: "Status", prompt: "Check status", enabled: false, schedule: { type: "once" as const, at: 123456789 },
