@@ -225,13 +225,14 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     let resizedForTurn = false;
     if (!reused) wireHistory.delete(historyKey);
     let retainImages = chatImageBudget();
-    const secrets = [options.apiKey].filter((value): value is string => Boolean(value));
+    const maskable = (value: unknown): value is string => typeof value === "string" && value.length >= 8; // a short placeholder key ("1") would redact every match
+    const secrets = [options.apiKey].filter(maskable);
     for (const integration of Object.values(turn.integrations ?? {})) {
       const entries = object(integration);
       const specs = entries && "command" in entries ? [entries] : Object.values(entries ?? {}).map(object);
       for (const spec of specs) {
         for (const [key, value] of Object.entries(object(spec?.env) ?? {})) {
-          if (/key|token|password|secret|authorization/i.test(key) && typeof value === "string" && value) secrets.push(value);
+          if (/key|token|password|secret|authorization/i.test(key) && maskable(value)) secrets.push(value);
         }
       }
     }
@@ -388,7 +389,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               // once from the canonical bounded transcript and current notes.
               // Parked input must not be discarded, and earlier output/tools
               // must never be replayed through this recovery.
-              if (error instanceof ChatContextLimitError && reused && !contextRebuilt && round === 0 &&
+              if ((error instanceof ChatContextLimitError || (error instanceof RequestTooLargeError && error.contextLimit)) && reused && !contextRebuilt && round === 0 &&
                   !responseOutput && !seenCalls.size && !steered && !turnEntry.asides.length && !abort.signal.aborted) {
                 contextRebuilt = true;
                 reused = false;
@@ -403,6 +404,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 continue;
               }
               if (error instanceof RequestTooLargeError && !abort.signal.aborted) {
+                if (error.contextLimit && (contextRebuilt || reused || responseOutput || seenCalls.size || steered || turnEntry.asides.length)) throw error;
                 const resend = resized ? null : smallerResend(messages, request, error.bytes);
                 native("out", { refused: "request_too_large", bytes: error.bytes, ...(resend ? { before: resend.before, after: resend.after } : {}) });
                 console.warn(`${options.driverKind}: ${model} refused a ${error.bytes}-byte request as too large; ${resend ? `resending smaller (${sizeChange(resend.before, resend.after)})` : "not resending"}`);

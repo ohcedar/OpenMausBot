@@ -93,7 +93,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
         const routeRejected = tools.length ? routeRefusal(route, status, body) : null;
         if (routeRejected) return new ModelRouteRefused(routeRejected, message);
         if (rejectsKey(status, body)) noteKeyRejected(options.apiUrl, options.apiKey);
-        if (refusesRequestSize(status, body)) return new RequestTooLargeError(message, Buffer.byteLength(request.body));
+        if (refusesRequestSize(status, body)) return new RequestTooLargeError(message, Buffer.byteLength(request.body), rejectsContextLimit(status, body));
         if (rejectsContextLimit(status, body)) return new ChatContextLimitError(message);
         if (rejectsToolsParameter(status, body)) return new UnsupportedChatToolsError(message);
         const refusal = refusedToolCall(status, body);

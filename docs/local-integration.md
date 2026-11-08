@@ -90,6 +90,14 @@ Keep the per-server 32-tool / 8KB deferral policy and full capability reachabili
 
 Keep the isolated OpenCode reviewer alongside upstream thread/folder admission, lock-safe discovery and catalog refresh. Preserve the 30-minute quiet-status default and current-prompt timer, Stop subtree cancellation and stopped-request memory. Carry Email and autoUpdated fields through extracted types after upstream HighLevel removal. Phone/relay configuration is not enabled or changed by maintenance.
 
+## November 8 integration boundaries
+
+Upstream context-length 400s now enter generic size recovery. Tag definite context refusals and rebuild a reused prefix from canonical current notes before shrinking. A context refusal after parked input, model/tool progress or the one canonical rebuild must not trigger an extra resend. Fresh canonical requests still use upstream bounded size recovery, retaining complete protected checkpoints. Preserve existing negative assertions. Five exact positive/negative cases now join the compact named selection, not the full context suite as a routine gate.
+
+Keep per-server discovery and strict schema checking. Optional connected-app mounts may fail with a notice; close and remember the failed indexed client, never a same-named healthy configured mount. Adopt upstream dataHome test isolation, title extraction, Chinese-aware announcement detection and backup live-page settlement. Keep Simple AI reviewer settings alongside upstream connected-workspace controls. Remaining old account-label copy follows the already-authorized #3291 retirement; policy copy still reflects local Full/review behavior.
+
+Use current Cua 0.41.3 locked packages and the official universal archive with SHA-256 af23b26a6e2e1cd0917536244ca0050b1447f2d344c958cdb79bfb3342282268. Regenerate both native slices and the SDK; never carry forward 0.28.2. Other assets may be reused only after verifying unchanged prep/pins and hashes. The arm64 CLI version is executable here; inspect the x86_64 slice rather than requiring Rosetta or changing the host. No actual computer-sharing or phone/relay configuration is changed by maintenance.
+
 ## Compact default validation
 
 Routine maintenance uses the recorded local-purpose selection, not an exhaustive

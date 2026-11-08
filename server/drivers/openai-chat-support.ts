@@ -155,7 +155,7 @@ export class ChatContextLimitError extends ChatProtocolError {}
  * Generic invalid requests, output limits and authorization errors do not. */
 export function contextLimitError(error: unknown): boolean {
   const detail = object(error);
-  if (detail?.code === "context_length_exceeded") return true;
+  if (detail?.code === "context_length_exceeded" || detail?.type === "context_length_exceeded") return true;
   const message = typeof error === "string" ? error : detail?.message;
   return typeof message === "string" && (
     /\b(?:request|input|prompt)\b.{0,100}\bexceeds?\b.{0,60}\b(?:context (?:size|length|window)|context limit)\b/i.test(message) ||
@@ -223,17 +223,7 @@ export const fingerprint = (text: string) => createHash("sha256").update(text).d
 
 export const NUDGE_ANNOUNCED_ACTION = "You said what you would do next but called no tool. Use your tools for only the remaining work, or reply with verified results if nothing is left to do. Never repeat an operation that succeeded, was denied, or may already have taken effect; inspect its state instead. Do not retry a destructive operation.";
 
- export function announcesAction(text: string): boolean {
-  const reply = text.trim();
-  if (!reply || reply.length > 4_000 || reply.includes("?")) return false;
-  if (reply.length > 400) {
-    const tail = reply.split(/\n\s*\n/).at(-1)!.trim();
-    return tail.length <= 400 && /^(?:let me|i['\u2019]ll|i will|i(?:['\u2019]m| am) going to)\s+(?:now\s+)?(?:execute|send|type|press|launch|open|check|inspect|read|fetch|run|create|write|verify)\b/i.test(tail);
-  }
-  return /(?:[:\u2014\u2013]|\.\.\.|\u2026)$/.test(reply) ||
-    /^(?:checking|let me(?! know\b)|i'll|i will|i'm going to|i am going to|opening|pulling|looking|searching|navigating|reading|fetching|loading|now (?:i'll|let me|opening|checking|pulling|reading))\b/i.test(reply) ||
-    /^i(?:['\u2019]m| am)\b[^.!?\n]*\band (?:i )?will\s+(?:launch|open|check|pull|look|search|navigate|read|fetch|load|run|inspect)\b/i.test(reply);
-}
+export { announcesAction } from "./chat-announcement.ts";
 
 export const TEXT_ONLY_ATTACHMENT_NOTE = "[The person attached image(s), but this model cannot see images. Say so if the request depends on them.]";
 export const TEXT_ONLY_SCREENSHOT_NOTE = "[Screenshot not shown: this model cannot see images. Read the page with a snapshot or a text tool instead.]";

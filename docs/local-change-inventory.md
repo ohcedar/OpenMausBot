@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-07**. Pinned upstream `0b5424006a0949d70a11217c49101bef582d19bc` (main/release 0.1.146), 64 reachable commits / 31 first-parent updates and 474 changed files after `fb31cb7dc56a90a00a6f07001219335a1afdff08`. Baseline `88a97a8901d060191a035ed0056893806db52934` and frozen branches preserved. Daily sending counters are superseded by upstream removal; retain uncapped/unprompted Full and exact review, native ceilings, source revocation and 30-minute ACP default. #3291 stays retired. Dated sections below are historical.
+Assessment date: **2026-11-08**. Pinned upstream `6bb2f019b724eddf2fc31d42c3b7c0c66b1fcb1e` (main/release 0.1.149), 164 reachable commits / 44 first-parent updates and 649 changed files after `0b5424006a0949d70a11217c49101bef582d19bc`. Baseline `f19b203fe13d66f83ace5f2dc123e490303b0a4b` preserved. Cua 0.41.3 is prepared anew; full/review/source/native/checkpoint safeguards remain. #3291 stays retired, including three remaining account-label copies now aligned to upstream. Daily counters remain retired.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -21,6 +21,34 @@ Assessment date: **2026-11-07**. Pinned upstream `0b5424006a0949d70a11217c49101b
 | `diagnostics` | Keep reproducible synthetic token/catalog/history measurements and historical captures for evaluating the efficiency purpose without asserting unverified real-world cache or cost improvements. | still valuable as evidence |
 | `maintenance_policy` | Maintain one local integration branch, freeze published PR snapshots, preserve recovery/source/build provenance and stage signed arm64 builds at the fixed location with publishing/upstream update feed disabled; leave installed/running apps unchanged. | still valuable |
 | `integration_test_alignment` | Keep fixtures faithful to checkpoint capability, transient grants, explicit card settlement and isolated ownership. Retire duplicate fixture edits when upstream is equivalent. | partially superseded upstream |
+
+## 2026-11-08 integration decisions
+
+**catalog_history**: Keep byte/count deferral, original schema/argument/grant checks, capability reachability, scoped alias separation and bounded exact wire history. Adopt optional connected-app mount fallback and close only the failed indexed client; a same-named configured server stays alive. Keep strict unsupported-schema rejection and fail-closed insufficient discovery capacity. Replace duplicate announcement regex with the upstream Chinese-aware helper. Context-length 400 classification now carries an explicit marker so a reused prefix is rebuilt with canonical/current notes first, never after parked input/tool/output, while fresh canonical requests retain upstream bounded size recovery. The four reproduced regressions pass unchanged assertions after the narrow fix.
+
+**context_capacity**: Keep actual served-capacity/manual endpoint/model overrides and member redaction. New native Claude/Codex API-key endpoints and Codex own-provider helpers are adopted; they do not supersede scoped compatible capacity overrides. Full-source config and isolated member-endpoint checks cover ownership; no secrets read from installed data.
+
+**cumulative_checkpoints**: Keep cumulative requirements, protected replay, idle cancellation, unsupported-engine bounds and checkpoint-owned deadlines. Generic upstream context-size recovery must not bypass canonical prefix replay or shrink protected checkpoint content. The focused 83-case context/size/checkpoint batch and existing idle cases qualify the integration. No live-model semantic-losslessness claim.
+
+**delegation_ceiling**: Keep unsaved revocable source grants, outside-source isolation, native/queued ceilings, subtree Stop and stopped-request memory. Adopt upstream handoff-limit/queue efficiency and indexed running-thread reads without changing source-bound authority. Runtime coordinator and ownership gates are exercised; no persistent recipient Full restored.
+
+**isolated_review**: Keep exact normalized one-use grants, native-first review, safety floor and Ask on unavailable or stale review. Claude helper API-key isolation, unsupported effort refusal, answered-call no-resend and Codex own-provider background routing are qualified with fake CLIs. Upstream native key endpoints are not a replacement for source/evidence/settings identity. Full/exact-review send bypass stays; daily counters remain retired.
+
+**live_approval**: Keep live app gates, busy Ask guards and native dispatched ceilings. Retain accurate permission help. New self-hosted computer lending is gated by an admin pairing, desktop consent and per-resource grants; preserve upstream guarded routes, never change real sharing configuration during maintenance.
+
+**model_agent_picker**: Still retired per October28 instruction. Remove three remaining old account-label wordings (and their locale versions) in favor of upstream labels. Keep upstream native engine/workspace UI, including connected workspace controls; do not recreate agent/direct grouping, billing cards or provider opacity styling. These labels are duplicate residue, not shared authorization code.
+
+**opencode_reviewer**: Keep separate tool-denied review sessions with exact model/variant/effort. Adopt shared process box-scope identity across one bot's folders; local background-session continues to use upstream runAcpOneShot and remains independent of the working session. Never restore duplicate one-shot body in core or add a second timer.
+
+**acp_quiet_timer**: Current-prompt timing remains upstream #3358. Retain the separately requested 30-minute quiet-status default and explicit override tests. No native watchdog or stopped-request behavior is replaced merely to extend silence.
+
+**supporting_refactors**: Keep extracted config/instance/frame/completion modules and unchanged source-size guards. Upstream dataHome prevents real-user data access under Vitest; carry it into extracted config. Use upstream title helper, announcement helper and backup live-app settlement rather than duplicate local plumbing. Preserve local exact reviewer settings in Simple AI while adopting the upstream ConnectedWorkspacesSettings view.
+
+**diagnostics**: Keep historical measurements as historical. Provider retry/tool/catalog improvements mitigate some original complaints; no fresh savings benchmark is claimed. Exact history, protected checkpoints, manual overrides and transient authority still add independent behavior.
+
+**maintenance_policy**: Isolated merge after dated verified recovery bundle; all PR branches remain frozen. Compact default plus concrete changed helper/native/queue/sharing/desktop regressions, no exhaustive suite. New Cua 0.41.3 archive is fetched from official release, matches pinned SHA256 and reports the expected version; both required Mach-O slices prepared. Other assets reused only after source/preparation and hash comparisons. No install, restart, push, paid service, usage query or credential/security change.
+
+**integration_test_alignment**: Keep all existing context assertions: four failures were reproduced and repaired in production rather than weakened. Add HTTP400 error.type canonical-replay regression and five cheap context boundary cases to the existing named compact group (24 files total). Keep the unsupported-schema, deferred observer, scope/revocation and retained Full rules. Stale Traditional Chinese policy strings use English fallback; account-label translations/hash receipts match upstream. Do not retry the missing standalone schema-test path.
 
 ## 2026-11-07 integration decisions
 

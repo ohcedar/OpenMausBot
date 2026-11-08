@@ -411,6 +411,12 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   if (integrations?.data && eligible("data")) servers.push(["data", integrations.data]);
   if (integrations?.email && eligible("email")) servers.push(["email", integrations.email]);
   if (integrations?.device && eligible("device")) servers.push(["device", integrations.device]);
+  // Connected apps are optional: their tool catalog is fetched from the connected-apps service while
+  // mounting, so an unreachable service must not fail the whole turn. A failed mount is skipped like a
+  // configured server's, which the model is told about. (CLI engines already drop them and go on.)
+  const optionalBuiltIns = new Set<string>();
+  if (integrations?.composio) optionalBuiltIns.add("composio");
+  if (integrations?.composioOwn) optionalBuiltIns.add(OWN_APPS_SERVER);
   const builtIns = servers.length;
   const besideBrowser = servers.some(([, descriptor]) => descriptor === integrations?.browser);
   const merged: MergedChatMcpServers[] = [];
@@ -437,10 +443,11 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   }
   if (servers.length > 32) throw new Error("MCP server count exceeds the 32-server limit");
   const clients: ChatMcpClient[] = [];
-  const skippable = new Set(Object.keys(integrations?.custom ?? {}));
   const skipped: SkippedChatMcpServer[] = [];
   const trimmed: TrimmedChatMcpServer[] = [];
   const started = new Map<string, ChatMcpClient>();
+  // By mount index too: a configured server may share a built-in's name, and a failed mount closes only its own client.
+  const startedAt: Array<ChatMcpClient | undefined> = [];
   let closed = false;
   let closing: Promise<void> | undefined;
   const close = (): Promise<void> => {
@@ -458,6 +465,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   const registered = new Map<string, RegisteredTool>();
   const directories = new Map<string, { directory: ToolDirectory; operation: string; server: string; byOriginal: Map<string, string> }>();
   const budget: ToolBudget = { limit: toolLimit, listed: 0, servers: [] };
+  const skippedMounts = new Set<number>();
   let catalogBytes = 0;
   let catalogHash = createHash("sha256");
   let catalogDigest = "";
@@ -470,6 +478,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       const client = new ChatMcpClient(descriptor, computerUse, index >= builtIns);
       clients.push(client);
       started.set(name, client);
+      startedAt[index] = client;
       const computer = descriptor === integrations?.localComputer;
       const keeps = (tool: unknown) => !computer || !object(tool) || typeof tool.name !== "string" || listsComputerTool(tool.name, besideBrowser);
       const include = (tool: unknown) => keeps(tool) && (scope === undefined || (object(tool) && typeof tool.name === "string"
@@ -492,16 +501,17 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       catalogHash = createHash("sha256");
     for (const [index, mount] of mounts.entries()) {
       const configured = servers[index]![0];
-      if (skipped.some(row => row.server === configured)) continue;
+      if (skippedMounts.has(index)) continue;
       if (signal.aborted || closed) throw aborted();
       const skip = async (error: unknown) => {
         const reason = error instanceof Error ? error.message : "MCP server failed to start";
         skipped.push({ server: configured, reason });
+        skippedMounts.add(index);
         console.warn(`chat-mcp: skipping MCP server "${configured}" for this turn: ${reason}`);
-        await started.get(configured)?.close();
+        await startedAt[index]?.close();
       };
       if (mount.status === "rejected") {
-        if (!skippable.has(configured)) throw mount.reason;
+        if (index < builtIns && !optionalBuiltIns.has(configured)) throw mount.reason;
         await skip(mount.reason);
         continue;
       }
@@ -577,7 +587,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         budget.servers.length = budgetBefore;
         catalogBytes = bytesBefore;
         catalogHash = hashBefore;
-        if (error instanceof ChatToolCapacityError || !skippable.has(server)) throw error;
+        if (error instanceof ChatToolCapacityError || (index < builtIns && !optionalBuiltIns.has(server))) throw error;
         await skip(error);
       }
 

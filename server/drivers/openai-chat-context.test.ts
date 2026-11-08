@@ -215,3 +215,17 @@ it.each([false, true])("restarts image accounting for a rebuilt request and char
     }
   } finally { await f.instance.dispose(); rmSync(directory, { recursive: true, force: true }); }
 }, 30_000);
+
+it("rebuilds an HTTP400 type context refusal from canonical notes before generic size shrinking", async () => {
+  const f = await fixture((_body, count) => count === 3
+    ? new Response(JSON.stringify({ error: { type: "context_length_exceeded", message: "Input exceeds the active context." } }), { status: 400 })
+    : answer(`answer ${count}`));
+  try {
+    await f.seed();
+    expect(await f.send(f.follow)).toMatchObject({ ok: true });
+    expect(f.bodies).toHaveLength(4);
+    expect(f.bodies[3].messages.at(-1).content).toContain("Full current notes");
+    expect(f.bodies[3].messages.at(-1).content).toContain("clock and recall: third");
+    expect(f.bodies[3].messages.some((message: any) => message.content === "first")).toBe(false);
+  } finally { await f.instance.dispose(); }
+});
