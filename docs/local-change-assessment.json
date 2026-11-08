@@ -3612,6 +3612,62 @@
     },
     "recoveryBranch": "codex/recovery-20261108",
     "recoveryBundleSha256": "7d96cb3bb4e0b7302351b9b1b94b70cb4b27d6a4becceb3c69f17a720b56efbd",
-    "qualificationStatus": "focused qualification passed; final compact/static/build pending"
+    "qualificationStatus": "passed compact, affected-boundary, static, build, strict host signature, source/arm64 and packaged smoke checks; delivered",
+    "sourceCommit": "f597d62e82a62621a541fbb621c13ae75ffd6fcb",
+    "compact": {
+      "testsPassed": 305,
+      "testsFailed": 0,
+      "selectedFiles": 24,
+      "durationSeconds": 44.19,
+      "nameFilterExclusions": 142,
+      "selectedTestsSkipped": 0,
+      "command": "corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt <path>"
+    },
+    "focused": {
+      "passingExecutions": 785,
+      "filesAndCommandsReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261108/qualification-receipt.json",
+      "coverageMayOverlapCompact": true
+    },
+    "static": {
+      "typecheck": 0,
+      "lint": 0,
+      "i18n": 0,
+      "catalogs": 16,
+      "englishStrings": 9862,
+      "electronSyntax": 0,
+      "electronModules": 402
+    },
+    "artifact": {
+      "version": "0.1.149",
+      "uiFiles": 278,
+      "serverFiles": 1426,
+      "companionFiles": 34,
+      "asarSourceFiles": 465,
+      "nativeMachOFilesIncludingArm64": 38,
+      "strictHostSignatureExitCode": 0,
+      "packagedServerSmokeExitCode": 0,
+      "browserSmokeExitCode": 0,
+      "hashes": {
+        "app.asar": "82fe1c4fd039a273f4fb021542a76772072c088c9c7bd278242f6057f95f7add",
+        "server/index.js": "046a87ab5e10b5c3a0ed7859287779413df59d18020ead21c2c79ff768d45e8a"
+      }
+    },
+    "delivery": {
+      "completedAtUtc": "2026-11-08T13:29:02.867905+00:00",
+      "path": "/Users/cedar/Documents/Software_Projects/OpenMausBot/release/mac-arm64/OpenMausBot.app",
+      "filesCompared": 2494,
+      "allFilesLinksModesMatch": true,
+      "strictDeliveredSignatureExitCode": 0,
+      "priorOutput": "absent before staging; no old app restored or replaced",
+      "installedAppTouched": false
+    },
+    "scopeLimits": [
+      "No full upstream suite; selected compact and concrete changed-boundary checks only.",
+      "Named exclusions are not tests skipped by test logic.",
+      "Fake provider/CLI and isolated local workflow coverage; no live paid model or semantic losslessness benchmark.",
+      "Separate preexisting uncommitted JPEG workarounds not included.",
+      "x64 Cua slice architecture inspected; not run on arm64 without Rosetta."
+    ],
+    "receiptDirectory": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261108"
   }
 }
