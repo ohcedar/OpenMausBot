@@ -35,19 +35,22 @@ consistent certificate identity and disabled upstream update feed. Check that
 the output app is not running before replacing it; ask the user to quit it if
 needed, and never stop their app yourself.
 
-## Integration-first maintenance
+## Main-first maintenance
 
-`codex/local-integration-20261019` is the maintained development and local-build
-branch. Develop local changes there and commit them in logical chunks. The
+`main` is the maintained development and local-build branch: it contains the
+latest upstream code together with all supported local changes. Develop local
+changes on `main`, or integrate verified feature branches into it, and commit
+completed work in logical chunks. The retired `codex/local-integration-20261019`
+branch is preserved history and must not receive new maintenance. The
 individual upstream PR branches are frozen; do not routinely rebase, synchronize,
 or update their descriptions. Their recorded commits and preservation refs are
 listed in `docs/local-integration-manifest.json`.
 
-For an upstream update, fetch `upstream/main` and merge it into integration.
-Preserve the integration history and prior conflict resolutions; do not
+For an upstream update, fetch `upstream/main` and merge it into local `main`.
+Preserve the local history and prior conflict resolutions; do not
 routinely rebase or reconstruct it. Resolve conflicts against the current local
 behavior, then run relevant regression tests, isolated workflow fixtures, type
-checks and builds on the combined result. Fix integration compatibility here
+checks and builds on the combined result. Fix compatibility on `main`
 without refreshing every individual PR.
 
 Routine validation uses the compact local-purpose manifest and runner in
@@ -62,14 +65,14 @@ frozen branches are preserved evidence, not a list of branches to merge blindly.
 
 Revive an individual PR only when the user asks. Start its submission branch
 from freshly fetched `upstream/main`, extract the intended feature from its
-preserved snapshot or current integration, and verify it independently. Keep
+preserved snapshot or current `main`, and verify it independently. Keep
 unrelated local features out; leave the other frozen PRs alone.
 
 Do not delete preserved branches, push, submit, close or comment on PRs without
 the user's explicit authorization. See `docs/local-integration.md` for the
 maintenance and recovery procedure.
 
-## Local intent review on every integration update
+## Local intent review on every upstream update
 
 Before merging upstream, read `docs/local-change-inventory.md` and
 `docs/local-change-assessment.json`. Assess every retained behavior against

@@ -1,8 +1,9 @@
-# Local integration maintenance
+# Local main maintenance
 
-The working branch is `codex/local-integration-20261019`. It owns the combined
-local features and their ongoing fixes. The separate upstream PR branches are
-frozen, so routine maintenance does not require seven parallel implementations
+The working branch is local `main`. It owns the latest upstream code, all
+supported local features, and their ongoing fixes. The former
+`codex/local-integration-20261019` branch is retired and preserved as history. The separate upstream PR branches
+are frozen, so routine maintenance does not require seven parallel implementations
 or seven independent refreshes.
 
 On October 28 the user retired the local #3291 picker and billing explanation
@@ -13,17 +14,28 @@ selects upstream picker regressions while retaining the local context, authority
 and review purposes. This retirement does not alter the manual context-window
 override or any approval safeguard.
 
+## Daily upstream maintenance
+
+The local scheduled task **Update OpenMausBot main daily** runs at 8:00 a.m.
+America/New_York. Once each day, fetch `upstream/main` and merge it into local `main`, preserving
+local features and prior conflict resolutions. Use the compact validation
+selection below plus affected tests and isolated fixtures. Commit verified
+results on `main`; never push or publish without an explicit user request.
+Preserve unrelated working changes and stop if their ownership is ambiguous.
+Record the upstream revision, retained behavior, verification, and any blocker.
+Do not update the retired integration branch or frozen PR branches.
+
 ## Updating upstream
 
 Check that the worktree is clean, or commit completed local changes first.
-Fetch `upstream/main`, merge it into integration, and resolve conflicts while
+Fetch `upstream/main`, merge it into local `main`, and resolve conflicts while
 preserving the supported local behavior. Run the affected regression tests,
 isolated workflow fixtures, server and renderer type checks, lint, locale checks
-and production builds. Commit compatibility fixes on integration. Preserve
+and production builds. Commit compatibility fixes on `main`. Preserve
 history; do not routinely rebase or reconstruct this branch.
 
 Before packaging, check `local-integration-manifest.json` and any newer feature
-branches for intended changes that have not reached integration. Recovery and
+branches for intended changes that have not reached `main`. Recovery and
 historical branches can contain superseded implementations; their existence does
 not authorize merging all of them. Keep a record of any deliberate omission.
 

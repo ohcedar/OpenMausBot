@@ -1,10 +1,20 @@
 {
-  "workflow": "integration-first",
-  "integrationBranch": "codex/local-integration-20261019",
+  "workflow": "main-first",
+  "integrationBranch": "main",
+  "retiredIntegrationBranch": "codex/local-integration-20261019",
+  "branchTransition": {
+    "date": "2026-11-08",
+    "retiredIntegrationHead": "46062f43a2b5d5abae2667ead349f65095c06dd3",
+    "previousMainHead": "3e54c48deace0f1bca34faa2bd4be3b70e2fed96",
+    "method": "Fast-forward local main to the maintained local history; preserve the retired branch unchanged",
+    "dailyAutomation": "update-openmausbot-main-daily",
+    "supersededFeatureBranch": "codex/routine-model-selection",
+    "featureDisposition": "Adapt the editor and bot-tool changes to current main and reuse its existing routine model/permission/limit-reset support; do not merge the obsolete 0.1.104 server implementation"
+  },
   "upstreamRemote": "upstream",
   "upstreamBranch": "main",
   "upstreamAtAdoption": "ba093388c76a66f16e5c765af2cc4258efae4292",
-  "updateMethod": "merge upstream/main into integration; resolve and verify the combined result",
+  "updateMethod": "merge upstream/main into local main; resolve and verify the combined result",
   "prMaintenance": "Published PR branches are separate from the maintained integration; refresh only existing branches on explicit user direction. Preserve prior snapshot refs; do not merge or close PRs.",
   "frozenPrs": [
     {
