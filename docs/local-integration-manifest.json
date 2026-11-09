@@ -1989,7 +1989,7 @@
     "upstreamFirstParentCommits": 23,
     "upstreamChangedFiles": 530,
     "conflictedFiles": 11,
-    "localDifferencePaths": 275,
+    "localDifferencePaths": 280,
     "unmappedLocalPaths": [],
     "equivalentLocalPathsRetired": [],
     "localBehaviorsRetired": [],
@@ -2015,15 +2015,139 @@
     },
     "recoveryBranch": "codex/recovery-20261109",
     "recoveryBundleSha256": "d517aaaa22ee06c9e373a5a454288ebe54579a0875fb82441d2cbf80cfdbec53",
-    "qualificationStatus": "focused qualification/static finalization pending; build not yet delivered",
+    "qualificationStatus": "passed compact/focused/static, exact source/native, strict host signature and packaged smokes; delivered",
     "issue3598": {
       "state": "closed upstream; local post-dispatch recovery remains held",
-      "classifierCommit": "22a95b9f4",
+      "classifierCommit": "22a95b9f4fd2447777ab049886a79ee981f5f3fa",
       "upstreamMerge": "9ec78dade",
-      "reason": "Issue3598 closed with upstream3752. Helper opencode-unreached.ts checks RPC -32603 plus refusal strings; core tracks observed text/tool/plan/request activity and quiesces before replay. That cannot attest no previous unobserved model/agent-loop work, so production OpenCode registration does not opt into post-dispatch promptUnreachedModel. Classifier and generic recovery tests stay unchanged; new production-registration regression locks this hold. Pre-dispatch recovery remains. A trusted provider lifecycle/no-start receipt is a separately proposed improvement, not implemented."
+      "reason": "Issue3598 closed with upstream3752. Helper opencode-unreached.ts checks RPC -32603 plus refusal strings; core tracks observed text/tool/plan/request activity and quiesces before replay. That cannot attest no previous unobserved model/agent-loop work, so production OpenCode registration does not opt into post-dispatch promptUnreachedModel. Classifier and generic recovery tests stay unchanged; new production-registration regression locks this hold. Pre-dispatch recovery remains. A trusted provider lifecycle/no-start receipt is a separately proposed improvement, not implemented.",
+      "upstreamMergeCommit": "9ec78dade6ff4f37e91d197f8130655395c48407",
+      "followUpCommit": "3efe11c5a98ab4f3b20f425ed45bf008c77fd98e",
+      "extractionCommit": "6966bc9dba66563277096b856121e2930b229cba",
+      "upstreamPr": "https://github.com/milind-soni/OpenMausBot/pull/3752",
+      "classifierSource": "https://github.com/milind-soni/OpenMausBot/blob/6c7bcb02ea766429091f94b8e1e11b7b3b8675af/server/drivers/acp/opencode-unreached.ts",
+      "localProductionEvidence": {
+        "file": "server/drivers/acp/opencode-go.ts",
+        "line": 727,
+        "hookRegistered": false,
+        "guard": "server/drivers/acp/core.ts:1541 requires support.promptUnreachedModel?.(e)===true after prompt dispatch; absent hook leaves pre-dispatch-only recovery",
+        "test": "server/drivers/acp/opencode-startup-policy.test.ts"
+      },
+      "trustedNoStartReceiptAvailable": false
     },
     "candidateBranch": "codex/integration-20261109-candidate",
     "prBranchesChanged": false,
-    "jpegWorkaroundImported": false
+    "jpegWorkaroundImported": false,
+    "sourceCommit": "f9368d96a9e14276ee6291b3c9333586b84804d3",
+    "qualificationSourceCommit": "58af39a705394c321380d8c729ee24040855581f",
+    "qualificationSourceDifference": [
+      "scripts/testing/local-maintenance.json"
+    ],
+    "applicationCodeUnchangedSinceBuild": true,
+    "compact": {
+      "testsPassed": 311,
+      "testsFailed": 0,
+      "selectedFiles": 26,
+      "durationSeconds": 47.338,
+      "nameFilterExclusions": 230,
+      "selectedTestsSkipped": 0,
+      "command": "corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt <path>"
+    },
+    "earlierAppSourceCompact": {
+      "testsPassed": 309,
+      "durationSeconds": 86.671,
+      "ranAlongsideBuild": true
+    },
+    "focusedPassingExecutionsIncludingDesktop": 748,
+    "focusedCountsMayOverlapCompact": true,
+    "qualificationReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261109/qualification-receipt.json",
+    "static": {
+      "typecheck": 0,
+      "lint": 0,
+      "i18n": 0,
+      "catalogs": 16,
+      "englishStrings": 9948,
+      "electronSyntax": 0,
+      "electronModules": 405
+    },
+    "artifact": {
+      "version": "0.1.150",
+      "sourceComparisons": {
+        "dist": {
+          "files": 278,
+          "mismatches": []
+        },
+        "dist-server": {
+          "files": 1446,
+          "mismatches": []
+        },
+        "dist-companion": {
+          "files": 34,
+          "mismatches": []
+        }
+      },
+      "asarSourceFilesCompared": 468,
+      "nativeMachOFilesIncludingArm64": 38,
+      "strictHostSignatureExitCode": 0,
+      "packagedServerSmokeExitCode": 0,
+      "browserSmokeExitCode": 0,
+      "hashes": {
+        "app.asar": "a5d5e97cb74e7a407680458cb7c007fdfbeea887eea9e0c26a89fb93d5cffe4b",
+        "server/index.js": "1a49b766ef0f25e5b2f725e8781f61c5bd1766cf6c03298a6a8b8d7cd510e3c4"
+      }
+    },
+    "delivery": {
+      "completedAtUtc": "2026-11-09T13:19:40.358623+00:00",
+      "path": "/Users/cedar/Documents/Software_Projects/OpenMausBot/release/mac-arm64/OpenMausBot.app",
+      "filesCompared": 2514,
+      "allFilesLinksModesMatch": true,
+      "strictHostSignatureExitCode": 0,
+      "priorOutput": "absent; no old build restored/replaced",
+      "installedAppTouched": false
+    },
+    "whitespaceOnlyUpstreamFiles": [
+      "scripts/mascot-bodies/diwali.ts",
+      "server/browser-engine-release.ts",
+      "server/profile-versions.test.ts",
+      "server/system-prompt.test.ts",
+      "src/lib/companion-pairing.test.ts"
+    ],
+    "limits": [
+      "No full upstream suite or live paid-model calls.",
+      "Named exclusions are not tests intentionally skipped by test logic.",
+      "Separate preexisting uncommitted JPEG edits are preserved, not included.",
+      "No live provider semantic checkpoint-quality or real-world efficiency benchmark.",
+      "Issue3598 post-dispatch no-start/replay hold remains; no trusted provider lifecycle receipt yet.",
+      "UI source/render fixtures and disposable packaged browser checks do not claim comprehensive visual QA."
+    ],
+    "compactTiming": {
+      "initial": {
+        "tests": 309,
+        "seconds": 86.671,
+        "startedAtUtc": "2026-11-09T13:13:47.015Z",
+        "completedAtUtc": "2026-11-09T13:15:13.686Z",
+        "groupSeconds": {
+          "local-contracts": 57.642,
+          "discovery-and-idle-checkpoints": 17.23,
+          "live-downgrade-workflow": 11.661
+        }
+      },
+      "buildWindowUtc": [
+        "2026-11-09T13:13:41Z",
+        "2026-11-09T13:17:43Z"
+      ],
+      "final": {
+        "tests": 311,
+        "seconds": 47.338,
+        "startedAtUtc": "2026-11-09T13:21:40.213Z",
+        "completedAtUtc": "2026-11-09T13:22:27.551Z",
+        "groupSeconds": {
+          "local-contracts": 30.346,
+          "discovery-and-idle-checkpoints": 10.906,
+          "live-downgrade-workflow": 6.007
+        }
+      },
+      "interpretation": "Initial run overlapped compilation; final run after packaging was faster in every group despite two added routine cases. Consistent with concurrent build load, but no CPU profile establishes exact cause. Final run qualified the expanded retained-purpose manifest, not timing alone."
+    }
   }
 }
