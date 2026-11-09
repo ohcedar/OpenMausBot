@@ -13,7 +13,8 @@
         "isolated_review",
         "live_approval",
         "opencode_reviewer",
-        "maintenance_policy"
+        "maintenance_policy",
+        "startup_recovery_hold"
       ],
       "files": [
         "server/bootstrap-order.test.ts",
@@ -43,16 +44,18 @@
       "id": "discovery-and-idle-checkpoints",
       "purposes": [
         "catalog_history",
-        "cumulative_checkpoints"
+        "cumulative_checkpoints",
+        "routine_model_selection"
       ],
       "files": [
         "server/drivers/chat-mcp-tools.test.ts",
         "server/host/conversation-compaction-idle.test.ts",
         "server/host/warm-summary-host.test.ts",
-        "server/drivers/openai-chat-context.test.ts"
+        "server/drivers/openai-chat-context.test.ts",
+        "server/routine-requests.test.ts"
       ],
-      "testNamePattern": "searches a 300-tool|neither finds nor runs|defers the real agent|fingerprints hidden|searches a large stdio|reports executed original|never exposes or executes excluded|writes one validated cumulative checkpoint while idle|cancels idle generation|rejects an idle result|uses the validated fold|refits a learned provider limit|mounts identical authenticated remote entries|fails closed rather than silently losing a server|rebuilds a rejected reused prefix once|rebuilds a rejected full prefix|refuses a rebuild while mid-turn|does not rebuild after handling a tool operation|rebuilds an HTTP400 type context refusal",
-      "minimumTests": 20,
+      "testNamePattern": "searches a 300-tool|neither finds nor runs|defers the real agent|fingerprints hidden|searches a large stdio|reports executed original|never exposes or executes excluded|writes one validated cumulative checkpoint while idle|cancels idle generation|rejects an idle result|uses the validated fold|refits a learned provider limit|mounts identical authenticated remote entries|fails closed rather than silently losing a server|rebuilds a rejected reused prefix once|rebuilds a rejected full prefix|refuses a rebuild while mid-turn|does not rebuild after handling a tool operation|rebuilds an HTTP400 type context refusal|rechecks model permissions on confirmation and rejects limit-reset overrides|preserves the model in reviewed changes and Undo, including returning to the default",
+      "minimumTests": 22,
       "requiredNamePatterns": [
         "searches a 300-tool",
         "neither finds nor runs",
@@ -72,7 +75,9 @@
         "rebuilds a rejected full prefix",
         "refuses a rebuild while mid-turn",
         "does not rebuild after handling a tool operation",
-        "rebuilds an HTTP400 type context refusal"
+        "rebuilds an HTTP400 type context refusal",
+        "rechecks model permissions on confirmation and rejects limit-reset overrides",
+        "preserves the model in reviewed changes and Undo, including returning to the default"
       ]
     },
     {
