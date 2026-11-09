@@ -34,7 +34,8 @@
         "scripts/testing/index-route-ratchet.test.ts",
         "src/components/Select.guard.test.ts",
         "scripts/testing/verification-docs.test.ts",
-        "server/drivers/acp/prompt-idle-default.test.ts"
+        "server/drivers/acp/prompt-idle-default.test.ts",
+        "server/drivers/acp/opencode-startup-policy.test.ts"
       ],
       "minimumTests": 204
     },

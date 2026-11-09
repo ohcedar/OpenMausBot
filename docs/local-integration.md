@@ -110,6 +110,14 @@ Keep per-server discovery and strict schema checking. Optional connected-app mou
 
 Use current Cua 0.41.3 locked packages and the official universal archive with SHA-256 af23b26a6e2e1cd0917536244ca0050b1447f2d344c958cdb79bfb3342282268. Regenerate both native slices and the SDK; never carry forward 0.28.2. Other assets may be reused only after verifying unchanged prep/pins and hashes. The arm64 CLI version is executable here; inspect the x86_64 slice rather than requiring Rosetta or changing the host. No actual computer-sharing or phone/relay configuration is changed by maintenance.
 
+## November 9 main and startup boundaries
+
+Use local main, whose completed routine-model choices are supported local behavior; never resume maintenance on the retired integration ref. Preserve routine editor/tool model selection, follow-default semantics and stable permission-checked snapshots. Assess newer feature branches but do not revive obsolete implementations.
+
+Issue [3598](https://github.com/milind-soni/OpenMausBot/issues/3598) is closed and upstream3752 adds refusal classification and delayed ACK. The classifier uses RPC code plus connection-refusal strings; observed inactivity is not trusted proof no earlier model or agent-loop work occurred. Do not wire OpenCode's post-dispatch promptUnreachedModel hook without that proof. Keep the production-registration hold regression; pre-dispatch recovery stays. A provider lifecycle/no-start receipt remains a proposal, not a shipped feature.
+
+Adopt upstream Simple-only settings and More page while retaining admin-only exact review/manual context controls. Global bot rules must reach extracted AppConfig/config frames and every prompt path alongside discovery instructions, and invalidate resumed-session identity. Adopt parked/unheld watchdog repairs but keep checkpoint-owned deadlines exempt; assertions are unchanged. Changed Swift speech source must be rebuilt; unchanged native assets may be reused only with source/pin/hash evidence. Never alter real phone/relay/Vault credentials or settings to qualify these changes.
+
 ## Compact default validation
 
 Routine maintenance uses the recorded local-purpose selection, not an exhaustive

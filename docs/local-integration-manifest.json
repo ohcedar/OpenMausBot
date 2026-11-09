@@ -1977,5 +1977,53 @@
       "x64 Cua slice architecture inspected; not run on arm64 without Rosetta."
     ],
     "receiptDirectory": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261108"
+  },
+  "dailyMaintenance20261109": {
+    "maintainedBranch": "main",
+    "previousIntegration": "9ea20b8269367ed850ca05881dc9bb643e243a8e",
+    "previousUpstream": "6bb2f019b724eddf2fc31d42c3b7c0c66b1fcb1e",
+    "pinnedUpstream": "6c7bcb02ea766429091f94b8e1e11b7b3b8675af",
+    "mainVersion": "0.1.150",
+    "latestFetchedRelease": "v0.1.150",
+    "upstreamReachableCommits": 368,
+    "upstreamFirstParentCommits": 23,
+    "upstreamChangedFiles": 530,
+    "conflictedFiles": 11,
+    "localDifferencePaths": 275,
+    "unmappedLocalPaths": [],
+    "equivalentLocalPathsRetired": [],
+    "localBehaviorsRetired": [],
+    "duplicateImplementationsRetired": [
+      "unused inline parentThreadModel in favor of current upstream own-thread helper"
+    ],
+    "purposeDecisions": {
+      "catalog_history": "Keep per-server byte/count deferral, full capability reachability, original schema/arguments/observer scopes and bounded exact history. New Vault names, shared bot rules, alternate-model thread creation and public HTTPS MCP admission change upstream prompts/capabilities, not these invariants. Combine engine discovery suffix with upstream everyBotRules in all three prompt builders and include global rules in resumed-session identity. Catalog goldens are regenerated from combined definitions; preserve upstream 2% byte guard, no budget loosening.",
+      "context_capacity": "Retain actual serving capacity, endpoint/model-scoped manual override and member-only metadata redaction. Simple-only settings and editable compatible model IDs do not replace served-window precedence or the explicit override. Keep extracted config/frame types with new upstream everyBotRules; member endpoints/settings tests remain.",
+      "cumulative_checkpoints": "Keep validated cumulative/idle checkpoints, protected replay, bounded unsupported-engine fallback and checkpoint-owned prefill/idle limits. Upstream parked watchdog repair frees lost-engine cards; integrate its silenceLimit and unheld sweep while keeping checkpointOwnsDeadline exempt. Only the local fixture receives new required parkedStallMs; assertions unchanged. Yesterday's canonical context400 recovery and no-repeat-after-tool/parked-input cases remain in compact coverage.",
+      "delegation_ceiling": "Keep transient unsaved revocable source grants, outside lineage isolation and native/queued ceilings. Upstream alternate-model thread helper supersedes an unused inline parent-model helper; existing modelSwitchNeedsAsk and source rechecks remain. Preserve subtree Stop and stopped-request memory; do not restore persistent recipient Full.",
+      "isolated_review": "Keep native-first isolated review, exact normalized one-use grants, source/settings/evidence identity, safety floors and Ask on uncertainty. Keep review settings accessible and admin-only within upstream Simple-only AI settings. Full/exact-review inner send bypass stays with scope/revocation/native ceilings, daily counters remain retired. Vault/provider abstractions do not create approval authority.",
+      "live_approval": "Keep app-owned live gate rechecks, busy Ask guards, native dispatched ceilings and matching permission help. Adopt upstream Simple-only surfaces and new thread model routes without restoring retired picker ownership/billing copy. Narrow settings/member/privacy and model-route regressions qualify those seams.",
+      "model_agent_picker": "Remains retired by October28 user instruction. Adopt upstream Simple-only mode, More settings, new provider controls and visual UI. Keep only unrelated context/approval safety. No local billing/ownership arrangement or feature-only helper is restored.",
+      "opencode_reviewer": "Keep separate tool-denied ACP review sessions and exact model/variant, independently of the working session. New account-limit classifier and startup helper do not provide reviewer evidence or model-activity attestation.",
+      "acp_quiet_timer": "Keep upstream current-prompt timer as sole timer and local30-minute quiet-status default with override regressions. Upstream startup quiet-watch cleanup and activity/plan acknowledgment are adopted; no duplicate timer or timeout added.",
+      "supporting_refactors": "Keep extracted config/types/frame/instance/completion boundaries and source-size ceilings. Carry everyBotRules through extracted AppConfig and configStatusFrame. Adopt upstream own-thread model helper and unread hasMore handling rather than stale duplicate blocks. Add no blanket capacity/authority changes while resolving the mechanical extraction conflicts.",
+      "diagnostics": "Historical efficiency measurements remain historical. Upstream skills search, prompt/UI and write-window changes mitigate overhead but do not establish equivalence to exact tool history or byte-budget catalog reachability. No fresh performance/cost claims.",
+      "maintenance_policy": "Main is now the only maintained branch per completed51950bacf and user direction. Preserve retired integration and every frozen PR/history ref. Dated recovery branch+full verified bundle and isolated merge from main; guarded fast-forward only. Pinned pnpm10.33.0 including builder child; no full suite, push, install or paid service. Native prep/lock pins unchanged;924 reused native files hash-match; changed Swift speech helper rebuilt from current source.",
+      "integration_test_alignment": "Combine upstream Simple AI new-bot-default visibility with local admin-only review assertions. Regenerate catalog fixtures using the documented golden workflow after merging upstream start_thread/Vault/public-MCP definitions with local routine fields, retaining upstream budget baselines and all assertions. Preserve both unrelated JPEG overlays, excluded from this source. Initial new policy test used the wrong driver-kind name; corrected to actual opencodeGo, not weakened.",
+      "routine_model_selection": "Keep completed user commit9ea20b826: routine editor and bot tools choose a model or follow the bot default, capture stable request snapshots and preserve permission compatibility and default inheritance. Upstream alternate-model own threads do not replace per-routine selection. Preserve user changes in lending/new-bot defaults and verify request/model-tool fixtures; do not merge the obsolete routine feature branch.",
+      "startup_recovery_hold": "Issue3598 closed with upstream3752. Helper opencode-unreached.ts checks RPC -32603 plus refusal strings; core tracks observed text/tool/plan/request activity and quiesces before replay. That cannot attest no previous unobserved model/agent-loop work, so production OpenCode registration does not opt into post-dispatch promptUnreachedModel. Classifier and generic recovery tests stay unchanged; new production-registration regression locks this hold. Pre-dispatch recovery remains. A trusted provider lifecycle/no-start receipt is a separately proposed improvement, not implemented."
+    },
+    "recoveryBranch": "codex/recovery-20261109",
+    "recoveryBundleSha256": "d517aaaa22ee06c9e373a5a454288ebe54579a0875fb82441d2cbf80cfdbec53",
+    "qualificationStatus": "focused qualification/static finalization pending; build not yet delivered",
+    "issue3598": {
+      "state": "closed upstream; local post-dispatch recovery remains held",
+      "classifierCommit": "22a95b9f4",
+      "upstreamMerge": "9ec78dade",
+      "reason": "Issue3598 closed with upstream3752. Helper opencode-unreached.ts checks RPC -32603 plus refusal strings; core tracks observed text/tool/plan/request activity and quiesces before replay. That cannot attest no previous unobserved model/agent-loop work, so production OpenCode registration does not opt into post-dispatch promptUnreachedModel. Classifier and generic recovery tests stay unchanged; new production-registration regression locks this hold. Pre-dispatch recovery remains. A trusted provider lifecycle/no-start receipt is a separately proposed improvement, not implemented."
+    },
+    "candidateBranch": "codex/integration-20261109-candidate",
+    "prBranchesChanged": false,
+    "jpegWorkaroundImported": false
   }
 }
