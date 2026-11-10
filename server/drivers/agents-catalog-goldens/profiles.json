@@ -922,9 +922,9 @@
       "mcp_server"
     ]
   },
-  "skills+shared+voice+escalations": {
-    "bytes": 68122,
-    "sha256": "6ac3621526f42d09209a1e6ffc1491e85025a970068ec691d05c8ce953c8638c",
+  "skills+shared+voice+x": {
+    "bytes": 71131,
+    "sha256": "5d6b7d4469400751052bb5b367121b5149b5be5be49213475a218ab2ba150c03",
     "tools": [
       "tool_result_read",
       "list_shared_computers",
@@ -932,65 +932,6 @@
       "list_room_targets",
       "coordinate_bots",
       "assignment_status",
-      "raise_escalation",
-      "list_bots",
-      "usage_limits",
-      "list_rooms",
-      "select_computer",
-      "list_threads",
-      "close_thread",
-      "start_thread",
-      "list_models",
-      "vm_exec",
-      "attach_file",
-      "show_widget",
-      "show_html",
-      "publish_page",
-      "unpublish_page",
-      "post_to_room",
-      "create_bot",
-      "list_team_setup",
-      "list_team_library",
-      "propose_team_setup",
-      "propose_bot_deletion",
-      "manage_room",
-      "request_credential",
-      "request_sign_in",
-      "fill_login",
-      "send_voice_note",
-      "decide",
-      "extract",
-      "message_person",
-      "report_bug",
-      "memory_update",
-      "retry_thread",
-      "memory_log",
-      "session_search",
-      "trigger_info",
-      "trigger",
-      "delete_trigger",
-      "wait_until",
-      "list_waits",
-      "cancel_wait",
-      "propose_profile",
-      "propose_model",
-      "propose_team_memory",
-      "skills_list",
-      "skill_manage",
-      "mcp_server"
-    ]
-  },
-  "skills+shared+voice+escalations+x": {
-    "bytes": 71961,
-    "sha256": "1e1d68477eef0e3712d6c8366c11ba4cf13b67556bdebf92c2779368ad2a422a",
-    "tools": [
-      "tool_result_read",
-      "list_shared_computers",
-      "shared_computer",
-      "list_room_targets",
-      "coordinate_bots",
-      "assignment_status",
-      "raise_escalation",
       "list_bots",
       "usage_limits",
       "list_rooms",
@@ -1042,9 +983,9 @@
       "mcp_server"
     ]
   },
-  "skills+shared+voice+escalations+x+team": {
-    "bytes": 71961,
-    "sha256": "1e1d68477eef0e3712d6c8366c11ba4cf13b67556bdebf92c2779368ad2a422a",
+  "skills+shared+voice+x+team": {
+    "bytes": 71131,
+    "sha256": "5d6b7d4469400751052bb5b367121b5149b5be5be49213475a218ab2ba150c03",
     "tools": [
       "tool_result_read",
       "list_shared_computers",
@@ -1052,7 +993,6 @@
       "list_room_targets",
       "coordinate_bots",
       "assignment_status",
-      "raise_escalation",
       "list_bots",
       "usage_limits",
       "list_rooms",
@@ -1104,9 +1044,9 @@
       "mcp_server"
     ]
   },
-  "skills+shared+voice+escalations+x+team+images": {
-    "bytes": 72734,
-    "sha256": "13066c72ee7da87e5dbe9175ea9b594d6f3e9ec2dd32d1dfc508cbb13db484f9",
+  "skills+shared+voice+x+team+images": {
+    "bytes": 71904,
+    "sha256": "a35a62f2626248f2c0fcbbf4378ee6c3a20145b192fa767af90495db08071cd8",
     "tools": [
       "tool_result_read",
       "list_shared_computers",
@@ -1114,7 +1054,6 @@
       "list_room_targets",
       "coordinate_bots",
       "assignment_status",
-      "raise_escalation",
       "list_bots",
       "usage_limits",
       "list_rooms",

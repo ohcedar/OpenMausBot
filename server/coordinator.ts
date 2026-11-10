@@ -107,7 +107,6 @@ export interface HandoffOptions {
   mode?: Mode;
   reply?: Reply;
   thread?: "standing" | "new";
-  approvalGranted?: boolean;
   rework?: boolean;
   requestBatchKey?: string;
   doneWhen?: string;

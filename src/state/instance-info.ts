@@ -12,6 +12,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
   /** Public origin/path for an added compatible endpoint; upstream exposes it without credentials. */
   url?: string;
   icon?: import("../../shared/provider-icon").ProviderIcon;
+  serverKind?: "ollama";
   readOnly?: boolean;
   trialCredit?: "active" | "used_up" | "ended";
   managed?: { organizationId: string; organizationName: string };
@@ -41,7 +42,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
   /** Result of a small connection check for this AI, when one has been run. */
   aiTest?: import("../../shared/ai-ranking").AiTestState;
   aiTestError?: string;
-  models: { default: string; options: Array<{ id: string; label: string; custom?: boolean; loaded?: boolean; provider?: string; contextWindow?: number; variants?: ModelVariantOption[]; orgBlocked?: true }> };
+  models: { default: string; options: Array<{ id: string; label: string; custom?: boolean; loaded?: boolean; provider?: string; contextWindow?: number; variants?: ModelVariantOption[]; orgBlocked?: true; local?: import("../../shared/local-model").LocalModelFacts }> };
   capabilities?: {
     computerMcp?: boolean;
     agentsMcp?: boolean;

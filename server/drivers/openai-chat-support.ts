@@ -134,6 +134,8 @@ export interface RuntimeOptions<Config> {
   tools?: boolean;
   computerUse?: boolean;
   imageInput?: (model: string) => boolean;
+  toolUse?: (model: string) => boolean;
+  serverUnavailable?: () => Promise<string | null>;
   nudgeAnnouncedAction?: boolean;
   localModel?: boolean;
   servedModel?: (model: string) => Promise<string>;

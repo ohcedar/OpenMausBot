@@ -118,6 +118,14 @@ Issue [3598](https://github.com/milind-soni/OpenMausBot/issues/3598) is closed a
 
 Adopt upstream Simple-only settings and More page while retaining admin-only exact review/manual context controls. Global bot rules must reach extracted AppConfig/config frames and every prompt path alongside discovery instructions, and invalidate resumed-session identity. Adopt parked/unheld watchdog repairs but keep checkpoint-owned deadlines exempt; assertions are unchanged. Changed Swift speech source must be rebuilt; unchanged native assets may be reused only with source/pin/hash evidence. Never alter real phone/relay/Vault credentials or settings to qualify these changes.
 
+## November 10 integration boundaries
+
+Adopt upstream Advanced mode restoration, personal team reach/presence/read state, Vault changes and configured MCP bot-box admission. These replace upstream Simple-only surfaces and obsolete peer-card/escalation features; they do not revive the retired local picker/billing feature.
+
+Keep transient source-derived delegation, recorded ceilings and outside/Stop revocation. Upstream's persistent delegated approvalMode writes remain excluded. Lending inheritance compares the target's effective transient level to current source authority before recording its grant; a more powerful recipient cannot inherit a less powerful sender's lent computer. Full and exact-review sends retain the local bypass of saved Ask rules with app/tool scopes intact.
+
+Carry Ollama capability/status metadata through the extracted completion and renderer types. Retain served context/manual overrides and protected checkpoint replay; provider-owned compaction markers are display-only. CUA is now pinned to 0.45.4: prepare both Mac slices and the current SDK from the checksummed asset, never reuse the older CUA binaries. Other verified native inputs remain reusable only while their source and preparation pins are unchanged.
+
 ## Compact default validation
 
 Routine maintenance uses the recorded local-purpose selection, not an exhaustive

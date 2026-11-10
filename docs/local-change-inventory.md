@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-09**. Local main baseline `9ea20b8269367ed850ca05881dc9bb643e243a8e`, pinned upstream `6c7bcb02ea766429091f94b8e1e11b7b3b8675af` (main/release0.1.150),368 reachable commits /23 first-parent updates and530 changed files. Preserve completed routine-model choices, all supported local purposes and distinct no-start hold; #3291/daily counters remain retired. Main is the only maintained branch.
+Assessment date: **2026-11-10**. Main baseline `373e6650b5cbc8a4c7dd7737dcc0aa727911a309`, pinned upstream `9d6678adcaf62645513a3e3419999134742bb458` (main 0.1.151), 193 incoming commits across 625 files. Preserve all supported local purposes and routine-model choices. Main is the maintained branch.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -23,6 +23,38 @@ Assessment date: **2026-11-09**. Local main baseline `9ea20b8269367ed850ca05881d
 | `integration_test_alignment` | Keep fixtures faithful to checkpoint capability, transient grants, explicit card settlement and isolated ownership. Retire duplicate fixture edits when upstream is equivalent. | partially superseded upstream |
 | `routine_model_selection` | Preserve routine editor/tool model choice, follow-default and stable permission-checked request snapshots from completed user commit9ea20b826. | still valuable; two compact permission/Undo cases plus changed model-tool workflow |
 | `startup_recovery_hold` | No post-dispatch automatic backup without trusted evidence no earlier model/agent-loop work began. Error strings and absent observed activity do not prove that. | retained; upstream3598 classifier is insufficient for this acceptance boundary |
+
+## 2026-11-10 integration decisions
+
+**catalog_history**: Retain 32-tool/8KB per-server deferral, full capability reachability, original validation/scopes and bounded exact history. Upstream configured MCP box admission now carries configured:true; Ollama advertises tool/vision capabilities. Adopt these inputs without weakening local catalog or replay limits. Regenerate combined catalog goldens after upstream removes raise_escalation.
+
+**context_capacity**: Keep served capacity precedence, endpoint/model-scoped manual overrides and member redaction. Adopt upstream Ollama /api/tags and capability discovery; carry serverKind through extracted InstanceInfo. Neither Ollama metadata nor Advanced mode supersedes manual capacity controls.
+
+**cumulative_checkpoints**: Keep validated cumulative checkpoints, canonical recovery and checkpoint-owned deadlines. Adopt upstream engineCompaction as display-only wire marker alongside requirements-bearing harness compaction. Claude autocompact refusal bookkeeping and bot-box keep-warm are upstream improvements, not replacements for validated idle checkpoints.
+
+**delegation_ceiling**: Upstream delegated-level.apply persists recipient approvalMode; reject that path in favor of existing transient source-derived roomTurnApprovalMode, recorded ceilings, outside-lineage and Stop revocation. Retain HandoffView level/originKind and local runtime projections. Adopt upstream lending inheritance, but compare its effective transient target level against live sourceApprovalMode after enqueue and before granting lending.
+
+**isolated_review**: Keep native-first isolated review, exact normalized one-use grants, current source/settings/evidence checks, safety floors and Ask fallback. Upstream saved-Ask-at-Full send semantics still clash; retain Full/exact-review inner send bypass with app/tool scope and source revocation checks. Peer-card removal does not remove isolated action review.
+
+**live_approval**: Keep live gate rechecks on the running engine and native dispatched ceilings. Adopt upstream run-owner Stop authorization, personal/private team reach and per-person unread/presence. Preserve accurate local Full sending help and review controls in restored Advanced settings.
+
+**model_agent_picker**: Local picker/billing feature remains retired. Adopt upstream restored Advanced mode and Ollama provider metadata; do not revive local ownership arrangement/grouping or special billing copy.
+
+**opencode_reviewer**: Retain fresh tool-denied ACP review session and exact acknowledged model/variant. Relevant ACP modules are unchanged upstream; new team/lending routing grants no reviewer authority.
+
+**acp_quiet_timer**: Retain 30-minute current-prompt default and explicit overrides. Upstream ACP core is unchanged; no timer or silence policy is added.
+
+**supporting_refactors**: Keep extracted config/frame/instance/completion boundaries and unchanged size guards. Move new toolUse/serverUnavailable fields to RuntimeOptions support and serverKind to InstanceInfo; retain completionTokenLimit. Carry Claude endpoint-folder isolation alongside local injected-model and prefill/idle behavior.
+
+**diagnostics**: Historical token/catalog captures remain dated evidence. No fresh latency, cache, billing or live-model quality claims.
+
+**maintenance_policy**: Main only; retired integration/frozen PR refs preserved. Isolated candidate after verified full recovery bundle. No newer completed feature branch is omitted; routine-model feature snapshot is obsolete and its supported implementation is already in main. Pinned pnpm 10.33.0, local development signing, disabled update feed/publishing; installed app untouched. New CUA 0.45.4 is rebuilt from checksummed upstream pin, other native inputs reused only with hash/source evidence.
+
+**integration_test_alignment**: Adopt upstream obsolete peers/approvePeerComms/raise_escalation removal, including stale peer-card tests and stored peer fields. Keep local Full send assertion, delegated ceilings/origin tests and all behavioral protections. Regenerate combined catalog snapshots under unchanged budget guard.
+
+**routine_model_selection**: Keep routine model override/follow-default semantics, stable snapshots, permission checks and Undo. Upstream routine privacy/report routing changes do not replace this local selection behavior; qualify routine model tools and request cases.
+
+**startup_recovery_hold**: Retain production OpenCode post-dispatch registration hold: trusted proof that no earlier agent/model work began is still absent. Error classification and lack of observed activity remain insufficient. Relevant upstream ACP registration is unchanged.
 
 ## 2026-11-09 integration decisions
 
