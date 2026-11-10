@@ -2158,7 +2158,7 @@
     "mainVersion": "0.1.151",
     "upstreamReachableCommits": 193,
     "upstreamChangedFiles": 625,
-    "localDifferencePaths": 280,
+    "localDifferencePaths": 281,
     "unmappedLocalPaths": [],
     "equivalentLocalPathsRetired": [],
     "localBehaviorsRetired": [],
@@ -2185,6 +2185,53 @@
     },
     "recoveryBranch": "codex/recovery-20261110",
     "recoveryBundleSha256": "5d4c5dcdf1093d82d2b2f3f4d4fe5c19fb335a96f07aab2e507e4be57a8fe0d2",
-    "qualificationStatus": "pending checks and artifact verification"
+    "qualificationStatus": "passed compact, affected workflows, static, production, exact package/source, signature and isolated packaged smoke gates; delivered",
+    "sourceCommit": "8da726d6bf31c41c83bf6566aa804da732caa71f",
+    "compact": {
+      "passed": 312,
+      "failed": 0,
+      "selectedSkipped": 0,
+      "nameExclusions": 230,
+      "seconds": 132.797
+    },
+    "focusedPassingExecutionsIncludingDesktop": 805,
+    "focusedCountsMayOverlapCompact": true,
+    "static": {
+      "typecheck": 0,
+      "lint": 0,
+      "locale": 0,
+      "languages": 16,
+      "englishStrings": 10061,
+      "electronSyntax": 0,
+      "electronModules": 411,
+      "productionBuilds": 0,
+      "whitespace": 0
+    },
+    "artifact": {
+      "sourceCommit": "8da726d6bf31c41c83bf6566aa804da732caa71f",
+      "version": "0.1.151",
+      "nativeMachOFiles": 38,
+      "asarSourceFiles": 473,
+      "hashes": {
+        "app.asar": "59cf49df86bebb18fa73dad0832f52b53de1da5dca06fbaeb967ac705d29e991",
+        "server/index.js": "9c178b923e75eaf073b05e34068322b271fd99de35487b64b91f2954cf595f5d"
+      }
+    },
+    "delivery": {
+      "path": "/Users/cedar/Documents/Software_Projects/OpenMausBot/release/mac-arm64/OpenMausBot.app",
+      "filesCompared": 2541,
+      "strictSignatureExitCode": 0,
+      "installedAppTouched": false
+    },
+    "qualificationReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261110/qualification-receipt.json",
+    "limits": [
+      "No exhaustive upstream suite, live paid model calls or comprehensive visual QA.",
+      "One Linux real-box keep-warm test skipped on macOS; remaining pending Claude cases are explicit name-filter exclusions.",
+      "Compact ran on tracked merge overlay; final runtime source differs only in EOF whitespace, generated catalog snapshots and assessment documentation. Catalogs independently passed 50 tests.",
+      "OpenCode post-dispatch replay remains held pending trusted no-start proof."
+    ],
+    "whitespaceOnlyUpstreamFiles": [
+      "server/room-roots.e2e.test.ts"
+    ]
   }
 }
