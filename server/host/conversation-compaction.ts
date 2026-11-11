@@ -1,3 +1,4 @@
+import { sinceFreshStart } from "../fresh-start.ts";
 import { randomUUID } from "node:crypto";
 import { selectReplay } from "../context-rebuild.ts";
 import type { ContextMessage } from "../delta-context.ts";
@@ -31,7 +32,7 @@ export function createConversationCompaction(deps: {
   const cfg = deps.config();
   const task = store.taskByThread(bot.id, threadId);
   if (!task || (!manual && cfg.context?.autoCompact === false)) return;
-  const messages = store.activePath(threadId);
+  const messages = sinceFreshStart(store.activePath(threadId));
   const context = deps.directContext(bot, threadId, messages);
   const record = deps.latestCompaction(messages);
   // A retry must apply the existing record before considering another fold.
@@ -98,7 +99,7 @@ export function createConversationCompaction(deps: {
     });
     if (!idle && !deps.isCurrent(bot.id, generation, threadId)) throw deps.stoppedError();
     controller.signal.throwIfAborted();
-    if (prefix !== JSON.stringify(store.activePath(threadId).slice(0, messages.length))) {
+    if (prefix !== JSON.stringify(sinceFreshStart(store.activePath(threadId)).slice(0, messages.length))) {
       if (manual) throw new Error("the conversation changed during summarization — please retry");
       return;
     }

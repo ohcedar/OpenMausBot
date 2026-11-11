@@ -39,6 +39,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
     onUsage?: TextGenerationOptions["onUsage"],
     checkpoint?: CheckpointGenerationOptions,
     onProtocolOutput?: () => void,
+    variant?: string,
   ): Promise<Completion> => {
     // Slow helper prefill waits for Stop; semantic output starts its idle watchdog.
     const timeoutController = new AbortController();
@@ -63,8 +64,8 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
 
       const served = options.servedModel ? await options.servedModel(model) : model;
       const requestBody = route === "responses"
-        ? responsesRequest({ model: served, messages, tools, replay: responses.replay, summaries: responses.summaries(model) }) : {
-        ...options.requestBody(served, messages, stream),
+        ? responsesRequest({ model: served, messages, tools, replay: responses.replay, summaries: responses.summaries(model), effort: options.requestBody(served, messages, stream, variant).reasoning_effort }) : {
+        ...options.requestBody(served, messages, stream, variant),
         ...(route === "chat-reasoning-off" ? { reasoning_effort: "none" } : {}),
         ...(tools.length ? { tools } : {}),
         ...(checkpoint ? { ...(options.completionTokenLimit?.(model, checkpoint.maxTokens) ?? { max_tokens: checkpoint.maxTokens }), stream_options: { include_usage: true },
@@ -89,6 +90,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
         }
       }
       const failure = (status: number, body: string): Error => {
+        const plain = options.plainRefusal?.(status, body); if (plain) return new Error(plain);
         const message = `${options.httpErrorLabel} HTTP ${status}${body ? `: ${httpErrorDetail(body)}` : ""}`;
         const routeRejected = tools.length ? routeRefusal(route, status, body) : null;
         if (routeRejected) return new ModelRouteRefused(routeRejected, message);

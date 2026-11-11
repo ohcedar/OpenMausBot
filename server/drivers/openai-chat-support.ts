@@ -2,7 +2,7 @@ import { completionError as upstreamCompletionError, type ProviderBody } from ".
 export { httpErrorDetail, UnsupportedChatToolsError, UnsupportedReasoningReplayError, RejectedToolCallError, rejectsToolsParameter, rejectsReasoningReplay, refusedToolCall, refusedToolCallFailure } from "./openai-chat-refusals.ts";
 import type { ResponseItem } from "./openai-responses.ts";
 import { createHash } from "node:crypto";
-import type { DriverCreateInput, ModelCatalog, SendTurnInput } from "../contracts.ts";
+import type { DriverCreateInput, ModelCatalog, ProviderSnapshot, SendTurnInput } from "../contracts.ts";
 
 
 
@@ -115,8 +115,10 @@ export interface RuntimeOptions<Config> {
   apiUrl: string;
   models: () => ModelCatalog;
   completionTokenLimit?(model: string, tokens: number): Record<string, number>;
-  requestBody(model: string, messages: OpenAIChatMessage[], stream: boolean): Record<string, unknown>;
+  requestBody(model: string, messages: OpenAIChatMessage[], stream: boolean, variant?: string): Record<string, unknown>;
   httpErrorLabel: string;
+  plainRefusal?: (status: number, body: string) => string | undefined;
+  modelVariants?: boolean;
   missingKeyError: string;
   unavailableReason: string;
   timeoutMs: number;
@@ -135,7 +137,7 @@ export interface RuntimeOptions<Config> {
   computerUse?: boolean;
   imageInput?: (model: string) => boolean;
   toolUse?: (model: string) => boolean;
-  serverUnavailable?: () => Promise<string | null>;
+  serverUnavailable?: () => Promise<Pick<ProviderSnapshot, "reason" | "ollama"> | null>;
   nudgeAnnouncedAction?: boolean;
   localModel?: boolean;
   servedModel?: (model: string) => Promise<string>;

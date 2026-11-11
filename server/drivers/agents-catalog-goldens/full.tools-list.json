@@ -362,6 +362,37 @@
       }
     },
     {
+      "name": "burst",
+      "description": "Propose running many independent parts of one job in parallel threads of yours, with one merged result back here. Use it when the person says to burst something, or a request is clearly many independent items. Split the job into items yourself unless they gave a list. A card shows the plan; nothing runs until the person presses Run, so end your turn after calling this.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "What this burst is for, one short line."
+          },
+          "instructions": {
+            "type": "string",
+            "description": "Complete instructions every part gets; a part does not see this conversation."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "description": "One entry per part: its slice of the job."
+          }
+        },
+        "required": [
+          "task",
+          "instructions",
+          "items"
+        ]
+      }
+    },
+    {
       "name": "list_models",
       "description": "The ids start_thread's model_selection takes, a short list per engine; current is yours. more counts what search finds. unusable says why not; unavailable engines can't run now. Copy ids exactly.",
       "inputSchema": {
@@ -853,6 +884,7 @@
               "cerebrasApiKey",
               "groqApiKey",
               "greenferenceApiKey",
+              "modelgoApiKey",
               "metaApiKey",
               "deepseekApiKey",
               "email"
@@ -911,7 +943,7 @@
     },
     {
       "name": "fill_login",
-      "description": "Sign in with a login the person saved in OpenMausBot or in their connected 1Password. Call it on the login page open in your browser: OpenMausBot types the username, password and any one-time code itself, submits each step, and says where the page went; you never see the password. A login fills on its own site, such as any page of example.com. With no saved login for the site, sign in another way the person allowed (a code sent to their own email, which you read and type in, is one), or call request_sign_in.",
+      "description": "Sign in with a login the person saved in OpenMausBot or in their connected 1Password. Call it on the login page open in your browser: OpenMausBot types the username, password and any one-time code itself (also one emailed to a connected mailbox), submits each step, and says where the page went; you never see them. A login fills on its own site, such as any page of example.com. With no saved login for the site, sign in another way the person allowed, or call request_sign_in.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -919,6 +951,9 @@
           "username": {
             "type": "string",
             "description": "Which saved login to use when the site has more than one."
+          },
+          "email": {
+            "type": "string"
           },
           "submit": {
             "type": "boolean",
@@ -1379,7 +1414,7 @@
     },
     {
       "name": "trigger",
-      "description": "Set up or change work that happens on its own (was create_trigger / manage_trigger): when <something happens>, a bot does <instructions>. create in this turn whenever the person describes recurring or event-based work (\"every morning send me…\", \"whenever I get an email from…\", \"when another app calls…\"); never ask for confirmation first. when=schedule runs on a time rule, cron included (call trigger_info first for relative dates: it has the authoritative time and timezone); when=app_event runs when something happens in a connected app (trigger_info action=events first; prefer it to a schedule that keeps checking); when=webhook gives an address another app sends to: the result carries its private address, so you can paste it into that app's setup yourself (never anywhere else). when=limit_reset runs when an AI's usage limit resets (\"run this when my limit resets\", or to finish work your own limit stopped). To the person these are automations: write name and instructions as they would say them. Something to do once, now, is not a trigger. update (only the fields to change), pause, resume and run_now (an app event or webhook gets a test event) act on one of the bot's routines, app events or webhooks, by its trigger_id from trigger_info. Before reporting a task finished, inspect related automations with trigger_info; pause a temporary monitor whose goal is met, then read its state back. Keep standing automations; delete_trigger deletes one only at the person's explicit request. Each applies at once; the person sees it with Edit, Pause and Undo. for_bot_id: a trigger of ANOTHER bot in your section, which keeps that bot's engine and permissions.",
+      "description": "Create or change an automation: when something happens, a bot follows instructions. Create in this turn when the person requests recurring or event-based work; never ask for confirmation first. when=schedule uses a time rule, including cron (call trigger_info first for authoritative time/timezone and relative dates). when=app_event uses a connected-app event (call trigger_info action=events first; prefer events to polling). when=webhook returns a private address: paste it only into the sending app’s setup. when=limit_reset runs when an AI usage limit resets, including work your own limit stopped. Use the person’s plain words for name/instructions. Immediate one-off work is not an automation. update changes only supplied fields; pause, resume and run_now act on trigger_id from trigger_info (app events/webhooks get a test event). Before reporting completion, inspect related automations; pause temporary monitors whose goal is met and read their state back. Keep standing automations; delete_trigger requires the person’s explicit request. Changes apply immediately with Edit, Pause and Undo. for_bot_id targets another bot in your section, preserving its engine and permissions.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -1563,11 +1598,11 @@
               "instanceId",
               "model"
             ],
-            "description": "Schedules only, except limit_reset: a specific available model for this routine, keeping its bot’s permissions. Omit to follow the bot’s default; choose effort or variant, not both."
+            "description": "Schedules except limit_reset: available model, same bot permissions. Omit for bot default; effort/variant exclusive."
           },
           "clear_model": {
             "type": "boolean",
-            "description": "Schedule updates only: true follows the bot’s default again; do not combine with model_selection."
+            "description": "Schedule updates: restore bot default; exclude model_selection."
           },
           "timeout_minutes": {
             "type": "integer",

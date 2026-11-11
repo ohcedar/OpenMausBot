@@ -34,6 +34,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
       command: string;
     };
     billing?: "metered" | "subscription";
+    ollama?: import("../../shared/local-model").OllamaProblem;
     warning?: {
       title: string;
       message: string;
@@ -42,7 +43,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
   /** Result of a small connection check for this AI, when one has been run. */
   aiTest?: import("../../shared/ai-ranking").AiTestState;
   aiTestError?: string;
-  models: { default: string; options: Array<{ id: string; label: string; custom?: boolean; loaded?: boolean; provider?: string; contextWindow?: number; variants?: ModelVariantOption[]; orgBlocked?: true; local?: import("../../shared/local-model").LocalModelFacts }> };
+  models: { default: string; options: Array<{ id: string; label: string; custom?: boolean; loaded?: boolean; provider?: string; contextWindow?: number; variants?: ModelVariantOption[]; orgBlocked?: true; needsCliUpdate?: string; local?: import("../../shared/local-model").LocalModelFacts }> };
   capabilities?: {
     computerMcp?: boolean;
     agentsMcp?: boolean;

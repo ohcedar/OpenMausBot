@@ -73,3 +73,30 @@ it("rejects an idle result if conversation ancestry changes meanwhile", async ()
   await f.service.compactConversation({ ...f.input, idle: new AbortController().signal });
   expect(f.appended).toEqual([]);
 });
+
+it("writes one validated cumulative checkpoint while idle after Start fresh without earlier requirements", async () => {
+  const f = setup();
+  f.messages.unshift(
+    { id: "old", role: "user", kind: "text", text: "retired-requirement-canary", at: -2 },
+    { id: "fresh", role: "bot", kind: "compaction", at: -1,
+      compaction: { fresh: true, summary: "", firstKeptId: "", foldedThroughId: "old", tokensBefore: 0, by: "person" } },
+  );
+  await f.service.compactConversation({ ...f.input, idle: new AbortController().signal });
+  expect(f.appended).toHaveLength(1);
+  expect(f.generateCheckpoint).toHaveBeenCalledOnce();
+  expect(f.generateCheckpoint.mock.calls[0]![0]).not.toContain("retired-requirement-canary");
+  expect(f.appended[0]!.compaction?.requirements).toEqual(expect.arrayContaining([
+    expect.objectContaining({ sourceIds: ["u0"] }),
+  ]));
+});
+
+it("rejects an idle result when Start fresh divides the conversation during generation", async () => {
+  const f = setup();
+  f.generateCheckpoint.mockImplementationOnce(async prompt => {
+    f.messages.push({ id: "fresh", role: "bot", kind: "compaction", at: 20,
+      compaction: { fresh: true, summary: "", firstKeptId: "", foldedThroughId: "a7", tokensBefore: 0, by: "person" } });
+    return { text: JSON.stringify(fixtureCheckpoint(prompt)), finishReason: "stop" };
+  });
+  await f.service.compactConversation({ ...f.input, idle: new AbortController().signal });
+  expect(f.appended).toEqual([]);
+});

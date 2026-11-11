@@ -6,12 +6,14 @@ import type { TextGenerationOptions, SendTurnInput, ModelCatalog } from "../../c
 import { newId } from "../../contracts.ts";
 import { spawnCli, killCliTree } from "../../procs.ts";
 import { runAcpOneShot } from "./background-text.ts";
+import { instanceEnvNames } from "../../bot-box/env.ts";
 import { selectExactReviewModel } from "./model-config.ts";
 
 export function createAcpBackgroundText(deps: {
   support: AcpSupport; config: AcpConfig; instanceId: string;
   startupModelRefresh?: Promise<unknown> | null;
   models(): ModelCatalog;
+  environment: Readonly<Record<string, string>>;
   childEnv(config: AcpConfig): Record<string, string | undefined>;
 }) {
   const { support, config, instanceId, childEnv } = deps;
@@ -21,7 +23,7 @@ export function createAcpBackgroundText(deps: {
     if (deps.startupModelRefresh) await deps.startupModelRefresh;
     const turnConfig: AcpConfig = { ...config, fullAuto: false };
     const env = childEnv(turnConfig);
-    if (support.requireAuthenticationBeforeSpawn && !(await support.isAuthenticated(env, turnConfig, instanceId))) {
+    if (support.requireAuthenticationBeforeSpawn && !(await support.isAuthenticated(env, turnConfig, instanceId, instanceEnvNames(deps.environment, env)))) {
       throw new Error(support.loginNote);
     }
     const cwd = mkdtempSync(join(await support.oneShotFolder?.() ?? tmpdir(), "omb-acp-memory-"));
@@ -35,7 +37,7 @@ export function createAcpBackgroundText(deps: {
       return await runAcpOneShot({
         displayName: support.displayName,
         spawn: spawnCli,
-        kill: killCliTree,
+        kill: killCliTree, box: { allowEnv: instanceEnvNames(deps.environment, spawnEnv) },
         command: launch.command,
         argv: [...(launch.args ?? []), ...support.spawnArgs(turnConfig, turn)],
         env: spawnEnv,

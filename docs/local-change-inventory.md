@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-10**. Main baseline `373e6650b5cbc8a4c7dd7737dcc0aa727911a309`, pinned upstream `9d6678adcaf62645513a3e3419999134742bb458` (main 0.1.151), 193 incoming commits across 625 files. Preserve all supported local purposes and routine-model choices. Main is the maintained branch.
+Assessment date: **2026-11-11**. Main baseline `fc99722839dee9f1c2dd9baf1e2f96cc9ed2af3c`, pinned upstream `7776162947298b73a9390fc2b75fdd24cb9087c4` (main 0.1.153), 396 incoming commits across 946 files. All 15 intent areas reviewed; 284 local difference paths mapped. Preserve supported local purposes and routine-model choices. Main is the maintained branch.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -555,3 +555,12 @@ Server/renderer types, lint, all 16 locale catalogs (10,061 English strings), 41
 CUA 0.45.4 was regenerated from the official checksum-pinned asset for arm64 and x64. The universal Swift speech helper was rebuilt after the initial package exposed its missing generated bundle; only the final complete signed package is delivered. 916 other native input files matched prior hashes and their preparation sources/pins were unchanged. Exact packaged UI/server/companion sets, ASAR source/locales, arm64 native slices, strict signature and isolated packaged-server/browser smokes passed. Delivery matched 2,541 files plus links/modes at the fixed output. Main promotion rechecks its baseline and frozen refs. The installed app is untouched.
 
 Full/exact-review send bypass, transient revocable delegation/native ceilings, routine-model choices, served context overrides and the OpenCode no-start hold remain. Upstream team/privacy, Advanced mode, Vault, Ollama and lending changes are adopted. The retired integration and frozen PR branches remain preserved. Evidence and recovery bundle: `/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261110`.
+
+
+## November 11 integration boundaries
+
+Pinned upstream `7776162947298b73a9390fc2b75fdd24cb9087c4` (main 0.1.153) adds explicit Start fresh, burst jobs, boxed engine discovery, encrypted provider-key storage, reasoning choices, team-side privacy/own-key app isolation, self-hosted server improvements, phone relay compatibility notices and file-based announcements. Preserve transient delegated authority/native ceilings, Full/exact-review send bypass, scoped app sandboxes, manual served context, per-routine models, validated checkpoints and the OpenCode no-start hold. #3291 and daily counters remain retired.
+
+An explicit Start fresh also bounds the local cumulative checkpoint generator and pending-result ancestry check; earlier protected requirements cannot re-enter the new session. Keep the two idle checkpoint regressions. Carry new upstream provider/status/config fields into the existing extracted helpers. MCP transport errors isolate optional servers, while agents and assigned non-host computer failures still stop the turn; schema validation and mounted-client refit remain strict.
+
+Automation schema fields remain complete. Shorter descriptions keep the combined catalog inside the unchanged 2% wire-size guard. Moonshot tests separately qualify description-only trimming and structural fitting: only omitted fields require the model-facing note, while both cases validate full original schemas and log provider/tool identity. Native preparation sources and lockfile are unchanged; reused native inputs are hash-checked and the speech bundle is rebuilt.

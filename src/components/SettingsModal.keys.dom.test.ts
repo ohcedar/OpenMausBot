@@ -13,6 +13,8 @@ const fx = vi.hoisted(() => ({
   listeners: new Set<() => void>(),
   dispatch: vi.fn(),
   api: vi.fn(),
+  refreshInstances: vi.fn(async () => {}),
+  refreshModels: vi.fn(async () => {}),
 }));
 const { marker } = vi.hoisted(() => ({ marker: (name: string) => () => `MARKER:${name};` }));
 
@@ -27,7 +29,8 @@ vi.mock("@/state/store", async (original) => {
     api: (...args: unknown[]) => fx.api(...args),
     useStore: () => {
       const { section, config } = useSyncExternalStore(subscribe, read);
-      return { state: { ...actual.initialState, appSettingsSection: section, config, instances: [], bots: [] }, dispatch: fx.dispatch };
+      return { state: { ...actual.initialState, appSettingsSection: section, config, instances: [], bots: [] }, dispatch: fx.dispatch,
+        refreshInstances: fx.refreshInstances, refreshModels: fx.refreshModels };
     },
   };
 });
@@ -61,9 +64,9 @@ function publish() {
   for (const listener of Array.from(fx.listeners)) listener();
 }
 
-const search = () => host.querySelector<HTMLInputElement>("[data-settings-search]")!;
-const result = (id: string) => host.querySelector<HTMLButtonElement>(`[data-settings-key-result="${id}"]`);
-const row = (id: string) => host.querySelector<HTMLElement>(`[data-key-row="${id}"]`)!;
+const search = () => document.querySelector<HTMLInputElement>("[data-settings-search]")!;
+const result = (id: string) => document.querySelector<HTMLButtonElement>(`[data-settings-key-result="${id}"]`);
+const row = (id: string) => document.querySelector<HTMLElement>(`[data-key-row="${id}"]`)!;
 
 function type(value: string) {
   flushSync(() => {
@@ -119,7 +122,7 @@ describe("searching Settings for a key", () => {
   it("says plainly when nothing matches", () => {
     flushSync(() => root.render(createElement(SettingsModal)));
     type("zzzz");
-    expect(host.textContent).toContain("Nothing matches “zzzz”");
-    expect(host.querySelector("[data-settings-key-result]")).toBeNull();
+    expect(document.body.textContent).toContain("Nothing matches “zzzz”");
+    expect(document.querySelector("[data-settings-key-result]")).toBeNull();
   });
 });

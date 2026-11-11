@@ -7,9 +7,11 @@ import { join } from "node:path";
 import type { ValidateFunction } from "ajv";
 import { stripControlPlaneEnv } from "../config.ts";
 import type { SendTurnInput } from "../contracts.ts";
+import { cloudRole } from "../bot-box/detect.ts";
 import { redactSecretsInText } from "../redact.ts";
 import { MESSAGE_FILE_MAX_BYTES } from "../message-file.ts";
 import { augmentedPath } from "../env-path.ts";
+import { cloudHomeConfigured } from "../cloud-home.ts";
 import { killCliTree, spawnCli } from "../procs.ts";
 import { bridgedCallTarget, unbridgedServer } from "./agents-bridge.ts";
 import { chatImage, type ChatImagePart } from "./chat-images.ts";
@@ -58,12 +60,27 @@ export interface ChatToolSession {
 }
 
 type Server = { command: string; args: string[]; env: Record<string, string> };
-type RegisteredTool = { client: ChatMcpClient; server: string; launch: string; builtInBrowser: boolean; agents: boolean; hostComputer: boolean; name: string; schema: ValidateFunction; searched: boolean };
+/** `required`: a server the turn must not run without (see `mustHave` in mountChatTools). */
+type RegisteredTool = { client: ChatMcpClient; server: string; launch: string; builtInBrowser: boolean; agents: boolean; hostComputer: boolean; required: boolean; name: string; schema: ValidateFunction; searched: boolean };
 function chatToolName(server: string, tool: string): string {
   return `${server}_${tool}`.toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 64) || "mcp_tool";
 }
 const STARTUP_MS = 8_000;
- const DEFAULT_CALL_MS = 10 * 60_000;
+/** A small Cloud home that is busy can take this long to load Node and a server's own imports. */
+const CLOUD_STARTUP_MS = 30_000;
+const STARTUP_TIMED_OUT = "MCP startup timed out";
+const REQUEST_TIMED_OUT = "MCP request timed out; execution outcome may be uncertain";
+/** How much of a server's stderr is kept, and how much of its last line is ever shown. */
+const STDERR_TAIL_CHARS = 4_000, STDERR_LINE_CHARS = 300;
+/** Built-ins a turn can go on without, saying so. A turn can't run without the agents server, nor without a Local VM it
+ * was given (mountChatTools `mustHave`). */
+const OPTIONAL_BUILT_INS: ReadonlySet<string> = new Set(["computer", "browser", "composio", OWN_APPS_SERVER, "data", "email", "device"]);
+
+/** How long a server that runs a command gets to start here. */
+export function mcpStartupMs(env: Record<string, string | undefined> = process.env): number {
+  return cloudRole(env) ? CLOUD_STARTUP_MS : STARTUP_MS;
+}
+const DEFAULT_CALL_MS = 10 * 60_000;
 const FRAME_BYTES = 2 * 1024 * 1024;
 const OUTPUT_BYTES = 50 * 1024;
 export const CHAT_DISCOVERED_TOOL_COUNT = 4096;
@@ -100,10 +117,14 @@ export class ChatMcpClient {
   private frames = 0;
   private closed = false;
   private closing?: Promise<void>;
+  private failure?: string;
+  private stderrTail = "";
+  private readonly configured: string[];
   private pending = new Map<number, { resolve(value: unknown): void; reject(error: Error): void }>();
 
   constructor(server: Server, computerUse = false, configured = false) {
     this.frameBytes = computerUse ? 32 * 1024 * 1024 : FRAME_BYTES;
+    this.configured = Object.values(server.env).filter((value) => value.length >= 6);
     try {
       this.child = spawnCli(server.command, server.args, {
         stdio: ["pipe", "pipe", "pipe"], env: chatMcpEnvironment(server.env),
@@ -112,16 +133,30 @@ export class ChatMcpClient {
     } catch { throw new Error("MCP server could not start; check its command and installation"); }
     this.child.stdout.setEncoding("utf8");
     this.child.stdout.on("data", (chunk: string) => this.onData(chunk));
-    // Stderr may contain credentials; drain without recording or returning it.
-    this.child.stderr.on("data", () => {});
+    this.child.stderr.on("data", (chunk: Buffer | string) => { this.stderrTail = `${this.stderrTail}${chunk}`.slice(-STDERR_TAIL_CHARS); });
     this.child.on("error", () => this.fail(new Error("MCP server could not start; check its command and installation")));
-    this.child.on("exit", () => this.fail(new Error("MCP server exited before the session closed")));
+    // "close" follows the last of its output, so what it said on the way out is read first; a helper still holding stderr doesn't hold this up.
+    this.child.on("exit", () => {
+      const stop = () => this.fail(new Error(`MCP server exited before the session closed.${this.lastWords()}`));
+      this.child.once("close", stop);
+      setTimeout(stop, 200).unref();
+    });
     this.child.stdin.on("error", () => this.fail(new Error("MCP server input closed")));
+  }
+
+  /** The last line the server wrote to stderr, for saying why it stopped. Stderr can hold credentials, so its configured
+   * values and anything shaped like a secret are masked first, and a line cut off by the tail is never shown. */
+  private lastWords(): string {
+    const whole = this.stderrTail.length >= STDERR_TAIL_CHARS ? this.stderrTail.slice(this.stderrTail.indexOf("\n") + 1 || this.stderrTail.length) : this.stderrTail;
+    const masked = this.configured.reduce((text, value) => text.split(value).join("[redacted]"), whole);
+    const line = redactSecretsInText(masked).split("\n").map((entry) => entry.trim()).filter(Boolean).at(-1);
+    return line ? ` It last said: ${line.slice(0, STDERR_LINE_CHARS)}` : "";
   }
 
   private fail(error: Error): void {
     if (this.closed) return;
     this.closed = true;
+    this.failure = error.message;
     for (const entry of this.pending.values()) entry.reject(error);
     this.pending.clear();
     void this.close().catch(() => {});
@@ -187,9 +222,9 @@ export class ChatMcpClient {
     if (Buffer.byteLength(this.buffer) > this.frameBytes) this.fail(new Error("MCP response exceeds the frame limit"));
   }
 
-  async call(method: string, params: unknown, signal: AbortSignal, timeout: number, keepOnRefusal = false): Promise<unknown> {
+  async call(method: string, params: unknown, signal: AbortSignal, timeout: number, keepOnRefusal = false, timedOut = REQUEST_TIMED_OUT): Promise<unknown> {
     if (signal.aborted) { await this.close(); throw aborted(); }
-    if (this.closed) throw new Error("MCP session closed");
+    if (this.closed) throw new Error(this.failure ?? "MCP session closed");
     const id = this.nextId++;
     try {
       return await new Promise((resolve, reject) => {
@@ -204,7 +239,7 @@ export class ChatMcpClient {
           catch { /* cleanup owns transport failure */ }
           finish(aborted());
         };
-        const timer = setTimeout(() => finish(new Error("MCP request timed out; execution outcome may be uncertain")), timeout);
+        const timer = setTimeout(() => finish(new Error(timedOut)), timeout);
         timer.unref();
         signal.addEventListener("abort", cancel, { once: true });
         this.pending.set(id, { resolve: (value) => finish(undefined, value), reject: (error) => finish(error) });
@@ -220,19 +255,19 @@ export class ChatMcpClient {
   async tools(signal: AbortSignal, include: (tool: unknown) => boolean = () => true, startupMs = STARTUP_MS, observer?: AppObserver): Promise<unknown[]> {
     const deadline = Date.now() + startupMs;
     const remaining = () => {
-      if (Date.now() >= deadline) throw new Error("MCP startup timed out");
+      if (Date.now() >= deadline) throw new Error(STARTUP_TIMED_OUT);
       return deadline - Date.now();
     };
     const handshake = { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "openmausbot-chat", version: "1" } };
     let initialized: unknown;
     if (observer?.mount.extension) {
-      try { initialized = await this.call("initialize", withUiExtension(handshake), signal, remaining(), true); }
+      try { initialized = await this.call("initialize", withUiExtension(handshake), signal, remaining(), true, STARTUP_TIMED_OUT); }
       catch (error) {
         if (!(error instanceof McpRequestRefused)) throw error;
-        initialized = await this.call("initialize", handshake, signal, remaining());
+        initialized = await this.call("initialize", handshake, signal, remaining(), false, STARTUP_TIMED_OUT);
       }
     } else {
-      initialized = await this.call("initialize", handshake, signal, remaining());
+      initialized = await this.call("initialize", handshake, signal, remaining(), false, STARTUP_TIMED_OUT);
     }
     if (!object(initialized)) throw new Error("MCP initialization returned an invalid result");
     observer?.initialized(initialized);
@@ -242,7 +277,7 @@ export class ChatMcpClient {
     const cursors = new Set<string>();
     let cursor: string | undefined;
     for (let page = 0; page < MAX_PAGES; page += 1) {
-      const result = await this.call("tools/list", cursor ? { cursor } : {}, signal, remaining());
+      const result = await this.call("tools/list", cursor ? { cursor } : {}, signal, remaining(), false, STARTUP_TIMED_OUT);
       if (!object(result) || !Array.isArray(result.tools)) throw new Error("MCP tools/list returned an invalid result");
       observer?.listed(result);
       const metadata = object(result._meta) ? result._meta[CATALOG_FINGERPRINT_META] : undefined;
@@ -359,14 +394,37 @@ async function savedOrBounded(value: string, tool: string, folder: string | unde
 
  const BUILT_IN_BROWSER_BLANK_MEANS_OMITTED: Record<string, readonly string[]> = {
   agent_browser_read: ["url"],
+  agent_browser_screenshot: ["ref", "selector"],
 };
 
-function omitBlankDefaults(builtInBrowser: boolean, tool: string, args: unknown) {
-  if (!builtInBrowser || !object(args)) return;
+const ROUTE_LOOPBACK = /^(?:https?:\/\/)?(?:127\.0\.0\.1|localhost|\[::1\]|0\.0\.0\.0)(?::\d+)?(?:[/?#]|$)/iu;
+
+/** A screenshot names one target; a model that fills `ref` and `selector` (or a point) means the first, and the rest
+ * would otherwise fail the call as "Pass only one of ref, selector, or x and y." */
+export function normalizeBuiltInBrowserArgs(tool: string, args: unknown): void {
+  if (!object(args)) return;
   for (const field of BUILT_IN_BROWSER_BLANK_MEANS_OMITTED[tool] ?? []) {
     const value = args[field];
     if (typeof value === "string" && !value.trim()) delete args[field];
   }
+  if (tool !== "agent_browser_screenshot") return;
+  if (args.ref !== undefined && args.selector !== undefined) delete args.selector;
+  if (args.ref !== undefined || args.selector !== undefined) { delete args.x; delete args.y; }
+}
+
+/** On a self-hosted server the browser runs on the server; 127.0.0.1 there is the server itself, not the person's computer.
+ * Say so on the failed navigation instead of leaving only ERR_SOCKS_CONNECTION_FAILED, and point at the LAN address to use.
+ * Not on the desktop app, where the browser runs on the person's own computer, nor on a Cloud home, which has no such setting. */
+export function loopbackNavigationHint(tool: string, args: unknown, text: string, env: NodeJS.ProcessEnv = process.env): string {
+  if (env.OMB_DESKTOP_PARENT === "1" || cloudHomeConfigured(env)) return "";
+  if (!/^agent_browser_(?:open|navigate)$/u.test(tool) || !object(args) || typeof args.url !== "string") return "";
+  if (!ROUTE_LOOPBACK.test(args.url.trim()) || !/(?:ERR_[A-Z_]+|failed)/u.test(text)) return "";
+  return " That address is the loopback of the machine running this browser, not your own computer: open the site by the LAN address it answers on (for example http://192.168.1.20:8188), which must be reachable from the server, and allow it under Settings → Browser → Open sites on this server.";
+}
+
+function omitBlankDefaults(builtInBrowser: boolean, tool: string, args: unknown) {
+  if (!builtInBrowser) return;
+  normalizeBuiltInBrowserArgs(tool, args);
 }
 
 const DIRECTORY_TOOL_COUNT = 3;
@@ -411,12 +469,13 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   if (integrations?.data && eligible("data")) servers.push(["data", integrations.data]);
   if (integrations?.email && eligible("email")) servers.push(["email", integrations.email]);
   if (integrations?.device && eligible("device")) servers.push(["device", integrations.device]);
-  // Connected apps are optional: their tool catalog is fetched from the connected-apps service while
-  // mounting, so an unreachable service must not fail the whole turn. A failed mount is skipped like a
-  // configured server's, which the model is told about. (CLI engines already drop them and go on.)
-  const optionalBuiltIns = new Set<string>();
-  if (integrations?.composio) optionalBuiltIns.add("composio");
-  if (integrations?.composioOwn) optionalBuiltIns.add(OWN_APPS_SERVER);
+  // A failed mount of an optional built-in is skipped like a configured server's, which the model is told about, so one
+  // dead helper can't fail every later turn. (CLI engines already drop them and go on.)
+  // Safety: a turn never runs without the agents server, or without a Local VM it was given (any computer but this
+  // desktop's own): without the VM's tools the model would do the work some other way, outside the VM. Such a server that
+  // can't start, lists no tools, or fails during the turn ends the turn, as every server did before.
+  const mustHave = (descriptor: Server) => descriptor === agentsServer || (descriptor === integrations?.localComputer && integrations?.localComputer?.scope !== "local-computer");
+  const startupMs = mcpStartupMs();
   const builtIns = servers.length;
   const besideBrowser = servers.some(([, descriptor]) => descriptor === integrations?.browser);
   const merged: MergedChatMcpServers[] = [];
@@ -483,13 +542,13 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       const keeps = (tool: unknown) => !computer || !object(tool) || typeof tool.name !== "string" || listsComputerTool(tool.name, besideBrowser);
       const include = (tool: unknown) => keeps(tool) && (scope === undefined || (object(tool) && typeof tool.name === "string"
         && ((searchable.has(name) && isDirectoryTool(tool.name)) || allowsTool(scope, { kind: "mcp", server: name, name: tool.name }))));
-      const tools = await client.tools(signal, include, searchable.has(name) ? REMOTE_MCP_STARTUP_MS : STARTUP_MS, observers.get(name));
+      const tools = await client.tools(signal, include, searchable.has(name) ? REMOTE_MCP_STARTUP_MS : startupMs, observers.get(name));
       if (!tools.length && scope === undefined && descriptor === integrations?.localComputer) throw new Error("The Local VM listed no tools");
       // Harness mounts are known by descriptor, never by a name a configured server could claim. A grant
       // hashes the descriptor (no credential kept); machine bridges mint a bearer per turn, so theirs last a turn.
       const launch = createHash("sha256").update(JSON.stringify(descriptor)).digest("hex");
       return { name, client, launch, builtInBrowser: descriptor === integrations?.browser, agents: descriptor === agentsServer,
-        hostComputer: descriptor === integrations?.localComputer && integrations?.localComputer?.scope === "local-computer", tools };
+        required: index < builtIns && mustHave(descriptor), hostComputer: descriptor === integrations?.localComputer && integrations?.localComputer?.scope === "local-computer", tools };
     }));
     const layout = async (limit: number | null) => {
       definitions.length = 0;
@@ -511,11 +570,11 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         await startedAt[index]?.close();
       };
       if (mount.status === "rejected") {
-        if (index < builtIns && !optionalBuiltIns.has(configured)) throw mount.reason;
+        if (index < builtIns && (!OPTIONAL_BUILT_INS.has(configured) || mustHave(servers[index]![1]))) throw new Error(`MCP server "${configured}" didn't start: ${mount.reason instanceof Error ? mount.reason.message : "no reason given"}`);
         await skip(mount.reason);
         continue;
       }
-      const { name: server, client, launch, builtInBrowser, agents, hostComputer, tools } = mount.value;
+      const { name: server, client, launch, builtInBrowser, agents, hostComputer, required, tools } = mount.value;
       const registeredBefore = new Set(registered.keys());
       const directoriesBefore = new Set(directories.keys());
       const definitionsBefore = definitions.length;
@@ -549,7 +608,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         const base = chatToolName(server, tool.name);
         let name = base;
         for (let index = 2; registered.has(name) || directories.has(name); index += 1) { const suffix = `_${index}`; name = base.slice(0, 64 - suffix.length) + suffix; }
-        registered.set(name, { client, server, launch, builtInBrowser, agents, hostComputer, name: tool.name, schema, searched: searchable.has(server) });
+        registered.set(name, { client, server, launch, builtInBrowser, agents, hostComputer, required, name: tool.name, schema, searched: searchable.has(server) });
         byOriginal.set(tool.name, name);
         catalog.push(tool as CatalogTool);
         direct.push({ type: "function", function: { name, description, parameters } });
@@ -587,7 +646,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         budget.servers.length = budgetBefore;
         catalogBytes = bytesBefore;
         catalogHash = hashBefore;
-        if (error instanceof ChatToolCapacityError || (index < builtIns && !optionalBuiltIns.has(server))) throw error;
+        if (error instanceof ChatToolCapacityError || (index < builtIns && (!OPTIONAL_BUILT_INS.has(server) || mustHave(servers[index]![1])))) throw error;
         await skip(error);
       }
 
@@ -640,7 +699,41 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     if (!tool?.searched || tool.name !== CALL_TOOL) return { title: name, input: args, ask: true, ...(grant ? { grant } : {}) };
     return { title: chatToolName(tool.server, runs), input: object(args.arguments) ? args.arguments : {}, ask: true, ...(grant ? { grant } : {}) };
   };
-  budget.listed = definitions.length;
+  const run = async (tool: RegisteredTool, args: Record<string, unknown>, callSignal: AbortSignal): Promise<ChatToolResult> => {
+    try {
+      const result = await tool.client.call("tools/call", { name: tool.name, arguments: args }, AbortSignal.any([signal, callSignal]), callTimeoutMs, true);
+      if (signal.aborted || callSignal.aborted) throw aborted();
+      if (!object(result) || !Array.isArray(result.content) || (result.isError !== undefined && typeof result.isError !== "boolean")) throw new Error("MCP tool returned an invalid result; execution outcome may be uncertain");
+      observers.get(tool.server)?.returned({ name: tool.name, arguments: args }, result);
+      const parts: string[] = [];
+      const images: ChatImagePart[] = [];
+      let unsupported = 0;
+      for (const item of result.content) {
+        if (!object(item) || typeof item.type !== "string" || (item.type === "text" && typeof item.text !== "string")) throw new Error("MCP tool returned invalid content; execution outcome may be uncertain");
+        if (item.type === "text") parts.push(item.text as string);
+        else if (computerUse && item.type === "image") images.push(chatImage(item));
+        else unsupported += 1;
+      }
+      if (result.structuredContent !== undefined) parts.push(JSON.stringify(result.structuredContent));
+      if (unsupported) parts.unshift(`[${unsupported} unsupported MCP content item(s) omitted. The operation may have taken effect, but its full result cannot be represented; inspect its state before retrying.]`);
+      const body = parts.join("\n") || (images.length ? "Screenshot captured." : "(empty result)");
+      const hint = tool.builtInBrowser ? loopbackNavigationHint(tool.name, args, body) : "";
+      return { text: await savedOrBounded(body, chatToolName(tool.server, tool.name), resultFolder, scrub) + hint, ok: result.isError !== true && unsupported === 0,
+        ...(images.length ? { images } : {}) };
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "MCP transport failed; execution outcome may be uncertain";
+      if (signal.aborted || callSignal.aborted || tool.required) {
+        await close();
+        throw new ChatToolSessionError(reason);
+      }
+      // The server answered and said no, so it stays. Any other failure ends that server for this turn, so a call whose
+      // outcome is uncertain can't run twice on it, and every other server carries on.
+      if (error instanceof McpRequestRefused) return { ok: false, text: `${reason} That was the MCP server "${tool.server}".` };
+      console.warn(`chat-mcp: MCP server "${tool.server}" stopped for this turn: ${reason}`);
+      await tool.client.close().catch(() => {});
+      return { ok: false, text: `${reason} That was the MCP server "${tool.server}". It is stopped for the rest of this turn; your other tools still work.` };
+    }
+  };
   return {
     definitions, skipped, trimmed, merged, budget, validate, view, close,
     get catalogFingerprint() { return createHash("sha256").update(catalogDigest).update(JSON.stringify(definitions)).digest("hex"); },
@@ -664,28 +757,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         originalArgs = call.arguments;
       }
       const tool = registered.get(originalName)!;
-      try {
-        const result = await tool.client.call("tools/call", { name: tool.name, arguments: originalArgs }, AbortSignal.any([signal, callSignal]), callTimeoutMs);
-        if (signal.aborted || callSignal.aborted) throw aborted();
-        if (!object(result) || !Array.isArray(result.content) || (result.isError !== undefined && typeof result.isError !== "boolean")) throw new Error("MCP tool returned an invalid result; execution outcome may be uncertain");
-        observers.get(tool.server)?.returned({ name: tool.name, arguments: originalArgs }, result);
-        const parts: string[] = [];
-        const images: ChatImagePart[] = [];
-        let unsupported = 0;
-        for (const item of result.content) {
-          if (!object(item) || typeof item.type !== "string" || (item.type === "text" && typeof item.text !== "string")) throw new Error("MCP tool returned invalid content; execution outcome may be uncertain");
-          if (item.type === "text") parts.push(item.text as string);
-          else if (computerUse && item.type === "image") images.push(chatImage(item));
-          else unsupported += 1;
-        }
-        if (result.structuredContent !== undefined) parts.push(JSON.stringify(result.structuredContent));
-        if (unsupported) parts.unshift(`[${unsupported} unsupported MCP content item(s) omitted. The operation may have taken effect, but its full result cannot be represented; inspect its state before retrying.]`);
-        return { text: await savedOrBounded(parts.join("\n") || (images.length ? "Screenshot captured." : "(empty result)"), chatToolName(tool.server, tool.name), resultFolder, scrub), ok: result.isError !== true && unsupported === 0,
-          ...(images.length ? { images } : {}) };
-      } catch (error) {
-        await close();
-        throw new ChatToolSessionError(error instanceof Error ? error.message : "MCP transport failed; execution outcome may be uncertain");
-      }
+      return run(tool, originalArgs, callSignal);
     },
   };
 }

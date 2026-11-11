@@ -41,6 +41,8 @@ export type HandoffStatus = "source" | "queued" | "running" | "waiting" | "resum
   text: string;
   createdAt: number;
   requestBatchKey?: string;
+  /** Its reply only acknowledged (runtime/status-reply.ts). */
+  statusOnly?: boolean;
   status: HandoffStatus;
   result: string;
   reported: boolean;
@@ -93,6 +95,8 @@ export type HandoffStatus = "source" | "queued" | "running" | "waiting" | "resum
   cards?: { question: string; ids: string[] };
   /** The question it ends on stayed in one person's private chat: only that person can answer it. */
   privateQuestion?: boolean;
+  /** An approval this turn asked for went unanswered: handed-off work a person started parks on this question. Never a grant. */
+  approvalAsk?: string;
   /** The host's stall watchdog stopped the turn, including a room turn a stall ended during setup, before it had an
    * outcome: it failed as `stalled`, not as a provider error. */
   stalled?: boolean;
@@ -109,6 +113,8 @@ export interface HandoffOptions {
   thread?: "standing" | "new";
   rework?: boolean;
   requestBatchKey?: string;
+  /** One call handing the same work to several teammates: it counts once against the request budget. */
+  fanOut?: string;
   doneWhen?: string;
   /** The target is a new thread of the requester's own bot (start_thread with report_back). */
   ownThread?: boolean;
@@ -143,6 +149,7 @@ export interface LiveHandoffEdge {
   changed(groupIds: ReadonlySet<string>, directThreadIds: ReadonlySet<string>): void;
   names(node: HandoffView, parent?: HandoffView): EnvelopeNames;
   park(node: HandoffView, question: string, restored?: boolean): void;
+  remind?(node: HandoffView, closesAt: number): void;
   /** The level the target thread will really run with, so the envelope states the truth. A Chief's level flows into a room
    * with the hand-off, never onto the shared thread, so it resolves from `source`. */
   levelOf(target: RoomAddress, source?: HandoffView, origin?: Origin["kind"], mode?: Mode): { level: Level; chief?: Level; driverKind?: string };
