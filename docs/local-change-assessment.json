@@ -4134,7 +4134,7 @@
     },
     "recoveryBranch": "codex/recovery-20261111",
     "recoveryBundleSha256": "027b0387ea18e5d2a5298233ceef3b8d1d5f74301fcc4c2413883ed04c17ba6f",
-    "qualificationStatus": "compact and focused qualification passed after affected corrections; packaging pending",
+    "qualificationStatus": "passed compact, focused corrections, static, build, package/source/native, signature and packaged-server/browser gates; delivered with two explicitly unqualified older desktop smokes",
     "candidateBranch": "codex/integration-20261111-candidate",
     "prBranchesChanged": false,
     "featureBranchExclusions": [
@@ -4155,6 +4155,68 @@
     "whitespaceOnlyUpstreamFiles": [
       "server/model-manifest/bundled.ts",
       "server/native-skills.test.ts"
-    ]
+    ],
+    "sourceCommit": "c98d1300e34bfde25c428839e24ac05cd4773a00",
+    "compact": {
+      "passed": 314,
+      "seconds": 46.742,
+      "selectedSkipped": 0,
+      "nameExclusions": 246,
+      "sourceNote": "Qualified tracked merge overlay; subsequent production changes are exact sandbox allowlist preservation and catalog description shortening, separately qualified by boundary and catalog reruns."
+    },
+    "focusedPassingExecutionsIncludingOverlap": 2533,
+    "static": {
+      "types": 0,
+      "lint": 0,
+      "locales": {
+        "exitCode": 0,
+        "languages": 16,
+        "englishStrings": 10249
+      },
+      "electronSyntax": {
+        "exitCode": 0,
+        "modules": 427
+      },
+      "productionRendererServerCompanionUpdaterSpeechAndPreparation": 0
+    },
+    "artifact": {
+      "version": "0.1.153",
+      "nativeMachOFiles": 38,
+      "asarSourceFiles": 487,
+      "hashes": {
+        "app.asar": "395e0f903c84f2c4b54d4853c93fac0b5d415a144fab8f1d5ebd5fed06ca43f1",
+        "server/index.js": "12574c1f81af081db63d0bb8f1cbcdb7fdc7c3f2edd6ef077620ac71f316d1ab"
+      }
+    },
+    "delivery": {
+      "path": "/Users/cedar/Documents/Software_Projects/OpenMausBot/release/mac-arm64/OpenMausBot.app",
+      "filesCompared": 2608,
+      "allFilesAndSymlinksAndModesMatch": true,
+      "strictSignatureExitCode": 0,
+      "installedAppTouched": false
+    },
+    "qualificationReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261111/qualification-receipt.json",
+    "desktopFixtureLimitations": {
+      "serverConnection": {
+        "result": "failed at obsolete inline Connect selector",
+        "evidence": "desktop-ui.log",
+        "currentBehavior": "ServerList opens OwnServerLink in a RailSheet, current ServerList/PlaceAddSheet tests pass",
+        "runtimeRegressionEstablished": false
+      },
+      "serverRecovery": {
+        "result": "failed same no-resume assertion on both current and baseline built servers",
+        "currentSource": "c98d1300e34bfde25c428839e24ac05cd4773a00",
+        "baselineSource": "8da726d6bf31c41c83bf6566aa804da732caa71f",
+        "evidence": [
+          "desktop-recovery-final.log",
+          "recovery-baseline.log",
+          "/tmp/omb-server-recovery-8i51y9/recover.log",
+          "/tmp/omb-server-recovery-sBZftM/recover.log"
+        ],
+        "sameAssertion": "scripts/verify-server-recovery.mjs:194 expects idle, but preexisting coordinator resumes the interrupted request with a restart note",
+        "scriptUnchanged": true,
+        "qualification": "not counted as passed; no claim of complete desktop recovery qualification"
+      }
+    }
   }
 }
