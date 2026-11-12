@@ -113,6 +113,28 @@ it("lets a teammate answer a one-way ask in the thread that asked, with a notice
   expect((await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.chief.id).tasks.filter((task: any) => task.title?.includes("Tuesday"))).toEqual([]);
 }), 60_000);
 
+it("answers a delayed one-way notice after the Chief's original turn has settled", () => fixture(async f => {
+  const asking = f.chief.activeTaskId;
+  const gate = join(f.session.info.dataDir, "return-notice-ready");
+  await f.api(`/api/bots/${f.chief.id}/tasks/${asking}`, { approvalMode: "full" }, "PATCH");
+  f.plan[f.chief.id] = { steps: [{ arguments: {
+    bot_ids: [f.lead.id], message: "Check the export and report back here.", thread: "new", reply: "none",
+  } }], reply: "Check assigned", byPrompt: [{ promptIncludes: "Export check complete", plan: { reply: "Received the export check" } }] };
+  f.plan[f.lead.id] = { gateFile: gate, steps: [{ arguments: {
+    bot_ids: [f.chief.id], message: "Export check complete", thread: asking, reply: "none",
+  } }], reply: "Report sent" };
+
+  await f.start();
+  expect((await f.wait()).status).toBe("settled");
+  await expect.poll(() => f.nodes().find((node: any) => node.botId === f.chief.id && !node.parentId)?.status).toBe("completed");
+  writeFileSync(gate, "release the teammate report");
+  await expect.poll(async () => (await f.messages(asking)).some((message: any) => message.text === "Received the export check"), { timeout: 15_000 }).toBe(true);
+  await expect.poll(() => f.nodes().find((node: any) => node.mode === "notify" && node.botId === f.chief.id)?.status).toBe("completed");
+  const rows = await f.messages(asking);
+  expect(rows.some((message: any) => message.tool?.ok === false)).toBe(false);
+  expect(f.evidence().filter((turn: any) => turn.botId === f.chief.id)).toHaveLength(2);
+}), 60_000);
+
 it("marks a failed one-way send so restart recovery cannot duplicate its notice", () => fixture(async f => {
   // The failed send reports an incident to Clive, the lead's Chief; answering it must not send the task again.
   f.plan[f.chief.id] = { steps: [{ arguments: {

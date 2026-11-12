@@ -51,7 +51,7 @@ function noteDelegation(bot: BotRecord, threadId: string, handoffId: string, sel
 
 // Only authorized Chief work can inherit a grant; outside work and Custom recipients keep their own policy.
 function delegatedLevel(from: BotRecord, fromThreadId: string, target: BotRecord, recipientMode: ApprovalMode, origin: "person" | "routine" | "outside" = "person"): ApprovalMode | null {
-  if (origin === "outside" || deps.handsNoLevel?.(fromThreadId) || approvalModeFor(target) === "custom") return null;
+  if (from.id === target.id || origin === "outside" || deps.handsNoLevel?.(fromThreadId) || approvalModeFor(target) === "custom") return null;
   return delegatedApprovalMode({
     senderIsChief: chiefLevel(from),
     senderMode: deps.sourceApprovalMode(from.id, fromThreadId),

@@ -5,6 +5,7 @@ import { approvalModeForOrigin } from "../auto-approve.ts";
 import type { BotRecord, Store } from "../store.ts";
 import type { Coordinator, HandoffView } from "../coordinator.ts";
 import { createDelegatedApprovals } from "./delegated-approval.ts";
+import { createSourceApprovalMode } from "./live-approval.ts";
 
 const fixture = (custom = false, outside = false, teamDefaultBot = false, recordedOutside = "") => {
   const chief = { id: "chief", name: "Chief", ...(teamDefaultBot ? { defaultBot: { person: "chief@acme.test" } } : { chiefOfStaff: true }), approvalMode: "full", modelSelection: { instanceId: "codex" } } as BotRecord;
@@ -23,6 +24,28 @@ const fixture = (custom = false, outside = false, teamDefaultBot = false, record
 };
 
 afterEach(() => readTeamRolesWith(() => null));
+
+it.each(["ask", "auto", "full"] as const)("keeps a returning notice at the Chief's own %s level without reading its grant recursively", mode => {
+  const f = fixture();
+  f.chief.approvalMode = mode;
+  Object.assign(f.nodes.get("root")!, { status: "completed" });
+  f.nodes.set("notice", { id: "notice", rootId: "root", parentId: "handoff", botId: f.chief.id,
+    threadId: "source", mode: "notify", status: "running", level: mode });
+  const store = { bot: (id: string) => id === f.chief.id ? f.chief : f.member,
+    projectBotForTask: (id: string) => id === f.chief.id ? f.chief : f.member } as unknown as Store;
+  const sourceApprovalMode = vi.fn(createSourceApprovalMode({
+    store: () => store, owner: () => ({ bot: f.chief }), driverKind: () => "claude",
+    forRequest: (_threadId, _botId, fallback) => fallback(), approvalModeForTurn: approvalModeFor,
+    isInternalTurn: () => true, directTurnBots: new Map(), dispatchedApprovalModes: new WeakMap(),
+    delegatedMode: (_botId, threadId) => levels.roomTurnApprovalMode(f.chief, threadId, { roomHandoffId: "notice" }),
+  }));
+  const levels = createDelegatedApprovals({ store: () => store,
+    coordinator: () => ({ node: (id: string) => f.nodes.get(id) }) as unknown as Coordinator,
+    driverKind: () => "claude", cloudGuestDriven: () => false, sourceApprovalMode, approvalModeForTurn: approvalModeFor });
+
+  expect(levels.roomTurnApprovalMode(f.chief, "source", { roomHandoffId: "notice" })).toBe(mode);
+  expect(sourceApprovalMode).not.toHaveBeenCalled();
+});
 
 describe("delegated connector authority", () => {
   it.each(["person", "routine"] as const)("inherits a Chief grant for an authorized %s lineage", origin => {
