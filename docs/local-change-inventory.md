@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-11**. Main baseline `fc99722839dee9f1c2dd9baf1e2f96cc9ed2af3c`, pinned upstream `7776162947298b73a9390fc2b75fdd24cb9087c4` (main 0.1.153), 396 incoming commits across 946 files. All 15 intent areas reviewed; 284 local difference paths mapped. Preserve supported local purposes and routine-model choices. Main is the maintained branch.
+Assessment date: **2026-11-12**. Main baseline `c91d7b64c2e6ad4d3b6148fdb94628ec2353e689`, pinned upstream `2d74ba9616270b4a1df1ebfa4a912b55bd5cb4ea` (main 0.1.154), 111 incoming commits across 687 files. All 15 intent areas reviewed; 286 local difference paths mapped. The returning-teammate authority fix is included. Main is the maintained branch.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -577,3 +577,12 @@ Two older desktop workflow smokes remain **unqualified**, not passing checks: `v
 Exact tool allowlists remain ceilings for Full sandbox code; wildcard app grants adopt upstream direct Full sandbox eligibility with scope checks. Below-Full opaque code still needs its own approval. Fresh-start replay is tested across an engine switch; validated compaction uses a checkpoint-capable engine because Codex deliberately lacks that contract. The OpenCode no-start registration hold, transient revocable authority, Full/exact-review send bypass, manual serving capacity and per-routine models remain. The native daily run owned this update; the durable maintenance task independently confirmed deferral.
 
 Evidence and recovery: `/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261111`. Itemized original worktree edit hashes and branch refs are checked before promotion; the unrelated stale worktree directory remains stale and untouched. No origin fetch/push, publication, migration application, installation or restart. Later changes are maintenance documentation only.
+
+
+## November 12 integration boundaries
+
+Pinned upstream `2d74ba9616270b4a1df1ebfa4a912b55bd5cb4ea` (0.1.154) adds streaming reply display, frame-batched state updates, private-until-shared team bots, explicit conversation sharing, person-owned Vault readers, published-app management/included hosting, grouped settings and self-hosted update controls. These upstream features are adopted; maintenance does not publish an app or apply an update to a running installation.
+
+Approval review moves to the new AI page under its admin guard, with Simple/Advanced visibility, searchable entry and legacy deep link. Manual compatible context overrides remain in KeysPage. The old settings shell and layout fixtures are replaced by upstream equivalents, with new review access regressions. Preserve transient authority/native ceilings and the returning-notice fix from `c91d7b64c`, Full/exact-review send bypass, validated checkpoints, routine models and the OpenCode post-dispatch replay hold. No supported product behavior is retired.
+
+Catalog profile snapshots are regenerated from the combined tool definitions; the upstream 2% budget and full schema/scope assertions remain unchanged. Native preparation sources/pins/lockfile and builder inputs match the prior qualified source; all 924 reused files/links are hash-checked and speech is rebuilt. Frozen, historical and obsolete feature branches remain deliberately excluded.

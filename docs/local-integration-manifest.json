@@ -2353,5 +2353,55 @@
         "qualification": "not counted as passed; no claim of complete desktop recovery qualification"
       }
     }
+  },
+  "dailyMaintenance20261112": {
+    "maintainedBranch": "main",
+    "previousIntegration": "c91d7b64c2e6ad4d3b6148fdb94628ec2353e689",
+    "previousUpstream": "7776162947298b73a9390fc2b75fdd24cb9087c4",
+    "pinnedUpstream": "2d74ba9616270b4a1df1ebfa4a912b55bd5cb4ea",
+    "mainVersion": "0.1.154",
+    "upstreamReachableCommits": 111,
+    "upstreamChangedFiles": 687,
+    "conflictedFiles": 12,
+    "localDifferencePaths": 286,
+    "unmappedLocalPaths": [],
+    "localBehaviorsRetired": [],
+    "purposeDecisions": {
+      "catalog_history": "Retain byte/count deferral, complete capability reachability, strict original schemas/arguments/scopes and exact bounded wire history. Adopt included-hosting tools and exact MCP-name/tool selection. Regenerate combined profile snapshots without changing the upstream 2% budget or dropping routine model fields.",
+      "context_capacity": "Retain actual served capacity, endpoint/model manual overrides and member redaction. Preserve OpenAiCompatContextWindow beside the compatible URL in the redesigned KeysPage. New settings shell, typed-model routing and publishing do not supersede capacity controls.",
+      "cumulative_checkpoints": "Retain validated cumulative/idle checkpoints, explicit fresh-start ancestry, protected requirements, canonical context-refusal replay and helper deadlines. Combine fixtureCheckpoint with upstream stream-script support in the fake CLI. Public streaming message IDs and team memory saves do not replace protected checkpoint history.",
+      "delegation_ceiling": "Retain transient source-derived grants, recorded/native ceilings, consult/outside isolation and revocation. Preserve c91d7b64c returning-notice fix: a bot never derives delegated authority from itself. Adopt private-until-shared team bots, explicit conversation readers and person-owned Vault readers without persisting delegated recipient levels. Keep Full/exact-review inner send bypass and app/tool scope checks.",
+      "isolated_review": "Retain native-first isolated exact-action review, one-use normalized grants, fresh settings/evidence/source checks, safety floors and Ask fallback. Move ApprovalReviewSettings into the new AiPage under its AdminOnly boundary, keep it available in both modes, add legacy-link and search targets. Preserve upstream privacy restrictions.",
+      "live_approval": "Retain current-mode app gate rechecks and native dispatched ceilings. Adopt upstream external store/frame batching, selector subscriptions and one-bot reconciliation while preserving extracted config-frame approvalReview fields, task-write snapshots and live-mode guards. Streaming display does not create authority.",
+      "model_agent_picker": "User-retired ownership/billing arrangement remains retired. Adopt upstream settings navigation and typed-provider model choices without restoring local grouping, billing copy or opaque provider UI.",
+      "opencode_reviewer": "Retain independent tool-denied ACP review and exact model/variant acknowledgment. Adopt resolveTurnModel catalog input and reject typed models with no provider route. Neither model routing nor provider.no-route classification grants reviewer tool access.",
+      "acp_quiet_timer": "Retain the 30-minute current-prompt silence default, explicit overrides and single upstream watch. ACP catalog argument and streaming item changes do not replace the quiet-status policy.",
+      "supporting_refactors": "Retain extracted config/frame/instance/completion helpers and source-size limits. Adopt upstream StoreContext/StoreSourceContext extraction, selector/batched store and new settings pages. Remove duplicate obsolete SettingsSimplePages and old layout tests; current SettingsWindow/settings-index tests cover upstream structure with added review visibility regressions. Two EOF-only overlaps use upstream formatting.",
+      "diagnostics": "Preserve dated token/catalog/history evidence. No fresh live-model latency, cost, cache or semantic-quality claim; record fixture and package results separately.",
+      "maintenance_policy": "Use isolated main-based merge, full verified recovery bundle, baseline guarded promotion and fixed local signed output. Preserve frozen/retired refs, all original worktree edits and installed app. Newest completed feature codex/fix-return-notice-permissions is already main c91d7b64c; obsolete routine/history/recovery branches remain excluded. Preparation scripts, native pins, builder and lockfile match prior qualified inputs; hash-check reuse, rebuild speech, disable publishing/update feed.",
+      "integration_test_alignment": "Adopt upstream deletion of obsolete settings layout tests and use current settings window/index/closed-scale and DOM tests. Preserve behavioral assertions, admin restrictions and catalog budget. Regenerate combined catalog profiles. Disposable fixtures cover privacy, sharing, hosting/published apps and reply streams; no installed-user data mutations.",
+      "routine_model_selection": "Retain per-routine override/follow-default, permission-checked confirmation, stable request snapshots and Undo. Hosting catalog fields and UI/store refactors do not replace routine model selection; keep the completed implementation rather than merging the obsolete feature branch.",
+      "startup_recovery_hold": "Retain absent production OpenCode promptUnreachedModel registration. Adopt no-route classification/model preflight independently: refusal wording, provider.no-route and absent observed activity are not trusted receipts of no earlier agent-loop work. Existing registration and classifier assertions remain."
+    },
+    "recoveryBranch": "codex/recovery-20261112",
+    "recoveryBundleSha256": "2e8327c2a4cf4f98144a75f18a5deae75564a0ea49dbba6092fc0ca1e8557bf4",
+    "qualificationStatus": "qualification in progress",
+    "candidateBranch": "codex/integration-20261112-candidate",
+    "prBranchesChanged": false,
+    "featureBranchExclusions": [
+      "codex/fix-return-notice-permissions already integrated at baseline c91d7b64c",
+      "obsolete codex/routine-model-selection; current implementation is already on main",
+      "historical, recovery, frozen and retired integration refs"
+    ],
+    "equivalentExtractionsAdopted": [
+      "upstream settings window/pages/index replace obsolete layout shell",
+      "upstream StoreContext and selector/batched store",
+      "upstream EOF formatting in bundled manifest and native skills fixture"
+    ],
+    "scopeLimits": [
+      "No push, origin fetch, publication, migration application, installation or restart.",
+      "No exhaustive suite or paid/live-model qualification.",
+      "OpenCode post-dispatch replay held pending trusted no-start evidence."
+    ]
   }
 }
