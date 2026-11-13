@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-12**. Main baseline `c91d7b64c2e6ad4d3b6148fdb94628ec2353e689`, pinned upstream `2d74ba9616270b4a1df1ebfa4a912b55bd5cb4ea` (main 0.1.154), 111 incoming commits across 687 files. All 15 intent areas reviewed; 286 local difference paths mapped. The returning-teammate authority fix is included. Main is the maintained branch.
+Assessment date: **2026-11-13**. Main baseline `e39985f1cc0636a30f2a0681196f0bcfe088e865`, pinned upstream `d76d0248fe83b8a85033800ccdae4876bfae1578` (main 0.1.155), 447 incoming commits across 629 files. All 15 intent areas reviewed; 287 local difference paths mapped. Main is the maintained branch.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -599,3 +599,36 @@ Initial failures remain in receipts: restricted fixture startup could not read m
 Native preparation inputs/pins/lockfile and builder inputs match the preceding qualified source; all 924 reused files/links match and speech is rebuilt. Exact UI/server/companion sets and packaged Electron/locale sources match; all 38 Mach-O binaries contain arm64. Strict host signatures and isolated packaged-server/browser smokes pass. Delivery at 2026-11-12T13:22:40.806724+00:00 matches all 2637 files plus links/modes and passes another strict signature at `release/mac-arm64/OpenMausBot.app`. Public AppKit checks find no running output bundle. Output was absent; installed app and data are unchanged. The build began from the merged overlay before its source commit; no application code changed afterward. Later commits contain only maintenance documentation.
 
 All original worktree registrations, edit hashes and branch refs except the intended main advancement are preserved. Frozen/retired branches remain untouched. No origin fetch, push, publication, migration application, installation or restart occurred. Evidence/recovery: `/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261112`.
+
+
+## November 13 integration decisions
+
+**catalog_history**: Retain 32-tool/8KB per-server deferral, full reachability, strict original schema/argument validation, exact scope identities and bounded wire history. Adopt upstream browser-read guidance only when removing a string URL makes the original browser schema valid; preserve deferred directory/observer checks. Regenerate combined catalog goldens under unchanged upstream budgets after post_to_thread, same_conversation and webhook field filters. Extract unchanged routine model fields to keep the catalog below the source-size limit.
+
+**context_capacity**: Retain actual served capacity precedence, endpoint/model manual overrides and member metadata redaction. Upstream key filtering for Fish/Azure and expanded phone/live config do not replace compatible context controls. Config ownership/member fixtures remain selected.
+
+**cumulative_checkpoints**: Retain validated cumulative/idle checkpoints, fresh-start ancestry, canonical context-refusal recovery and helper-owned prefill/idle deadlines. Adopt watchdog command CPU tracking with Map-based running tools while preserving checkpointOwnsDeadline exemption; add a combined no-sampling/deadline regression. Adopt Claude resume/refusal cleanup and per-path CLI version probing without restoring native unvalidated summary generation.
+
+**delegation_ceiling**: Retain transient unsaved source grants, recorded/native ceilings, Custom/outside/consult isolation, lending bounds and Stop revocation. Upstream self-inheritance guard overlaps local c91d7b64c; retain the equivalent current local guard and returning-notice regressions rather than restoring upstream persistent patchTask approvalMode writes. Adopt every-department Chief reach and future department grants independently of approval level. post_to_thread is information-only notify work, cannot answer cards or inherit work authority. Adopt stopCause propagation so system cuts are not remembered as person Stops.
+
+**isolated_review**: Retain native-first exact isolated review, normalized one-use grants, fresh source/settings/evidence identity, safety floors and Ask fallback. AI review settings remain admin-only, searchable and available in both modes after Data/Overview settings reorganization. New thread posts, live calls and trigger fields do not create reviewer authority.
+
+**live_approval**: Retain app-owned next-tool mode rechecks and dispatched native ceilings. Preserve Full/exact-review saved-Ask inner-send bypass, scopes and source revocation. Adopt upstream shared computer sign-in/hold changes and room order frames without persisting recipient authority.
+
+**model_agent_picker**: Local ownership/billing arrangement remains retired under the October28 user decision. Adopt upstream picker and settings changes, keeping independent context and approval controls.
+
+**opencode_reviewer**: Retain separate tool-denied ACP review, exact requested model/variant and acknowledgment. Adopt subscription-specific Go model limit scope; it does not supersede the isolated reviewer or grant tools.
+
+**acp_quiet_timer**: Retain upstream single current-prompt timer, local30-minute quiet-status default and explicit overrides. Watchdog CPU sampling reuses process telemetry independently of ACP prompt silence and checkpoint helper deadlines.
+
+**supporting_refactors**: Keep extracted config/frame/instance/completion boundaries and unchanged source-size limits. Carry fishKeyFromLiveKey plus usbPhoneTakeover/cloudComputerAutoReplace through existing config types instead of reintroducing upstream inline AppConfig. Adopt shared-vm-control extraction and sign-in helpers. Extract only unchanged routine schema fields; do not raise a guard.
+
+**diagnostics**: Preserve dated catalog/history/token measurements as historical evidence. No fresh live-model cache, latency, cost or semantic-quality claim. Current checks qualify synthetic isolated behavior and artifact provenance only.
+
+**maintenance_policy**: Merge pinned upstream into a clean main-based candidate after full verified recovery bundle. Only guarded fast-forward main after verification. Preserve all original refs/worktrees/edits and installed app. No new completed feature branch omitted: returning-notice and routine selections are in baseline; obsolete routine snapshot, frozen PRs, recovery and retired integration refs remain deliberately excluded. Use pinned pnpm10.33.0, current builder base with fixed development identity and disabled feed/publishing. Hash-check unchanged native preparation assets; lockfile changes add Fish/TypeScript7; rebuild current outputs and speech.
+
+**integration_test_alignment**: Preserve upstream assertions and local behavior boundaries. Combine new browser-read validation cases with stricter local Moonshot/deferral checks, and retain both routine model tests and new same_conversation trigger coverage. Use TypeScript6 API alias with upstream TypeScript7 compiler. Qualify new thread posting, department reach, shared computer holds, cloud recovery, phone Data and Fish transport using disposable fake providers; no live accounts or devices.
+
+**routine_model_selection**: Retain per-routine override/follow-default, permission rechecks, stable snapshots and Undo. Combine same_conversation for app/webhook triggers and payload filters without exposing schedule-only model fields on those kinds. Both existing model-selection cases and new upstream trigger cases remain.
+
+**startup_recovery_hold**: Keep production OpenCode promptUnreachedModel registration absent. Go subscription limit facts are independent. Refusal classifications and absent observed activity still cannot prove that no earlier agent/model work began; keep existing registration/classifier coverage.

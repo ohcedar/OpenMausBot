@@ -2435,5 +2435,50 @@
     "deliveredAtUtc": "2026-11-12T13:22:40.806724+00:00",
     "deliveryFiles": 2637,
     "installedAppModified": false
+  },
+  "dailyMaintenance20261113": {
+    "maintainedBranch": "main",
+    "previousIntegration": "e39985f1cc0636a30f2a0681196f0bcfe088e865",
+    "previousUpstream": "2d74ba9616270b4a1df1ebfa4a912b55bd5cb4ea",
+    "pinnedUpstream": "d76d0248fe83b8a85033800ccdae4876bfae1578",
+    "mainVersion": "0.1.155",
+    "upstreamReachableCommits": 447,
+    "upstreamChangedFiles": 629,
+    "conflictedFiles": 11,
+    "localDifferencePaths": 287,
+    "unmappedLocalPaths": [],
+    "localBehaviorsRetired": [],
+    "purposeDecisions": {
+      "catalog_history": "Retain 32-tool/8KB per-server deferral, full reachability, strict original schema/argument validation, exact scope identities and bounded wire history. Adopt upstream browser-read guidance only when removing a string URL makes the original browser schema valid; preserve deferred directory/observer checks. Regenerate combined catalog goldens under unchanged upstream budgets after post_to_thread, same_conversation and webhook field filters. Extract unchanged routine model fields to keep the catalog below the source-size limit.",
+      "context_capacity": "Retain actual served capacity precedence, endpoint/model manual overrides and member metadata redaction. Upstream key filtering for Fish/Azure and expanded phone/live config do not replace compatible context controls. Config ownership/member fixtures remain selected.",
+      "cumulative_checkpoints": "Retain validated cumulative/idle checkpoints, fresh-start ancestry, canonical context-refusal recovery and helper-owned prefill/idle deadlines. Adopt watchdog command CPU tracking with Map-based running tools while preserving checkpointOwnsDeadline exemption; add a combined no-sampling/deadline regression. Adopt Claude resume/refusal cleanup and per-path CLI version probing without restoring native unvalidated summary generation.",
+      "delegation_ceiling": "Retain transient unsaved source grants, recorded/native ceilings, Custom/outside/consult isolation, lending bounds and Stop revocation. Upstream self-inheritance guard overlaps local c91d7b64c; retain the equivalent current local guard and returning-notice regressions rather than restoring upstream persistent patchTask approvalMode writes. Adopt every-department Chief reach and future department grants independently of approval level. post_to_thread is information-only notify work, cannot answer cards or inherit work authority. Adopt stopCause propagation so system cuts are not remembered as person Stops.",
+      "isolated_review": "Retain native-first exact isolated review, normalized one-use grants, fresh source/settings/evidence identity, safety floors and Ask fallback. AI review settings remain admin-only, searchable and available in both modes after Data/Overview settings reorganization. New thread posts, live calls and trigger fields do not create reviewer authority.",
+      "live_approval": "Retain app-owned next-tool mode rechecks and dispatched native ceilings. Preserve Full/exact-review saved-Ask inner-send bypass, scopes and source revocation. Adopt upstream shared computer sign-in/hold changes and room order frames without persisting recipient authority.",
+      "model_agent_picker": "Local ownership/billing arrangement remains retired under the October28 user decision. Adopt upstream picker and settings changes, keeping independent context and approval controls.",
+      "opencode_reviewer": "Retain separate tool-denied ACP review, exact requested model/variant and acknowledgment. Adopt subscription-specific Go model limit scope; it does not supersede the isolated reviewer or grant tools.",
+      "acp_quiet_timer": "Retain upstream single current-prompt timer, local30-minute quiet-status default and explicit overrides. Watchdog CPU sampling reuses process telemetry independently of ACP prompt silence and checkpoint helper deadlines.",
+      "supporting_refactors": "Keep extracted config/frame/instance/completion boundaries and unchanged source-size limits. Carry fishKeyFromLiveKey plus usbPhoneTakeover/cloudComputerAutoReplace through existing config types instead of reintroducing upstream inline AppConfig. Adopt shared-vm-control extraction and sign-in helpers. Extract only unchanged routine schema fields; do not raise a guard.",
+      "diagnostics": "Preserve dated catalog/history/token measurements as historical evidence. No fresh live-model cache, latency, cost or semantic-quality claim. Current checks qualify synthetic isolated behavior and artifact provenance only.",
+      "maintenance_policy": "Merge pinned upstream into a clean main-based candidate after full verified recovery bundle. Only guarded fast-forward main after verification. Preserve all original refs/worktrees/edits and installed app. No new completed feature branch omitted: returning-notice and routine selections are in baseline; obsolete routine snapshot, frozen PRs, recovery and retired integration refs remain deliberately excluded. Use pinned pnpm10.33.0, current builder base with fixed development identity and disabled feed/publishing. Hash-check unchanged native preparation assets; lockfile changes add Fish/TypeScript7; rebuild current outputs and speech.",
+      "integration_test_alignment": "Preserve upstream assertions and local behavior boundaries. Combine new browser-read validation cases with stricter local Moonshot/deferral checks, and retain both routine model tests and new same_conversation trigger coverage. Use TypeScript6 API alias with upstream TypeScript7 compiler. Qualify new thread posting, department reach, shared computer holds, cloud recovery, phone Data and Fish transport using disposable fake providers; no live accounts or devices.",
+      "routine_model_selection": "Retain per-routine override/follow-default, permission rechecks, stable snapshots and Undo. Combine same_conversation for app/webhook triggers and payload filters without exposing schedule-only model fields on those kinds. Both existing model-selection cases and new upstream trigger cases remain.",
+      "startup_recovery_hold": "Keep production OpenCode promptUnreachedModel registration absent. Go subscription limit facts are independent. Refusal classifications and absent observed activity still cannot prove that no earlier agent/model work began; keep existing registration/classifier coverage."
+    },
+    "recoveryBranch": "codex/recovery-20261113",
+    "recoveryBundleSha256": "3a6ed26aa0e88d58cb42de587596f844072b2d91e884f6fe7183979f4070bee9",
+    "qualificationStatus": "qualification in progress",
+    "candidateBranch": "codex/integration-20261113-candidate",
+    "prBranchesChanged": false,
+    "featureBranchExclusions": [
+      "returning-notice fix and routine model selections already in main baseline",
+      "obsolete codex/routine-model-selection snapshot",
+      "frozen PR, historical, recovery and retired integration branches"
+    ],
+    "scopeLimits": [
+      "No origin fetch, push, publication, migration application, installation or restart.",
+      "No exhaustive upstream suite or live-provider/device qualification.",
+      "OpenCode post-dispatch replay remains held pending trusted no-start proof."
+    ]
   }
 }
