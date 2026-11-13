@@ -2467,7 +2467,7 @@
     },
     "recoveryBranch": "codex/recovery-20261113",
     "recoveryBundleSha256": "3a6ed26aa0e88d58cb42de587596f844072b2d91e884f6fe7183979f4070bee9",
-    "qualificationStatus": "qualification in progress",
+    "qualificationStatus": "verified; local main promoted and signed arm64 app delivered",
     "candidateBranch": "codex/integration-20261113-candidate",
     "prBranchesChanged": false,
     "featureBranchExclusions": [
@@ -2479,6 +2479,100 @@
       "No origin fetch, push, publication, migration application, installation or restart.",
       "No exhaustive upstream suite or live-provider/device qualification.",
       "OpenCode post-dispatch replay remains held pending trusted no-start proof."
-    ]
+    ],
+    "applicationSource": "8ec61c2db0cfc300cc02324e75fa3de3296a0e32",
+    "mergeCommit": "d9a09912efdfc708e88e7a9926f0404d673ff2aa",
+    "compact": {
+      "passed": 317,
+      "selectedSkips": 0,
+      "excludedByNameFilter": 249,
+      "seconds": 43.792,
+      "sourceCommit": "8ec61c2db0cfc300cc02324e75fa3de3296a0e32"
+    },
+    "focused": {
+      "distinctNamedVitestCases": 2435,
+      "desktopNodePassed": 132,
+      "desktopNodeSkips": 0,
+      "runnerGuards": 5,
+      "platformSkip": "Windows-only Claude permission-pipe case on macOS",
+      "reports": [
+        {
+          "name": "authority",
+          "success": true,
+          "passed": 325,
+          "failed": 0,
+          "reportedPending": 0
+        },
+        {
+          "name": "catalog-routines",
+          "success": false,
+          "passed": 369,
+          "failed": 1,
+          "reportedPending": 0
+        },
+        {
+          "name": "native-checkpoint",
+          "success": true,
+          "passed": 487,
+          "failed": 0,
+          "reportedPending": 1
+        },
+        {
+          "name": "shared-control",
+          "success": true,
+          "passed": 191,
+          "failed": 0,
+          "reportedPending": 0
+        },
+        {
+          "name": "phone-live",
+          "success": true,
+          "passed": 421,
+          "failed": 0,
+          "reportedPending": 0
+        },
+        {
+          "name": "settings-control-ui",
+          "success": true,
+          "passed": 581,
+          "failed": 0,
+          "reportedPending": 0
+        },
+        {
+          "name": "broker-app-events",
+          "success": true,
+          "passed": 65,
+          "failed": 0,
+          "reportedPending": 0
+        },
+        {
+          "name": "thread-post-workflow",
+          "success": true,
+          "passed": 1,
+          "failed": 0,
+          "reportedPending": 17
+        },
+        {
+          "name": "catalog-wording-final",
+          "success": true,
+          "passed": 74,
+          "failed": 0,
+          "reportedPending": 0
+        }
+      ]
+    },
+    "staticChecks": "server/renderer types, lint,16 locale catalogs/10692 English strings,432 Electron syntax modules passed",
+    "builds": "renderer/server/companion/updater, speech, current native preparation and signed arm64 package passed",
+    "qualificationReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261113/qualification-receipt.json",
+    "qualificationLimits": [
+      "No exhaustive suite, live providers, real devices or real publication qualification.",
+      "One Windows-only native-driver test is skipped on macOS; thread-post fixture excludes17unselected cases by name.",
+      "Historical November11 desktop connection/recovery smoke limits remain unqualified, not new recurring gates.",
+      "No origin fetch, push, publication, migration application, installation or restart."
+    ],
+    "deliveredAtUtc": "2026-11-13T13:16:25.015826+00:00",
+    "deliveryReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261113/delivery-receipt.json",
+    "deliveryFiles": 2668,
+    "installedAppModified": false
   }
 }
