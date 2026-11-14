@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-13**. Main baseline `e39985f1cc0636a30f2a0681196f0bcfe088e865`, pinned upstream `d76d0248fe83b8a85033800ccdae4876bfae1578` (main 0.1.155), 447 incoming commits across 629 files. All 15 intent areas reviewed; 287 local difference paths mapped. Main is the maintained branch.
+Assessment date: **2026-11-14**. Main baseline `12e9fe2062b5311ebfdf1e567604b46cb8a0e5e3`, pinned upstream `a6cd67c786101f2480494af350c8e01fa1d2b32c` (main 0.1.158), 259 incoming commits across 527 files. All 15 intent areas reviewed; portable shared-type moves retain the local extensions.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -647,3 +647,36 @@ Native preparation inputs/pins and builder match the prior qualified source; 924
 Frozen/retired and historical branches remain preserved; newer returning-notice and routine-model fixes are already in the baseline, and the obsolete routine snapshot is deliberately excluded. No origin fetch, push, publication, migration application, installation or restart occurs. Evidence and recovery: `/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261113`.
 
 Delivery completed at `2026-11-13T13:16:25.015826+00:00` at `release/mac-arm64/OpenMausBot.app`: all 2668 files plus symlinks and modes match the qualified artifact, with another strict host signature verification. Both public AppKit checks found no running output bundle; the destination was absent. Source main was promoted only after checking the original baseline and preservation. Installed app/data are untouched. All 96 original worktree registrations (91 existing directories), 232 original branch refs other than the intended main advancement and every captured edit/installed hash are preserved. The run's generated dependency cache was moved into its ignored staging directory. The final receipt records the later documentation-only head.
+
+
+## November 14 integration decisions
+
+**catalog_history**: Retain byte/count deferral, full reachability, strict schemas, observer/scope checks and exact wire history. Adopt app_settings and archive attachments, regenerate combined catalog snapshots under unchanged budgets.
+
+**context_capacity**: Retain current supported behavior. Manual served capacity/endpoint overrides remain independent of browser proxy and model styling.
+
+**cumulative_checkpoints**: Retain protected cumulative/idle requirements, fresh-start ancestry and helper deadlines. Adopt pre-output stream truncation retry in the extracted completion helper; seen tool calls and streamed text still prohibit replay. Move CheckpointRequirement into portable phone protocol with wire types.
+
+**delegation_ceiling**: Retain current supported behavior. Transient grants, native ceilings, Stop/revocation and outside isolation remain independent of upstream fork/read state and pointed room replies.
+
+**isolated_review**: Retain current supported behavior. Exact one-use normalized review, safety floors and Ask fallback remain; app_settings uses explicit writable registry with owner-only/secret guards.
+
+**live_approval**: Retain current supported behavior. App gate rechecks, dispatched native ceilings and Full/exact-review inner send bypass remain. Adopt upstream trust-answer extraction without persistent delegated authority.
+
+**model_agent_picker**: Retain current supported behavior. Retired ownership/billing picker remains retired; adopt upstream model color styling.
+
+**opencode_reviewer**: Retain tool-denied exact ACP reviewer while adopting catalog-generation guarded price lookup and price-aware fallback. Production promptUnreachedModel remains unregistered; pricing evidence cannot establish no prior agent work.
+
+**acp_quiet_timer**: Retain current supported behavior. Keep 30-minute prompt silence default and overrides; adopt Cursor missing-session recognition and custom ACP steering independently.
+
+**supporting_refactors**: Adopt portable phone protocol, task provenance/title and message-history extractions. Move local wire/approval/routine/checkpoint extensions into their new owners, retain local extracted config/instance helpers. Merge new appWindow session field and app-settings route-backed bot patch handler.
+
+**diagnostics**: Retain current supported behavior. Prior token/catalog measurements are historical; no live-provider performance claim.
+
+**maintenance_policy**: Isolated merge from clean main after verified full recovery bundle. No new intended feature branch is missing; returning-notice and routine model fixes already present, frozen/history/recovery/obsolete branches excluded. Reuse 924 hash-matched native inputs with unchanged preparation pins; current production builds, fixed identity, disabled feed and publication. Guard main baseline before promotion.
+
+**integration_test_alignment**: Compact retained-purpose checks plus 92 affected files including isolated app-settings/fork/room-pointed and approval/delegation/routine workflows; typecheck includes portable protocol. Preserve all assertions and budget guards. Restricted uptime failure requires host fixture execution.
+
+**routine_model_selection**: Keep override/follow-default, permission rechecks, stable snapshots and Undo. Move RoutineRequest model fields with upstream portable protocol extraction.
+
+**startup_recovery_hold**: Keep production OpenCode promptUnreachedModel absent despite incoming price/catalog support refactor. Existing startup-policy tests enforce the hold.

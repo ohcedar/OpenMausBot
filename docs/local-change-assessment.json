@@ -1,8 +1,8 @@
 {
-  "date": "2026-11-13T13:05:45.264118+00:00",
-  "upstream": "d76d0248fe83b8a85033800ccdae4876bfae1578",
-  "previousIntegration": "e39985f1cc0636a30f2a0681196f0bcfe088e865",
-  "previousIntegratedUpstream": "2d74ba9616270b4a1df1ebfa4a912b55bd5cb4ea",
+  "date": "2026-11-14T13:07:51.289037+00:00",
+  "upstream": "a6cd67c786101f2480494af350c8e01fa1d2b32c",
+  "previousIntegration": "12e9fe2062b5311ebfdf1e567604b46cb8a0e5e3",
+  "previousIntegratedUpstream": "d76d0248fe83b8a85033800ccdae4876bfae1578",
   "implementationReviewedAt": "e39985f1cc0636a30f2a0681196f0bcfe088e865",
   "workflow": "main-first; merge upstream/main; frozen PRs refreshed only on explicit user direction",
   "areas": [
@@ -53,6 +53,10 @@
       "review20261113": "Retain 32-tool/8KB per-server deferral, full reachability, strict original schema/argument validation, exact scope identities and bounded wire history. Adopt upstream browser-read guidance only when removing a string URL makes the original browser schema valid; preserve deferred directory/observer checks. Regenerate combined catalog goldens under unchanged upstream budgets after post_to_thread, same_conversation and webhook field filters. Extract unchanged routine model fields to keep the catalog below the source-size limit.",
       "upstreamChangedImplementation20261113": [
         "server/drivers/chat-mcp-tools.ts"
+      ],
+      "review20261114": "Retain byte/count deferral, full reachability, strict schemas, observer/scope checks and exact wire history. Adopt app_settings and archive attachments, regenerate combined catalog snapshots under unchanged budgets.",
+      "upstreamChangedImplementation20261114": [
+        "server/drivers/openai-chat.ts"
       ]
     },
     {
@@ -104,6 +108,10 @@
       "review20261113": "Retain actual served capacity precedence, endpoint/model manual overrides and member metadata redaction. Upstream key filtering for Fish/Azure and expanded phone/live config do not replace compatible context controls. Config ownership/member fixtures remain selected.",
       "upstreamChangedImplementation20261113": [
         "server/index.ts"
+      ],
+      "review20261114": "Retain current supported behavior. Manual served capacity/endpoint overrides remain independent of browser proxy and model styling.",
+      "upstreamChangedImplementation20261114": [
+        "server/index.ts"
       ]
     },
     {
@@ -112,7 +120,7 @@
       "intent": "Compact long conversations into cumulative validated checkpoints while retaining exact user requirements, corrections and provenance. Use provider/model capacity and real helper deadlines; preserve original history and report protected-capacity exhaustion rather than silently dropping instructions.",
       "disposition": "still_valuable",
       "code": [
-        "shared/checkpoint.ts",
+        "packages/phone-protocol/src/checkpoint.ts",
         "server/compaction-summary.ts",
         "server/context-rebuild.ts",
         "server/host/conversation-compaction.ts",
@@ -162,7 +170,9 @@
       "review20261113": "Retain validated cumulative/idle checkpoints, fresh-start ancestry, canonical context-refusal recovery and helper-owned prefill/idle deadlines. Adopt watchdog command CPU tracking with Map-based running tools while preserving checkpointOwnsDeadline exemption; add a combined no-sampling/deadline regression. Adopt Claude resume/refusal cleanup and per-path CLI version probing without restoring native unvalidated summary generation.",
       "upstreamChangedImplementation20261113": [
         "server/turn-watchdog.ts"
-      ]
+      ],
+      "review20261114": "Retain protected cumulative/idle requirements, fresh-start ancestry and helper deadlines. Adopt pre-output stream truncation retry in the extracted completion helper; seen tool calls and streamed text still prohibit replay. Move CheckpointRequirement into portable phone protocol with wire types.",
+      "upstreamChangedImplementation20261114": []
     },
     {
       "id": "delegation_ceiling",
@@ -219,7 +229,9 @@
       "review20261113": "Retain transient unsaved source grants, recorded/native ceilings, Custom/outside/consult isolation, lending bounds and Stop revocation. Upstream self-inheritance guard overlaps local c91d7b64c; retain the equivalent current local guard and returning-notice regressions rather than restoring upstream persistent patchTask approvalMode writes. Adopt every-department Chief reach and future department grants independently of approval level. post_to_thread is information-only notify work, cannot answer cards or inherit work authority. Adopt stopCause propagation so system cuts are not remembered as person Stops.",
       "upstreamChangedImplementation20261113": [
         "server/host/delegated-level.ts"
-      ]
+      ],
+      "review20261114": "Retain current supported behavior. Transient grants, native ceilings, Stop/revocation and outside isolation remain independent of upstream fork/read state and pointed room replies.",
+      "upstreamChangedImplementation20261114": []
     },
     {
       "id": "isolated_review",
@@ -280,6 +292,11 @@
       "upstreamChangedImplementation20261113": [
         "src/components/settings/pages/PlacePages.tsx",
         "src/components/settings/settings-index.ts"
+      ],
+      "review20261114": "Retain current supported behavior. Exact one-use normalized review, safety floors and Ask fallback remain; app_settings uses explicit writable registry with owner-only/secret guards.",
+      "upstreamChangedImplementation20261114": [
+        "src/components/settings/pages/PlacePages.tsx",
+        "src/components/settings/settings-index.ts"
       ]
     },
     {
@@ -288,7 +305,7 @@
       "intent": "Apply app-owned approval-mode changes before the next tool, including all selected threads, without retroactively changing an open card or running action. Native engines keep their dispatched ceiling until the next turn; retain Custom/provider restrictions and immediate revocation.",
       "disposition": "still_valuable",
       "code": [
-        "shared/approval-mode.ts",
+        "packages/phone-protocol/src/approval-mode.ts",
         "server/host/live-approval.ts",
         "server/routes/bot-patch.ts",
         "server/runtime/runtime.ts",
@@ -329,7 +346,12 @@
       "review20261112": "Retain current-mode app gate rechecks and native dispatched ceilings. Adopt upstream external store/frame batching, selector subscriptions and one-bot reconciliation while preserving extracted config-frame approvalReview fields, task-write snapshots and live-mode guards. Streaming display does not create authority.",
       "upstreamChangedImplementation20261112": [],
       "review20261113": "Retain app-owned next-tool mode rechecks and dispatched native ceilings. Preserve Full/exact-review saved-Ask inner-send bypass, scopes and source revocation. Adopt upstream shared computer sign-in/hold changes and room order frames without persisting recipient authority.",
-      "upstreamChangedImplementation20261113": []
+      "upstreamChangedImplementation20261113": [],
+      "review20261114": "Retain current supported behavior. App gate rechecks, dispatched native ceilings and Full/exact-review inner send bypass remain. Adopt upstream trust-answer extraction without persistent delegated authority.",
+      "upstreamChangedImplementation20261114": [
+        "shared/approval-mode.ts",
+        "server/routes/bot-patch.ts"
+      ]
     },
     {
       "id": "model_agent_picker",
@@ -366,7 +388,9 @@
       "review20261112": "User-retired ownership/billing arrangement remains retired. Adopt upstream settings navigation and typed-provider model choices without restoring local grouping, billing copy or opaque provider UI.",
       "upstreamChangedImplementation20261112": [],
       "review20261113": "Local ownership/billing arrangement remains retired under the October28 user decision. Adopt upstream picker and settings changes, keeping independent context and approval controls.",
-      "upstreamChangedImplementation20261113": []
+      "upstreamChangedImplementation20261113": [],
+      "review20261114": "Retain current supported behavior. Retired ownership/billing picker remains retired; adopt upstream model color styling.",
+      "upstreamChangedImplementation20261114": []
     },
     {
       "id": "opencode_reviewer",
@@ -412,6 +436,10 @@
       "review20261113": "Retain separate tool-denied ACP review, exact requested model/variant and acknowledgment. Adopt subscription-specific Go model limit scope; it does not supersede the isolated reviewer or grant tools.",
       "upstreamChangedImplementation20261113": [
         "server/drivers/acp/opencode-go.ts"
+      ],
+      "review20261114": "Retain tool-denied exact ACP reviewer while adopting catalog-generation guarded price lookup and price-aware fallback. Production promptUnreachedModel remains unregistered; pricing evidence cannot establish no prior agent work.",
+      "upstreamChangedImplementation20261114": [
+        "server/drivers/acp/opencode-go.ts"
       ]
     },
     {
@@ -452,7 +480,11 @@
         "server/drivers/acp/core.ts"
       ],
       "review20261113": "Retain upstream single current-prompt timer, local30-minute quiet-status default and explicit overrides. Watchdog CPU sampling reuses process telemetry independently of ACP prompt silence and checkpoint helper deadlines.",
-      "upstreamChangedImplementation20261113": []
+      "upstreamChangedImplementation20261113": [],
+      "review20261114": "Retain current supported behavior. Keep 30-minute prompt silence default and overrides; adopt Cursor missing-session recognition and custom ACP steering independently.",
+      "upstreamChangedImplementation20261114": [
+        "server/drivers/acp/core.ts"
+      ]
     },
     {
       "id": "supporting_refactors",
@@ -502,6 +534,10 @@
       "review20261113": "Keep extracted config/frame/instance/completion boundaries and unchanged source-size limits. Carry fishKeyFromLiveKey plus usbPhoneTakeover/cloudComputerAutoReplace through existing config types instead of reintroducing upstream inline AppConfig. Adopt shared-vm-control extraction and sign-in helpers. Extract only unchanged routine schema fields; do not raise a guard.",
       "upstreamChangedImplementation20261113": [
         "src/components/settings/settings-index.ts"
+      ],
+      "review20261114": "Adopt portable phone protocol, task provenance/title and message-history extractions. Move local wire/approval/routine/checkpoint extensions into their new owners, retain local extracted config/instance helpers. Merge new appWindow session field and app-settings route-backed bot patch handler.",
+      "upstreamChangedImplementation20261114": [
+        "src/components/settings/settings-index.ts"
       ]
     },
     {
@@ -540,7 +576,9 @@
       "review20261112": "Preserve dated token/catalog/history evidence. No fresh live-model latency, cost, cache or semantic-quality claim; record fixture and package results separately.",
       "upstreamChangedImplementation20261112": [],
       "review20261113": "Preserve dated catalog/history/token measurements as historical evidence. No fresh live-model cache, latency, cost or semantic-quality claim. Current checks qualify synthetic isolated behavior and artifact provenance only.",
-      "upstreamChangedImplementation20261113": []
+      "upstreamChangedImplementation20261113": [],
+      "review20261114": "Retain current supported behavior. Prior token/catalog measurements are historical; no live-provider performance claim.",
+      "upstreamChangedImplementation20261114": []
     },
     {
       "id": "maintenance_policy",
@@ -579,7 +617,11 @@
       "review20261112": "Use isolated main-based merge, full verified recovery bundle, baseline guarded promotion and fixed local signed output. Preserve frozen/retired refs, all original worktree edits and installed app. Newest completed feature codex/fix-return-notice-permissions is already main c91d7b64c; obsolete routine/history/recovery branches remain excluded. Preparation scripts, native pins, builder and lockfile match prior qualified inputs; hash-check reuse, rebuild speech, disable publishing/update feed.",
       "upstreamChangedImplementation20261112": [],
       "review20261113": "Merge pinned upstream into a clean main-based candidate after full verified recovery bundle. Only guarded fast-forward main after verification. Preserve all original refs/worktrees/edits and installed app. No new completed feature branch omitted: returning-notice and routine selections are in baseline; obsolete routine snapshot, frozen PRs, recovery and retired integration refs remain deliberately excluded. Use pinned pnpm10.33.0, current builder base with fixed development identity and disabled feed/publishing. Hash-check unchanged native preparation assets; lockfile changes add Fish/TypeScript7; rebuild current outputs and speech.",
-      "upstreamChangedImplementation20261113": []
+      "upstreamChangedImplementation20261113": [],
+      "review20261114": "Isolated merge from clean main after verified full recovery bundle. No new intended feature branch is missing; returning-notice and routine model fixes already present, frozen/history/recovery/obsolete branches excluded. Reuse 924 hash-matched native inputs with unchanged preparation pins; current production builds, fixed identity, disabled feed and publication. Guard main baseline before promotion.",
+      "upstreamChangedImplementation20261114": [
+        "AGENTS.md"
+      ]
     },
     {
       "id": "integration_test_alignment",
@@ -614,7 +656,9 @@
       "review20261112": "Adopt upstream deletion of obsolete settings layout tests and use current settings window/index/closed-scale and DOM tests. Preserve behavioral assertions, admin restrictions and catalog budget. Regenerate combined catalog profiles. Disposable fixtures cover privacy, sharing, hosting/published apps and reply streams; no installed-user data mutations. Resolve the reply verifier output directory before passing its script file to fake engines with different working folders. Targeted browser reruns preserve sampler assertions; updater reruns change only the test time budget.",
       "upstreamChangedImplementation20261112": [],
       "review20261113": "Preserve upstream assertions and local behavior boundaries. Combine new browser-read validation cases with stricter local Moonshot/deferral checks, and retain both routine model tests and new same_conversation trigger coverage. Use TypeScript6 API alias with upstream TypeScript7 compiler. Qualify new thread posting, department reach, shared computer holds, cloud recovery, phone Data and Fish transport using disposable fake providers; no live accounts or devices.",
-      "upstreamChangedImplementation20261113": []
+      "upstreamChangedImplementation20261113": [],
+      "review20261114": "Compact retained-purpose checks plus 92 affected files including isolated app-settings/fork/room-pointed and approval/delegation/routine workflows; typecheck includes portable protocol. Preserve all assertions and budget guards. Restricted uptime failure requires host fixture execution.",
+      "upstreamChangedImplementation20261114": []
     },
     {
       "id": "routine_model_selection",
@@ -636,7 +680,9 @@
       "review20261112": "Retain per-routine override/follow-default, permission-checked confirmation, stable request snapshots and Undo. Hosting catalog fields and UI/store refactors do not replace routine model selection; keep the completed implementation rather than merging the obsolete feature branch.",
       "upstreamChangedImplementation20261112": [],
       "review20261113": "Retain per-routine override/follow-default, permission rechecks, stable snapshots and Undo. Combine same_conversation for app/webhook triggers and payload filters without exposing schedule-only model fields on those kinds. Both existing model-selection cases and new upstream trigger cases remain.",
-      "upstreamChangedImplementation20261113": []
+      "upstreamChangedImplementation20261113": [],
+      "review20261114": "Keep override/follow-default, permission rechecks, stable snapshots and Undo. Move RoutineRequest model fields with upstream portable protocol extraction.",
+      "upstreamChangedImplementation20261114": []
     },
     {
       "id": "startup_recovery_hold",
@@ -660,6 +706,10 @@
       ],
       "review20261113": "Keep production OpenCode promptUnreachedModel registration absent. Go subscription limit facts are independent. Refusal classifications and absent observed activity still cannot prove that no earlier agent/model work began; keep existing registration/classifier coverage.",
       "upstreamChangedImplementation20261113": [
+        "server/drivers/acp/opencode-go.ts"
+      ],
+      "review20261114": "Keep production OpenCode promptUnreachedModel absent despite incoming price/catalog support refactor. Existing startup-policy tests enforce the hold.",
+      "upstreamChangedImplementation20261114": [
         "server/drivers/acp/opencode-go.ts"
       ]
     }
@@ -821,6 +871,21 @@
       "delegation_ceiling",
       "isolated_review",
       "live_approval"
+    ],
+    "packages/phone-protocol/src/approval-mode.ts": [
+      "isolated_review",
+      "live_approval"
+    ],
+    "packages/phone-protocol/src/checkpoint.ts": [
+      "cumulative_checkpoints",
+      "isolated_review"
+    ],
+    "packages/phone-protocol/src/routine-request.ts": [
+      "routine_model_selection"
+    ],
+    "packages/phone-protocol/src/wire.ts": [
+      "cumulative_checkpoints",
+      "isolated_review"
     ],
     "scripts/benchmark-token-efficiency/README.md": [
       "catalog_history",
@@ -1100,9 +1165,6 @@
     "server/drivers/agents-catalog-goldens/full.tools-list.json": [
       "routine_model_selection"
     ],
-    "server/drivers/agents-catalog-goldens/profiles.json": [
-      "routine_model_selection"
-    ],
     "server/drivers/agents-catalog.ts": [
       "routine_model_selection"
     ],
@@ -1342,9 +1404,6 @@
     "server/move-waits.test.ts": [
       "supporting_refactors"
     ],
-    "server/native-skills.test.ts": [
-      "integration_test_alignment"
-    ],
     "server/new-bot-defaults.ts": [
       "routine_model_selection"
     ],
@@ -1488,10 +1547,6 @@
     "shared/app-frame/csp.test.ts": [
       "supporting_refactors"
     ],
-    "shared/approval-mode.ts": [
-      "isolated_review",
-      "live_approval"
-    ],
     "shared/approval-review-policy.ts": [
       "isolated_review"
     ],
@@ -1499,13 +1554,6 @@
       "isolated_review"
     ],
     "shared/checkpoint.ts": [
-      "cumulative_checkpoints",
-      "isolated_review"
-    ],
-    "shared/routine-request.ts": [
-      "routine_model_selection"
-    ],
-    "shared/wire.ts": [
       "cumulative_checkpoints",
       "isolated_review"
     ],
@@ -1654,7 +1702,7 @@
       "isolated_review"
     ]
   },
-  "coverageCount": 287,
+  "coverageCount": 286,
   "interpretation": "File membership records touched branches from actual snapshot diffs and semantic integration-only additions, not sole ownership of each hunk. Documentation/neutral changes are explicit supporting intents. Runtime readiness is recorded separately by final validation/build metadata.",
   "retirementDecision": "User explicitly retired local #3291 picker/ownership/billing feature in favor of upstream picker. Local arrangement card, grouping, special billing copy, opaque styling and feature-only tests were removed; frozen branch and evidence preserved. Other residual behavior retained where not demonstrably superseded. ACP quiet timer remains previously retired.",
   "compatibilityResolutions": [
@@ -4546,5 +4594,36 @@
     "deliveryReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261113/delivery-receipt.json",
     "deliveryFiles": 2668,
     "installedAppModified": false
+  },
+  "dailyMaintenance20261114": {
+    "maintainedBranch": "main",
+    "previousIntegration": "12e9fe2062b5311ebfdf1e567604b46cb8a0e5e3",
+    "previousUpstream": "d76d0248fe83b8a85033800ccdae4876bfae1578",
+    "pinnedUpstream": "a6cd67c786101f2480494af350c8e01fa1d2b32c",
+    "mainVersion": "0.1.158",
+    "upstreamReachableCommits": 259,
+    "upstreamChangedFiles": 527,
+    "conflictedFiles": 11,
+    "localDifferencePaths": 286,
+    "purposeDecisions": {
+      "catalog_history": "Retain byte/count deferral, full reachability, strict schemas, observer/scope checks and exact wire history. Adopt app_settings and archive attachments, regenerate combined catalog snapshots under unchanged budgets.",
+      "context_capacity": "Retain current supported behavior. Manual served capacity/endpoint overrides remain independent of browser proxy and model styling.",
+      "cumulative_checkpoints": "Retain protected cumulative/idle requirements, fresh-start ancestry and helper deadlines. Adopt pre-output stream truncation retry in the extracted completion helper; seen tool calls and streamed text still prohibit replay. Move CheckpointRequirement into portable phone protocol with wire types.",
+      "delegation_ceiling": "Retain current supported behavior. Transient grants, native ceilings, Stop/revocation and outside isolation remain independent of upstream fork/read state and pointed room replies.",
+      "isolated_review": "Retain current supported behavior. Exact one-use normalized review, safety floors and Ask fallback remain; app_settings uses explicit writable registry with owner-only/secret guards.",
+      "live_approval": "Retain current supported behavior. App gate rechecks, dispatched native ceilings and Full/exact-review inner send bypass remain. Adopt upstream trust-answer extraction without persistent delegated authority.",
+      "model_agent_picker": "Retain current supported behavior. Retired ownership/billing picker remains retired; adopt upstream model color styling.",
+      "opencode_reviewer": "Retain tool-denied exact ACP reviewer while adopting catalog-generation guarded price lookup and price-aware fallback. Production promptUnreachedModel remains unregistered; pricing evidence cannot establish no prior agent work.",
+      "acp_quiet_timer": "Retain current supported behavior. Keep 30-minute prompt silence default and overrides; adopt Cursor missing-session recognition and custom ACP steering independently.",
+      "supporting_refactors": "Adopt portable phone protocol, task provenance/title and message-history extractions. Move local wire/approval/routine/checkpoint extensions into their new owners, retain local extracted config/instance helpers. Merge new appWindow session field and app-settings route-backed bot patch handler. Adopt model-only busy switch refusal in the extracted selection helper: effort/variant choices apply on the next turn. New upstream paired-model regression catches the stale stricter helper.",
+      "diagnostics": "Retain current supported behavior. Prior token/catalog measurements are historical; no live-provider performance claim.",
+      "maintenance_policy": "Isolated merge from clean main after verified full recovery bundle. No new intended feature branch is missing; returning-notice and routine model fixes already present, frozen/history/recovery/obsolete branches excluded. Reuse 924 hash-matched native inputs with unchanged preparation pins; current production builds, fixed identity, disabled feed and publication. Guard main baseline before promotion.",
+      "integration_test_alignment": "Compact retained-purpose checks plus 92 affected files including isolated app-settings/fork/room-pointed and approval/delegation/routine workflows; typecheck includes portable protocol. Preserve all assertions and budget guards. Restricted uptime failure requires host fixture execution.",
+      "routine_model_selection": "Keep override/follow-default, permission rechecks, stable snapshots and Undo. Move RoutineRequest model fields with upstream portable protocol extraction.",
+      "startup_recovery_hold": "Keep production OpenCode promptUnreachedModel absent despite incoming price/catalog support refactor. Existing startup-policy tests enforce the hold."
+    },
+    "qualificationStatus": "in progress; not promoted",
+    "localBehaviorsRetired": [],
+    "unmappedLocalPaths": []
   }
 }

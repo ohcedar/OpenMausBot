@@ -1,3 +1,4 @@
+import { StreamTruncatedError } from "./openai-chat-refusals.ts";
 import { ModelRouteRefused, readResponsesStream, responsesRequest, routeRefusal, type ModelRoute, type ResponseItem } from "./openai-responses.ts";
 import { RuntimeNoticeError } from "./runtime-notice-error.ts";
 import { FETCH_LIMIT_MS, fetchPastLimit } from "./openai-chat-fetch.ts";
@@ -240,7 +241,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
               const bodyError = body ? completionError(body, "completion error") : null;
               if (bodyError) throw bodyError;
             }
-            throw new ChatProtocolError("Stream ended before completion");
+            throw new StreamTruncatedError("Stream ended before completion");
           }
           if (!checkpoint) resetIdleTimer();
           buffer += decoder.decode(value, { stream: true });

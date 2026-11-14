@@ -48,9 +48,7 @@ return function checkedModelSelection(
   }
   const changed = current && (
     selection.instanceId !== current.selection.instanceId ||
-    selection.model !== current.selection.model ||
-    selection.effort !== current.selection.effort ||
-    selection.variant !== current.selection.variant
+    selection.model !== current.selection.model
   );
   if (current?.busy && changed) {
     return { ok: false, status: 409, ...userError("serverError.model.botBusy") };
