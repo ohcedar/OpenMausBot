@@ -2584,9 +2584,9 @@
     "upstreamReachableCommits": 259,
     "upstreamChangedFiles": 527,
     "conflictedFiles": 11,
-    "localDifferencePaths": 286,
+    "localDifferencePaths": 287,
     "purposeDecisions": {
-      "catalog_history": "Retain byte/count deferral, full reachability, strict schemas, observer/scope checks and exact wire history. Adopt app_settings and archive attachments, regenerate combined catalog snapshots under unchanged budgets.",
+      "catalog_history": "Retain byte/count deferral, full reachability, strict schemas, observer/scope checks and exact wire history. Adopt app_settings and archive attachments, regenerate combined catalog snapshots under unchanged budgets. Combined catalog exceeded the strictest unchanged cap by72bytes; shorter equivalent automation guidance and regenerated goldens pass all53catalog and92bridge/trigger/settings checks.",
       "context_capacity": "Retain current supported behavior. Manual served capacity/endpoint overrides remain independent of browser proxy and model styling.",
       "cumulative_checkpoints": "Retain protected cumulative/idle requirements, fresh-start ancestry and helper deadlines. Adopt pre-output stream truncation retry in the extracted completion helper; seen tool calls and streamed text still prohibit replay. Move CheckpointRequirement into portable phone protocol with wire types.",
       "delegation_ceiling": "Retain current supported behavior. Transient grants, native ceilings, Stop/revocation and outside isolation remain independent of upstream fork/read state and pointed room replies.",
@@ -2595,15 +2595,32 @@
       "model_agent_picker": "Retain current supported behavior. Retired ownership/billing picker remains retired; adopt upstream model color styling.",
       "opencode_reviewer": "Retain tool-denied exact ACP reviewer while adopting catalog-generation guarded price lookup and price-aware fallback. Production promptUnreachedModel remains unregistered; pricing evidence cannot establish no prior agent work.",
       "acp_quiet_timer": "Retain current supported behavior. Keep 30-minute prompt silence default and overrides; adopt Cursor missing-session recognition and custom ACP steering independently.",
-      "supporting_refactors": "Adopt portable phone protocol, task provenance/title and message-history extractions. Move local wire/approval/routine/checkpoint extensions into their new owners, retain local extracted config/instance helpers. Merge new appWindow session field and app-settings route-backed bot patch handler.",
+      "supporting_refactors": "Adopt portable phone protocol, task provenance/title and message-history extractions. Move local wire/approval/routine/checkpoint extensions into their new owners, retain local extracted config/instance helpers. Merge new appWindow session field and app-settings route-backed bot patch handler. Adopt model-only busy switch refusal in the extracted selection helper: effort/variant choices apply on the next turn. New upstream paired-model regression catches the stale stricter helper.",
       "diagnostics": "Retain current supported behavior. Prior token/catalog measurements are historical; no live-provider performance claim.",
       "maintenance_policy": "Isolated merge from clean main after verified full recovery bundle. No new intended feature branch is missing; returning-notice and routine model fixes already present, frozen/history/recovery/obsolete branches excluded. Reuse 924 hash-matched native inputs with unchanged preparation pins; current production builds, fixed identity, disabled feed and publication. Guard main baseline before promotion.",
       "integration_test_alignment": "Compact retained-purpose checks plus 92 affected files including isolated app-settings/fork/room-pointed and approval/delegation/routine workflows; typecheck includes portable protocol. Preserve all assertions and budget guards. Restricted uptime failure requires host fixture execution.",
       "routine_model_selection": "Keep override/follow-default, permission rechecks, stable snapshots and Undo. Move RoutineRequest model fields with upstream portable protocol extraction.",
       "startup_recovery_hold": "Keep production OpenCode promptUnreachedModel absent despite incoming price/catalog support refactor. Existing startup-policy tests enforce the hold."
     },
-    "qualificationStatus": "in progress; not promoted",
+    "qualificationStatus": "source verified; artifact qualification and promotion pending",
     "localBehaviorsRetired": [],
-    "unmappedLocalPaths": []
+    "unmappedLocalPaths": [],
+    "qualifiedAtUtc": "2026-11-14T13:23:22.150711+00:00",
+    "distinctNamedPassingVitestCases": 3733,
+    "platformSkippedAffectedCases": 19,
+    "desktopNodePasses": 43,
+    "runnerGuards": 5,
+    "compact": {
+      "passed": 317,
+      "selectedSkips": 0,
+      "seconds": 36.424
+    },
+    "staticChecks": "types, lint,16 locales/10747 English strings,432 Electron syntax modules pass",
+    "validationLimits": [
+      "No exhaustive suite, real provider/device or installed-app workflow qualification.",
+      "19 platform-specific affected cases skipped; named rerun excludes337other index cases.",
+      "Restricted uptime failure rerun on host; initial catalog and paired-model failures corrected without weakening assertions."
+    ],
+    "initialFailures": "stale extracted busy-model check blocked next-turn effort changes; combined catalog exceeded strictest byte cap by72bytes; shorten guidance and regenerate snapshots, budget assertions unchanged"
   }
 }

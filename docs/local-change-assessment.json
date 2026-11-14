@@ -1165,6 +1165,10 @@
     "server/drivers/agents-catalog-goldens/full.tools-list.json": [
       "routine_model_selection"
     ],
+    "server/drivers/agents-catalog-goldens/profiles.json": [
+      "catalog_history",
+      "integration_test_alignment"
+    ],
     "server/drivers/agents-catalog.ts": [
       "routine_model_selection"
     ],
@@ -1702,7 +1706,7 @@
       "isolated_review"
     ]
   },
-  "coverageCount": 286,
+  "coverageCount": 287,
   "interpretation": "File membership records touched branches from actual snapshot diffs and semantic integration-only additions, not sole ownership of each hunk. Documentation/neutral changes are explicit supporting intents. Runtime readiness is recorded separately by final validation/build metadata.",
   "retirementDecision": "User explicitly retired local #3291 picker/ownership/billing feature in favor of upstream picker. Local arrangement card, grouping, special billing copy, opaque styling and feature-only tests were removed; frozen branch and evidence preserved. Other residual behavior retained where not demonstrably superseded. ACP quiet timer remains previously retired.",
   "compatibilityResolutions": [
@@ -4604,9 +4608,9 @@
     "upstreamReachableCommits": 259,
     "upstreamChangedFiles": 527,
     "conflictedFiles": 11,
-    "localDifferencePaths": 286,
+    "localDifferencePaths": 287,
     "purposeDecisions": {
-      "catalog_history": "Retain byte/count deferral, full reachability, strict schemas, observer/scope checks and exact wire history. Adopt app_settings and archive attachments, regenerate combined catalog snapshots under unchanged budgets.",
+      "catalog_history": "Retain byte/count deferral, full reachability, strict schemas, observer/scope checks and exact wire history. Adopt app_settings and archive attachments, regenerate combined catalog snapshots under unchanged budgets. Combined catalog exceeded the strictest unchanged cap by72bytes; shorter equivalent automation guidance and regenerated goldens pass all53catalog and92bridge/trigger/settings checks.",
       "context_capacity": "Retain current supported behavior. Manual served capacity/endpoint overrides remain independent of browser proxy and model styling.",
       "cumulative_checkpoints": "Retain protected cumulative/idle requirements, fresh-start ancestry and helper deadlines. Adopt pre-output stream truncation retry in the extracted completion helper; seen tool calls and streamed text still prohibit replay. Move CheckpointRequirement into portable phone protocol with wire types.",
       "delegation_ceiling": "Retain current supported behavior. Transient grants, native ceilings, Stop/revocation and outside isolation remain independent of upstream fork/read state and pointed room replies.",
@@ -4622,8 +4626,25 @@
       "routine_model_selection": "Keep override/follow-default, permission rechecks, stable snapshots and Undo. Move RoutineRequest model fields with upstream portable protocol extraction.",
       "startup_recovery_hold": "Keep production OpenCode promptUnreachedModel absent despite incoming price/catalog support refactor. Existing startup-policy tests enforce the hold."
     },
-    "qualificationStatus": "in progress; not promoted",
+    "qualificationStatus": "source verified; artifact qualification and promotion pending",
     "localBehaviorsRetired": [],
-    "unmappedLocalPaths": []
+    "unmappedLocalPaths": [],
+    "qualifiedAtUtc": "2026-11-14T13:23:22.150711+00:00",
+    "distinctNamedPassingVitestCases": 3733,
+    "platformSkippedAffectedCases": 19,
+    "desktopNodePasses": 43,
+    "runnerGuards": 5,
+    "compact": {
+      "passed": 317,
+      "selectedSkips": 0,
+      "seconds": 36.424
+    },
+    "staticChecks": "types, lint,16 locales/10747 English strings,432 Electron syntax modules pass",
+    "validationLimits": [
+      "No exhaustive suite, real provider/device or installed-app workflow qualification.",
+      "19 platform-specific affected cases skipped; named rerun excludes337other index cases.",
+      "Restricted uptime failure rerun on host; initial catalog and paired-model failures corrected without weakening assertions."
+    ],
+    "initialFailures": "stale extracted busy-model check blocked next-turn effort changes; combined catalog exceeded strictest byte cap by72bytes; shorten guidance and regenerate snapshots, budget assertions unchanged"
   }
 }
