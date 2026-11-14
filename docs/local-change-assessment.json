@@ -3,7 +3,7 @@
   "upstream": "a6cd67c786101f2480494af350c8e01fa1d2b32c",
   "previousIntegration": "12e9fe2062b5311ebfdf1e567604b46cb8a0e5e3",
   "previousIntegratedUpstream": "d76d0248fe83b8a85033800ccdae4876bfae1578",
-  "implementationReviewedAt": "e39985f1cc0636a30f2a0681196f0bcfe088e865",
+  "implementationReviewedAt": "adcb8ef34eacf996cb0946e446d44648485f5524",
   "workflow": "main-first; merge upstream/main; frozen PRs refreshed only on explicit user direction",
   "areas": [
     {
@@ -4626,7 +4626,7 @@
       "routine_model_selection": "Keep override/follow-default, permission rechecks, stable snapshots and Undo. Move RoutineRequest model fields with upstream portable protocol extraction.",
       "startup_recovery_hold": "Keep production OpenCode promptUnreachedModel absent despite incoming price/catalog support refactor. Existing startup-policy tests enforce the hold."
     },
-    "qualificationStatus": "source verified; artifact qualification and promotion pending",
+    "qualificationStatus": "verified; main promoted and signed arm64 app delivered",
     "localBehaviorsRetired": [],
     "unmappedLocalPaths": [],
     "qualifiedAtUtc": "2026-11-14T13:23:22.150711+00:00",
@@ -4645,6 +4645,12 @@
       "19 platform-specific affected cases skipped; named rerun excludes337other index cases.",
       "Restricted uptime failure rerun on host; initial catalog and paired-model failures corrected without weakening assertions."
     ],
-    "initialFailures": "stale extracted busy-model check blocked next-turn effort changes; combined catalog exceeded strictest byte cap by72bytes; shorten guidance and regenerate snapshots, budget assertions unchanged"
+    "initialFailures": "stale extracted busy-model check blocked next-turn effort changes; combined catalog exceeded strictest byte cap by72bytes; shorten guidance and regenerate snapshots, budget assertions unchanged",
+    "applicationSource": "adcb8ef34eacf996cb0946e446d44648485f5524",
+    "deliveredAtUtc": "2026-11-14T13:24:20.120425+00:00",
+    "deliveryFiles": 2757,
+    "installedAppModified": false,
+    "qualificationReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261114/qualification-receipt.json",
+    "deliveryReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261114/delivery-receipt.json"
   }
 }
