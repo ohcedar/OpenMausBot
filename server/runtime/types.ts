@@ -352,7 +352,7 @@ export const DEFAULT_LIMITS: Limits = {
   wakes: 48,
   queueMs: 24 * 60 * 60_000,
   stallMs: 4 * 60 * 60_000,
-  turnStallMs: 20 * 60_000,
+  turnStallMs: 30 * 60_000,
   inputWaitMs: Number.POSITIVE_INFINITY,
   inputRemindMs: Number.POSITIVE_INFINITY,
 };

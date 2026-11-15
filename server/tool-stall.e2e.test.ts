@@ -1,5 +1,6 @@
+import { DEFAULT_LIMITS } from "./runtime/types.ts";
 // The real server with two silent turns side by side: a Claude turn that hangs with no tool, and an ACP turn whose one
-// tool holds until a gate opens. A marker file brings the stall watchdog's twenty minutes forward.
+// tool holds until a gate opens. A marker file brings the stall watchdog's silence window forward.
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -8,7 +9,7 @@ import { afterEach, expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb, type VerificationServer } from "../scripts/control-omb.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 
-const STALLED = "error: no activity for 20 minutes — the turn was stopped";
+const STALLED = `error: no activity for ${DEFAULT_LIMITS.turnStallMs / 60_000} minutes — the turn was stopped`;
 
 let fixture: VerificationServer | undefined;
 afterEach(async () => {

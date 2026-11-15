@@ -10,6 +10,8 @@ import type { Message } from "./store.ts";
 import { TurnStops, stoppedTurnOutcome } from "./turn-outcome.ts";
 import { engineCommandCpuMs, engineProcessGone, stallLimitMs, stallNotice, stuckCommand, TurnWatchdog, type TurnWatchdogOptions, type WatchedTurn } from "./turn-watchdog.ts";
 
+import { DEFAULT_LIMITS } from "./runtime/types.ts";
+
 const STALL = 10_000;
 const TOOL_STALL = 50_000;
 const PARKED_STALL = 1_000 * STALL;
@@ -523,7 +525,7 @@ describe("the stall handler", () => {
     const context = vm.createContext({
       process: { env },
       RoomTurnStallRegistry: class { stall() {} },
-      TurnStops, stoppedTurnOutcome, reportsToRequester: () => true, stallLimitMs,
+      TurnStops, stoppedTurnOutcome, reportsToRequester: () => true, stallLimitMs, DEFAULT_LIMITS,
       TurnWatchdog: class { options: unknown; constructor(options: { onStall: (turn: WatchedTurn) => void }) { this.options = options; } },
       store: { messagesFor: () => messages, activePath: () => messages, appendMessage() {} },
       turnResourceOwners: new Map(), directTurnGenerationByThread: new Map([["t1", "gen-1"]]), directRequestOwners: new Map(),
@@ -566,7 +568,7 @@ describe("the stall handler", () => {
   it("never lets the environment switch the watchdog off", () => {
     for (const endless of ["Infinity", "1e309", "-Infinity"]) {
       const { context } = load(undefined, { OMB_TURN_STALL_MS: endless, OMB_TOOL_STALL_MS: endless });
-      expect(context.watchdog.options).toMatchObject({ stallMs: 20 * 60_000, toolStallMs: 2 * 60 * 60_000 });
+      expect(context.watchdog.options).toMatchObject({ stallMs: DEFAULT_LIMITS.turnStallMs, toolStallMs: 2 * 60 * 60_000 });
     }
     const { context } = load(undefined, { OMB_TURN_STALL_MS: "3900000", OMB_TOOL_STALL_MS: "1e309" });
     expect(context.watchdog.options).toMatchObject({ stallMs: 3_900_000, toolStallMs: 2 * 60 * 60_000 });
