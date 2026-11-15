@@ -299,6 +299,8 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
       const seenCalls = new Set<string>();
       let nudges = 0;
       let unread: string[] = [];
+      const deliveredAsides: string[] = [];
+      let request: OpenAIChatMessage | undefined;
       let callsAtNudge = -1;
       let contextRebuilt = false;
       let responseOutput = false;
@@ -329,7 +331,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
         }
         messages = messagesFor(turn, catalogFingerprint, reused ? previous : undefined, reused ? appended! : []);
         for (const message of messages) retainImages(message.content);
-        let request = messages.at(-1)!;
+        request = messages.at(-1)!;
         for (let round = 0; round < MAX_CHAT_ROUNDS; round++) {
           abort.signal.throwIfAborted();
           // Steer only between rounds, never inside a tool batch.
@@ -337,6 +339,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
           if (unread.length) {
             steered = true;
             messages.push({ role: "user", content: unread.join("\n\n") });
+            deliveredAsides.push(...unread);
           }
           turnEntry.ending = round === MAX_CHAT_ROUNDS - 1;
           native("out", options.nativeLog.outgoing(turn, messages, model, tools.definitions));
@@ -544,7 +547,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
             let fatal: Error | undefined, title = call.function.name, skipRepeatCount = false;
             try {
               let args: unknown;
-              try { args = JSON.parse(call.function.arguments); }
+              try { args = JSON.parse(call.function.arguments.trim() || "{}"); } // An empty argument string is a tool with no arguments.
               catch { throw new ChatProtocolError("tool arguments are not complete JSON"); }
               if (!object(args)) throw new ChatProtocolError("tool arguments must be a JSON object");
               const inputPreview = preview(args);
@@ -690,14 +693,10 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
           const continuable = classifyContinuable(stopReason, failure);
           if (continuable) {
             const handoffPath = writeTurnHandoff({
-              threadId: turn.threadId,
-              turnId,
-              model,
-              usage,
-              hasUsage,
-              failure,
-              toolCalls: seenCalls.size,
-              messages,
+              threadId: turn.threadId, turnId, model,
+              usage, hasUsage, failure, toolCalls: seenCalls.size,
+              task: turn.text, updates: deliveredAsides,
+              messages: request && messages.includes(request) ? messages.slice(messages.indexOf(request) + 1) : [],
             });
             if (handoffPath) emit({ ...base(turn.threadId, turnId), type: "cap.exhausted", handoffPath, reason: continuable });
           }

@@ -130,6 +130,23 @@ describe("ACP memory one-shot (generateMemoryText)", () => {
     else expect(outcome).toBe("[]");
   });
 
+  it("keeps the engine's read-only launch roots for isolated background calls", async () => {
+    process.env.FAKE_ACP_TEXT_REPLY = "[]";
+    const support: AcpSupport = {
+      driverKind: "read-roots-test", displayName: "Read roots", models: { default: "m", options: [{ id: "m", label: "m" }] },
+      defaultCli: FAKE_CLI, nativeSource: "read-roots-test.acp", loginNote: "sign in", spawnArgs: () => [],
+      pickAuthMethod: () => null, authFailure: "continue", isAuthenticated: () => true,
+      resolveCommand: async () => ({ command: FAKE_CLI, ro: [scratch] }),
+    };
+    const spawn = vi.spyOn(procs, "spawnCli");
+    try {
+      expect(await (await create(createAcpDriver(support))).generateMemoryText!("prompt")).toBe("[]");
+      expect(spawn.mock.calls.some(([, , options]) => typeof options?.box === "object" && options.box.ro?.includes(scratch))).toBe(true);
+    } finally {
+      spawn.mockRestore();
+    }
+  });
+
   it("is absent on an engine that opts out", async () => {
     const support: AcpSupport = {
       driverKind: "opt-out-test", displayName: "Opt out", models: { default: "m", options: [{ id: "m", label: "m" }] },

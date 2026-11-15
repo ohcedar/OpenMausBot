@@ -37,7 +37,7 @@ export function createAcpBackgroundText(deps: {
       return await runAcpOneShot({
         displayName: support.displayName,
         spawn: spawnCli,
-        kill: killCliTree, box: { allowEnv: instanceEnvNames(deps.environment, spawnEnv) },
+        kill: killCliTree, box: { allowEnv: instanceEnvNames(deps.environment, spawnEnv), ro: launch.ro },
         command: launch.command,
         argv: [...(launch.args ?? []), ...support.spawnArgs(turnConfig, turn)],
         env: spawnEnv,

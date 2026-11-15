@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-14**. Main baseline `12e9fe2062b5311ebfdf1e567604b46cb8a0e5e3`, pinned upstream `a6cd67c786101f2480494af350c8e01fa1d2b32c` (main 0.1.158), 259 incoming commits across 527 files. All 15 intent areas reviewed; portable shared-type moves retain the local extensions.
+Assessment date: **2026-11-15**. Main baseline `07d7c9c966dea88dd8c2369a8bcba631625aa253`, pinned upstream `01c30b3f4645813d2a6e62ba3ca47d59619c6a59` (main0.1.160), 329 incoming commits across 627 files. All16 intent areas reviewed, including the completed automation-instruction integrity change now supplied by upstream.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -680,3 +680,38 @@ Delivery completed at `2026-11-13T13:16:25.015826+00:00` at `release/mac-arm64/O
 **routine_model_selection**: Keep override/follow-default, permission rechecks, stable snapshots and Undo. Move RoutineRequest model fields with upstream portable protocol extraction.
 
 **startup_recovery_hold**: Keep production OpenCode promptUnreachedModel absent despite incoming price/catalog support refactor. Existing startup-policy tests enforce the hold.
+
+
+## November 15 integration decisions
+
+**catalog_history**: Retain byte/count MCP deferral, strict original schemas and scope/observer identities, capability reachability and exact bounded wire history. Adopt upstream Claude native ToolSearch/defer marks and smaller tool descriptions: these complement rather than replace direct-model deferral. Keep routine model fields and schedule-only filtering; regenerate merged goldens under unchanged 2% budgets.
+
+**context_capacity**: Retain actual served capacity, endpoint/model manual override precedence and admin-only metadata. Upstream provider sign-in/unhide changes do not replace serving limits. Carry optional engine-update command into extracted InstanceInfo.
+
+**cumulative_checkpoints**: Retain complete validated cumulative checkpoints, exact requirements/corrections, fresh-start ancestry and checkpoint-owned prefill/idle deadlines. Upstream repeated escaping fix only affects its deterministic excerpt fallback, which local checkpoints replace; do not restore that fallback or its incompatible string-return tests. Keep checkpoint ownership ahead of the new exited-engine deadline.
+
+**delegation_ceiling**: Keep transient source-derived grants, native dispatched ceilings, outside isolation, Stop and revocation. Adopt upstream stable bearer identity across changing turn depth/handoff/skill flags: per-turn capability records, not bearer identity, still govern those values.
+
+**isolated_review**: Retain exact normalized one-use tool-free review, safety floors, current source/settings checks and Ask fallback. New tool-group off switches further restrict eligible tools; they never grant action authority.
+
+**live_approval**: Keep live gates, native dispatch ceilings and Full/exact-review inner-send bypass. Adopt shared browser-profile validation/settlement and typed route responses while retaining all Auto-elevation and revocation tests.
+
+**model_agent_picker**: Keep the explicitly retired ownership/billing picker retired. Adopt upstream provider sign-out, API-key account and hidden-provider interfaces.
+
+**opencode_reviewer**: Retain the exact tool-denied OpenCode review session and shared ACP background helper. Carry new read-only launch roots through that extracted helper, with a real fake-engine propagation regression. New ACP browser-auth/client-path support is adopted separately.
+
+**acp_quiet_timer**: Keep upstream current-prompt ACP timer, local 30-minute prompt-idle default and explicit overrides. Preserve completed user change07d7c9c966 making the server turn-inactivity default30minutes through DEFAULT_LIMITS; retain independent tool deadlines and adopt the two-minute confirmed engine-exit limit/reason. Missing engine pid is not confirmed exit.
+
+**supporting_refactors**: Adopt portable response, phone job/push/credential/live-call schemas and shared exports; retain local checkpoint/approval/routine extensions and extracted config/instance modules. Carry phonePush feature into extracted AppConfig. Merge direct-model handoff task/update slicing with canonical context recovery and preserve steered-state replay protection.
+
+**diagnostics**: Keep synthetic catalog/history evidence as historical measurements; no new live-provider speed, cache or cost claim.
+
+**maintenance_policy**: Only upstream/main fetched. Preserve history with isolated merge and verified recovery bundle. New automation-instruction branch is already represented in main and upstream; timeout edits match their completed owning chat exactly and are committed locally. Preserve both unrelated images. Retain local browser-driver Ubuntu24.04 pin; upstream independently supersedes the Vitest pin only. Frozen/history/recovery/obsolete branches deliberately excluded. Native preparation/pins/lockfile/builder unchanged; hash-check reused assets, rebuild speech, disable feed/publication and guard main before promotion.
+
+**integration_test_alignment**: Use compact retained-purpose checks plus directly changed server/shared/companion/protocol tests, affected renderer/desktop checks and isolated workflows. Preserve assertions and budgets. Restricted uv_uptime failures require host reruns; record original failures. Deterministic excerpt tests are incompatible with the retained validated-checkpoint API and are deliberately not imported.
+
+**routine_model_selection**: Keep model overrides, follow-default, confirmation-time permissions, stable snapshots and Undo alongside upstream automation instruction guards and limit-reset schedule fixes. Retain model-specific fields and tests during trigger schema shortening.
+
+**startup_recovery_hold**: Keep production OpenCode promptUnreachedModel registration absent; startup policy tests retain the trusted-no-prior-work boundary. New provider/login support provides no equivalent proof.
+
+**automation_instruction_integrity**: Completed local main commits774308ebc0/b8a357e359 protect full instruction reads, reject redacted bot replacements, and recheck inside serialized updates. Actual upstream app-triggers.ts and automation-instructions.ts now match exactly, so adopt upstream ownership without dropping the guard; retain concurrency/manual-edit regression coverage.

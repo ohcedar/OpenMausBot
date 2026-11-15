@@ -31,7 +31,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
     update?: {
       title: string;
       message: string;
-      command: string;
+      command?: string;
     };
     billing?: "metered" | "subscription";
     ollama?: import("../../shared/local-model").OllamaProblem;
