@@ -717,3 +717,6 @@ Delivery completed at `2026-11-13T13:16:25.015826+00:00` at `release/mac-arm64/O
 **startup_recovery_hold**: Keep production OpenCode promptUnreachedModel registration absent; startup policy tests retain the trusted-no-prior-work boundary. New provider/login support provides no equivalent proof.
 
 **automation_instruction_integrity**: Completed local main commits774308ebc0/b8a357e359 protect full instruction reads, reject redacted bot replacements, and recheck inside serialized updates. Actual upstream app-triggers.ts and automation-instructions.ts now match exactly, so adopt upstream ownership without dropping the guard; retain concurrency/manual-edit regression coverage.
+
+
+The new upstream server-line audit found 15 retained English display lines and two obsolete pending entries. Approval reasons/captions, delegation notes and routine-model labels now use server language packs; English wording and authority decisions are unchanged. 19 templates include German translations. The two stale audit entries are removed, with no new exceptions or weaker assertions. All 175 focused cases and the isolated review workflow pass; other languages use the existing English fallback.
