@@ -4788,7 +4788,7 @@
     },
     "localBehaviorsRetired": [],
     "unmappedLocalPaths": [],
-    "qualificationStatus": "verified candidate and signed artifact; main promotion and delivery pending",
+    "qualificationStatus": "verified; main promoted and signed arm64 app delivered",
     "recoveryBundleSha256": "46304382619264b0a0535a12f241c577a48b3b052ec97d610a07a5b89e6e61f2",
     "scopeLimits": "No origin access, push, publication, migrations, installed-app replacement/restart, live-provider/device or exhaustive-suite qualification.",
     "qualifiedAtUtc": "2026-11-15T13:53:19.821514+00:00",
@@ -4867,7 +4867,8 @@
       "No exhaustive suite, live provider, real phone/push delivery or installed-app workflow qualification.",
       "Compact can overlap affected cases; distinct named cases deduplicate the affected/renderer/catalog/worker reports only.",
       "Initial sandbox fixtures failed uv_uptime EPERM; host fixtures pass. Four Vitest desktop files initially used Node runner; correct Vitest execution is recorded separately.",
-      "Type checks found and corrected extracted InstanceInfo optional command, handoff request scope, and watchdog fixture options before the build."
+      "Type checks found and corrected extracted InstanceInfo optional command, handoff request scope, and watchdog fixture options before the build.",
+      "The 5539-case affected runtime run used merge02dd228ae. After display-only localization,175 focused cases, the isolated review workflow, final320-case compact run, static checks, production rebuild and artifact smokes passed; the 33-minute selection was not repeated."
     ],
     "allFailuresResolved": true,
     "uiFinalNamedPasses": 946,
@@ -4896,6 +4897,13 @@
       "revisedPlan": "Finish the progressing selection, then queued renderer/worker/compact/static checks; no exhaustive suite or repeat of completed runtime files."
     },
     "mergeCommit": "02dd228ae89d9868f86a1524798044bbd11fb458",
-    "qualificationReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261115/qualification-receipt.json"
+    "qualificationReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261115/qualification-receipt.json",
+    "broadAffectedSource": "02dd228ae89d9868f86a1524798044bbd11fb458",
+    "finalFocusedSource": "413d40d5e97c0e2bc7f46e626971d476ff79fd17",
+    "deliveredAtUtc": "2026-11-15T13:53:40.555879+00:00",
+    "deliveryFiles": 2804,
+    "deliveryPath": "/Users/cedar/Documents/Software_Projects/OpenMausBot/release/mac-arm64/OpenMausBot.app",
+    "deliveryReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261115/delivery-receipt.json",
+    "installedAppModified": false
   }
 }
