@@ -1,3 +1,4 @@
+import { serverLine } from "./server-lines.ts";
 import { approvalReviewEffortLevels, defaultApprovalReviewEffort, type ApprovalReviewSettings } from "../shared/approval-review.ts";
 import type { CheckpointRequirement } from "../shared/checkpoint.ts";
 import type { ModelSelection, WireMessage } from "../shared/wire.ts";
@@ -56,6 +57,7 @@ export function parseReviewVerdict(text: string): ReviewVerdict {
 
 export async function reviewApproval(input: {
   action: ReviewAction;
+  language?: string;
   session: ModelSelection;
   settings: ApprovalReviewSettings;
   messages: readonly WireMessage[];
@@ -68,16 +70,16 @@ export async function reviewApproval(input: {
   onUsage?(provider: ProviderInstance, usage: TextGenerationUsage): void;
 }): Promise<ReviewVerdict & { reviewer?: ModelSelection }> {
   const ask = (reason: string): ReviewVerdict => ({ decision: "ask", reason });
-  if (input.signal?.aborted || !input.isCurrent()) return ask("The execution changed while review was pending.");
+  if (input.signal?.aborted || !input.isCurrent()) return ask(serverLine(input.language, "server.localReview.executionChanged"));
   const reviewer: ModelSelection = {
     ...(input.settings.model ?? input.session),
     effort: input.settings.model?.effort,
   };
   const provider = input.getProvider(reviewer.instanceId);
-  if (!provider?.enabled || !reviewer.model?.trim() || !provider.reviewPermission) return ask("The selected model has no isolated approval reviewer available.");
-  if (input.providerRefusal?.(provider)) return ask("The selected approval model is unavailable under the workspace policy.");
+  if (!provider?.enabled || !reviewer.model?.trim() || !provider.reviewPermission) return ask(serverLine(input.language, "server.localReview.reviewerUnavailable"));
+  if (input.providerRefusal?.(provider)) return ask(serverLine(input.language, "server.localReview.workspacePolicy"));
   const capabilities = provider.adapter.capabilities;
-  if (reviewer.effort !== undefined && !approvalReviewEffortLevels(capabilities).includes(reviewer.effort)) return ask("The selected approval effort is not supported by this provider.");
+  if (reviewer.effort !== undefined && !approvalReviewEffortLevels(capabilities).includes(reviewer.effort)) return ask(serverLine(input.language, "server.localReview.effortUnsupported"));
   reviewer.effort ??= defaultApprovalReviewEffort(capabilities);
   let prompt: string;
   try {
@@ -87,17 +89,17 @@ export async function reviewApproval(input: {
       ...approvalEvidence(input.messages, input.authorityMessages),
       action: input.action,
     })}`;
-  } catch { return ask("Complete action or user authority could not be prepared for review."); }
+  } catch { return ask(serverLine(input.language, "server.localReview.evidenceUnavailable")); }
   // Byte count is a conservative token bound. Oversized input goes to the
   // person, rather than truncating code or dropping an early exception.
   const capacity = contextWindowFor(reviewer.model, provider.models);
-  if (Buffer.byteLength(APPROVAL_REVIEW_RUBRIC) + Buffer.byteLength(prompt) + 2_048 > Math.min(capacity, 64_000)) return ask("The complete action and active instructions exceed the review context budget.");
+  if (Buffer.byteLength(APPROVAL_REVIEW_RUBRIC) + Buffer.byteLength(prompt) + 2_048 > Math.min(capacity, 64_000)) return ask(serverLine(input.language, "server.localReview.contextBudget"));
   try {
     const text = await provider.reviewPermission(prompt, {
       model: reviewer.model, effort: reviewer.effort, variant: reviewer.variant,
       signal: input.signal, onUsage: usage => input.onUsage?.(provider, usage),
     });
-    if (input.signal?.aborted || !input.isCurrent() || input.getProvider(reviewer.instanceId) !== provider || !provider.enabled || input.providerRefusal?.(provider)) return ask("The execution or approval settings changed while review was pending.");
+    if (input.signal?.aborted || !input.isCurrent() || input.getProvider(reviewer.instanceId) !== provider || !provider.enabled || input.providerRefusal?.(provider)) return ask(serverLine(input.language, "server.localReview.settingsChanged"));
     return { ...parseReviewVerdict(text), reviewer };
-  } catch { return ask("Automatic review did not return a valid decision. The action still needs your approval."); }
+  } catch { return ask(serverLine(input.language, "server.localReview.invalidDecision")); }
 }

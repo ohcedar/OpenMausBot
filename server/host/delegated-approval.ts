@@ -1,3 +1,4 @@
+import { conversationLanguage, serverLine } from "../server-lines.ts";
 import { DELEGATED_LEVEL_NAMES } from "./delegated-level.ts";
 import { delegationOriginKind } from "./delegation-origin.ts";
 import { delegatedApprovalMode } from "../auto-approve.ts";
@@ -43,9 +44,8 @@ function noteDelegation(bot: BotRecord, threadId: string, handoffId: string, sel
   if (!handoff || !from || !chief || (ranks[selected] ?? -1) <= (ranks[own] ?? -1) ||
       roomTurnLevel(bot, threadId, source, origin, handoff.mode, handoff.level) !== selected) return;
   const name = DELEGATED_LEVEL_NAMES[selected] ?? selected;
-  const via = chief.id === from.id ? "" : `from ${chief.name}, `;
   deps.store().appendMessage(threadId, { role: "bot", kind: "activity",
-    tool: { name: `${name} — handed on by ${from.name}, ${via}a Chief of Staff on ${name}`, ok: true } },
+    tool: { name: serverLine(conversationLanguage(threadId), chief.id === from.id ? "server.localReview.delegatedDirect" : "server.localReview.delegatedVia", { level: name, from: from.name, chief: chief.name }), ok: true } },
     { kind: "delegation.note", key: handoff.id });
 }
 

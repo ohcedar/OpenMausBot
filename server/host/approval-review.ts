@@ -1,3 +1,4 @@
+import { conversationLanguage, serverLine } from "../server-lines.ts";
 import { appToolCall } from "../connector-app-tools.ts";
 import { randomUUID } from "node:crypto";
 import type { ApprovalMode } from "../../shared/approval-mode.ts";
@@ -82,7 +83,7 @@ function approvedToolForTurn(botId: string, threadId: string, isCurrent: () => b
 
 function reviewToolForTurn(botId: string, threadId: string, session: ModelSelection, isCurrent: () => boolean) {
   const floorVerdict = (action: ReviewAction): ReviewVerdict | null => {
-    const floor = automaticApprovalFloor(action);
+    const floor = automaticApprovalFloor(action, conversationLanguage(threadId));
     if (!floor) return null;
     const bot = deps.store().bot(botId);
     appendDecision(deps.dataDir, { threadId, botId, botName: bot?.name, tool: action.tool, summary: floor.reason,
@@ -113,7 +114,7 @@ function reviewToolForTurn(botId: string, threadId: string, session: ModelSelect
       const bot = deps.store().bot(botId);
       if (!bot) return { decision: "ask", reason: "The requesting bot is no longer available." };
       const verdict = await reviewApproval({
-        action, session: reviewSessionSelections.get(threadId) ?? session, settings, ...context,
+        action, language: conversationLanguage(threadId), session: reviewSessionSelections.get(threadId) ?? session, settings, ...context,
         getProvider: deps.getProvider, providerRefusal: deps.providerRefusal,
         signal: AbortSignal.any([signal, controller.signal]), isCurrent: current,
         onUsage: (provider, usage) => deps.bookUsage({ botId, botName: bot.name, threadId: `approval-${threadId}-${randomUUID()}`,
@@ -132,7 +133,7 @@ function reviewToolForTurn(botId: string, threadId: string, session: ModelSelect
         decision: verdict.decision === "allow" ? "auto-approved" : verdict.decision === "deny" ? "auto-denied" : "card-shown",
         source: "auto-review", rule: verdict.reviewer ? `${verdict.reviewer.instanceId}:${verdict.reviewer.model}` : "review-unavailable" });
       deps.store().appendMessage(threadId, { role: "bot", kind: "activity",
-        tool: { name: `${verdict.decision === "allow" ? "Approved" : verdict.decision === "deny" ? "Denied" : "Approval needed"} ${action.tool}: ${reason}`, ok: verdict.decision !== "deny" } });
+        tool: { name: serverLine(conversationLanguage(threadId), verdict.decision === "allow" ? "server.localReview.approved" : verdict.decision === "deny" ? "server.localReview.denied" : "server.localReview.needed", { tool: action.tool, reason }), ok: verdict.decision !== "deny" } });
       // A connector execution has an inner outbound gate. Carry only this
       // exact allow through it once, rather than calling the reviewer twice.
       if (verdict.decision === "allow") carryConnectorApproval(threadId, action, current);

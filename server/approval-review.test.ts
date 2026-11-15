@@ -1,3 +1,5 @@
+import "./server-line-packs.ts";
+import { serverLine } from "./server-lines.ts";
 import { describe, expect, it, vi } from "vitest";
 import type { PermissionReviewOptions, ProviderInstance } from "./contracts.ts";
 import { EFFORT_LEVELS, type WireMessage } from "../shared/wire.ts";
@@ -14,6 +16,15 @@ function setup() {
 }
 
 describe("isolated approval routing", () => {
+  it("uses the conversation language for a failed review without executing a model", async () => {
+    const f = setup();
+    const result = await reviewApproval({ ...f.input, language: "de", getProvider: () => undefined });
+    const translated = serverLine("de", "server.localReview.reviewerUnavailable");
+    expect(translated).not.toBe(serverLine("en", "server.localReview.reviewerUnavailable"));
+    expect(result).toEqual({ decision: "ask", reason: translated });
+    expect(f.call).not.toHaveBeenCalled();
+  });
+
   it("keeps stable instructions and evidence before different exact actions", async () => {
     const f = setup();
     await reviewApproval({ ...f.input, standingInstructions: "Read only", settings: { instructions: "Keep deadlines" } });

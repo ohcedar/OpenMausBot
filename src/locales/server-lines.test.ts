@@ -394,7 +394,6 @@ const PENDING: Readonly<Record<string, ReadonlyArray<readonly [file: string, sni
     ["packages/phone-protocol/src/plain-time-zone.ts", "every day"],
   ],
   "rooms and teammates": [
-    ["server/host/delegated-level.ts", "…  — handed on by  … ,  … a Chief of Staff on  …"],
     ["server/store.ts", "needs your input"],
     ["server/store.ts", "reached its turn limit"],
   ],
@@ -482,7 +481,6 @@ const PENDING: Readonly<Record<string, ReadonlyArray<readonly [file: string, sni
     ["server/host/ask-cards.ts", "…  needs your input:  …"],
     ["server/index.ts", "Command allowed once, but its allowlist rule could not be saved. Try a"],
     ["server/index.ts", "Couldn't deliver that answer — the request is no longer open, so the a"],
-    ["server/index.ts", "Approve for me:  … 's automatic reviewer is not available … , so this"],
     ["server/index.ts", "Local computer approval"],
     ["server/index.ts", "Approval needed"],
     ["server/index.ts", "Your bot has a question"],

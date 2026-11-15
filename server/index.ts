@@ -6436,7 +6436,7 @@ bus.subscribe((event: RuntimeEvent) => {
           role: "bot",
           kind: "activity",
           tool: {
-            name: `Approve for me: ${providerLabel(event.provider)}'s automatic reviewer is not available${model ? ` for ${model}` : ""}, OpenMausBot uses the configured review model when available and asks when automatic review cannot approve.`,
+            name: serverLine(conversationLanguage(event.threadId), "server.localReview.nativeUnavailable", { provider: providerLabel(event.provider), model: model ? serverLine(conversationLanguage(event.threadId), "server.localReview.forModel", { model }) : "" }),
             ok: true,
           },
         });

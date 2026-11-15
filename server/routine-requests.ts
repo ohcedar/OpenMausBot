@@ -1,3 +1,4 @@
+import { serverLine } from "./server-lines.ts";
 import { instructionsUpdateRefusal } from "./automation-instructions.ts";
 import { routineSnapshot, restorePatch, requestSchedule } from "./routine-request-snapshot.ts";
 import type { ModelSelection } from "../shared/wire.ts";
@@ -653,7 +654,7 @@ function cardCopy(
   const nextRunAt = nextForOperation(operation, manager, now, engines);
   const scheduleTimeZone = definition.schedule.type === "cron" ? definition.schedule.timeZone : timeZone;
   const when = operation.action === "run_now" ? "Now" : scheduleText(definition.schedule, timeZone, engines, language);
-  const destination = definition.modelSelection ? (definition.runOn === "cloud" ? "Selected model on the bot’s cloud desktop" : "Selected model, where the bot usually works") : definition.runOn === "cloud" ? "Bot’s current model on its cloud desktop" : "Bot’s current model, where it usually works";
+  const destination = definition.modelSelection ? (definition.runOn === "cloud" ? serverLine(language, "server.localReview.routineCloud") : serverLine(language, "server.localReview.routineUsual")) : definition.runOn === "cloud" ? "Bot’s current model on its cloud desktop" : "Bot’s current model, where it usually works";
   const current = operation.action === "create"
     ? null
     : manager.listRoutines().find((routine) => routine.id === operation.routineId) ?? null;
@@ -694,7 +695,7 @@ function cardCopy(
         ? [`Next 3 runs (${plainTimeZone(scheduleTimeZone)}): ${nextCronRuns(definition.schedule, now, 3).map((at) => formatInstant(at, scheduleTimeZone)).join(" · ")}`]
         : []),
       `Runs on: ${destination}`,
-      `Model: ${definition.modelSelection ? [definition.modelSelection.instanceId, definition.modelSelection.model, definition.modelSelection.effort, definition.modelSelection.variant].filter(Boolean).join(" · ") : "Bot’s current default"}`,
+      `Model: ${definition.modelSelection ? [definition.modelSelection.instanceId, definition.modelSelection.model, definition.modelSelection.effort, definition.modelSelection.variant].filter(Boolean).join(" · ") : serverLine(language, "server.localReview.routineDefault")}`,
       `Run limit: ${definition.timeoutMinutes === undefined ? "No limit" : `${definition.timeoutMinutes} minutes`}`,
       `Continuity: ${definition.continuity ? "Carries the previous run's report into the next run" : "Each run starts fresh"}`,
       `While busy: ${definition.overlap === "queue" ? "Queue one scheduled run; skip further occurrences until it starts" : "Skip overlapping scheduled occurrences"}`,
