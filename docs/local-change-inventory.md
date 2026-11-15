@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-15**. Main baseline `07d7c9c966dea88dd8c2369a8bcba631625aa253`, pinned upstream `01c30b3f4645813d2a6e62ba3ca47d59619c6a59` (main0.1.160), 329 incoming commits across 627 files. All16 intent areas reviewed, including the completed automation-instruction integrity change now supplied by upstream.
+Assessment date: **2026-11-15**. Main baseline `07d7c9c966dea88dd8c2369a8bcba631625aa253`, pinned upstream `01c30b3f4645813d2a6e62ba3ca47d59619c6a59` (main 0.1.160), 329 incoming commits across 627 files. All 16 intent areas reviewed, including the completed automation-instruction integrity change now supplied by upstream.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -23,6 +23,8 @@ Assessment date: **2026-11-15**. Main baseline `07d7c9c966dea88dd8c2369a8bcba631
 | `integration_test_alignment` | Keep fixtures faithful to checkpoint capability, transient grants, explicit card settlement and isolated ownership. Retire duplicate fixture edits when upstream is equivalent. | partially superseded upstream |
 | `routine_model_selection` | Preserve routine editor/tool model choice, follow-default and stable permission-checked request snapshots from completed user commit9ea20b826. | still valuable; two compact permission/Undo cases plus changed model-tool workflow |
 | `startup_recovery_hold` | No post-dispatch automatic backup without trusted evidence no earlier model/agent-loop work began. Error strings and absent observed activity do not prove that. | retained; upstream3598 classifier is insufficient for this acceptance boundary |
+
+The additional **automation_instruction_integrity** area protects complete reads and refuses redacted bot instruction replacements, including serialized races. Upstream now supplies this behavior; its two fast redaction tests join the compact retained-purpose selection.
 
 ## 2026-11-10 integration decisions
 

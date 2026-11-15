@@ -14,7 +14,8 @@
         "live_approval",
         "opencode_reviewer",
         "maintenance_policy",
-        "startup_recovery_hold"
+        "startup_recovery_hold",
+        "automation_instruction_integrity"
       ],
       "files": [
         "server/bootstrap-order.test.ts",
@@ -36,9 +37,10 @@
         "src/components/Select.guard.test.ts",
         "scripts/testing/verification-docs.test.ts",
         "server/drivers/acp/prompt-idle-default.test.ts",
-        "server/drivers/acp/opencode-startup-policy.test.ts"
+        "server/drivers/acp/opencode-startup-policy.test.ts",
+        "server/automation-instructions.test.ts"
       ],
-      "minimumTests": 204
+      "minimumTests": 206
     },
     {
       "id": "discovery-and-idle-checkpoints",
