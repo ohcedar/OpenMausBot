@@ -3,7 +3,7 @@
   "upstream": "676c29f63c400f79184ca131b00aad666eccf9cd",
   "previousIntegration": "34c60ba1d2b85fef18abf0c2a0993aee60374d8c",
   "previousIntegratedUpstream": "01c30b3f4645813d2a6e62ba3ca47d59619c6a59",
-  "implementationReviewedAt": "combined candidate overlay",
+  "implementationReviewedAt": "7c5fb14188a2a2da980988f04e92a1ac3065cf47",
   "workflow": "main-first; merge upstream/main; frozen PRs refreshed only on explicit user direction",
   "areas": [
     {
@@ -5015,7 +5015,7 @@
     },
     "localBehaviorsRetired": [],
     "unmappedLocalPaths": [],
-    "qualificationStatus": "verified; eligible for guarded main promotion and signed arm64 delivery",
+    "qualificationStatus": "verified; main promoted and signed arm64 app delivered",
     "recoveryBundleSha256": "95c62c018e2ccf4b71eb871391cb9b3cb7c83a2406cfa03fd3849861f022cde7",
     "scopeLimits": "No origin access, push, publication, user/deployed migrations, installed-app replacement/restart, real-provider/device or exhaustive-suite qualification.",
     "qualifiedAtUtc": "2026-11-16T13:20:32.399297+00:00",
@@ -5124,6 +5124,13 @@
       "localeHashes": "Resolve nested hash catalog per language/key, preserving both upstream and local translation receipts",
       "vmFixture": "The new upstream host-path case assumes directly advertised agent tools; run its real denied file operation through retained search/call discovery, preserving all switch-guidance and failure assertions",
       "rememberedMcp": "Upstream expects a native permission card at Auto; retained local reviewer correctly allows it. Run identical persistence/scope/revocation assertions at Ask; isolated Auto reviewer workflow still passes"
-    }
+    },
+    "deliveredAtUtc": "2026-11-16T13:21:29.288332+00:00",
+    "deliveryPath": "/Users/cedar/Documents/Software_Projects/OpenMausBot/release/mac-arm64/OpenMausBot.app",
+    "deliveryFiles": 2906,
+    "installedAppModified": false,
+    "deliveryReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261116/delivery-receipt.json",
+    "qualificationReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261116/qualification-receipt.json",
+    "promotionReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261116/promotion.json"
   }
 }
