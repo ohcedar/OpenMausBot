@@ -117,9 +117,16 @@ beforeAll(async () => {
       const call = { index: 0, id: "select-call", type: "function", function: { name: "agents_call_tool", arguments: JSON.stringify({ name: "select_computer", arguments: { surface: pendingSelect.surface } }) } };
       pendingSelect = null;
       res.end(frame({ tool_calls: [call] }, "tool_calls") + "data: [DONE]\n\n");
-    } else if (pendingCall && !lastToolResult) {
-      const call = { index: 0, id: "pending-call", type: "function", function: { name: pendingCall.name, arguments: JSON.stringify(pendingCall.arguments) } };
+    } else if (pendingCall && lastToolResult?.tool_call_id === "pending-search-call") {
+      const original = pendingCall.name.replace(/^agents_/, "");
+      if (!JSON.stringify(lastToolResult.content).includes(original)) throw new Error("Tool search did not expose the requested operation");
+      const call = { index: 0, id: "pending-call", type: "function", function: { name: "agents_call_tool", arguments: JSON.stringify({ name: original, arguments: pendingCall.arguments }) } };
       pendingCall = null;
+      res.end(frame({ tool_calls: [call] }, "tool_calls") + "data: [DONE]\n\n");
+    } else if (pendingCall && !lastToolResult) {
+      const direct = toolNames(request).includes(pendingCall.name);
+      const call = { index: 0, id: direct ? "pending-call" : "pending-search-call", type: "function", function: { name: direct ? pendingCall.name : "agents_search_tools", arguments: JSON.stringify(direct ? pendingCall.arguments : { query: pendingCall.name.replace(/^agents_/, "") }) } };
+      if (direct) pendingCall = null;
       res.end(frame({ tool_calls: [call] }, "tool_calls") + "data: [DONE]\n\n");
     } else if (pendingSelect && !lastToolResult) {
       const offered = toolNames(request);
@@ -258,11 +265,11 @@ describe("openai-compat Local VM tools", () => {
     const text = (content: unknown) => typeof content === "string" ? content : JSON.stringify(content);
     // The place rules change turn to turn, so they ride the person's message as its context note, not the system message.
     const system = requests[0]!.messages.map(message => text(message.content)).join("\n");
-    expect(toolNames(requests[0])).toContain("agents_select_computer");
+    expect(canSelectComputer(requests[0])).toBe(true);
     expect(system).toContain("A file or folder on the person's own computer");
     expect(system).toContain("This bot works on its Private desktop, not on this computer. To use files on this computer, switch it to This computer: say so in one line, call select_computer with surface \"local\"");
     expect(system).not.toContain("Settings → Computers");
-    const answer = JSON.parse(text(requests[1]!.messages.find(message => message.role === "tool")?.content)) as { ok: boolean; result: string };
+    const answer = JSON.parse(text(requests.at(-1)!.messages.find(message => message.role === "tool" && message.tool_call_id === "pending-call")?.content)) as { ok: boolean; result: string };
     expect(answer.ok).toBe(false);
     const result = answer.result;
     expect(result).toContain("exit code 1");
