@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-16T13:10:57.482390+00:00",
+  "date": "2026-11-16T13:20:32.303527+00:00",
   "upstream": "676c29f63c400f79184ca131b00aad666eccf9cd",
   "previousIntegration": "34c60ba1d2b85fef18abf0c2a0993aee60374d8c",
   "previousIntegratedUpstream": "01c30b3f4645813d2a6e62ba3ca47d59619c6a59",
@@ -763,7 +763,7 @@
       "upstreamChangedImplementation20261114": [],
       "review20261115": "Use compact retained-purpose checks plus directly changed server/shared/companion/protocol tests, affected renderer/desktop checks and isolated workflows. Preserve assertions and budgets. Restricted uv_uptime failures require host reruns; record original failures. Deterministic excerpt tests are incompatible with the retained validated-checkpoint API and are deliberately not imported. The compact default adds two fast automation instruction redaction cases; the larger changed-file selection is specific to this update.",
       "upstreamChangedImplementation20261115": [],
-      "review20261116": "Compact retained-purpose gates plus 40 selected runtime files, 73 directly changed renderer/shared/companion/desktop Vitest files, changed Electron Node tests, focused startup/catalog/permission checks and real isolated workflows. This is diff-specific coverage, not a new exhaustive recurring gate. Keep assertions and budgets; record sandbox uptime failures separately from permitted-host reruns. New settings map generated from real retained UI; production wrapper corrected rather than weakening Chief assertions.",
+      "review20261116": "Compact retained-purpose gates plus 40 selected runtime files, 73 directly changed renderer/shared/companion/desktop Vitest files, changed Electron Node tests, focused startup/catalog/permission checks and real isolated workflows. This is diff-specific coverage, not a new exhaustive recurring gate. Keep assertions and budgets; record sandbox uptime failures separately from permitted-host reruns. New settings map generated from real retained UI; production wrapper corrected rather than weakening Chief assertions. Upstream remembered-read integration assumes Auto opens a card, but local exact review correctly consumes that card. Exercise its unchanged persistence/tool-scope/revocation assertions on Ask, with the independent Auto-review workflow retained. New VM own-file guidance is exercised through retained discovery rather than requiring direct agent tool advertisement; actual mkdir refusal and switch guidance assertions remain. Merge locale source hashes per language/key so upstream translation receipts and local review translations both remain valid.",
       "upstreamChangedImplementation20261116": []
     },
     {
@@ -5008,15 +5008,122 @@
       "supporting_refactors": "Keep extracted typed config, instance, checkpoint, completion and routine snapshot owners and unchanged size guards. Carry usageCaps, automated message marker, roster identity, AI-test/update/authentication metadata and sameConversation snapshot/Undo into those owners. Adopt unreadable-config save refusal and backup-before-save. Restore cloud-secret bootstrap as the first import. Upstream renamed its process-probe helper but left two Windows call sites using the missing name; use commandOutput consistently, verified by the unchanged lease regressions. Upstream one-time durable grant recovery replaces the repeated local thread-grant copying loop, preventing revoked grants from reappearing.",
       "diagnostics": "Retain historical synthetic token/cache evidence with its original dates. No live-provider latency, quality, cost or cache claim is made.",
       "maintenance_policy": "Fetch only upstream/main, preserve merge history and original branch/worktree/image/installed-app state. Verified full recovery bundle and isolated candidate; new feature refs are already represented or historical/frozen/obsolete and deliberately excluded. Native preparation sources, pins, lockfile and builder unchanged; hash-verify reused inputs and rebuild production/speech. Pinned pnpm10.33.0, existing local signer, update feed/publication/notarization disabled. No origin access, push, migrations, install or restart.",
-      "integration_test_alignment": "Compact retained-purpose gates plus 40 selected runtime files, 73 directly changed renderer/shared/companion/desktop Vitest files, changed Electron Node tests, focused startup/catalog/permission checks and real isolated workflows. This is diff-specific coverage, not a new exhaustive recurring gate. Keep assertions and budgets; record sandbox uptime failures separately from permitted-host reruns. New settings map generated from real retained UI; production wrapper corrected rather than weakening Chief assertions.",
+      "integration_test_alignment": "Compact retained-purpose gates plus 40 selected runtime files, 73 directly changed renderer/shared/companion/desktop Vitest files, changed Electron Node tests, focused startup/catalog/permission checks and real isolated workflows. This is diff-specific coverage, not a new exhaustive recurring gate. Keep assertions and budgets; record sandbox uptime failures separately from permitted-host reruns. New settings map generated from real retained UI; production wrapper corrected rather than weakening Chief assertions. Upstream remembered-read integration assumes Auto opens a card, but local exact review correctly consumes that card. Exercise its unchanged persistence/tool-scope/revocation assertions on Ask, with the independent Auto-review workflow retained. New VM own-file guidance is exercised through retained discovery rather than requiring direct agent tool advertisement; actual mkdir refusal and switch guidance assertions remain. Merge locale source hashes per language/key so upstream translation receipts and local review translations both remain valid.",
       "routine_model_selection": "Keep per-routine model overrides, follow-default, confirmation-time permissions, stable snapshots and Undo. Adopt upstream same-conversation scheduling and longer internal timeout range; carry sameConversation through extracted snapshot/restore alongside modelSelection. Automation integrity remains upstream-owned.",
       "startup_recovery_hold": "Keep production OpenCode promptUnreachedModel registration absent. Error strings and no observed activity are not trusted proof no earlier work began. Upstream resource-limit refusal now avoids trying a backup model when the server lacks processes; ordinary pre-dispatch recovery remains.",
       "automation_instruction_integrity": "Upstream full instruction reads and refusal of redacted bot replacements remain, including serialized races. Local routine model extensions do not bypass instruction guards. Keep the two fast compact redaction checks and affected routine coverage."
     },
     "localBehaviorsRetired": [],
     "unmappedLocalPaths": [],
-    "qualificationStatus": "candidate; final qualification and signed artifact pending",
+    "qualificationStatus": "verified; eligible for guarded main promotion and signed arm64 delivery",
     "recoveryBundleSha256": "95c62c018e2ccf4b71eb871391cb9b3cb7c83a2406cfa03fd3849861f022cde7",
-    "scopeLimits": "No origin access, push, publication, user/deployed migrations, installed-app replacement/restart, real-provider/device or exhaustive-suite qualification."
+    "scopeLimits": "No origin access, push, publication, user/deployed migrations, installed-app replacement/restart, real-provider/device or exhaustive-suite qualification.",
+    "qualifiedAtUtc": "2026-11-16T13:20:32.399297+00:00",
+    "applicationSource": "7c5fb14188a2a2da980988f04e92a1ac3065cf47",
+    "mergeCommit": "7c5fb14188a2a2da980988f04e92a1ac3065cf47",
+    "testSelectionSource": "bb6f76333b558486d1d081d7e0c7f28761f61988",
+    "compact": {
+      "passed": 320,
+      "selectedSkips": 0,
+      "excludedByNameFilter": 253,
+      "seconds": 43.454
+    },
+    "distinctNamedPassingVitestCases": 3724,
+    "pendingOrSkippedNamedCases": 5,
+    "reports": {
+      "affected.json": {
+        "numPassedTests": 2093,
+        "numFailedTests": 2,
+        "numPendingTests": 1
+      },
+      "ui.json": {
+        "numPassedTests": 1549,
+        "numFailedTests": 1,
+        "numPendingTests": 0
+      },
+      "critical.json": {
+        "numPassedTests": 311,
+        "numFailedTests": 0,
+        "numPendingTests": 1
+      },
+      "corrections.json": {
+        "numPassedTests": 44,
+        "numFailedTests": 0,
+        "numPendingTests": 0
+      },
+      "catalog-final3.json": {
+        "numPassedTests": 55,
+        "numFailedTests": 0,
+        "numPendingTests": 0
+      },
+      "mcp-grant-final.json": {
+        "numPassedTests": 1,
+        "numFailedTests": 0,
+        "numPendingTests": 342
+      },
+      "broker-files.json": {
+        "numPassedTests": 4,
+        "numFailedTests": 0,
+        "numPendingTests": 0
+      },
+      "push-activity.json": {
+        "numPassedTests": 7,
+        "numFailedTests": 0,
+        "numPendingTests": 0
+      },
+      "vm-corrected.json": {
+        "numPassedTests": 5,
+        "numFailedTests": 0,
+        "numPendingTests": 0
+      }
+    },
+    "allFailuresResolved": true,
+    "desktopNodePasses": 199,
+    "desktopNodePlatformSkips": 5,
+    "runnerGuards": 5,
+    "staticChecks": "server/renderer/phone protocol types, lint, 16 locale catalogs/11133 English strings and 447 Electron syntax modules pass",
+    "nativeReuse": {
+      "verifiedFiles": 924,
+      "mismatches": [],
+      "changedPreparationInputs": []
+    },
+    "artifact": {
+      "nativeArm64Files": 38,
+      "sourceComparisons": {
+        "dist": {
+          "files": 285,
+          "mismatches": []
+        },
+        "dist-server": {
+          "files": 1825,
+          "mismatches": []
+        },
+        "dist-companion": {
+          "files": 34,
+          "mismatches": []
+        }
+      },
+      "asarSourcesAndLocalesCompared": 507,
+      "strictHostSignature": true,
+      "isolatedPackagedServerAndBrowserSmokes": true
+    },
+    "validationLimits": [
+      "No exhaustive suite, real provider/device/push delivery or installed-app workflow qualification.",
+      "The affected runtime and renderer reports retain two and one initial failures respectively; the exact corrected cases and unchanged behavior assertions pass in focused reports. No broad repeat was needed.",
+      "The 40-file runtime run began before some integration corrections; compact and focused correction reports cover final production behavior, followed by production builds and artifact smokes.",
+      "The final follow-up commit changes only fixtures: MCP grants from Auto to Ask and VM tools through retained discovery; shipped application source remains the merge commit.",
+      "Desktop summary resolves the original three Windows-probe failures with 40 passing lease tests; five platform cases remain skipped."
+    ],
+    "initialFailures": {
+      "sandbox": "uv_uptime EPERM prevents isolated server lease startup; host reruns used, original logs retained",
+      "bootstrap": "A merge compatibility import preceded cloud-secret bootstrap; restore first-import rule, unchanged guard now passes",
+      "chiefDelegation": "Upstream linked-place host wrapper dropped local origin/mode arguments; forwarding restored and direct/multi-hop regressions pass",
+      "leaseProbes": "Upstream process helper renamed but two Windows call sites retained missing name; repaired and all 40 applicable lease tests pass",
+      "catalog": "Combined descriptions exceeded unchanged 2% budgets; shorten wording, keep every schema field, 55 final checks pass",
+      "settingsMap": "Regenerate real Settings map to include local approval review page, three unchanged assertions pass",
+      "localeHashes": "Resolve nested hash catalog per language/key, preserving both upstream and local translation receipts",
+      "vmFixture": "The new upstream host-path case assumes directly advertised agent tools; run its real denied file operation through retained search/call discovery, preserving all switch-guidance and failure assertions",
+      "rememberedMcp": "Upstream expects a native permission card at Auto; retained local reviewer correctly allows it. Run identical persistence/scope/revocation assertions at Ask; isolated Auto reviewer workflow still passes"
+    }
   }
 }
