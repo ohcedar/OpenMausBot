@@ -24,7 +24,7 @@ const LINES: Record<string, number> = {
   "server/drivers/claude.ts": 2085,
   "server/drivers/acp/core.ts": 1678,
   "server/drivers/codex.ts": 1718,
-  "server/routines.ts": 1555,
+  "server/routines.ts": 1553,
   "src/components/ComputerPanel.tsx": 1782,
   "src/components/RoutineCalendarPage.tsx": 1622,
   "server/config.ts": 1244,
@@ -46,6 +46,7 @@ const LINES: Record<string, number> = {
   "server/cli.ts": 1053,
   "src/components/AttachmentPreview.tsx": 1034,
   "server/meetings/meetbot.ts": 1047,
+  "electron/data-dir-lease.node-test.mjs": 1024, // the data-folder lease's own tests: many platform cases
 };
 
 function sourceFiles(): string[] {

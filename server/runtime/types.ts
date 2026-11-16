@@ -1,5 +1,6 @@
-          import type { ApprovalMode } from "../../shared/approval-mode.ts";
-
+// The job runtime's public types: one record for every hand-off between bots, one lifecycle, one wake lane.
+import type { ApprovalMode } from "../../shared/approval-mode.ts";
+import type { HostFault } from "../host-fault.ts";
 
 /** Where the work ultimately started. Immutable down the whole tree. */
 export type OriginKind = "person" | "routine" | "outside";
@@ -92,6 +93,9 @@ export interface Assignment {
   status: Status;
   outcome?: Outcome;
   outcomeDetail?: string;
+  /** A failed turn's cause outside the work itself, read from the system's own failure words (never the bot's reply),
+   * when sending the same work again would meet it again. */
+  fault?: HostFault;
   level: Level;
   levelSource: LevelSource;
   /** Turns started for it, including resumes and reruns. */
@@ -101,7 +105,8 @@ export interface Assignment {
   restart?: "rerun" | "cut" | "teammates";
   createdAt: number;
   startedAt?: number;
-  /** Last durable progress: a dispatch, a settlement, a child's settlement. */
+  /** Last durable progress: a dispatch, a settlement, a child's settlement — and, while a turn
+   * runs, activity the host reports through progress(), written on a coarse cadence. */
   lastActivityAt: number;
   finishedAt?: number;
   /** What the assignee last said or how it ended (at most 12 000 characters). */
@@ -129,7 +134,9 @@ export interface Assignment {
   /** Who gave `answer` when the person did not: a bot that passed one on or decided it, or nobody (the default). */
   answeredBy?: Answerer;
   /** On a root only: the budget window since its last durable progress. */
-  budgets?: { since: number; requests: number; executions: number; wakes: number };
+  /** `total`: every turn the root's tree has started, which no progress resets. `failed`: handed-off work that failed
+   * since any last completed. The rest count since the root's last progress. */
+  budgets?: { since: number; requests: number; executions: number; wakes: number; total?: number; failed?: number };
   /** While parked on the person's cards (a root): the ids of the cards the
    * turn left open; the answer arrives when the person acts on them. */
   cards?: string[];
@@ -247,7 +254,8 @@ export interface RunInput {
 export type RunResult =
   /** statusOnly: nothing in `text` for the requester to do (status-reply.ts). */
   | { kind: "completed"; text: string; evidence?: TurnEvidence; statusOnly?: boolean }
-  | { kind: "failed"; outcome: Exclude<Outcome, "done" | "needs_input">; text: string; evidence?: TurnEvidence }
+  /** failure: the system's own words for why the turn failed and the engine's stop reason, apart from anything the bot said. */
+  | { kind: "failed"; outcome: Exclude<Outcome, "done" | "needs_input">; text: string; evidence?: TurnEvidence; failure?: { text: string; stopReason?: string | null } }
   | { kind: "needs_input"; question: string; cards?: string[]; decide?: { default?: string }; evidence?: TurnEvidence }
   /** The turn stopped short (a step cap, a seat it could not get) and the
    * same node continues in place with its next execution. */
@@ -313,6 +321,9 @@ export interface EnvelopeNames {
   /** Display names for the envelope of a turn (ids are the fallback). */
   names(a: Assignment, parent?: Assignment): EnvelopeNames;
   outward?(a: Assignment): string[];
+  /** The assignee lives in a place that cannot be reached now (a computer that is off or asleep). Queued work for it is
+   * held by no window: neither the queue bound nor the tree's stall window runs while this is true. */
+  away?(a: Assignment): boolean;
 }
 
 export interface Clock {
@@ -330,6 +341,10 @@ export interface Limits {
   requests: number;
   executions: number;
   wakes: number;
+  /** Turns one root's tree may start in all; progress does not renew it. */
+  totalExecutions: number;
+  /** Handed-off work that may fail in a row, with none completing between, before the root's tree is stopped. */
+  failedInARow: number;
   /** A queued assignment that never started within this is expired. */
   queueMs: number;
   /** No durable progress on a root for this long fails the tree. */
@@ -350,6 +365,8 @@ export const DEFAULT_LIMITS: Limits = {
   requests: 24,
   executions: 48,
   wakes: 48,
+  totalExecutions: 300,
+  failedInARow: 5,
   queueMs: 24 * 60 * 60_000,
   stallMs: 4 * 60 * 60_000,
   turnStallMs: 30 * 60_000,

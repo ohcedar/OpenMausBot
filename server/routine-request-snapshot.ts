@@ -15,6 +15,7 @@ export function routineSnapshot(routine: Routine): RoutineRequestSnapshot | unde
     durationMinutes: routine.durationMinutes,
     ...(routine.timeoutMinutes === undefined ? {} : { timeoutMinutes: routine.timeoutMinutes }),
     ...(routine.continuity ? { continuity: true } : {}),
+    ...(routine.sameConversation ? { sameConversation: true } : {}),
     ...(routine.overlap === "queue" ? { overlap: "queue" as const } : {}),
     ...(routine.runOnStartup ? { runOnStartup: true } : {}),
     enabled: routine.enabled,
@@ -36,7 +37,7 @@ export function restorePatch(before: RoutineRequestSnapshot, schedule: RoutineSc
       : schedule,
     durationMinutes: before.durationMinutes,
     timeoutMinutes: before.timeoutMinutes ?? null,
-    continuity: before.continuity === true,
+    continuity: before.continuity === true, sameConversation: before.sameConversation === true,
     overlap: before.overlap ?? "skip",
     runOnStartup: before.runOnStartup === true,
   };

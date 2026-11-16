@@ -40,7 +40,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
     onUsage?: TextGenerationOptions["onUsage"],
     checkpoint?: CheckpointGenerationOptions,
     onProtocolOutput?: () => void,
-    variant?: string,
+    variant?: string, threadId?: string,
   ): Promise<Completion> => {
     // Slow helper prefill waits for Stop; semantic output starts its idle watchdog.
     const timeoutController = new AbortController();
@@ -66,8 +66,8 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
       const served = options.servedModel ? await options.servedModel(model) : model;
       const requestBody = route === "responses"
         ? responsesRequest({ model: served, messages, tools, replay: responses.replay, summaries: responses.summaries(model), effort: options.requestBody(served, messages, stream, variant).reasoning_effort }) : {
-        ...options.requestBody(served, messages, stream, variant),
-        ...(route === "chat-reasoning-off" ? { reasoning_effort: "none" } : {}),
+        ...options.requestBody(served, messages, stream, variant, threadId),
+        ...(route === "chat-reasoning-off" ? (options.reasoningOffBody?.(served) ?? { reasoning_effort: "none" }) : {}),
         ...(tools.length ? { tools } : {}),
         ...(checkpoint ? { ...(options.completionTokenLimit?.(model, checkpoint.maxTokens) ?? { max_tokens: checkpoint.maxTokens }), stream_options: { include_usage: true },
           ...(checkpoint.effort ? { reasoning_effort: checkpoint.effort } : {}) } : {}),

@@ -2776,5 +2776,39 @@
     "deliveryPath": "/Users/cedar/Documents/Software_Projects/OpenMausBot/release/mac-arm64/OpenMausBot.app",
     "deliveryReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261115/delivery-receipt.json",
     "installedAppModified": false
+  },
+  "dailyMaintenance20261116": {
+    "maintainedBranch": "main",
+    "previousIntegration": "34c60ba1d2b85fef18abf0c2a0993aee60374d8c",
+    "previousIntegratedUpstream": "01c30b3f4645813d2a6e62ba3ca47d59619c6a59",
+    "pinnedUpstream": "676c29f63c400f79184ca131b00aad666eccf9cd",
+    "mainVersion": "0.1.161",
+    "upstreamReachableCommits": 338,
+    "upstreamChangedFiles": 990,
+    "conflictedFiles": 25,
+    "localDifferencePaths": 296,
+    "purposeDecisions": {
+      "catalog_history": "Retain per-server 32-tool/8KB discovery, complete reachability, original schemas/arguments/scope identities, indexed cleanup and exact wire history. Adopt asynchronous host-computer startup, cached catalogs, readiness notices, original-call waiting, host file tools and redacted protocol refusals. Refit the same mounted clients including a pending computer without restarting or losing runtime tools. Carry request thread identity and provider-specific reasoning-off bodies into the extracted completion helper. Shorten automation guidance and regenerate combined goldens under unchanged upstream 2% budgets; model fields remain complete.",
+      "context_capacity": "Keep actual serving windows, endpoint/model manual override precedence and admin-only metadata. Upstream compatible-server reasoning switches and local model fixes do not replace these controls; carry thread-specific request parameters into the extracted helper.",
+      "cumulative_checkpoints": "Keep complete validated checkpoints, exact user requirements/corrections, Start-fresh ancestry and semantic prefill/idle deadlines. Preserve checkpoint ownership ahead of ordinary watchdog and CPU sampling. Adopt server-error crash-guard termination and roster/session reuse without restoring the unvalidated excerpt fallback.",
+      "delegation_ceiling": "Keep transient unsaved grants, outside isolation, native ceilings, source revocation and subtree Stop. New linked-place host wrapper initially dropped origin/mode and downgraded authorized Chief work to Ask; forward both fields for local requests. Added a direct wrapper regression, and existing real multi-hop/room workflows pass. Far-bot levels remain bounded by upstream local-recipient rules; switch remains off until configured.",
+      "isolated_review": "Retain native-first exact normalized one-use tool-free review, current settings/source checks, safety floor and Ask fallback. New connector-file staging shows paths on cards, uploads only after final authority checks and does not widen review grants. Full and exact-review sends still bypass the inner saved-Ask card. Generated settings-place map now includes the retained approval-review page.",
+      "live_approval": "Keep live dispatch gates, native dispatched ceilings, busy Auto guard and revocation. Adopt upstream atomic Always-allow persistence: save before resuming, reject failed saves, remove revoked grants from live turn bots. Preserve the Auto elevation gate when combining grant removal with bot patches.",
+      "model_agent_picker": "Local ownership/billing picker remains explicitly retired. Adopt normal upstream provider-sign-in, reasoning, sidebar and engine controls. Do not restore old grouping, billing cards or opaque provider styling.",
+      "opencode_reviewer": "Retain a separate tool-denied ACP reviewer and exact acknowledged model/variant through the extracted background helper. Adopt capability snapshots, queued side jobs and bounded confirmed engine-tree shutdown without restoring duplicate one-shot code.",
+      "acp_quiet_timer": "Keep 30-minute current-prompt ACP idle and shared server turn-inactivity defaults, explicit overrides and Stop. Adopt upstream usage-limit error extraction and crash/restart diagnostics; checkpoint deadlines remain independent. No production post-dispatch OpenCode retry is added.",
+      "supporting_refactors": "Keep extracted typed config, instance, checkpoint, completion and routine snapshot owners and unchanged size guards. Carry usageCaps, automated message marker, roster identity, AI-test/update/authentication metadata and sameConversation snapshot/Undo into those owners. Adopt unreadable-config save refusal and backup-before-save. Restore cloud-secret bootstrap as the first import. Upstream renamed its process-probe helper but left two Windows call sites using the missing name; use commandOutput consistently, verified by the unchanged lease regressions. Upstream one-time durable grant recovery replaces the repeated local thread-grant copying loop, preventing revoked grants from reappearing.",
+      "diagnostics": "Retain historical synthetic token/cache evidence with its original dates. No live-provider latency, quality, cost or cache claim is made.",
+      "maintenance_policy": "Fetch only upstream/main, preserve merge history and original branch/worktree/image/installed-app state. Verified full recovery bundle and isolated candidate; new feature refs are already represented or historical/frozen/obsolete and deliberately excluded. Native preparation sources, pins, lockfile and builder unchanged; hash-verify reused inputs and rebuild production/speech. Pinned pnpm10.33.0, existing local signer, update feed/publication/notarization disabled. No origin access, push, migrations, install or restart.",
+      "integration_test_alignment": "Compact retained-purpose gates plus 40 selected runtime files, 73 directly changed renderer/shared/companion/desktop Vitest files, changed Electron Node tests, focused startup/catalog/permission checks and real isolated workflows. This is diff-specific coverage, not a new exhaustive recurring gate. Keep assertions and budgets; record sandbox uptime failures separately from permitted-host reruns. New settings map generated from real retained UI; production wrapper corrected rather than weakening Chief assertions.",
+      "routine_model_selection": "Keep per-routine model overrides, follow-default, confirmation-time permissions, stable snapshots and Undo. Adopt upstream same-conversation scheduling and longer internal timeout range; carry sameConversation through extracted snapshot/restore alongside modelSelection. Automation integrity remains upstream-owned.",
+      "startup_recovery_hold": "Keep production OpenCode promptUnreachedModel registration absent. Error strings and no observed activity are not trusted proof no earlier work began. Upstream resource-limit refusal now avoids trying a backup model when the server lacks processes; ordinary pre-dispatch recovery remains.",
+      "automation_instruction_integrity": "Upstream full instruction reads and refusal of redacted bot replacements remain, including serialized races. Local routine model extensions do not bypass instruction guards. Keep the two fast compact redaction checks and affected routine coverage."
+    },
+    "localBehaviorsRetired": [],
+    "unmappedLocalPaths": [],
+    "qualificationStatus": "candidate; final qualification and signed artifact pending",
+    "recoveryBundleSha256": "95c62c018e2ccf4b71eb871391cb9b3cb7c83a2406cfa03fd3849861f022cde7",
+    "scopeLimits": "No origin access, push, publication, user/deployed migrations, installed-app replacement/restart, real-provider/device or exhaustive-suite qualification."
   }
 }

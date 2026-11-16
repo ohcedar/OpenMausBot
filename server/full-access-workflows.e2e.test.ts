@@ -9,6 +9,7 @@ import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
+import { readRegistry, writeRegistry } from "./testing/registry.ts";
 
 it.each(["ask", "full"] as const)("applies Full workflows while outside API delegation preserves teammate %s", async (teammateMode) => {
   const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
@@ -110,7 +111,7 @@ it.each(["ask", "full"] as const)("applies Full workflows while outside API dele
     // This is fixture setup, not a production grant endpoint or bypass flag.
     // Stop the exact owned server before changing its disposable persisted data.
     await waitForExit(fixture.child, { signal: "SIGTERM" });
-    const savedBots = JSON.parse(readFileSync(join(dataDir, "bots.json"), "utf8"));
+    const savedBots = readRegistry(dataDir).bots;
     const savedChief = savedBots.find((bot: any) => bot.id === chief.id);
     savedChief.approvalMode = "full"; savedChief.autoApprove = false;
     for (const task of savedChief.tasks) {
@@ -123,7 +124,7 @@ it.each(["ask", "full"] as const)("applies Full workflows while outside API dele
     const savedPeer = savedBots.find((bot: any) => bot.id === peer.id);
     savedPeer.approvalMode = teammateMode; savedPeer.autoApprove = false;
     for (const task of savedPeer.tasks) { task.approvalMode = teammateMode; task.autoApprove = false; }
-    writeFileSync(join(dataDir, "bots.json"), JSON.stringify(savedBots, null, 2));
+    writeRegistry(dataDir, { bots: savedBots });
     await restart();
     expect((await api("GET", "/api/health")).capabilities).toMatchObject({ guardedFullAccess: 1 });
     expect((await api("GET", "/api/health")).capabilities.sharedWorkspaceFullAccess).toBeUndefined();
@@ -246,7 +247,7 @@ it.each(["ask", "full"] as const)("applies Full workflows while outside API dele
     expect((await bots()).find(bot => bot.id === inverse.id)).toMatchObject({ title: "Applied from Full task", approvalMode: "ask" });
     expect(await unanswered(chief.activeTaskId)).toHaveLength(0);
     expect(providerTurns()).toHaveLength(7);
-    const persisted = JSON.parse(readFileSync(join(dataDir, "bots.json"), "utf8"));
+    const persisted = readRegistry(dataDir).bots;
     expect(persisted.find((bot: any) => bot.id === chief.id)).toMatchObject({ title: "Monthly reporting Chief", approvalMode: "full" });
     expect(persisted.find((bot: any) => bot.id === chief.id).tasks.find((task: any) => task.threadId === ask.threadId).approvalMode).toBe("ask");
     expect(persisted.find((bot: any) => bot.id === inverse.id)).toMatchObject({ title: "Applied from Full task", approvalMode: "ask" });

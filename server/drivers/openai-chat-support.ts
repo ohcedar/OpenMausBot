@@ -115,7 +115,7 @@ export interface RuntimeOptions<Config> {
   apiUrl: string;
   models: () => ModelCatalog;
   completionTokenLimit?(model: string, tokens: number): Record<string, number>;
-  requestBody(model: string, messages: OpenAIChatMessage[], stream: boolean, variant?: string): Record<string, unknown>;
+  requestBody(model: string, messages: OpenAIChatMessage[], stream: boolean, variant?: string, threadId?: string): Record<string, unknown>;
   httpErrorLabel: string;
   plainRefusal?: (status: number, body: string) => string | undefined;
   modelVariants?: boolean;
@@ -128,6 +128,7 @@ export interface RuntimeOptions<Config> {
   generateModel?: () => string;
   reasoning?: boolean;
   reasoningReplayField?: "reasoning_content" | "reasoning";
+  reasoningOffBody?: (model: string) => Record<string, unknown>;
   contentText?: (content: unknown) => string;
   billing?: "metered";
   includeUsageInCompleted?: boolean;

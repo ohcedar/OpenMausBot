@@ -122,3 +122,74 @@ export function isPushKind(kind: string): kind is PushKind {
 export function validPushToken(platform: PushPlatform, token: string): boolean {
   return platform === "apns" ? APNS_TOKEN.test(token) : FCM_TOKEN.test(token);
 }
+
+/** The phone's Live Activity and ongoing-notification registration on its computer or Cloud: `PUT` replaces it whole,
+ * `GET` reads it back, `DELETE` removes it. Keyed like `PHONE_PUSH_ROUTE`. */
+export const PHONE_ACTIVITY_ROUTE = "/api/push/activity";
+export const PHONE_ACTIVITY_RELAY_PATH = "/v1/installations/self/push/activity";
+
+/** What a bot's activity shows: it needs the person, or it is working. */
+export type ActivityKind = "needsYou" | "working";
+/** What a bot that needs the person waits for, as the phone's content state version 1 names it. */
+export type ActivityAsk = "approval" | "question" | "signIn" | "other";
+export const ACTIVITY_ASKS: readonly ActivityAsk[] = ["approval", "question", "signIn", "other"];
+
+/** The phone's words for an activity's status line in content state version 1 ("Working", "Needs your approval"):
+ * no name, it sits under the bot's name. */
+export interface ActivityStatuses {
+  working: string;
+  needsYou: Record<ActivityAsk, string>;
+}
+export type ActivityEvent = "start" | "update" | "end";
+
+/** How the phone draws a bot: its colour, body gradient and mascot body, as its own widgets do. */
+export interface ActivityVisual {
+  color: string;
+  gradient: string[];
+  body: string;
+}
+
+/** `PUT /api/push/activity`, from the phone. */
+export interface PhoneActivityRegistration {
+  /** The app's URL scheme, for the chat link a pushed activity opens. */
+  scheme: "openmausbot" | "openmausbot-dev" | "openmausbot-next";
+  /** The phone's own words, with `{name}` where the bot's name goes: "{name} needs you", "{name} is working". */
+  headlines: Record<ActivityKind, string>;
+  /** iOS: the app's Live Activity push-to-start token (hex). */
+  startToken?: string;
+  /** iOS: each running Live Activity's own update token (hex), by bot. */
+  activities?: Array<{ botId: string; token: string }>;
+  /** iOS: how each bot the phone knows is drawn, so a pushed activity looks like the app's own. */
+  visuals?: Record<string, ActivityVisual>;
+  fallbackVisual?: ActivityVisual;
+  /** Android: send the device's FCM token the ongoing "working" notification's data messages. */
+  ongoing?: boolean;
+  /** Which kinds the phone wants, from its Settings switches. Absent: both. */
+  kinds?: ActivityKind[];
+  /** The status words for content state version 1. A phone that registers them draws version 1, and a pushed
+   * activity is sent in it; without them the earlier shape (`headline`) is sent. */
+  statuses?: ActivityStatuses;
+}
+
+/** What the server sends the relay for one activity change. */
+export interface PushRelayActivityRequest {
+  v: typeof PHONE_PUSH_WIRE_VERSION;
+  token: string;
+  event: ActivityEvent;
+  /** A push-to-start `start` only, where ActivityKit requires one. An update or an end never alerts: an alerting
+   * update lights the screen and expands the Dynamic Island. */
+  alert?: boolean;
+  activity: {
+    botId: string;
+    botName: string;
+    kind: ActivityKind;
+    headline: string;
+    since: number;
+    link: string;
+    /** Content state version 1, for a phone that registered `statuses`: all four, or none. */
+    version?: 1;
+    ask?: ActivityAsk;
+    status?: string;
+    waiting?: number;
+  } & ActivityVisual;
+}

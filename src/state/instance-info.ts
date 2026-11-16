@@ -32,6 +32,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
       title: string;
       message: string;
       command?: string;
+      serverInstall?: false;
     };
     billing?: "metered" | "subscription";
     ollama?: import("../../shared/local-model").OllamaProblem;
@@ -41,9 +42,9 @@ export interface InstanceInfo extends InstanceEndpointInfo {
     };
   };
   /** Result of a small connection check for this AI, when one has been run. */
+  models: { default: string; options: Array<{ id: string; label: string; custom?: boolean; loaded?: boolean; provider?: string; contextWindow?: number; variants?: ModelVariantOption[]; orgBlocked?: true; needsCliUpdate?: string; local?: import("../../shared/local-model").LocalModelFacts }> };
   aiTest?: import("../../shared/ai-ranking").AiTestState;
   aiTestError?: string;
-  models: { default: string; options: Array<{ id: string; label: string; custom?: boolean; loaded?: boolean; provider?: string; contextWindow?: number; variants?: ModelVariantOption[]; orgBlocked?: true; needsCliUpdate?: string; local?: import("../../shared/local-model").LocalModelFacts }> };
   capabilities?: {
     computerMcp?: boolean;
     agentsMcp?: boolean;
@@ -61,7 +62,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
     backgroundText?: boolean;
   };
   access?: "subscription" | "custom" | "api";
-  authentication?: { method: "device-code" | "paste-code" | "browser" | "browser-pkce"; signOut?: boolean };
+  authentication?: { method: "device-code" | "paste-code" | "browser" | "browser-pkce" | "callback-url"; signOut?: boolean };
   install?: EngineInstall;
   freeUpSpace?: boolean; replyWaitMinutes?: number; modelsUnconfirmed?: true; autoUpdated?: { version: string; at: number };
   cli?: string;
