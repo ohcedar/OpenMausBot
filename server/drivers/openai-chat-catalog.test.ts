@@ -12,7 +12,7 @@ it.each(["mount", "join"] as const)("invalidates complete history when original 
   vi.spyOn(chatTools, "mountChatTools").mockImplementation(async () => ({
     definitions: [{ type: "function", function: { name: "fixture_proxy", description: "Stable directory proxy", parameters: { type: "object", properties: {} } } }],
     get catalogFingerprint() { return catalogFingerprint; }, skipped: [], merged: [], refit: async () => {},
-    async join() {
+    async join(this: chatTools.ChatToolSession) {
       if (!joinNext) return undefined;
       this.definitions.splice(1);
       joinNext = false;
