@@ -146,126 +146,12 @@
     }
   ],
   "latestRefresh": {
-    "date": "2026-10-26",
-    "previousIntegration": "1809251b9440f876c9c2e9ff1ddca03077108c67",
-    "pinnedUpstream": "0d8eacc65cd3b783a0d28d019d39e6367780b911",
-    "candidateBranch": "codex/integration-20261026-candidate",
-    "candidateSourceCommit": "3cddde0a09040a7252f343c7fd3b0cfdc8105dec",
-    "qualification": {
-      "sourceCommit": "3cddde0a09040a7252f343c7fd3b0cfdc8105dec",
-      "fullRunSourceCommit": "39ca803112b97b75f0c271da42fc3498185d93de",
-      "fullVitest": {
-        "sourceCommit": "39ca803112b97b75f0c271da42fc3498185d93de",
-        "command": [
-          "corepack",
-          "pnpm",
-          "exec",
-          "vitest",
-          "run",
-          "--configLoader",
-          "runner",
-          "--reporter=dot",
-          "--reporter=/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/progress-reporter.mjs"
-        ],
-        "startedAtUtc": "2026-10-26T03:03:34.832722+00:00",
-        "overlayPath": "server/vps-computer.test.ts",
-        "overlayPatchSha256": "cb326ed99eebe33419e1025388eb82d55691fc6133159713454011bf07679767",
-        "log": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/full-vitest.log",
-        "pid": 25080,
-        "exitCode": 1,
-        "completedAtUtc": "2026-10-26T04:48:36.250939+00:00",
-        "durationSeconds": 6301.31,
-        "files": {
-          "passed": 1772,
-          "failed": 2,
-          "skipped": 49,
-          "total": 1823
-        },
-        "tests": {
-          "passed": 22939,
-          "failed": 2,
-          "skipped": 218,
-          "todo": 3,
-          "total": 23162
-        },
-        "unhandledErrors": 0,
-        "postRunCorrections": {
-          "commit": "3cddde0a09040a7252f343c7fd3b0cfdc8105dec",
-          "tests": "14/14 across four startup/delegation files, plus 1/1 nearest-Chief every-hop E2E",
-          "notes": "Full run remains recorded as exit 1; no full rerun or full green claim on follow-up source."
-        },
-        "brokerTests": {
-          "files": 3,
-          "passed": 92,
-          "exitCode": 0
-        }
-      },
-      "compactDefault": {
-        "command": "corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt /tmp/openmausbot-maintenance-result.json",
-        "passed": 226,
-        "filteredOut": 84,
-        "files": 20,
-        "durationSeconds": 40.432,
-        "receipt": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/compact-validation-final.json",
-        "runnerGuards": "5/5 node tests passed",
-        "firstMeasuredDurationSeconds": 39.656,
-        "excludedByNameFilter": 84,
-        "skipped": 0
-      },
-      "static": {
-        "typecheck": "passed; production server tsc rebuilt after bootstrap correction",
-        "lint": "passed after final maintenance runner changes",
-        "locales": "13 catalogs; 6392 English strings",
-        "electronSyntax": "264 modules checked"
-      },
-      "electron": {
-        "passed": 1108,
-        "skipped": 3,
-        "total": 1111
-      },
-      "artifact": {
-        "sourceCommit": "3cddde0a09040a7252f343c7fd3b0cfdc8105dec",
-        "appPath": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/candidate/release/mac-arm64/OpenMausBot.app",
-        "verifiedAtUtc": "2026-10-26T04:51:54.586963+00:00",
-        "sourceComparisons": {
-          "dist": {
-            "files": 219,
-            "mismatches": []
-          },
-          "dist-server": {
-            "files": 1068,
-            "mismatches": []
-          },
-          "dist-companion": {
-            "files": 19,
-            "mismatches": []
-          }
-        },
-        "version": "0.1.127",
-        "updateFeed": "disabled; app-update.yml absent",
-        "hashes": {
-          "app.asar": "0bf0fd6cc45165d8894fa5312c7f14ffcedc5baf0e8e0bc7a2a8d265ef75efce",
-          "server/index.js": "2b8003ce886c6c052ab49481ad45d79f09c0f3500c046bfd3790a3b640db38e3"
-        },
-        "mainExecutableSha256": "62355cade82be8fe130ba3cf8f7ec6e2cefff9cf457381129a42485f88469ac8",
-        "electronAsarSourceModules": 237,
-        "asarEntries": 288,
-        "electronAsarEvidence": "Unchanged SHA-256 from prior exact 237-source-module comparison; renderer and companion source unchanged in follow-up.",
-        "signature": {
-          "command": "/usr/bin/codesign --verify --deep --strict --verbose=2",
-          "exitCode": 0,
-          "log": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/signature-verification-final.log"
-        },
-        "packagedEmbeddedNodeSmoke": {
-          "exitCode": 0,
-          "log": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/packaged-electron-node-smoke-final.log"
-        },
-        "nativeMachOFileCount": 38,
-        "detailedReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/maintenance-20261026/artifact-provenance.json"
-      },
-      "scopeLimit": "Full run had two failures; both corrected with 15 targeted passing checks. No full rerun or claim of a clean exhaustive pass on final source. Separate uncommitted JPEG overlay included in full and compact runs."
-    },
-    "promotion": "Eligible for fast-forward only after original-HEAD, worktree, ref, installed-app and bundle preservation checks. Actual completion is recorded in the task receipt.",
+    "date": "2026-11-17",
+    "previousIntegration": "59c03dce7b9d3f26babff4977335edf1ce043dad",
+    "pinnedUpstream": "09805bb19905216cf513f9cb567ded3a14f4281d",
+    "candidateBranch": "codex/integration-20261117-candidate",
+    "candidateSourceCommit": "36be7b9735d1f5b39a103ec3a302884b22be4b3d",
+    "qualificationReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261117/qualification-receipt.json",
     "deliveryTarget": "/Users/cedar/Documents/Software_Projects/OpenMausBot/release/mac-arm64/OpenMausBot.app"
   },
   "previousRefreshRecord": {
@@ -2936,7 +2822,7 @@
     "conflictedFiles": 15,
     "localDifferencePaths": 295,
     "purposeDecisions": {
-      "catalog_history": "Retain per-server count/8KB discovery, full reachability, original schemas/arguments/scopes, MCP App observers and exact bounded wire history. Adopt upstream asynchronous configured-server startup and between-round join/refit. Rebuild from the same mounted clients, retain stable direct/directory names by client across joins, recheck original schemas and scopes. Late catalog change before a reused first request rebuilds canonical messages; any joined/refitted turn cannot seed a stale prefix. Local per-server discovery replaces upstream shared-directory naming in equivalent collision/refit fixtures. Combined catalog goldens regenerated under unchanged 2% budgets.",
+      "catalog_history": "Retain per-server count/8KB discovery, full reachability, original schemas/arguments/scopes, MCP App observers and exact bounded wire history. Adopt upstream asynchronous configured-server startup and between-round join/refit. Rebuild from the same mounted clients, retain stable direct/directory names by client across joins, recheck original schemas and scopes. Late catalog change before a reused first request rebuilds canonical messages; any joined/refitted turn cannot seed a stale prefix. Local per-server discovery replaces upstream shared-directory naming in equivalent collision/refit fixtures. Combined catalog goldens regenerated under unchanged 2% budgets. Adopt upstream removal of the fixed chat round cap while retaining the per-turn tool-call ceiling, Stop and watchdogs.",
       "context_capacity": "Retain actual served capacity, endpoint/model manual overrides and member redaction. Adopt engine-reported Claude context breakdown, discard counts after conversation changes, and Advanced room token totals; none replaces serving-window controls. ProviderAdapter contextBreakdown contract remains alongside local checkpoint contracts.",
       "cumulative_checkpoints": "Retain complete validated cumulative checkpoints, requirements/corrections and canonical protected replay, checkpoint-owned prefill/idle deadlines and native-setting compatibility. Upstream memory rules/notes split and shorter prompt sections do not supersede this contract. Adopt upstream excerpt docs only where compatible; isolated compaction workflows qualify the retained implementation.",
       "delegation_ceiling": "Retain transient unsaved source-derived grants, live revocation, native ceilings, outside lineage and subtree Stop. Adopt parallel room jobs on by default and multiple final-marked turns. Every-hop fixture now expects the second room job in its own thread while preserving both CLI and browser-origin authority checks. Linked-place wrapper still forwards origin/mode. No persistent recipient Auto setting is adopted.",
@@ -2955,7 +2841,7 @@
     },
     "localBehaviorsRetired": [],
     "unmappedLocalPaths": [],
-    "qualificationStatus": "candidate; qualification in progress",
+    "qualificationStatus": "verified; eligible for guarded main promotion and signed arm64 delivery",
     "nativeReuse": {
       "verifiedFiles": 924,
       "mismatches": [],
@@ -2964,6 +2850,85 @@
       ]
     },
     "recoveryBundleSha256": "5e5cc0a53e6d89d4d8b8f3311de7e9bac253ad3f9a54e5b94ea69432615b41bd",
-    "scopeLimits": "No origin access, push, publication, user/deployed migrations, installed-app replacement/restart, real-provider/device or exhaustive-suite qualification."
+    "scopeLimits": "No origin access, push, publication, user/deployed migrations, installed-app replacement/restart, real-provider/device or exhaustive-suite qualification.",
+    "qualifiedAtUtc": "2026-11-17T13:15:18.776769+00:00",
+    "applicationSource": "36be7b9735d1f5b39a103ec3a302884b22be4b3d",
+    "mergeCommit": "184d3cf6ab380f42eb9084d7d3768f64f00a1e57",
+    "compact": {
+      "source": "184d3cf6ab380f42eb9084d7d3768f64f00a1e57",
+      "passed": 321,
+      "selectedSkips": 0,
+      "excludedByNameFilter": 259,
+      "seconds": 46.937
+    },
+    "distinctNamedPassingVitestCases": 2782,
+    "pendingOrSkippedNamedCases": 5,
+    "reports": {
+      "affected.json": {
+        "numPassedTests": 529,
+        "numFailedTests": 0,
+        "numPendingTests": 2
+      },
+      "ui.json": {
+        "numPassedTests": 1154,
+        "numFailedTests": 1,
+        "numPendingTests": 0
+      },
+      "critical.json": {
+        "numPassedTests": 1105,
+        "numFailedTests": 2,
+        "numPendingTests": 0
+      },
+      "corrections-final.json": {
+        "numPassedTests": 71,
+        "numFailedTests": 1,
+        "numPendingTests": 0
+      },
+      "history-final.json": {
+        "numPassedTests": 4,
+        "numFailedTests": 0,
+        "numPendingTests": 0
+      }
+    },
+    "allFailuresResolved": true,
+    "desktopNodePasses": 112,
+    "desktopNodePlatformSkips": 5,
+    "runnerGuards": 5,
+    "staticChecks": "server/renderer/phone protocol types, lint, 16 locale catalogs/11138 English strings and 450 Electron syntax modules pass",
+    "artifact": {
+      "nativeArm64Files": 38,
+      "sourceComparisons": {
+        "dist": {
+          "files": 286,
+          "mismatches": []
+        },
+        "dist-server": {
+          "files": 1852,
+          "mismatches": []
+        },
+        "dist-companion": {
+          "files": 34,
+          "mismatches": []
+        }
+      },
+      "asarSourcesAndLocalesCompared": 510,
+      "strictHostSignature": true,
+      "isolatedPackagedServerAndBrowserSmokes": true
+    },
+    "validationLimits": [
+      "No exhaustive suite, real provider/device/Vault service or installed-app workflow qualification.",
+      "31 selected runtime files:529 passing/two platform cases;79 renderer/shared files:1154 passes/one permission-menu failure/three TODOs. The corrected full62-case controls file passes.",
+      "15 critical files:1105 passing/two failures from earlier loaded source; corrected host-computer six cases and history four cases pass. No broad repeat.",
+      "The final321-case compact run includes both static-catalog and late-join history invalidation, with zero skips. Its source184d3cf6a differs from build source36be7b973 only by an explicit test-only TypeScript this parameter; corrected typecheck and all production builds pass."
+    ],
+    "initialFailures": {
+      "sandbox": "uv_uptime EPERM prevented lease startup in disposable servers; retained sandbox evidence, reran with permitted host access.",
+      "catalog": "Regenerate combined catalog profile hashes with unchanged 2% budgets;55 cases pass.",
+      "lateCatalog": "A late catalog join could send reused tool history; canonical first-round rebuild and next-turn cache refusal added. The new regression failed on earlier source and passes on corrected source.",
+      "hostOrdering": "Retained mounted-client layout uses config order and appends a host stand-in; adapt name-order assertions while preserving actual calls, readiness and runtime tools. All six cases pass.",
+      "simpleApproval": "Upstream hid the Simple composer permission choices; restore choice prop and shared nested menu, preserving enabled-during-work behavior. All62 controls regressions pass.",
+      "liveFixture": "Always-on title helper consumed the held operational-response fixture; exclude actual isTitleCall without changing permission assertions. All six live-approval cases pass.",
+      "typeOnly": "Explicitly type the history fixture method this receiver after strict typecheck found ambiguous contextual typing; no production change."
+    }
   }
 }
