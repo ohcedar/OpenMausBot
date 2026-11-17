@@ -101,7 +101,7 @@ it("carries a Chief's level down every hop it hands out, in threads and in a roo
       const roomAda = turnOf(ada.id, 2 + round * 2);
       const roomBea = turnOf(bea.id, 2 + round);
       expect(roomAda.threadId).toBe(room.activeTaskId);
-      expect(roomBea.threadId).toBe(room.activeTaskId);
+      expect(roomBea.threadId).not.toBe(room.activeTaskId);
       const inherited = clientOrigin ? "auto" : "default";
       expect(roomAda.permissionMode).toBe(inherited);
       expect(roomBea.permissionMode, "both hops retain the request's source boundary").toBe(inherited);

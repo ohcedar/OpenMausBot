@@ -2924,5 +2924,46 @@
     "deliveryReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261116/delivery-receipt.json",
     "qualificationReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261116/qualification-receipt.json",
     "promotionReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261116/promotion.json"
+  },
+  "dailyMaintenance20261117": {
+    "maintainedBranch": "main",
+    "previousIntegration": "59c03dce7b9d3f26babff4977335edf1ce043dad",
+    "previousIntegratedUpstream": "676c29f63c400f79184ca131b00aad666eccf9cd",
+    "pinnedUpstream": "09805bb19905216cf513f9cb567ded3a14f4281d",
+    "mainVersion": "0.1.166",
+    "upstreamReachableCommits": 245,
+    "upstreamChangedFiles": 534,
+    "conflictedFiles": 15,
+    "localDifferencePaths": 295,
+    "purposeDecisions": {
+      "catalog_history": "Retain per-server count/8KB discovery, full reachability, original schemas/arguments/scopes, MCP App observers and exact bounded wire history. Adopt upstream asynchronous configured-server startup and between-round join/refit. Rebuild from the same mounted clients, retain stable direct/directory names by client across joins, recheck original schemas and scopes. Late catalog change before a reused first request rebuilds canonical messages; any joined/refitted turn cannot seed a stale prefix. Local per-server discovery replaces upstream shared-directory naming in equivalent collision/refit fixtures. Combined catalog goldens regenerated under unchanged 2% budgets.",
+      "context_capacity": "Retain actual served capacity, endpoint/model manual overrides and member redaction. Adopt engine-reported Claude context breakdown, discard counts after conversation changes, and Advanced room token totals; none replaces serving-window controls. ProviderAdapter contextBreakdown contract remains alongside local checkpoint contracts.",
+      "cumulative_checkpoints": "Retain complete validated cumulative checkpoints, requirements/corrections and canonical protected replay, checkpoint-owned prefill/idle deadlines and native-setting compatibility. Upstream memory rules/notes split and shorter prompt sections do not supersede this contract. Adopt upstream excerpt docs only where compatible; isolated compaction workflows qualify the retained implementation.",
+      "delegation_ceiling": "Retain transient unsaved source-derived grants, live revocation, native ceilings, outside lineage and subtree Stop. Adopt parallel room jobs on by default and multiple final-marked turns. Every-hop fixture now expects the second room job in its own thread while preserving both CLI and browser-origin authority checks. Linked-place wrapper still forwards origin/mode. No persistent recipient Auto setting is adopted.",
+      "isolated_review": "Retain native-first tool-free isolated review, exact normalized one-use grants, current settings/source/evidence and safety-floor checks. Full and exact-review inner send bypass remains separate from app/tool/account access ceilings. Adopt per-account connector scopes, evaluated before dispatch and rechecked after awaits; no review grant widens an account scope.",
+      "live_approval": "Retain app-owned dispatch-time level changes, busy Auto guards, native dispatched ceilings and scope revocation. Restore approval choices in the Simple composer plus menu, using the shared nested menu when choices are present. Adopt upstream live tool-selection/MCP changes and account-scope widening checks. The existing fixture now excludes always-on title helper calls from its held operational response; real permission assertions remain.",
+      "model_agent_picker": "Local ownership/billing picker remains retired. Adopt upstream context display, sidebar/composer/media and normal provider controls without restoring arrangement/grouping/billing surfaces.",
+      "opencode_reviewer": "Retain separate tool-denied ACP reviewer and exact acknowledged model/variant through extracted background session code. Add upstream team-box audience fingerprint to the ACP process reuse contract without removing local reviewer ownership.",
+      "acp_quiet_timer": "Retain local 30-minute current-prompt ACP idle and shared turn inactivity defaults, explicit overrides and Stop. Adopt upstream usage-limit wait/no-backup behavior. No duplicate timeout or production post-dispatch OpenCode retry added.",
+      "supporting_refactors": "Adopt upstream JsonRegistry persistence seam, preserving owner-only files, rollback, batched durability and local task-wire export. Adopt shorter prompts, audience-sensitive engine reuse, team file/Vault providers, per-person names and template sharing. Keep typed extracted config/instance/frame/completion owners and unchanged size guards; obsolete thread-title feature property is removed consistently. Windows lease uses new tasklist PID matching and retained commandOutput fix. Native after-pack warmup absorbs assessment delay without loosening its version check.",
+      "diagnostics": "Historical synthetic token/cache captures remain dated evidence. No live-provider quality, cache, latency, billing, device or service claim.",
+      "maintenance_policy": "Fetch only upstream/main and merge into isolated candidate after full verified recovery bundle. All original refs/worktrees/unrelated images and installed-app hashes guarded; new refs since prior baseline are completed maintenance/recovery only, not omitted features. Frozen/retired/obsolete branches excluded. Native preparation pins/lockfile unchanged; 924 inputs hash-verified. Adopt after-pack same-host cloudflared warmup. Pinned pnpm10.33.0, existing local signing identity, disabled update feed/publishing/notarization. No origin access, push, deployed/user migration, install or restart.",
+      "integration_test_alignment": "Run compact manifest plus concrete MCP/history/permission/registry tests, team files/Vault/isolation, Claude audience/context, room scheduling, compaction/routine workflows, 79 changed renderer/shared files and affected desktop Node checks. Record initial sandbox uptime failures and host reruns separately. Align shared-directory fixture names/order with retained per-server discovery while retaining original execution/identity assertions. No exhaustive recurring suite added. Restore actual Simple permission access instead of relaxing its regression.",
+      "routine_model_selection": "Retain per-routine model override/follow-default, stable request snapshots, permission confirmation and Undo. Adopt run-notification routing and prompt-shortening changes, parallel room tasks and always-on thread titles without deleting local model selection.",
+      "startup_recovery_hold": "Production OpenCode registration remains without promptUnreachedModel: no trusted no-start receipt attests absence of earlier work. Audience-key process invalidation does not create replay permission. Generic classifier/recovery tests and local registration hold remain.",
+      "automation_instruction_integrity": "Upstream complete instruction reads, redacted-edit refusal and serialized race protection remain fully adopted; local model-selection extensions do not bypass them. Upstream shorter prompts do not replace or weaken validation."
+    },
+    "localBehaviorsRetired": [],
+    "unmappedLocalPaths": [],
+    "qualificationStatus": "candidate; qualification in progress",
+    "nativeReuse": {
+      "verifiedFiles": 924,
+      "mismatches": [],
+      "changedPreparationInputs": [
+        "scripts/after-pack.mjs"
+      ]
+    },
+    "recoveryBundleSha256": "5e5cc0a53e6d89d4d8b8f3311de7e9bac253ad3f9a54e5b94ea69432615b41bd",
+    "scopeLimits": "No origin access, push, publication, user/deployed migrations, installed-app replacement/restart, real-provider/device or exhaustive-suite qualification."
   }
 }

@@ -245,7 +245,7 @@ export function ComposerPlusMenu({ onAttach, goal, teach, approval, callBotId, e
       </button>
     );
   }
-  if (!circle) return <ComposerMenu items={items} renderTrigger={trigger} />;
+  if (!circle && !approval) return <ComposerMenu items={items} renderTrigger={trigger} />;
   return (
     <SidebarPopoverMenu
       items={items}

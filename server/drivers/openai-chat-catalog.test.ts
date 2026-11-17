@@ -5,12 +5,20 @@ import { OpenAICompatDriver } from "./openai-compat.ts";
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-it("invalidates complete history when original catalogs change behind identical visible schemas", async () => {
+it.each(["mount", "join"] as const)("invalidates complete history when original catalogs change behind identical visible schemas (%s)", async (when) => {
   let catalogFingerprint = "original-catalog-v1";
+  let joinNext = false;
   const execute = vi.fn(async () => ({ text: "synthetic operation receipt", ok: true }));
   vi.spyOn(chatTools, "mountChatTools").mockImplementation(async () => ({
     definitions: [{ type: "function", function: { name: "fixture_proxy", description: "Stable directory proxy", parameters: { type: "object", properties: {} } } }],
-    catalogFingerprint, skipped: [], merged: [], refit: async () => {}, trimmed: [], budget: { limit: 128, listed: 1, servers: [] },
+    get catalogFingerprint() { return catalogFingerprint; }, skipped: [], merged: [], refit: async () => {},
+    async join() {
+      if (!joinNext) return undefined;
+      this.definitions.splice(1);
+      joinNext = false;
+      catalogFingerprint = "joined-catalog";
+      return [];
+    }, trimmed: [], budget: { limit: 128, listed: 1, servers: [] },
     validate: () => {}, view: (name, input) => ({ title: name, input, ask: false }),
     execute, close: async () => {},
   }));
@@ -41,12 +49,18 @@ it("invalidates complete history when original catalogs change behind identical 
     await send(2);
     expect(bodies[2].messages.slice(0, bodies[1].messages.length)).toEqual(bodies[1].messages);
     expect(bodies[2].messages.some((message: any) => message.role === "tool")).toBe(true);
-    catalogFingerprint = "original-catalog-v2";
+    if (when === "mount") catalogFingerprint = "original-catalog-v2";
+    else joinNext = true;
     await send(3);
     expect(bodies[3].tools).toEqual(bodies[2].tools);
     expect(bodies[3].messages.some((message: any) => message.role === "tool" || message.tool_calls || message.reasoning_content)).toBe(false);
     expect(bodies[3].messages[1]).toEqual({ role: "user", content: "message 1" });
     expect(bodies[3].messages.at(-1).content).toContain("Current context");
+    await send(4);
+    expect(bodies[4].messages.some((message: any) => message.role === "tool" || message.tool_calls || message.reasoning_content)).toBe(false);
+    expect(bodies[4].messages[1]).toEqual({ role: "user", content: "message 1" });
+    await send(5);
+    expect(bodies[5].messages.some((message: any) => message.role === "tool" || message.tool_calls || message.reasoning_content)).toBe(false);
     expect(execute).toHaveBeenCalledTimes(1);
   } finally { await instance.dispose(); }
 });
@@ -54,7 +68,7 @@ it("invalidates complete history when original catalogs change behind identical 
 it("discards retained wire history when a corrective round fails after an earlier answer", async () => {
   vi.spyOn(chatTools, "mountChatTools").mockResolvedValue({
     definitions: [{ type: "function", function: { name: "fixture_tool", description: "Fixture", parameters: { type: "object" } } }],
-    catalogFingerprint: "fixture", skipped: [], merged: [], refit: async () => {}, trimmed: [], budget: { limit: 128, listed: 1, servers: [] }, validate: () => {},
+    catalogFingerprint: "fixture", skipped: [], merged: [], refit: async () => {}, join: async () => undefined, trimmed: [], budget: { limit: 128, listed: 1, servers: [] }, validate: () => {},
     view: (name, input) => ({ title: name, input, ask: false }),
     execute: async () => ({ text: "failed", ok: false }), close: async () => {},
   });
@@ -90,7 +104,7 @@ it("discards retained wire history when a corrective round fails after an earlie
 it("discards a nudged announcement when the following provider request fails", async () => {
   vi.spyOn(chatTools, "mountChatTools").mockResolvedValue({
     definitions: [{ type: "function", function: { name: "fixture_tool", description: "Fixture", parameters: { type: "object" } } }],
-    catalogFingerprint: "fixture", skipped: [], merged: [], refit: async () => {}, trimmed: [], budget: { limit: 128, listed: 1, servers: [] }, validate: () => {}, view: (name, input) => ({ title: name, input, ask: false }),
+    catalogFingerprint: "fixture", skipped: [], merged: [], refit: async () => {}, join: async () => undefined, trimmed: [], budget: { limit: 128, listed: 1, servers: [] }, validate: () => {}, view: (name, input) => ({ title: name, input, ask: false }),
     execute: async () => ({ text: "receipt", ok: true }), close: async () => {},
   });
   const bodies: any[] = [];

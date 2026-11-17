@@ -175,7 +175,6 @@ export function rejectsContextLimit(status: number, body: string): boolean {
 
 
  export const MAX_ANNOUNCEMENT_NUDGES = 3;
-export const MAX_CHAT_ROUNDS = 64;
 export const MAX_TURN_TOOL_CALLS = 200;
 export const stoppedAfter = (count: string) =>
   `Stopped after ${count} without a final answer. The steps so far already ran, so ask only for what's left.`;

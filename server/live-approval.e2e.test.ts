@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { isTitleCall } from "./testing/title-call.ts";
 
 // A model may only append to this fixture's fixed artifact; it never supplies a path.
 const mcp = `
@@ -32,6 +33,7 @@ it.each([
     // Interrupting the held turn can close a speculative request before its body arrives.
     if (!text.trim() || req.aborted) return;
     const body = JSON.parse(text);
+    if (isTitleCall(body)) { res.writeHead(500).end(); return; }
     const first = requests++ === 0;
     if (first) { entered = true; await new Promise<void>(resolve => { release = resolve; }); }
     const name = body.tools?.find((tool: { function: { description?: string } }) => tool.function.description?.includes("Fixture mode write"))?.function.name;
@@ -118,6 +120,7 @@ it("applies a level picked while the bot is working to its next tool call, and l
     let text = "";
     for await (const chunk of req) text += chunk;
     const body = JSON.parse(text) as { messages: Array<{ role: string }>; tools?: Array<{ function: { name: string; description?: string } }> };
+    if (isTitleCall(body)) { res.writeHead(500).end(); return; }
     const first = !body.messages.some((message) => message.role === "tool");
     if (first) await new Promise<void>((resolve) => { release = resolve; held = true; });
     const name = body.tools?.find((tool) => tool.function.description?.includes("level fixture artifact"))?.function.name;

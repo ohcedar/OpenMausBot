@@ -52,6 +52,7 @@ export interface TrimmedChatMcpServer { server: string; listed: number; of: numb
 export interface ChatToolSession {
   merged: MergedChatMcpServers[];
   refit(limit: number): Promise<void>;
+  join(): Promise<string[] | undefined>;
   budget: ToolBudget;
   definitions: ChatToolDefinition[];
   skipped: SkippedChatMcpServer[];
@@ -92,6 +93,8 @@ export function mcpStartupMs(env: Record<string, string | undefined> = process.e
 /** `startupMs` replaces both mcpStartupMs budgets, `hostComputerMs` hostComputerStartupMs. `notice` hears, for the person,
  * that this computer's tools did not start, worded once per `conversation`. */
 export interface ChatToolMountOptions {
+  background?: boolean;
+  onSettled?: (server: string) => void;
   startupMs?: number;
   hostComputerMs?: number;
   conversation?: string;
@@ -358,6 +361,19 @@ export async function refitChatTools(session: ChatToolSession, error: unknown, k
   return toolLimitNotices(session);
 }
 
+/** Between rounds, lists the tools of servers that finished starting in the background, the runtime's own `runtime`
+ * definitions kept after them. Undefined when none did. */
+export async function joinLateChatTools(session: ChatToolSession, runtime: readonly ChatToolDefinition[]): Promise<string[] | undefined> {
+  const kept = session.definitions.filter((definition) => runtime.includes(definition));
+  const lines = await session.join();
+  if (lines !== undefined) session.definitions.push(...kept);
+  return lines;
+}
+
+function skippedServerNotice({ server, reason }: SkippedChatMcpServer): string {
+  return `MCP server "${server}" was skipped for this turn: ${reason}`;
+}
+
 /** What the person hears about a turn's MCP servers before the model runs, one line each. */
 export function chatToolNotices(session: Pick<ChatToolSession, "skipped" | "trimmed" | "budget"> & Partial<Pick<ChatToolSession, "merged">>): string[] {
   return [
@@ -571,10 +587,22 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   let catalogDigest = "";
   let advertised = new Set<string>();
   let refit: (limit: number | null) => Promise<void>;
-  let mounted: PromiseSettledResult<{ name: string; client: ChatMcpClient; launch: string; builtInBrowser: boolean; agents: boolean; required: boolean; hostComputer: boolean; tools: unknown[]; host: HostComputerStart | undefined; ready?: Promise<void> }>[] = [];
+  let mounted: Array<PromiseSettledResult<{ name: string; client: ChatMcpClient; launch: string; builtInBrowser: boolean; agents: boolean; required: boolean; hostComputer: boolean; tools: unknown[]; host: HostComputerStart | undefined; ready?: Promise<void> }> | undefined> = [];
+  const consumed = new Set<number>();
+  const names = new Map<ChatMcpClient, Map<string, string>>();
+  const reserved = new Set<string>();
+  const stableName = (client: ChatMcpClient, key: string, base: string): string => {
+    const known = names.get(client)?.get(key);
+    if (known) return known;
+    let name = base;
+    for (let index = 2; reserved.has(name); index += 1) { const suffix = `_${index}`; name = base.slice(0, 64 - suffix.length) + suffix; }
+    names.set(client, (names.get(client) ?? new Map<string, string>()).set(key, name));
+    reserved.add(name);
+    return name;
+  };
   try {
     if (signal.aborted) throw aborted();
-    const mounts = await Promise.allSettled(servers.map(async ([name, descriptor], index) => {
+    const mounts = servers.map(async ([name, descriptor], index) => {
       if (signal.aborted || closed) throw aborted();
       const client = new ChatMcpClient(descriptor, computerUse, index >= builtIns);
       clients.push(client);
@@ -596,8 +624,16 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       const launch = createHash("sha256").update(JSON.stringify(descriptor)).digest("hex");
       return { name, client, launch, builtInBrowser: descriptor === integrations?.browser, agents: descriptor === agentsServer,
         required: index < builtIns && mustHave(descriptor), hostComputer: descriptor === integrations?.localComputer && integrations?.localComputer?.scope === "local-computer", tools, host, ...(host?.state === "pending" ? { ready: host.ready } : {}) };
-    }));
-    mounted = mounts;
+    });
+    const settled = mounts.map((mount, index) => mount.then((value) => { mounted[index] = { status: "fulfilled", value }; },
+      (reason: unknown) => { mounted[index] = { status: "rejected", reason }; }).then(() => options.onSettled?.(servers[index]![0])));
+    const waited = (index: number) => {
+      const [name, descriptor] = servers[index]!;
+      return (index < builtIns && (mustHave(descriptor) || !OPTIONAL_BUILT_INS.has(name) || descriptor === integrations?.localComputer || descriptor === integrations?.browser))
+        || servers.filter(([other]) => other === name).length > 1;
+    };
+    const waitAll = !options.background || !servers.some(([, descriptor]) => descriptor === agentsServer);
+    await Promise.all(settled.filter((_, index) => waitAll || waited(index)));
     const layout = async (limit: number | null) => {
       standIn = undefined;
       definitions.length = 0;
@@ -607,7 +643,9 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       budget.limit = limit;
       catalogBytes = 0;
       catalogHash = createHash("sha256");
-    for (const [index, mount] of mounts.entries()) {
+    for (const [index, mount] of mounted.entries()) {
+      if (!mount) continue;
+      consumed.add(index);
       const configured = servers[index]![0];
       if (skippedMounts.has(index)) continue;
       if (signal.aborted || closed) throw aborted();
@@ -666,9 +704,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         }
         const description = (typeof listed.description === "string" ? listed.description : "Configured MCP tool") +
           (Object.keys(constraints).length ? " Additional argument constraints (validated before execution): " + JSON.stringify(constraints) : "");
-        const base = chatToolName(server, tool.name);
-        let name = base;
-        for (let index = 2; registered.has(name) || directories.has(name); index += 1) { const suffix = `_${index}`; name = base.slice(0, 64 - suffix.length) + suffix; }
+        const name = stableName(client, `tool:${tool.name}`, chatToolName(server, tool.name));
         registered.set(name, { client, server, launch, builtInBrowser, agents, hostComputer, required, name: tool.name, schema, searched: searchable.has(server), ...(ready ? { ready } : {}) });
         byOriginal.set(tool.name, name);
         catalog.push(tool as CatalogTool);
@@ -688,11 +724,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         } });
         for (const tool of directory.listed({ server })) {
           const original = tool.name as string;
-          const base = chatToolName(server, original);
-          let name = base;
-          for (let index = 2; registered.has(name) || directories.has(name); index += 1) {
-            const suffix = `_${index}`; name = base.slice(0, 64 - suffix.length) + suffix;
-          }
+          const name = stableName(client, `directory:${original}`, chatToolName(server, original));
           directories.set(name, { directory, operation: original, server, byOriginal });
           definitions.push({ type: "function", function: { name, description: tool.description as string, parameters: tool.inputSchema as Record<string, unknown> } });
         }
@@ -834,6 +866,12 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   return {
     definitions, skipped, trimmed, merged, budget, validate, view, close,
     get catalogFingerprint() { return createHash("sha256").update(catalogDigest).update(JSON.stringify(definitions)).digest("hex"); },
+    async join() {
+      if (!mounted.some((mount, index) => mount && !consumed.has(index))) return undefined;
+      const before = skipped.length;
+      await refit(budget.limit);
+      return [...skipped.slice(before).map(skippedServerNotice), ...toolLimitNotices({ trimmed, budget })];
+    },
     async refit(limit) {
       if (closed || signal.aborted) throw new ChatToolSessionError("MCP session closed");
       await refit(limit);
