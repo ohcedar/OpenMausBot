@@ -152,7 +152,8 @@
     "candidateBranch": "codex/integration-20261117-candidate",
     "candidateSourceCommit": "36be7b9735d1f5b39a103ec3a302884b22be4b3d",
     "qualificationReceipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261117/qualification-receipt.json",
-    "deliveryTarget": "/Users/cedar/Documents/Software_Projects/OpenMausBot/release/mac-arm64/OpenMausBot.app"
+    "deliveryTarget": "/Users/cedar/Documents/Software_Projects/OpenMausBot/release/mac-arm64/OpenMausBot.app",
+    "deliveredAtUtc": "2026-11-17T13:15:59.036425+00:00"
   },
   "previousRefreshRecord": {
     "date": "2026-10-23",
@@ -2841,7 +2842,7 @@
     },
     "localBehaviorsRetired": [],
     "unmappedLocalPaths": [],
-    "qualificationStatus": "verified; eligible for guarded main promotion and signed arm64 delivery",
+    "qualificationStatus": "completed; verified main promotion and signed arm64 delivery",
     "nativeReuse": {
       "verifiedFiles": 924,
       "mismatches": [],
@@ -2929,6 +2930,82 @@
       "simpleApproval": "Upstream hid the Simple composer permission choices; restore choice prop and shared nested menu, preserving enabled-during-work behavior. All62 controls regressions pass.",
       "liveFixture": "Always-on title helper consumed the held operational-response fixture; exclude actual isTitleCall without changing permission assertions. All six live-approval cases pass.",
       "typeOnly": "Explicitly type the history fixture method this receiver after strict typecheck found ambiguous contextual typing; no production change."
+    },
+    "delivery": {
+      "completedAtUtc": "2026-11-17T13:15:59.036425+00:00",
+      "source": "/private/tmp/omb-daily-main-20261117/release/mac-arm64/OpenMausBot.app",
+      "destination": "/Users/cedar/Documents/Software_Projects/OpenMausBot/release/mac-arm64/OpenMausBot.app",
+      "sourceCommit": "36be7b9735d1f5b39a103ec3a302884b22be4b3d",
+      "version": "0.1.166",
+      "previousBuildBackup": null,
+      "previousBuildPreserved": true,
+      "runningChecks": [
+        {
+          "atUtc": "2026-11-17T13:15:56.568564+00:00",
+          "route": "public AppKit NSWorkspace.runningApplications bundle URLs",
+          "exitCode": 0,
+          "matchingOutputBundles": []
+        },
+        {
+          "atUtc": "2026-11-17T13:15:58.254349+00:00",
+          "route": "public AppKit NSWorkspace.runningApplications bundle URLs",
+          "exitCode": 0,
+          "matchingOutputBundles": []
+        }
+      ],
+      "allFilesAndSymlinksAndModesMatch": true,
+      "filesCompared": 2934,
+      "entriesCompared": 3380,
+      "manifestSha256": "da01c46e2a1c6fba7efeda5fa65d00a064cb176bcb747da2d3b98451cfd999d6",
+      "signatureStage": {
+        "command": [
+          "/usr/bin/codesign",
+          "--verify",
+          "--deep",
+          "--strict",
+          "--verbose=2",
+          "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261117/delivery-stage/OpenMausBot.app"
+        ],
+        "context": "permitted host execution",
+        "exitCode": 0,
+        "log": "signature-delivery-stage.log"
+      },
+      "signatureDelivered": {
+        "command": [
+          "/usr/bin/codesign",
+          "--verify",
+          "--deep",
+          "--strict",
+          "--verbose=2",
+          "/Users/cedar/Documents/Software_Projects/OpenMausBot/release/mac-arm64/OpenMausBot.app"
+        ],
+        "context": "permitted host execution",
+        "exitCode": 0,
+        "log": "signature-delivered-host.log"
+      },
+      "hashes": {
+        "app.asar": "3b3113d623a68b920e51d90d74bf75194cdb2aafe208027fc703e3e9e301fa43",
+        "server/index.js": "d82253fee9f270b4c0a2d629d544f43f188d911eea33fffc3fcd461b2157f9e4"
+      },
+      "installedAppModified": false,
+      "launchedOrInstalled": false
+    },
+    "promotion": {
+      "atUtc": "2026-11-17T13:15:43.317196+00:00",
+      "mainBefore": "59c03dce7b9d3f26babff4977335edf1ce043dad",
+      "mainAfter": "a7f3faad08250f16598c90107b412fbc53152f46",
+      "applicationSource": "36be7b9735d1f5b39a103ec3a302884b22be4b3d",
+      "upstream": "09805bb19905216cf513f9cb567ded3a14f4281d",
+      "originalNonMainRefsPreserved": 242,
+      "originalWorktreeRegistrationsPreserved": 104,
+      "unrelatedImageHashesPreserved": true,
+      "installedCriticalHashesPreserved": true,
+      "sourceHasBothOriginalParents": true,
+      "onlyDocumentationAndTestFixturesAfterApplicationSource": [
+        "docs/local-change-assessment.json",
+        "docs/local-integration-manifest.json",
+        "docs/local-integration.md"
+      ]
     }
   }
 }
