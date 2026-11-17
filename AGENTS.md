@@ -48,12 +48,16 @@ individual upstream PR branches are frozen; do not routinely rebase, synchronize
 or update their descriptions. Their recorded commits and preservation refs are
 listed in `docs/local-integration-manifest.json`.
 
-For an upstream update, fetch `upstream/main` and merge it into local `main`.
-Preserve the local history and prior conflict resolutions; do not
-routinely rebase or reconstruct it. Resolve conflicts against the current local
-behavior, then run relevant regression tests, isolated workflow fixtures, type
-checks and builds on the combined result. Fix compatibility on `main`
-without refreshing every individual PR.
+For an upstream update, use `node scripts/daily-maintenance.mjs` and the
+executable workflow in `docs/local-integration.md`. Acquire its shared Git
+owner lock and create its non-overwriting dated recovery branch and verified
+bundle before integration. Use its guarded `integrate` operation in the isolated
+candidate, then its guarded `promote` operation after qualification. Never break
+a stale owner lock automatically or substitute an ad hoc promotion script.
+Preserve local history and prior conflict resolutions; do not routinely rebase
+or reconstruct them. Resolve conflicts and compatibility fixes in the candidate,
+then run relevant regression tests, isolated workflow fixtures, type checks and
+builds on the combined result without refreshing every individual PR.
 
 Routine validation uses the compact local-purpose manifest and runner in
 `docs/local-integration.md`, plus concrete diff-driven checks and static/build/

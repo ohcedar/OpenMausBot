@@ -16,23 +16,108 @@ override or any approval safeguard.
 
 ## Daily upstream maintenance
 
-The local scheduled task **Update OpenMausBot main daily** runs at 8:00 a.m.
-America/New_York. Once each day, fetch `upstream/main` and merge it into local `main`, preserving
-local features and prior conflict resolutions. Use the compact validation
-selection below plus affected tests and isolated fixtures. Commit verified
-results on `main`; never push or publish without an explicit user request.
+The cloud automation **Update OpenMausBot** runs daily at 8:00 a.m.
+America/New_York. Coordinate task `01a16968-07ab-709c-a25e-e707abbda023`
+first and wait for its result before maintenance. The native Codex automation
+**Update OpenMausBot main daily** is deleted; do not recreate it or schedule a
+second owner. Scheduler configuration is managed separately from this repository.
+
+Use the shared entry point below for recovery, integration and promotion. Use
+the compact validation selection plus affected tests and isolated fixtures.
 Preserve unrelated working changes and stop if their ownership is ambiguous.
-Record the upstream revision, retained behavior, verification, and any blocker.
-Do not update the retired integration branch or frozen PR branches.
+Record the upstream revision, retained behavior, verification and blockers.
+Never push or publish without an explicit user request, and do not update the
+retired integration branch or frozen PR branches.
 
-## Updating upstream
+## Updating upstream with the safety entry point
 
-Check that the worktree is clean, or commit completed local changes first.
-Fetch `upstream/main`, merge it into local `main`, and resolve conflicts while
-preserving the supported local behavior. Run the affected regression tests,
-isolated workflow fixtures, server and renderer type checks, lint, locale checks
-and production builds. Commit compatibility fixes on `main`. Preserve
-history; do not routinely rebase or reconstruct this branch.
+Deployment requires integrating the verified safety-tool commit into maintained
+`main` and updating the cloud automation prompt to require these commands. A
+copy on an isolated feature branch does not protect daily runs. Preserve the
+cloud job's coordination, validation and delivery requirements when updating its
+prompt; repository documentation does not change scheduler configuration.
+
+Run these commands from the maintained repository after reading the local intent
+inventory and assessment. Choose a unique dated run ID and candidate path. The
+owner token identifies this one run; keep it for subsequent commands and never
+share it with a concurrent runner.
+
+```sh
+OWNER=$(node -e 'console.log(crypto.randomUUID())')
+RUN="$(date +%Y%m%d)-$(date +%H%M%S)-cloud"
+CANDIDATE="/tmp/omb-$RUN-candidate"
+node scripts/daily-maintenance.mjs begin --owner "$OWNER" --run "$RUN" --candidate "$CANDIDATE"
+```
+
+`begin` atomically creates `omb-daily-maintenance/owner.lock` in the shared Git
+common directory, so linked worktrees contend for the same owner. It captures
+`main`, original branch tips and worktree registrations; requires tracked changes
+in the main worktree to be clean; and creates
+`recovery/daily-<RUN>` at that exact baseline using a non-overwriting ref update.
+It creates a bundle containing that recovery branch and its full reachable
+history, runs `git bundle verify`, restores it into a disposable bare repository,
+and runs `git fsck --full`. The run record stores the bundle SHA-256 and verified
+prerequisites before the candidate branch/worktree is created. JSON output gives
+the exact lock, record, recovery ref and bundle paths. Existing runs, refs and
+candidate paths are never overwritten. The bundle covers baseline main history;
+it does not back up uncommitted files or every unrelated ref.
+
+After recovery succeeds, fetch only `upstream/main`, pin the exact fetched commit,
+complete the required intent assessment, and use guarded integration:
+
+```sh
+git fetch upstream main
+UPSTREAM=$(git rev-parse refs/remotes/upstream/main)
+node scripts/daily-maintenance.mjs check --owner "$OWNER"
+node scripts/daily-maintenance.mjs integrate --owner "$OWNER" --upstream "$UPSTREAM"
+```
+
+`integrate` merges the exact pinned commit only in the recorded candidate. On
+conflict, resolve and commit there; do not invoke `integrate` a second time.
+Commit compatibility and evidence changes there, preserving local history and
+prior conflict resolutions. Run the compact purpose checks and concrete
+diff-driven regressions, isolated workflow fixtures, applicable type/lint/locale
+checks and builds. Qualification, artifact provenance, installed-app preservation
+and running-output checks remain required by the relevant recipes; the entry
+point does not run or interpret those checks. Capture the exact qualified head,
+then promote it using the same maintained entry point:
+
+```sh
+QUALIFIED_HEAD=$(git -C "$CANDIDATE" rev-parse HEAD)
+node scripts/daily-maintenance.mjs promote --owner "$OWNER" --head "$QUALIFIED_HEAD"
+node scripts/daily-maintenance.mjs release --owner "$OWNER"
+```
+
+Every `check`, `integrate` and `promote` rechecks the owner, captured main,
+recovery ref, bundle hash/verification/head, original branches and original
+worktree registrations. Promotion requires a clean tracked main/candidate,
+the exact qualified candidate head and ancestry from both baseline and pinned
+upstream. A prepared Git ref transaction locks main, recovery, candidate and
+original branch refs, with expected old values, while `read-tree -m -u` updates
+the main worktree; untracked collisions are refused. Only then does the
+transaction advance main. Unrelated branches, worktrees and noncolliding
+untracked files are preserved.
+
+A failure retains the owner lock and recovery artifacts. There is no timeout,
+automatic stale-lock removal or force-unlock option. The matching owner can
+explicitly `release` an abandoned run after inspecting the record and confirming
+no command from that run is active. If the token is lost, inspect the lock and
+process state and obtain explicit manual recovery direction; do not infer that
+an old timestamp makes a lock disposable. Do not run commands concurrently using
+the same token. A crash during promotion can leave the index/worktree advanced
+while the main ref stays at baseline; a `promoting` record blocks retries. Inspect
+and reconcile that exact state manually before releasing or starting another run.
+Recovery branches, bundles and records remain after release.
+
+These gates enforce this entry point's operations. They cannot prevent an
+operator from issuing arbitrary direct Git commands, editing safety records or
+changing files concurrently outside the workflow. Do not replace these operations
+with direct merges/ref updates or a scratch promotion script. New preservation
+requirements belong in this shared tool and its temporary-Git tests:
+
+```sh
+node --test scripts/daily-maintenance.node-test.mjs
+```
 
 Before packaging, check `local-integration-manifest.json` and any newer feature
 branches for intended changes that have not reached `main`. Recovery and
