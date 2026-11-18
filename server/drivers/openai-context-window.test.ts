@@ -107,7 +107,7 @@ it("does not expand a managed model allowlist with manual context entries", asyn
     config: OpenAICompatDriver.decodeConfig({ managedModels: [MODEL], contextWindows: { [MODEL]: 8192, unlisted: 32768 } }), environment: {} });
   try {
     await inst.refreshModels!();
-    expect(inst.models.options).toEqual([{ id: MODEL, label: MODEL, contextWindow: 8192 }]);
+    expect(inst.models.options).toEqual([{ id: MODEL, label: MODEL, contextWindow: 8192, variants: ["low", "medium", "high", "xhigh", "max"].map(id => ({ id, label: id })) }]);
     expect(fetcher).not.toHaveBeenCalled();
   } finally { await inst.dispose(); }
 });
