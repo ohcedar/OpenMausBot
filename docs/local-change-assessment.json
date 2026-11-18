@@ -1,9 +1,9 @@
 {
-  "date": "2026-11-17T13:09:19.685033+00:00",
-  "upstream": "09805bb19905216cf513f9cb567ded3a14f4281d",
-  "previousIntegration": "59c03dce7b9d3f26babff4977335edf1ce043dad",
-  "previousIntegratedUpstream": "676c29f63c400f79184ca131b00aad666eccf9cd",
-  "implementationReviewedAt": "36be7b9735d1f5b39a103ec3a302884b22be4b3d",
+  "date": "2026-11-18T13:22:54.446026+00:00",
+  "upstream": "35d044295697ef2b79b889461af6902c85a1b456",
+  "previousIntegration": "1557366eff262086a2aaee74537b811156ba1c5b",
+  "previousIntegratedUpstream": "09805bb19905216cf513f9cb567ded3a14f4281d",
+  "implementationReviewedAt": "candidate merge pending source commit",
   "workflow": "main-first; merge upstream/main; frozen PRs refreshed only on explicit user direction",
   "areas": [
     {
@@ -72,7 +72,8 @@
       "upstreamChangedImplementation20261117": [
         "server/drivers/chat-mcp-tools.ts",
         "server/drivers/openai-chat.ts"
-      ]
+      ],
+      "review20261118": "Retain byte/count per-server discovery, original schemas/scopes, late-join fingerprints and exact bounded history. Adopt upstream owned-pagination/name reservation, malformed/blank/non-object argument replay and secret masking; combine strict original validation with the corrected wire arguments. Verify current models/context/tool lifecycle fields in extracted completion paths. Keep extracted completion path with upstream abort-aware model preparation, selected reasoning, cached-input usage and malformed-tool replay. Clear history if preparation changes the effective model. Trim 17 redundant routine-description bytes; unchanged catalog budget passes55/55."
     },
     {
       "id": "context_capacity",
@@ -140,7 +141,8 @@
       "review20261117": "Retain actual served capacity, endpoint/model manual overrides and member redaction. Adopt engine-reported Claude context breakdown, discard counts after conversation changes, and Advanced room token totals; none replaces serving-window controls. ProviderAdapter contextBreakdown contract remains alongside local checkpoint contracts.",
       "upstreamChangedImplementation20261117": [
         "server/index.ts"
-      ]
+      ],
+      "review20261118": "Retain actual served capacity, endpoint/model manual overrides and member redaction. Adopt engine-reported Claude context breakdown, discard counts after conversation changes, and Advanced room token totals; none replaces serving-window controls. ProviderAdapter contextBreakdown contract remains alongside local checkpoint contracts. Combined catalog getter preserves manual served windows alongside upstream discovered reasoning variants; a fixture regression sends the selected reasoning field and refreshes capacity."
     },
     {
       "id": "cumulative_checkpoints",
@@ -215,7 +217,8 @@
       "review20261117": "Retain complete validated cumulative checkpoints, requirements/corrections and canonical protected replay, checkpoint-owned prefill/idle deadlines and native-setting compatibility. Upstream memory rules/notes split and shorter prompt sections do not supersede this contract. Adopt upstream excerpt docs only where compatible; isolated compaction workflows qualify the retained implementation.",
       "upstreamChangedImplementation20261117": [
         "server/testing/fake-claude-cli.ts"
-      ]
+      ],
+      "review20261118": "Retain host-owned validated cumulative requirements/corrections, bounded protected replay and checkpoint deadlines. Adopt never-deferring genuine unseen-user messages; real user input stays immediately available through both checkpoint and ordinary replay paths. Native compaction/fallback remains distinct."
     },
     {
       "id": "delegation_ceiling",
@@ -286,7 +289,8 @@
         "server/runtime/runtime.ts"
       ],
       "review20261117": "Retain transient unsaved source-derived grants, live revocation, native ceilings, outside lineage and subtree Stop. Adopt parallel room jobs on by default and multiple final-marked turns. Every-hop fixture now expects the second room job in its own thread while preserving both CLI and browser-origin authority checks. Linked-place wrapper still forwards origin/mode. No persistent recipient Auto setting is adopted.",
-      "upstreamChangedImplementation20261117": []
+      "upstreamChangedImplementation20261117": [],
+      "review20261118": "Retain unsaved live revocable source grants, returning-teammate, outside/consult restrictions and native/queued ceilings. New linked-place and room fixes must forward origin/mode and retain subtree Stop."
     },
     {
       "id": "isolated_review",
@@ -364,7 +368,8 @@
       "review20261117": "Retain native-first tool-free isolated review, exact normalized one-use grants, current settings/source/evidence and safety-floor checks. Full and exact-review inner send bypass remains separate from app/tool/account access ceilings. Adopt per-account connector scopes, evaluated before dispatch and rechecked after awaits; no review grant widens an account scope.",
       "upstreamChangedImplementation20261117": [
         "src/components/settings/pages/PlacePages.tsx"
-      ]
+      ],
+      "review20261118": "Retain native-first isolated exact-action review, safety floors, covered-grant checks and Ask on uncertainty. New connector/model/tool changes do not widen scopes or bypass explicit source revocation."
     },
     {
       "id": "live_approval",
@@ -433,7 +438,8 @@
       "review20261117": "Retain app-owned dispatch-time level changes, busy Auto guards, native dispatched ceilings and scope revocation. Restore approval choices in the Simple composer plus menu, using the shared nested menu when choices are present. Adopt upstream live tool-selection/MCP changes and account-scope widening checks. The existing fixture now excludes always-on title helper calls from its held operational response; real permission assertions remain.",
       "upstreamChangedImplementation20261117": [
         "server/routes/bot-patch.ts"
-      ]
+      ],
+      "review20261118": "Retain live app gates, current source/room selection, dispatched native ceilings and shared Simple approval menu. Adopt unified upstream labels without changing the selected authority or busy-Auto guard."
     },
     {
       "id": "model_agent_picker",
@@ -478,7 +484,8 @@
       "review20261116": "Local ownership/billing picker remains explicitly retired. Adopt normal upstream provider-sign-in, reasoning, sidebar and engine controls. Do not restore old grouping, billing cards or opaque provider styling.",
       "upstreamChangedImplementation20261116": [],
       "review20261117": "Local ownership/billing picker remains retired. Adopt upstream context display, sidebar/composer/media and normal provider controls without restoring arrangement/grouping/billing surfaces.",
-      "upstreamChangedImplementation20261117": []
+      "upstreamChangedImplementation20261117": [],
+      "review20261118": "Local ownership/billing picker remains retired. Adopt upstream context display, sidebar/composer/media and normal provider controls without restoring arrangement/grouping/billing surfaces."
     },
     {
       "id": "opencode_reviewer",
@@ -536,7 +543,8 @@
         "server/drivers/acp/opencode-go.ts"
       ],
       "review20261117": "Retain separate tool-denied ACP reviewer and exact acknowledged model/variant through extracted background session code. Add upstream team-box audience fingerprint to the ACP process reuse contract without removing local reviewer ownership.",
-      "upstreamChangedImplementation20261117": []
+      "upstreamChangedImplementation20261117": [],
+      "review20261118": "Retain the separate tool-denied exact-model/variant reviewer. Adopt upstream ACP log-rotation and steering improvements in the working session, independently of the reviewer session."
     },
     {
       "id": "acp_quiet_timer",
@@ -604,7 +612,8 @@
       "upstreamChangedImplementation20261117": [
         "server/drivers/acp/core.ts",
         "server/index.ts"
-      ]
+      ],
+      "review20261118": "Preserve upstream sole current-prompt timer with local30-minute default/overrides and shared30-minute turn inactivity. Adopt log-following fixes; no duplicate timer."
     },
     {
       "id": "supporting_refactors",
@@ -669,7 +678,8 @@
         "src/components/settings/settings-index.ts"
       ],
       "review20261117": "Adopt upstream JsonRegistry persistence seam, preserving owner-only files, rollback, batched durability and local task-wire export. Adopt shorter prompts, audience-sensitive engine reuse, team file/Vault providers, per-person names and template sharing. Keep typed extracted config/instance/frame/completion owners and unchanged size guards; obsolete thread-title feature property is removed consistently. Windows lease uses new tasklist PID matching and retained commandOutput fix. Native after-pack warmup absorbs assessment delay without loosening its version check.",
-      "upstreamChangedImplementation20261117": []
+      "upstreamChangedImplementation20261117": [],
+      "review20261118": "Adopt upstream hook late-output ownership, config rollback protections, MCP secret-refresh non-replay, environment/cache fixes, store cache eviction and validated skills imports; carry fields through local typed config/frame/instance extraction. Native/build source changes require current pinned preparation."
     },
     {
       "id": "diagnostics",
@@ -715,7 +725,8 @@
       "review20261116": "Retain historical synthetic token/cache evidence with its original dates. No live-provider latency, quality, cost or cache claim is made.",
       "upstreamChangedImplementation20261116": [],
       "review20261117": "Historical synthetic token/cache captures remain dated evidence. No live-provider quality, cache, latency, billing, device or service claim.",
-      "upstreamChangedImplementation20261117": []
+      "upstreamChangedImplementation20261117": [],
+      "review20261118": "Historical synthetic token/cache captures remain dated evidence. No live-provider quality, cache, latency, billing, device or service claim."
     },
     {
       "id": "maintenance_policy",
@@ -764,7 +775,8 @@
       "review20261116": "Fetch only upstream/main, preserve merge history and original branch/worktree/image/installed-app state. Verified full recovery bundle and isolated candidate; new feature refs are already represented or historical/frozen/obsolete and deliberately excluded. Native preparation sources, pins, lockfile and builder unchanged; hash-verify reused inputs and rebuild production/speech. Pinned pnpm10.33.0, existing local signer, update feed/publication/notarization disabled. No origin access, push, migrations, install or restart.",
       "upstreamChangedImplementation20261116": [],
       "review20261117": "Fetch only upstream/main and merge into isolated candidate after full verified recovery bundle. All original refs/worktrees/unrelated images and installed-app hashes guarded; new refs since prior baseline are completed maintenance/recovery only, not omitted features. Frozen/retired/obsolete branches excluded. Native preparation pins/lockfile unchanged; 924 inputs hash-verified. Adopt after-pack same-host cloudflared warmup. Pinned pnpm10.33.0, existing local signing identity, disabled update feed/publishing/notarization. No origin access, push, deployed/user migration, install or restart.",
-      "upstreamChangedImplementation20261117": []
+      "upstreamChangedImplementation20261117": [],
+      "review20261118": "Required shared-lock begin now created dated recovery branch and restore/fsck-verified bundle before fetch/integrate. Only upstream/main fetched; main/frozen refs and all user-edit hashes preserved. Use guarded integrate/promote/release; no ad hoc main move."
     },
     {
       "id": "integration_test_alignment",
@@ -807,7 +819,8 @@
       "review20261116": "Compact retained-purpose gates plus 40 selected runtime files, 73 directly changed renderer/shared/companion/desktop Vitest files, changed Electron Node tests, focused startup/catalog/permission checks and real isolated workflows. This is diff-specific coverage, not a new exhaustive recurring gate. Keep assertions and budgets; record sandbox uptime failures separately from permitted-host reruns. New settings map generated from real retained UI; production wrapper corrected rather than weakening Chief assertions. Upstream remembered-read integration assumes Auto opens a card, but local exact review correctly consumes that card. Exercise its unchanged persistence/tool-scope/revocation assertions on Ask, with the independent Auto-review workflow retained. New VM own-file guidance is exercised through retained discovery rather than requiring direct agent tool advertisement; actual mkdir refusal and switch guidance assertions remain. Merge locale source hashes per language/key so upstream translation receipts and local review translations both remain valid.",
       "upstreamChangedImplementation20261116": [],
       "review20261117": "Run compact manifest plus concrete MCP/history/permission/registry tests, team files/Vault/isolation, Claude audience/context, room scheduling, compaction/routine workflows, 79 changed renderer/shared files and affected desktop Node checks. Record initial sandbox uptime failures and host reruns separately. Align shared-directory fixture names/order with retained per-server discovery while retaining original execution/identity assertions. No exhaustive recurring suite added. Restore actual Simple permission access instead of relaxing its regression.",
-      "upstreamChangedImplementation20261117": []
+      "upstreamChangedImplementation20261117": [],
+      "review20261118": "Exact final committed source will run the compact manifest plus narrow reasoning, MCP/history, late-hook ownership and ACP seams. No full upstream suite; old JPEG workarounds remain outside candidate."
     },
     {
       "id": "routine_model_selection",
@@ -841,7 +854,8 @@
         "server/routine-requests.ts"
       ],
       "review20261117": "Retain per-routine model override/follow-default, stable request snapshots, permission confirmation and Undo. Adopt run-notification routing and prompt-shortening changes, parallel room tasks and always-on thread titles without deleting local model selection.",
-      "upstreamChangedImplementation20261117": []
+      "upstreamChangedImplementation20261117": [],
+      "review20261118": "Retain per-routine model override/follow-default, stable request snapshots, permission confirmation and Undo. Adopt run-notification routing and prompt-shortening changes, parallel room tasks and always-on thread titles without deleting local model selection."
     },
     {
       "id": "startup_recovery_hold",
@@ -878,7 +892,8 @@
         "server/drivers/acp/opencode-go.ts"
       ],
       "review20261117": "Production OpenCode registration remains without promptUnreachedModel: no trusted no-start receipt attests absence of earlier work. Audience-key process invalidation does not create replay permission. Generic classifier/recovery tests and local registration hold remain.",
-      "upstreamChangedImplementation20261117": []
+      "upstreamChangedImplementation20261117": [],
+      "review20261118": "Keep production OpenCode promptUnreachedModel unregistered. New provider steering/model fixes do not provide trusted evidence of no prior model/tool work."
     },
     {
       "id": "automation_instruction_integrity",
@@ -911,7 +926,8 @@
         "server/routine-requests.ts"
       ],
       "review20261117": "Upstream complete instruction reads, redacted-edit refusal and serialized race protection remain fully adopted; local model-selection extensions do not bypass them. Upstream shorter prompts do not replace or weaken validation.",
-      "upstreamChangedImplementation20261117": []
+      "upstreamChangedImplementation20261117": [],
+      "review20261118": "Upstream complete instruction reads, redacted-edit refusal and serialized race protection remain fully adopted; local model-selection extensions do not bypass them. Upstream shorter prompts do not replace or weaken validation."
     }
   ],
   "allLocalDifferencePaths": {
@@ -1934,9 +1950,19 @@
     "src/state/store.tsx": [
       "context_capacity",
       "isolated_review"
+    ],
+    "scripts/daily-maintenance.mjs": [
+      "maintenance_policy"
+    ],
+    "scripts/daily-maintenance.node-test.mjs": [
+      "maintenance_policy"
+    ],
+    "server/drivers/openai-compat-reasoning.test.ts": [
+      "context_capacity",
+      "integration_test_alignment"
     ]
   },
-  "coverageCount": 295,
+  "coverageCount": 298,
   "interpretation": "File membership records touched branches from actual snapshot diffs and semantic integration-only additions, not sole ownership of each hunk. Documentation/neutral changes are explicit supporting intents. Runtime readiness is recorded separately by final validation/build metadata.",
   "retirementDecision": "User explicitly retired local #3291 picker/ownership/billing feature in favor of upstream picker. Local arrangement card, grouping, special billing copy, opaque styling and feature-only tests were removed; frozen branch and evidence preserved. Other residual behavior retained where not demonstrably superseded. The duplicate ACP timer implementation remains superseded; the requested 30-minute ACP prompt-silence and server turn-inactivity defaults remain supported.",
   "compatibilityResolutions": [
@@ -5050,5 +5076,51 @@
         "docs/local-integration.md"
       ]
     }
+  },
+  "dailyMaintenance20261118": {
+    "maintainedBranch": "main",
+    "previousIntegration": "1557366eff262086a2aaee74537b811156ba1c5b",
+    "previousIntegratedUpstream": "09805bb19905216cf513f9cb567ded3a14f4281d",
+    "pinnedUpstream": "35d044295697ef2b79b889461af6902c85a1b456",
+    "mainVersion": "0.1.169",
+    "upstreamReachableCommits": 439,
+    "upstreamChangedFiles": 671,
+    "conflictedFiles": 14,
+    "localDifferencePaths": 298,
+    "purposeDecisions": {
+      "catalog_history": "Retain byte/count per-server discovery, original schemas/scopes, late-join fingerprints and exact bounded history. Adopt upstream owned-pagination/name reservation, malformed/blank/non-object argument replay and secret masking; combine strict original validation with the corrected wire arguments. Verify current models/context/tool lifecycle fields in extracted completion paths. Keep extracted completion path with upstream abort-aware model preparation, selected reasoning, cached-input usage and malformed-tool replay. Clear history if preparation changes the effective model. Trim 17 redundant routine-description bytes; unchanged catalog budget passes55/55.",
+      "context_capacity": "Retain actual served capacity, endpoint/model manual overrides and member redaction. Adopt engine-reported Claude context breakdown, discard counts after conversation changes, and Advanced room token totals; none replaces serving-window controls. ProviderAdapter contextBreakdown contract remains alongside local checkpoint contracts. Combined catalog getter preserves manual served windows alongside upstream discovered reasoning variants; a fixture regression sends the selected reasoning field and refreshes capacity.",
+      "cumulative_checkpoints": "Retain host-owned validated cumulative requirements/corrections, bounded protected replay and checkpoint deadlines. Adopt never-deferring genuine unseen-user messages; real user input stays immediately available through both checkpoint and ordinary replay paths. Native compaction/fallback remains distinct.",
+      "delegation_ceiling": "Retain unsaved live revocable source grants, returning-teammate, outside/consult restrictions and native/queued ceilings. New linked-place and room fixes must forward origin/mode and retain subtree Stop.",
+      "isolated_review": "Retain native-first isolated exact-action review, safety floors, covered-grant checks and Ask on uncertainty. New connector/model/tool changes do not widen scopes or bypass explicit source revocation.",
+      "live_approval": "Retain live app gates, current source/room selection, dispatched native ceilings and shared Simple approval menu. Adopt unified upstream labels without changing the selected authority or busy-Auto guard.",
+      "model_agent_picker": "Local ownership/billing picker remains retired. Adopt upstream context display, sidebar/composer/media and normal provider controls without restoring arrangement/grouping/billing surfaces.",
+      "opencode_reviewer": "Retain the separate tool-denied exact-model/variant reviewer. Adopt upstream ACP log-rotation and steering improvements in the working session, independently of the reviewer session.",
+      "acp_quiet_timer": "Preserve upstream sole current-prompt timer with local30-minute default/overrides and shared30-minute turn inactivity. Adopt log-following fixes; no duplicate timer.",
+      "supporting_refactors": "Adopt upstream hook late-output ownership, config rollback protections, MCP secret-refresh non-replay, environment/cache fixes, store cache eviction and validated skills imports; carry fields through local typed config/frame/instance extraction. Native/build source changes require current pinned preparation.",
+      "diagnostics": "Historical synthetic token/cache captures remain dated evidence. No live-provider quality, cache, latency, billing, device or service claim.",
+      "maintenance_policy": "Required shared-lock begin now created dated recovery branch and restore/fsck-verified bundle before fetch/integrate. Only upstream/main fetched; main/frozen refs and all user-edit hashes preserved. Use guarded integrate/promote/release; no ad hoc main move.",
+      "integration_test_alignment": "Exact final committed source will run the compact manifest plus narrow reasoning, MCP/history, late-hook ownership and ACP seams. No full upstream suite; old JPEG workarounds remain outside candidate.",
+      "routine_model_selection": "Retain per-routine model override/follow-default, stable request snapshots, permission confirmation and Undo. Adopt run-notification routing and prompt-shortening changes, parallel room tasks and always-on thread titles without deleting local model selection.",
+      "startup_recovery_hold": "Keep production OpenCode promptUnreachedModel unregistered. New provider steering/model fixes do not provide trusted evidence of no prior model/tool work.",
+      "automation_instruction_integrity": "Upstream complete instruction reads, redacted-edit refusal and serialized race protection remain fully adopted; local model-selection extensions do not bypass them. Upstream shorter prompts do not replace or weaken validation."
+    },
+    "localBehaviorsRetired": [],
+    "recoveryRef": "refs/heads/recovery/daily-20261118-130811-cloud",
+    "recoveryBundleSha256": "7be27ef122788676f2ba8ce4f79ff37d4208d9bd750a6529836815436717774f",
+    "prerequisitesVerifiedAt": "2026-11-18T13:09:09.602Z",
+    "qualification": "Pending exact committed-source compact, focused/static/build/artifact gates.",
+    "expectedValidationCost": "Compact about45-90seconds; narrow seam tests expected2-5minutes; static checks and production packaging additional. No full suite.",
+    "preservedHolds": [
+      "OpenCode post-dispatch no-start/replay requires trusted proof; classifier/absent activity insufficient.",
+      "No complete connection-sheet connect-flow or live-provider quality qualification.",
+      "Old interrupted-turn recovery and exact Moonshot warning coverage limitations remain."
+    ],
+    "mergeResolutions": [
+      "Compose reasoning/model preparation with manual served capacity and extracted completion/wire history.",
+      "Adopt asynchronous/late hooks and bearer/turn-ended ownership, sibling privacy and messagesBefore store support.",
+      "Carry DeepSeek TTS types/default voice and combine locale keys.",
+      "Retain strict original schemas/scopes, exact review, source revocation and native ceilings; regenerate catalog without budget increases."
+    ]
   }
 }

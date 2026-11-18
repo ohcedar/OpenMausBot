@@ -1,7 +1,7 @@
 import { StreamTruncatedError } from "./openai-chat-refusals.ts";
-import { ModelRouteRefused, readResponsesStream, responsesRequest, routeRefusal, type ModelRoute, type ResponseItem } from "./openai-responses.ts";
+import { ModelRouteRefused, readResponsesStream, responsesRequest, routeRefusal, selectedReasoningEffort, type ModelRoute, type ResponseItem } from "./openai-responses.ts";
 import { RuntimeNoticeError } from "./runtime-notice-error.ts";
-import { FETCH_LIMIT_MS, fetchPastLimit } from "./openai-chat-fetch.ts";
+import { FETCH_LIMIT_MS, fetchPastLimit, prepareChatModel } from "./openai-chat-fetch.ts";
 import { refusesRequestSize, RequestTooLargeError } from "./chat-size-limit.ts";
 import type { CheckpointGenerationOptions, TextGenerationOptions } from "../contracts.ts";
 import type { ChatToolDefinition } from "./chat-mcp-tools.ts";
@@ -63,10 +63,12 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
         ? AbortSignal.any([signal, timeoutController.signal])
         : timeoutController.signal;
 
-      const served = options.servedModel ? await options.servedModel(model) : model;
+      const served = options.servedModel ? await prepareChatModel(() => options.servedModel!(model), activeSignal) : model;
+      const preparedBody = options.requestBody(served, messages, stream, variant, threadId, model);
+      const effort = selectedReasoningEffort(preparedBody, route, variant, options.selectedReasoning?.(model, variant));
       const requestBody = route === "responses"
-        ? responsesRequest({ model: served, messages, tools, replay: responses.replay, summaries: responses.summaries(model), effort: options.requestBody(served, messages, stream, variant).reasoning_effort }) : {
-        ...options.requestBody(served, messages, stream, variant, threadId),
+        ? responsesRequest({ model: served, messages, tools, replay: responses.replay, summaries: responses.summaries(model), effort }) : {
+        ...preparedBody,
         ...(route === "chat-reasoning-off" ? (options.reasoningOffBody?.(served) ?? { reasoning_effort: "none" }) : {}),
         ...(tools.length ? { tools } : {}),
         ...(checkpoint ? { ...(options.completionTokenLimit?.(model, checkpoint.maxTokens) ?? { max_tokens: checkpoint.maxTokens }), stream_options: { include_usage: true },

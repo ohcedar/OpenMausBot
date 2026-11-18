@@ -31,6 +31,7 @@ export interface OpenAIChatMessage {
 export interface Usage {
   input: number;
   output: number;
+  cachedInput?: number;
 }
 
 export interface Completion {
@@ -114,8 +115,10 @@ export interface RuntimeOptions<Config> {
   apiKey: string;
   apiUrl: string;
   models: () => ModelCatalog;
+  prepareTurn?: (turn: SendTurnInput, signal: AbortSignal) => Promise<void> | undefined;
+  selectedReasoning?: (model: string, variant?: string) => boolean;
   completionTokenLimit?(model: string, tokens: number): Record<string, number>;
-  requestBody(model: string, messages: OpenAIChatMessage[], stream: boolean, variant?: string, threadId?: string): Record<string, unknown>;
+  requestBody(model: string, messages: OpenAIChatMessage[], stream: boolean, variant?: string, threadId?: string, selectedModel?: string): Record<string, unknown>;
   httpErrorLabel: string;
   plainRefusal?: (status: number, body: string) => string | undefined;
   modelVariants?: boolean;
@@ -144,10 +147,13 @@ export interface RuntimeOptions<Config> {
   servedModel?: (model: string) => Promise<string>;
 }
 
-export const usageFrom = (usage: CompletionJson["usage"]): Usage | null =>
-  usage
-    ? { input: usage.prompt_tokens ?? 0, output: usage.completion_tokens ?? 0 }
+export const usageFrom = (usage: CompletionJson["usage"]): Usage | null => {
+  const cachedInput = usage?.prompt_tokens_details?.cached_tokens;
+  return usage
+    ? { input: usage.prompt_tokens ?? 0, output: usage.completion_tokens ?? 0,
+        ...(typeof cachedInput === "number" && Number.isFinite(cachedInput) && cachedInput >= 0 ? { cachedInput } : {}) }
     : null;
+};
 
 export const completionUsage = (json: CompletionJson) => json.usage ?? json.x_groq?.usage;
 

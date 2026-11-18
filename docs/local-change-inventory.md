@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-17**. Main baseline `59c03dce7b9d3f26babff4977335edf1ce043dad`, pinned upstream `09805bb19905216cf513f9cb567ded3a14f4281d` (main 0.1.166), 245 incoming commits across 534 files. All 16 intent areas reviewed; 295 local difference paths mapped.
+Assessment date: **2026-11-18**. Main baseline `1557366eff262086a2aaee74537b811156ba1c5b`, pinned upstream `35d044295697ef2b79b889461af6902c85a1b456` (main0.1.169), 439 incoming commits across671 files. All16 intent areas reviewed; 298 local difference paths mapped.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -25,6 +25,42 @@ Assessment date: **2026-11-17**. Main baseline `59c03dce7b9d3f26babff4977335edf1
 | `startup_recovery_hold` | No post-dispatch automatic backup without trusted evidence no earlier model/agent-loop work began. Error strings and absent observed activity do not prove that. | retained; upstream3598 classifier is insufficient for this acceptance boundary |
 
 The additional **automation_instruction_integrity** area protects complete reads and refuses redacted bot instruction replacements, including serialized races. Upstream now supplies this behavior; its two fast redaction tests join the compact retained-purpose selection.
+
+## 2026-11-18 integration decisions
+
+**catalog_history**: Retain byte/count per-server discovery, original schemas/scopes, late-join fingerprints and exact bounded history. Adopt upstream owned-pagination/name reservation, malformed/blank/non-object argument replay and secret masking; combine strict original validation with the corrected wire arguments. Verify current models/context/tool lifecycle fields in extracted completion paths. Keep extracted completion path with upstream abort-aware model preparation, selected reasoning, cached-input usage and malformed-tool replay. Clear history if preparation changes the effective model. Trim 17 redundant routine-description bytes; unchanged catalog budget passes55/55.
+
+**context_capacity**: Retain actual served capacity, endpoint/model manual overrides and member redaction. Adopt engine-reported Claude context breakdown, discard counts after conversation changes, and Advanced room token totals; none replaces serving-window controls. ProviderAdapter contextBreakdown contract remains alongside local checkpoint contracts. Combined catalog getter preserves manual served windows alongside upstream discovered reasoning variants; a fixture regression sends the selected reasoning field and refreshes capacity.
+
+**cumulative_checkpoints**: Retain host-owned validated cumulative requirements/corrections, bounded protected replay and checkpoint deadlines. Adopt never-deferring genuine unseen-user messages; real user input stays immediately available through both checkpoint and ordinary replay paths. Native compaction/fallback remains distinct.
+
+**delegation_ceiling**: Retain unsaved live revocable source grants, returning-teammate, outside/consult restrictions and native/queued ceilings. New linked-place and room fixes must forward origin/mode and retain subtree Stop.
+
+**isolated_review**: Retain native-first isolated exact-action review, safety floors, covered-grant checks and Ask on uncertainty. New connector/model/tool changes do not widen scopes or bypass explicit source revocation.
+
+**live_approval**: Retain live app gates, current source/room selection, dispatched native ceilings and shared Simple approval menu. Adopt unified upstream labels without changing the selected authority or busy-Auto guard.
+
+**model_agent_picker**: Local ownership/billing picker remains retired. Adopt upstream context display, sidebar/composer/media and normal provider controls without restoring arrangement/grouping/billing surfaces.
+
+**opencode_reviewer**: Retain the separate tool-denied exact-model/variant reviewer. Adopt upstream ACP log-rotation and steering improvements in the working session, independently of the reviewer session.
+
+**acp_quiet_timer**: Preserve upstream sole current-prompt timer with local30-minute default/overrides and shared30-minute turn inactivity. Adopt log-following fixes; no duplicate timer.
+
+**supporting_refactors**: Adopt upstream hook late-output ownership, config rollback protections, MCP secret-refresh non-replay, environment/cache fixes, store cache eviction and validated skills imports; carry fields through local typed config/frame/instance extraction. Native/build source changes require current pinned preparation.
+
+**diagnostics**: Historical synthetic token/cache captures remain dated evidence. No live-provider quality, cache, latency, billing, device or service claim.
+
+**maintenance_policy**: Required shared-lock begin now created dated recovery branch and restore/fsck-verified bundle before fetch/integrate. Only upstream/main fetched; main/frozen refs and all user-edit hashes preserved. Use guarded integrate/promote/release; no ad hoc main move.
+
+**integration_test_alignment**: Exact final committed source will run the compact manifest plus narrow reasoning, MCP/history, late-hook ownership and ACP seams. No full upstream suite; old JPEG workarounds remain outside candidate.
+
+**routine_model_selection**: Retain per-routine model override/follow-default, stable request snapshots, permission confirmation and Undo. Adopt run-notification routing and prompt-shortening changes, parallel room tasks and always-on thread titles without deleting local model selection.
+
+**startup_recovery_hold**: Keep production OpenCode promptUnreachedModel unregistered. New provider steering/model fixes do not provide trusted evidence of no prior model/tool work.
+
+**automation_instruction_integrity**: Upstream complete instruction reads, redacted-edit refusal and serialized race protection remain fully adopted; local model-selection extensions do not bypass them. Upstream shorter prompts do not replace or weaken validation.
+
+Recovery branch and restore/fsck-verified bundle were created by the shared-lock entry point before fetch/integration. Fourteen conflicts were resolved in the recorded candidate, leaving main and all unrelated edits unchanged. No local behavior is retired today; #3291, counters and duplicate timer stay retired. Qualification is pending exact committed-source compact and focused/static/build/artifact gates. Upstream cloud-computer automatic replacement now defaults on unless explicitly disabled; adopting source does not authorize changing live settings or contacting that service.
 
 ## 2026-11-10 integration decisions
 
