@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-18**. Main baseline `1557366eff262086a2aaee74537b811156ba1c5b`, pinned upstream `35d044295697ef2b79b889461af6902c85a1b456` (main0.1.169), 439 incoming commits across671 files. All16 intent areas reviewed; 298 local difference paths mapped.
+Assessment date: **2026-11-19**. Main baseline `d382f60bc8719280b978855e340dcbaeed7c4bbb`, pinned upstream `f10d1832f967063038604a806cdd3fa71b79af56` (main 0.1.170), 27 incoming commits across 305 files. All 16 intent areas reviewed; 299 local difference paths mapped.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -25,6 +25,42 @@ Assessment date: **2026-11-18**. Main baseline `1557366eff262086a2aaee74537b8111
 | `startup_recovery_hold` | No post-dispatch automatic backup without trusted evidence no earlier model/agent-loop work began. Error strings and absent observed activity do not prove that. | retained; upstream3598 classifier is insufficient for this acceptance boundary |
 
 The additional **automation_instruction_integrity** area protects complete reads and refuses redacted bot instruction replacements, including serialized races. Upstream now supplies this behavior; its two fast redaction tests join the compact retained-purpose selection.
+
+## 2026-11-19 integration decisions
+
+**catalog_history**: Retain count/byte per-server discovery, strict original schemas/scopes and exact bounded tool history. Adopt upstream check_back tool and updated descriptions; regenerate combined goldens under unchanged budgets. No chat wire/history implementation changed upstream. Add check_back guidance; remove65 redundant description bytes to satisfy unchanged2% budgets while retaining every schema and permission field. Regenerated catalogs pass55/55.
+
+**context_capacity**: Retain served-capacity/manual endpoint overrides and member redaction; endpoint detection and reasoning composition are unchanged. New transcript/rendering performance is not a replacement.
+
+**cumulative_checkpoints**: Retain validated cumulative requirements and protected replay with deadlines. Upstream checkpoint-seeds primes Git file shadows, not conversational semantic checkpoints; adopt it independently, preserving folder exclusions and cancellation.
+
+**delegation_ceiling**: Retain transient unsaved revocable source authority, returning teammate and native dispatched ceilings. Adopt check-back/room routing only with existing source and ownership checks; warm engine identity must not reuse stale authority.
+
+**isolated_review**: Retain native-first isolated exact review, safety floors, covered grants and Ask on uncertainty. Carry new Codex approval-config/warm-worker inputs through the existing reviewer, never sharing its working session or tool authority.
+
+**live_approval**: Retain live app gate rechecks, native dispatched ceilings, busy Auto guard and Full/exact-review sending policy. Codex warm sessions and Claude prestart require focused ceiling/identity coverage.
+
+**model_agent_picker**: User-retired local ownership/billing picker remains retired. Adopt upstream model/connect/login cards and unchanged normal picker behavior; do not revive local feature-only UI.
+
+**opencode_reviewer**: Keep separate tool-denied exact-model/variant ACP review. Adopt OpenCode2.3.2 background-work cancellation and bot-only instruction environment; verify shared ACP changes do not widen reviewer authority.
+
+**acp_quiet_timer**: Retain30-minute quiet default and single upstream current-prompt timer plus explicit overrides. New background cancellation and session idle changes do not justify resetting silence semantics.
+
+**supporting_refactors**: Preserve extracted config/frame/instance/completion boundaries while adopting CLI-login routes, prestart/warm helpers, bounded transcript/query APIs and check-back wiring. Duplicate implementation may retire only if exact purpose replaced. Retire duplicate src/state/config-frame.ts in favor of upstream src/lib/config-status-frame.ts with the local approvalReview field retained. Preserve public store reexports, upstream toolGroups/pause/held fields and add combined state regression. Retain extracted InstanceInfo with new aiTestReason.
+
+**diagnostics**: Historical synthetic savings remain dated evidence; upstream performance changes are not proof of measured local cost/latency gains. No live-provider measurements.
+
+**maintenance_policy**: Shared guarded entry point creates dated recovery ref and restore/fsck-verified bundle before integration. Main-only isolated merge, pinned pnpm, qualified arm64 development build, safe native reuse and no installed-app changes.
+
+**integration_test_alignment**: Compact retained-purpose selection plus narrow changed native-worker/prestart/ACP/check-back and rendering regressions. Keep original assertions, budgets and all user/JPEG edits; no exhaustive suite.
+
+**routine_model_selection**: Retain per-routine model/follow-default snapshots, permission checks and Undo. Adopt cloud-wake retry without replaying a routine after work already began; check existing guards and exact changed tests.
+
+**startup_recovery_hold**: Keep production OpenCode post-dispatch no-start hook unregistered. Background work cancellation and model-refusal classification do not attest no prior model/tool work.
+
+**automation_instruction_integrity**: Retain adopted upstream complete instruction reads, redacted-edit refusal and serialized checks; new check-back/tool additions grant no instruction replacement bypass.
+
+The guarded recovery branch and restored/fsck-verified bundle precede integration. Nine conflicts were resolved only in the recorded candidate. Qualification is pending exact committed-source compact and focused/static/build/artifact gates. Git checkpoint read-ahead primes file shadows and does not replace validated conversation checkpoints. Warm processes must match conversation/configuration/grants and still honor Stop; prestart is not allowed for guest/scoped launches or transient grants. The OpenCode replay hold remains independent of background cancellation. No live settings or installed app is changed.
 
 ## 2026-11-18 integration decisions
 

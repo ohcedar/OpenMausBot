@@ -45,6 +45,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
   models: { default: string; options: Array<{ id: string; label: string; custom?: boolean; loaded?: boolean; provider?: string; contextWindow?: number; variants?: ModelVariantOption[]; orgBlocked?: true; needsCliUpdate?: string; local?: import("../../shared/local-model").LocalModelFacts }> };
   aiTest?: import("../../shared/ai-ranking").AiTestState;
   aiTestError?: string;
+  aiTestReason?: import("../../shared/ai-ranking").AiTestReason;
   capabilities?: {
     computerMcp?: boolean;
     agentsMcp?: boolean;

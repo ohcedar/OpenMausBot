@@ -11,7 +11,7 @@ import { USAGE_LIMITS_TOOL_DEFINITION } from "./agents-usage-tool.ts";
 import { APP_SETTINGS_TOOL_DEFINITION } from "./agents-app-settings-tool.ts";
 import { THREAD_POST_TOOL_DEFINITION } from "./agents-thread-post-tool.ts";
 import { RENAME_THREAD_TOOL_DEFINITION } from "./agents-thread-title-tool.ts";
-import { WAIT_TOOL_DEFINITIONS, WAIT_TOOL_NAMES } from "./agents-wait-tools.ts";
+import { WAIT_TOOL_DEFINITIONS, WAIT_TOOL_NAMES } from "./agents-wait-tools.ts"; import { CHECK_BACK_TOOL_DEFINITIONS, CHECK_BACK_TOOL_NAMES } from "./agents-check-back-tool.ts";
 import { COMPUTER_ASK_TOOL_DEFINITIONS, COMPUTER_ASK_TOOL_NAMES } from "./agents-computer-ask-tool.ts";
 import { IMAGE_TOOL_DEFINITIONS, IMAGE_TOOL_NAMES } from "./agents-image-tools.ts";
 import { HOSTING_TOOL_DEFINITIONS, HOSTING_TOOL_NAMES } from "./agents-hosting-tools.ts";
@@ -609,7 +609,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "trigger",
     description:
-      "Create or change an automation when the person requests recurring/event work; create now without confirmation, never for a one-off task now. schedule: time/cron (trigger_info for current time); app_event: connected-app event (trigger_info action=events first; prefer over polling); webhook: private address, paste only in the calling app; limit_reset: AI usage reset. update/pause/resume/run_now use trigger_info IDs. Pause temporary monitors after success and read back; delete only on request. Call these automations; use the person's plain words for name/instructions.",
+      "Create/change requested recurring/event automations now, without confirmation; never for one-off work now. Later in this chat: check_back. schedule: time/cron (trigger_info current time); app_event: connected-app event (trigger_info action=events first; prefer over polling); webhook: private address, paste only in caller setup; limit_reset: AI usage reset. update/pause/resume/run_now need trigger_info IDs. Pause temporary monitors after success and read back; delete only on request. Call them automations; name/instructions use the person's words.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -643,6 +643,7 @@ const TOOL_DEFINITIONS = [
     },
   },
   ...WAIT_TOOL_DEFINITIONS,
+  ...CHECK_BACK_TOOL_DEFINITIONS,
   ...COMPUTER_ASK_TOOL_DEFINITIONS,
   {
     name: "propose_profile",
@@ -811,7 +812,7 @@ const WATCHER_TOOL_NAMES = new Set(["create_options_card"]);
 
 const LOCAL_VM_TOOL_NAMES = new Set(["vm_exec"]);
 /** Refused in a room's thread (routes/waits.ts), and list_waits, since a room holds no wait. */
-const ROOM_REFUSED_TOOL_NAMES = new Set([...WAIT_TOOL_NAMES, "burst", "rename_thread"]);
+const ROOM_REFUSED_TOOL_NAMES = new Set([...WAIT_TOOL_NAMES, ...CHECK_BACK_TOOL_NAMES, "burst", "rename_thread"]);
 const CLOUD_HOME_SURFACE = {
   type: "string", enum: ["auto", "cloud", "browser"],
   description: "auto = suitable configured computer, cloud = the bot's cloud computer, browser = built-in browser. Omit to list. This server runs in the cloud: the user's own computer and a Local VM are not places here.",

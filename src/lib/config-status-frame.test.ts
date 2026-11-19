@@ -22,3 +22,10 @@ it("leaves older servers' missing pause fields absent and keeps plan pauses sepa
   expect(config).not.toHaveProperty("heldBots");
   expect(config).toMatchObject({ awakeLimit: 3, pausedBots: ["plan-limited"] });
 });
+
+it("keeps isolated review settings alongside upstream pause state and clears an explicit empty review", () => {
+  const approvalReview = { model: { instanceId: "fixture", model: "reviewer", variant: "deep" }, instructions: "Ask before purchases." };
+  const frame = { ...baseFrame, approvalReview, pausedByPerson: { bots: ["ada"], departments: [] }, heldBots: ["ada"] };
+  expect(configStatusFromFrame(frame)).toMatchObject({ approvalReview, pausedByPerson: frame.pausedByPerson, heldBots: ["ada"] });
+  expect(configStatusFromFrame({ ...frame, approvalReview: {} }).approvalReview).toEqual({});
+});

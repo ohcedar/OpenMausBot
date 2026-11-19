@@ -1625,7 +1625,7 @@
     },
     {
       "name": "trigger",
-      "description": "Create or change an automation when the person requests recurring/event work; create now without confirmation, never for a one-off task now. schedule: time/cron (trigger_info for current time); app_event: connected-app event (trigger_info action=events first; prefer over polling); webhook: private address, paste only in the calling app; limit_reset: AI usage reset. update/pause/resume/run_now use trigger_info IDs. Pause temporary monitors after success and read back; delete only on request. Call these automations; use the person's plain words for name/instructions.",
+      "description": "Create/change requested recurring/event automations now, without confirmation; never for one-off work now. Later in this chat: check_back. schedule: time/cron (trigger_info current time); app_event: connected-app event (trigger_info action=events first; prefer over polling); webhook: private address, paste only in caller setup; limit_reset: AI usage reset. update/pause/resume/run_now need trigger_info IDs. Pause temporary monitors after success and read back; delete only on request. Call them automations; name/instructions use the person's words.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -1906,7 +1906,7 @@
     },
     {
       "name": "wait_until",
-      "description": "Tell the person in this chat when something happens. No AI runs while you wait, only plain code checks. Ends after hours (default 24, 1-168).",
+      "description": "Tell the person in this chat when something happens. No AI runs while you wait. Ends after hours (default 24, 1-168).",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -1988,6 +1988,31 @@
         "required": [
           "id"
         ]
+      }
+    },
+    {
+      "name": "check_back",
+      "description": "Come back to this chat later on your own; no one is asked. No args lists; cancel: id or \"all\".",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "when": {
+            "type": "string",
+            "description": "\"in 2 hours\", \"Fri 9am\" (person's zone) or ISO."
+          },
+          "note": {
+            "type": "string",
+            "description": "What to check then."
+          },
+          "if": {
+            "type": "string",
+            "description": "Act only if this holds then."
+          },
+          "cancel": {
+            "type": "string"
+          }
+        }
       }
     },
     {
