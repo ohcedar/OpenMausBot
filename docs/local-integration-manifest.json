@@ -146,14 +146,14 @@
     }
   ],
   "latestRefresh": {
-    "date": "2026-11-18",
+    "date": "2026-11-19",
     "maintainedBranch": "main",
-    "pinnedUpstream": "35d044295697ef2b79b889461af6902c85a1b456",
-    "sourceCommit": "b05cde3c0032932f3753afb73bf84c8bcc19aa1e",
-    "version": "0.1.169",
-    "receipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261118/final-receipt.json",
+    "pinnedUpstream": "f10d1832f967063038604a806cdd3fa71b79af56",
+    "sourceCommit": "96edff46341ae4e02ce42db29370567f1a8abc30",
+    "version": "0.1.170",
+    "receipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261119/final-receipt.json",
     "method": "guarded shared-lock merge and exact-head promotion",
-    "qualified": "321 compact +441 focused +2 hook ownership; required static/build/artifact checks passed"
+    "qualified": "321 compact,684 focused executions,55 catalog and19 affected Electron; required static/build/artifact gates passed"
   },
   "previousRefreshRecord": {
     "date": "2026-10-23",
@@ -3478,5 +3478,697 @@
       }
     ],
     "releaseCaveat": "Version0.1.169 from main35d044 includes213 commits beyond published release tagb832de78c; compare incoming439 commits with last delivered09805, not all release bullets are new."
+  },
+  "dailyMaintenance20261119": {
+    "maintainedBranch": "main",
+    "previousIntegration": "d382f60bc8719280b978855e340dcbaeed7c4bbb",
+    "previousIntegratedUpstream": "35d044295697ef2b79b889461af6902c85a1b456",
+    "pinnedUpstream": "f10d1832f967063038604a806cdd3fa71b79af56",
+    "mainVersion": "0.1.170",
+    "upstreamReachableCommits": 27,
+    "upstreamChangedFiles": 305,
+    "conflictedFiles": 9,
+    "localDifferencePaths": 299,
+    "purposeDecisions": {
+      "catalog_history": "Retain count/byte per-server discovery, strict original schemas/scopes and exact bounded tool history. Adopt upstream check_back tool and updated descriptions; regenerate combined goldens under unchanged budgets. No chat wire/history implementation changed upstream. Add check_back guidance; remove65 redundant description bytes to satisfy unchanged2% budgets while retaining every schema and permission field. Regenerated catalogs pass55/55.",
+      "context_capacity": "Retain served-capacity/manual endpoint overrides and member redaction; endpoint detection and reasoning composition are unchanged. New transcript/rendering performance is not a replacement.",
+      "cumulative_checkpoints": "Retain validated cumulative requirements and protected replay with deadlines. Upstream checkpoint-seeds primes Git file shadows, not conversational semantic checkpoints; adopt it independently, preserving folder exclusions and cancellation.",
+      "delegation_ceiling": "Retain transient unsaved revocable source authority, returning teammate and native dispatched ceilings. Adopt check-back/room routing only with existing source and ownership checks; warm engine identity must not reuse stale authority.",
+      "isolated_review": "Retain native-first isolated exact review, safety floors, covered grants and Ask on uncertainty. Carry new Codex approval-config/warm-worker inputs through the existing reviewer, never sharing its working session or tool authority.",
+      "live_approval": "Retain live app gate rechecks, native dispatched ceilings, busy Auto guard and Full/exact-review sending policy. Codex warm sessions and Claude prestart require focused ceiling/identity coverage.",
+      "model_agent_picker": "User-retired local ownership/billing picker remains retired. Adopt upstream model/connect/login cards and unchanged normal picker behavior; do not revive local feature-only UI.",
+      "opencode_reviewer": "Keep separate tool-denied exact-model/variant ACP review. Adopt OpenCode2.3.2 background-work cancellation and bot-only instruction environment; verify shared ACP changes do not widen reviewer authority.",
+      "acp_quiet_timer": "Retain30-minute quiet default and single upstream current-prompt timer plus explicit overrides. New background cancellation and session idle changes do not justify resetting silence semantics.",
+      "supporting_refactors": "Preserve extracted config/frame/instance/completion boundaries while adopting CLI-login routes, prestart/warm helpers, bounded transcript/query APIs and check-back wiring. Duplicate implementation may retire only if exact purpose replaced. Retire duplicate src/state/config-frame.ts in favor of upstream src/lib/config-status-frame.ts with the local approvalReview field retained. Preserve public store reexports, upstream toolGroups/pause/held fields and add combined state regression. Retain extracted InstanceInfo with new aiTestReason.",
+      "diagnostics": "Historical synthetic savings remain dated evidence; upstream performance changes are not proof of measured local cost/latency gains. No live-provider measurements.",
+      "maintenance_policy": "Shared guarded entry point creates dated recovery ref and restore/fsck-verified bundle before integration. Main-only isolated merge, pinned pnpm, qualified arm64 development build, safe native reuse and no installed-app changes.",
+      "integration_test_alignment": "Compact retained-purpose selection plus narrow changed native-worker/prestart/ACP/check-back and rendering regressions. Keep original assertions, budgets and all user/JPEG edits; no exhaustive suite.",
+      "routine_model_selection": "Retain per-routine model/follow-default snapshots, permission checks and Undo. Adopt cloud-wake retry without replaying a routine after work already began; check existing guards and exact changed tests.",
+      "startup_recovery_hold": "Keep production OpenCode post-dispatch no-start hook unregistered. Background work cancellation and model-refusal classification do not attest no prior model/tool work.",
+      "automation_instruction_integrity": "Retain adopted upstream complete instruction reads, redacted-edit refusal and serialized checks; new check-back/tool additions grant no instruction replacement bypass."
+    },
+    "localBehaviorsRetired": [
+      {
+        "implementation": "src/state/config-frame.ts",
+        "replacement": "src/lib/config-status-frame.ts",
+        "reason": "Upstream now provides equivalent frame projection including newer pause/held/toolGroups fields. Added local approvalReview projection and combined regression; no review capability retired."
+      }
+    ],
+    "recoveryRef": "refs/heads/recovery/daily-20261119-130846-cloud",
+    "recoveryBundleSha256": "fd359bffbb3ed6230789ff016ab6b24742ccaf6de2adbf7cc8a5905121b2070a",
+    "prerequisitesVerifiedAt": "2026-11-19T13:09:48.202Z",
+    "expectedValidationCost": "Compact45-90s; focused native-worker/prestart/ACP and changed helper/UI checks estimated2-4minutes; static and package checks additional. No full suite.",
+    "qualification": "Passed on exact clean committed app source; later qualification record changes are documentation-only.",
+    "preservedHolds": [
+      "OpenCode post-dispatch no-start/replay registration absent without trusted evidence no prior work.",
+      "Historical full connection-sheet and interrupted-turn recovery qualification gaps remain.",
+      "Moonshot exact original-description and exact warning-stage coverage gaps are not resolved by unrelated cases."
+    ],
+    "deliberateExclusions": [
+      "Both older JPEG overlays and separate b132 timeout changes stay in their original worktrees; no unreviewed branch changes imported.",
+      "Frozen/historical branches are preserved, not a merge queue.",
+      "No full upstream suite or live-provider/device/Cloud qualification."
+    ],
+    "sourceCommit": "96edff46341ae4e02ce42db29370567f1a8abc30",
+    "compact": {
+      "command": "corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt <evidence>/compact-source.json",
+      "sourceCommit": "96edff46341ae4e02ce42db29370567f1a8abc30",
+      "files": 27,
+      "manifestSha256": "a3c17ed20244a56d2740ba3a8611ad8b51df4ee02e0957f22471593523224cde",
+      "runnerSha256": "c15f858d9a2ab6dc67b42e815adfd30a4fca587d49e0146d96daeae6d8abbf5c",
+      "overlaySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "passed": 321,
+      "failed": 0,
+      "skipped": 0,
+      "excludedByNameFilter": 263,
+      "seconds": 46.526,
+      "groups": [
+        {
+          "id": "local-contracts",
+          "command": [
+            "corepack",
+            "pnpm",
+            "exec",
+            "vitest",
+            "run",
+            "--configLoader",
+            "runner",
+            "--reporter=default",
+            "--reporter=json",
+            "--outputFile.json=/var/folders/vy/55032kcj1yg0gvpchr909_3m0000gq/T/openmausbot-maintenance-IZxFw8/local-contracts.json",
+            "server/bootstrap-order.test.ts",
+            "server/drivers/openai-chat-catalog.test.ts",
+            "server/drivers/openai-context-window.test.ts",
+            "server/context-rebuild.test.ts",
+            "server/compaction-summary.test.ts",
+            "server/host/delegated-approval.test.ts",
+            "server/chief-level-delegation.e2e.test.ts",
+            "server/chief-level-every-hop.e2e.test.ts",
+            "server/host/approval-review.safety-floor.test.ts",
+            "server/host/approval-review-authority.test.ts",
+            "server/approval-mode.test.ts",
+            "server/drivers/acp/background-text.test.ts",
+            "src/components/ModelPicker.simple.test.ts",
+            "src/components/ModelPicker.interaction.test.ts",
+            "scripts/testing/file-size-ratchet.test.ts",
+            "scripts/testing/index-route-ratchet.test.ts",
+            "src/components/Select.guard.test.ts",
+            "scripts/testing/verification-docs.test.ts",
+            "server/drivers/acp/prompt-idle-default.test.ts",
+            "server/drivers/acp/opencode-startup-policy.test.ts",
+            "server/automation-instructions.test.ts"
+          ],
+          "exitCode": 0,
+          "durationSeconds": 29.445,
+          "passed": true,
+          "tests": {
+            "passed": 296,
+            "failed": 0,
+            "skipped": 0,
+            "excludedByNameFilter": 0,
+            "todo": 0
+          },
+          "reportPath": "/var/folders/vy/55032kcj1yg0gvpchr909_3m0000gq/T/openmausbot-maintenance-IZxFw8/local-contracts.json"
+        },
+        {
+          "id": "discovery-and-idle-checkpoints",
+          "command": [
+            "corepack",
+            "pnpm",
+            "exec",
+            "vitest",
+            "run",
+            "--configLoader",
+            "runner",
+            "--reporter=default",
+            "--reporter=json",
+            "--outputFile.json=/var/folders/vy/55032kcj1yg0gvpchr909_3m0000gq/T/openmausbot-maintenance-IZxFw8/discovery-and-idle-checkpoints.json",
+            "server/drivers/chat-mcp-tools.test.ts",
+            "server/host/conversation-compaction-idle.test.ts",
+            "server/host/warm-summary-host.test.ts",
+            "server/drivers/openai-chat-context.test.ts",
+            "server/routine-requests.test.ts",
+            "--testNamePattern",
+            "searches a 300-tool|neither finds nor runs|defers the real agent|fingerprints hidden|searches a large stdio|reports executed original|never exposes or executes excluded|writes one validated cumulative checkpoint while idle|cancels idle generation|rejects an idle result|uses the validated fold|refits a learned provider limit|mounts identical authenticated remote entries|fails closed rather than silently losing a server|rebuilds a rejected reused prefix once|rebuilds a rejected full prefix|refuses a rebuild while mid-turn|does not rebuild after handling a tool operation|rebuilds an HTTP400 type context refusal|rechecks model permissions on confirmation and rejects limit-reset overrides|preserves the model in reviewed changes and Undo, including returning to the default"
+          ],
+          "exitCode": 0,
+          "durationSeconds": 11.067,
+          "passed": true,
+          "tests": {
+            "passed": 24,
+            "failed": 0,
+            "skipped": 0,
+            "excludedByNameFilter": 258,
+            "todo": 0
+          },
+          "reportPath": "/var/folders/vy/55032kcj1yg0gvpchr909_3m0000gq/T/openmausbot-maintenance-IZxFw8/discovery-and-idle-checkpoints.json"
+        },
+        {
+          "id": "live-downgrade-workflow",
+          "command": [
+            "corepack",
+            "pnpm",
+            "exec",
+            "vitest",
+            "run",
+            "--configLoader",
+            "runner",
+            "--reporter=default",
+            "--reporter=json",
+            "--outputFile.json=/var/folders/vy/55032kcj1yg0gvpchr909_3m0000gq/T/openmausbot-maintenance-IZxFw8/live-downgrade-workflow.json",
+            "server/live-approval.e2e.test.ts",
+            "--testNamePattern",
+            "saves full to ask"
+          ],
+          "exitCode": 0,
+          "durationSeconds": 5.937,
+          "passed": true,
+          "tests": {
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "excludedByNameFilter": 5,
+            "todo": 0
+          },
+          "reportPath": "/var/folders/vy/55032kcj1yg0gvpchr909_3m0000gq/T/openmausbot-maintenance-IZxFw8/live-downgrade-workflow.json"
+        }
+      ]
+    },
+    "focused": {
+      "groups": [
+        {
+          "id": "changed-helpers-ui",
+          "files": [
+            "server/drivers/codex-warm.test.ts",
+            "server/drivers/claude-prestart.test.ts",
+            "server/engine-prestart.test.ts",
+            "server/drivers/acp/opencode-background.test.ts",
+            "server/host/checkpoint-seeds.test.ts",
+            "server/host/check-back-time.test.ts",
+            "server/host/check-backs.test.ts",
+            "server/routes/check-backs.test.ts",
+            "server/routes/cli-login.test.ts",
+            "server/routine-wake-retry.test.ts",
+            "server/host/cloud-computer-run-gate.test.ts",
+            "src/lib/config-status-frame.test.ts",
+            "src/state/store.test.ts",
+            "src/components/PauseMenus.dom.test.ts",
+            "src/components/ChatView.rows-hold-still.test.ts",
+            "src/components/ChatView.switch.test.ts",
+            "src/components/ChatMarkdown.stream-identity.test.ts",
+            "src/components/ChatMarkdown.streaming.test.ts",
+            "src/components/GroupView.render-count.test.ts",
+            "src/hooks/use-transcript-viewport.test.ts",
+            "src/lib/transcript-window.test.ts",
+            "src/state/message-history.test.ts",
+            "src/components/CliLoginCard.dom.test.ts",
+            "src/lib/usage-snapshot.test.ts"
+          ],
+          "pattern": null,
+          "command": [
+            "corepack",
+            "pnpm",
+            "exec",
+            "vitest",
+            "run",
+            "--configLoader",
+            "runner",
+            "server/drivers/codex-warm.test.ts",
+            "server/drivers/claude-prestart.test.ts",
+            "server/engine-prestart.test.ts",
+            "server/drivers/acp/opencode-background.test.ts",
+            "server/host/checkpoint-seeds.test.ts",
+            "server/host/check-back-time.test.ts",
+            "server/host/check-backs.test.ts",
+            "server/routes/check-backs.test.ts",
+            "server/routes/cli-login.test.ts",
+            "server/routine-wake-retry.test.ts",
+            "server/host/cloud-computer-run-gate.test.ts",
+            "src/lib/config-status-frame.test.ts",
+            "src/state/store.test.ts",
+            "src/components/PauseMenus.dom.test.ts",
+            "src/components/ChatView.rows-hold-still.test.ts",
+            "src/components/ChatView.switch.test.ts",
+            "src/components/ChatMarkdown.stream-identity.test.ts",
+            "src/components/ChatMarkdown.streaming.test.ts",
+            "src/components/GroupView.render-count.test.ts",
+            "src/hooks/use-transcript-viewport.test.ts",
+            "src/lib/transcript-window.test.ts",
+            "src/state/message-history.test.ts",
+            "src/components/CliLoginCard.dom.test.ts",
+            "src/lib/usage-snapshot.test.ts",
+            "--reporter=json",
+            "--outputFile=/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261119/changed-helpers-ui.json"
+          ],
+          "exitCode": 0,
+          "seconds": 38.316,
+          "passed": 610,
+          "failed": 0,
+          "pending": 0,
+          "nameFilterExclusions": 0,
+          "successful": true
+        },
+        {
+          "id": "native-adapters",
+          "files": [
+            "server/drivers/codex.test.ts",
+            "server/drivers/acp/opencode-go.test.ts"
+          ],
+          "pattern": "an app-server kept between|approval|review|permission|scope|background work|background command|cannot fork|own CLAUDE",
+          "command": [
+            "corepack",
+            "pnpm",
+            "exec",
+            "vitest",
+            "run",
+            "--configLoader",
+            "runner",
+            "server/drivers/codex.test.ts",
+            "server/drivers/acp/opencode-go.test.ts",
+            "--testNamePattern",
+            "an app-server kept between|approval|review|permission|scope|background work|background command|cannot fork|own CLAUDE",
+            "--reporter=json",
+            "--outputFile=/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261119/native-adapters.json"
+          ],
+          "exitCode": 0,
+          "seconds": 35.859,
+          "passed": 68,
+          "failed": 0,
+          "pending": 397,
+          "nameFilterExclusions": 397,
+          "successful": true
+        },
+        {
+          "id": "changed-authority-workflows",
+          "files": [
+            "server/delegated-native-dispatch.e2e.test.ts",
+            "server/cli-login.e2e.test.ts",
+            "server/check-backs.e2e.test.ts"
+          ],
+          "pattern": null,
+          "command": [
+            "corepack",
+            "pnpm",
+            "exec",
+            "vitest",
+            "run",
+            "--configLoader",
+            "runner",
+            "server/delegated-native-dispatch.e2e.test.ts",
+            "server/cli-login.e2e.test.ts",
+            "server/check-backs.e2e.test.ts",
+            "--reporter=json",
+            "--outputFile=/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261119/changed-authority-workflows.json"
+          ],
+          "exitCode": 0,
+          "seconds": 73.703,
+          "passed": 5,
+          "failed": 0,
+          "pending": 0,
+          "nameFilterExclusions": 0,
+          "successful": true
+        }
+      ],
+      "passedExecutions": 684,
+      "failed": 0,
+      "selectedSkips": 0,
+      "nameFilterExclusions": 397,
+      "privateOrigin": {
+        "file": "server/cloud-team-check-backs.e2e.test.ts",
+        "passed": 1,
+        "seconds": 66.954,
+        "rationale": "New delayed wake must preserve the original private person/audience and allow no owner read. Single fake-service real-timer fixture, cost explained before running."
+      },
+      "warmCodexExpandedCasesPassed": 17
+    },
+    "catalog": {
+      "passed": 55,
+      "failed": 0,
+      "budgetChanged": false,
+      "proseBytesRemoved": 65
+    },
+    "affectedElectron": {
+      "files": [
+        "electron/launch-analytics.node-test.mjs",
+        "electron/startup-tray.node-test.mjs"
+      ],
+      "passed": 19,
+      "skipped": 0
+    },
+    "staticChecks": [
+      {
+        "name": "typecheck",
+        "command": [
+          "corepack",
+          "pnpm",
+          "typecheck"
+        ],
+        "exitCode": 0,
+        "seconds": 9.149,
+        "atUtc": "2026-11-19T13:18:32.925607+00:00"
+      },
+      {
+        "name": "lint",
+        "command": [
+          "corepack",
+          "pnpm",
+          "lint"
+        ],
+        "exitCode": 0,
+        "seconds": 0.607,
+        "atUtc": "2026-11-19T13:18:33.533657+00:00"
+      },
+      {
+        "name": "locale",
+        "command": [
+          "corepack",
+          "pnpm",
+          "i18n:check"
+        ],
+        "exitCode": 0,
+        "seconds": 0.54,
+        "atUtc": "2026-11-19T13:18:34.073871+00:00"
+      },
+      {
+        "name": "electron-contract",
+        "command": [
+          "corepack",
+          "pnpm",
+          "check:electron"
+        ],
+        "exitCode": 0,
+        "seconds": 27.506,
+        "atUtc": "2026-11-19T13:19:01.580769+00:00"
+      },
+      {
+        "name": "electron-affected",
+        "command": [
+          "node",
+          "--test",
+          "electron/launch-analytics.node-test.mjs",
+          "electron/startup-tray.node-test.mjs"
+        ],
+        "exitCode": 0,
+        "seconds": 0.263,
+        "atUtc": "2026-11-19T13:19:01.844012+00:00"
+      }
+    ],
+    "artifact": {
+      "sourceCommit": "96edff46341ae4e02ce42db29370567f1a8abc30",
+      "appPath": "/private/tmp/omb-20261119-130846-cloud-candidate/release/mac-arm64/OpenMausBot.app",
+      "verifiedAtUtc": "2026-11-19T13:22:36.293668+00:00",
+      "sourceComparisons": {
+        "dist": {
+          "files": 287,
+          "mismatches": []
+        },
+        "dist-server": {
+          "files": 1916,
+          "mismatches": []
+        },
+        "dist-companion": {
+          "files": 34,
+          "mismatches": []
+        }
+      },
+      "version": "0.1.170",
+      "downloadsUsageDescription": "OpenMausBot looks in Downloads for the file your Grok Bot saved when you move it here.",
+      "updateFeed": "disabled; app-update.yml absent",
+      "hashes": {
+        "app.asar": "79087e86d063795bd211be0f34e8dbd78bbbac58d093a9c426be6ec08b9b6e92",
+        "server/index.js": "f9e3e64525b866e61281506fcd9cc327bd1c2803c05941f1f17114d1325f2939"
+      },
+      "mainExecutableSha256": "3ab88dc8d71aa69e3e460a31bbe36ef0851e5e89be5413892a1f6e0763d90576",
+      "nativeMachOSlices": [
+        {
+          "path": "Contents/MacOS/OpenMausBot",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/cua-driver",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/OpenMausBot Speech.app/Contents/MacOS/speech-helper",
+          "arch": "x86_64 arm64"
+        },
+        {
+          "path": "Contents/Resources/android-platform-tools/darwin/mke2fs",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/android-platform-tools/darwin/make_f2fs_casefold",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/android-platform-tools/darwin/adb",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/android-platform-tools/darwin/etc1tool",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/android-platform-tools/darwin/fastboot",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/android-platform-tools/darwin/make_f2fs",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/android-platform-tools/darwin/sqlite3",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/android-platform-tools/darwin/hprof-conv",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/android-platform-tools/darwin/lib64/libc++.dylib",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/cua-sdk/native/cua_driver_node_runtime.node",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/cua-sdk/native/libcua_driver_sdk.dylib",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/browser-engine/agent-browser",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/browser-engine/chrome/chrome-headless-shell-mac-arm64/libEGL.dylib",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/browser-engine/chrome/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/browser-engine/chrome/chrome-headless-shell-mac-arm64/libvulkan.dylib",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/browser-engine/chrome/chrome-headless-shell-mac-arm64/libvk_swiftshader.dylib",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/browser-engine/chrome/chrome-headless-shell-mac-arm64/libGLESv2.dylib",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/cloudflared/cloudflared",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/duckdb/node_modules/@duckdb/node-bindings-darwin-arm64/libduckdb.dylib",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/duckdb/node_modules/@duckdb/node-bindings-darwin-arm64/duckdb.node",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Resources/duckdb/node_modules/@resvg/resvg-js-darwin-arm64/resvgjs.darwin-arm64.node",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Frameworks/OpenMausBot Helper (Plugin).app/Contents/MacOS/OpenMausBot Helper (Plugin)",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libEGL.dylib",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libvk_swiftshader.dylib",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libGLESv2.dylib",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libffmpeg.dylib",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Frameworks/ReactiveObjC.framework/Versions/A/ReactiveObjC",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Frameworks/OpenMausBot Helper (GPU).app/Contents/MacOS/OpenMausBot Helper (GPU)",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Frameworks/Squirrel.framework/Versions/A/Squirrel",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Frameworks/Squirrel.framework/Versions/A/Resources/ShipIt",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Frameworks/OpenMausBot Helper (Renderer).app/Contents/MacOS/OpenMausBot Helper (Renderer)",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Frameworks/Mantle.framework/Versions/A/Mantle",
+          "arch": "arm64"
+        },
+        {
+          "path": "Contents/Frameworks/OpenMausBot Helper.app/Contents/MacOS/OpenMausBot Helper",
+          "arch": "arm64"
+        }
+      ]
+    },
+    "delivery": {
+      "completedAtUtc": "2026-11-19T13:23:26.468390+00:00",
+      "source": "/private/tmp/omb-20261119-130846-cloud-candidate/release/mac-arm64/OpenMausBot.app",
+      "destination": "/Users/cedar/Documents/Software_Projects/OpenMausBot/release/mac-arm64/OpenMausBot.app",
+      "sourceCommit": "96edff46341ae4e02ce42db29370567f1a8abc30",
+      "version": "0.1.170",
+      "previousBuildBackup": null,
+      "previousBuildPreserved": true,
+      "runningChecks": [
+        {
+          "atUtc": "2026-11-19T13:23:23.860759+00:00",
+          "route": "public AppKit NSWorkspace.runningApplications bundle URLs",
+          "exitCode": 0,
+          "matchingOutputBundles": []
+        },
+        {
+          "atUtc": "2026-11-19T13:23:25.671040+00:00",
+          "route": "public AppKit NSWorkspace.runningApplications bundle URLs",
+          "exitCode": 0,
+          "matchingOutputBundles": []
+        }
+      ],
+      "allFilesAndSymlinksAndModesMatch": true,
+      "filesCompared": 3001,
+      "entriesCompared": 3450,
+      "manifestSha256": "d5db0ee892ca710d63a316c539f0b51ebdb2e9180147895a7f312ac1b8041427",
+      "signatureStage": {
+        "command": [
+          "/usr/bin/codesign",
+          "--verify",
+          "--deep",
+          "--strict",
+          "--verbose=2",
+          "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261119/delivery-stage/OpenMausBot.app"
+        ],
+        "context": "permitted host execution",
+        "exitCode": 0,
+        "log": "signature-delivery-stage.log"
+      },
+      "signatureDelivered": {
+        "command": [
+          "/usr/bin/codesign",
+          "--verify",
+          "--deep",
+          "--strict",
+          "--verbose=2",
+          "/Users/cedar/Documents/Software_Projects/OpenMausBot/release/mac-arm64/OpenMausBot.app"
+        ],
+        "context": "permitted host execution",
+        "exitCode": 0,
+        "log": "signature-delivered-host.log"
+      },
+      "hashes": {
+        "app.asar": "79087e86d063795bd211be0f34e8dbd78bbbac58d093a9c426be6ec08b9b6e92",
+        "server/index.js": "f9e3e64525b866e61281506fcd9cc327bd1c2803c05941f1f17114d1325f2939"
+      },
+      "installedAppModified": false,
+      "launchedOrInstalled": false
+    },
+    "nativeReuse": {
+      "atUtc": "2026-11-19T13:19:19.135735+00:00",
+      "source": "/private/tmp/omb-20261118-130811-cloud-candidate/dist-native",
+      "destination": "/private/tmp/omb-20261119-130846-cloud-candidate/dist-native",
+      "matchedEntries": 924,
+      "inputsByteIdentical": {
+        "pnpm-lock.yaml": "f1f50921f85b2bd76a4381f96ae1d0c3d5fe404a379a3912083f873fb1a71be1",
+        "scripts/prepare-cua.mjs": "0229eb39f3c395be027399eab69fc9f36e1123301da5fc48b1e5fb6c1b3e79d5",
+        "scripts/prepare-android-tools.mjs": "0ad3608a03dc9987a9b4133b13f034d0b30a1a2a24eedeaa99b594d01370b0fc",
+        "scripts/prepare-browser.mjs": "e3252d1d0fba984255cdb7f54db00071972613c36dde9e84d537ae848f5ee5ca",
+        "scripts/prepare-cloudflared.mjs": "07597ce4b5eb3a7d4b3fd74dc2a50db12c799c43deda24162b5b1e4a1db511fe",
+        "scripts/prepare-duckdb.mjs": "d0812bfac3377548358ea1256588e77c34e751ed61486063b93298c5ed1ff77e",
+        "scripts/after-pack.mjs": "de5c577a48550d1de1064bb62f02e57962b5bc78e333914dfbffe3d17c5dc4f5",
+        "electron-builder.yml": "0dfaa6928ae1f2e984f6ba365ada7495ed34e395c0b567831f88675b383efcfc"
+      },
+      "cuaVersion": "0.45.4",
+      "mismatches": []
+    },
+    "testLimits": [
+      "No full upstream suite or blanket workflow matrix.",
+      "No live-provider, device, Cloud account, paid-service or real installed-data qualification.",
+      "Existing unrelated connection-sheet, interrupted-turn recovery and exact Moonshot warning gaps remain.",
+      "Named exclusions are deliberate and are not runtime skipped tests."
+    ],
+    "headlineSources": [
+      {
+        "change": "Long chats use a bounded transcript window; preserve row anchors and avoid ever-growing UI state",
+        "url": "https://github.com/milind-soni/OpenMausBot/pull/6559"
+      },
+      {
+        "change": "Saved chat rows stay stable during streaming and bot switches show newest rows first",
+        "url": "https://github.com/milind-soni/OpenMausBot/pull/6560"
+      },
+      {
+        "change": "Reuse eligible Codex workers, prestart Claude and prime Git checkpoint file shadows; permission/identity/Stop guards retained",
+        "url": "https://github.com/milind-soni/OpenMausBot/pull/6616"
+      },
+      {
+        "change": "One-time in-chat check-backs wake the same bot later with cancellation and persisted private-person origin",
+        "url": "https://github.com/milind-soni/OpenMausBot/pull/6621"
+      },
+      {
+        "change": "Spending/token usage charts available in Simple mode",
+        "url": "https://github.com/milind-soni/OpenMausBot/pull/6612"
+      },
+      {
+        "change": "CLI programs may request a scoped session through explicit local Allow/Deny login cards",
+        "url": "https://github.com/milind-soni/OpenMausBot/pull/6551"
+      },
+      {
+        "change": "OpenCode2.3.2 background work ends on Stop; personal CLAUDE.md is not read for a bot",
+        "url": "https://github.com/milind-soni/OpenMausBot/pull/6512"
+      }
+    ],
+    "releaseCaveat": "Main version0.1.170 includes14 commits beyond release tagbd1ef190. Headlines are compared with the last delivered35d044 pin; release notes alone include older features.",
+    "costDefaultCaveat": "No settings changed or check-backs scheduled during maintenance. A later scheduled bot turn uses its normal configured model/provider budget; usage charts are recorded app usage rather than a live billing reconciliation. Phone/relay and prior cloud defaults remain untouched.",
+    "evidenceDirectory": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261119"
   }
 }
