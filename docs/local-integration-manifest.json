@@ -146,14 +146,12 @@
     }
   ],
   "latestRefresh": {
-    "date": "2026-11-19",
-    "maintainedBranch": "main",
-    "pinnedUpstream": "f10d1832f967063038604a806cdd3fa71b79af56",
-    "sourceCommit": "96edff46341ae4e02ce42db29370567f1a8abc30",
-    "version": "0.1.170",
-    "receipt": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261119/final-receipt.json",
-    "method": "guarded shared-lock merge and exact-head promotion",
-    "qualified": "321 compact,684 focused executions,55 catalog and19 affected Electron; required static/build/artifact gates passed"
+    "date": "2026-11-20",
+    "integrationBranch": "main",
+    "pinnedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68",
+    "applicationSource": "7c5dec01405a4d24878d6ec305e8a6009fbc2278",
+    "qualificationReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261120-manual/qualification.json",
+    "method": "guarded isolated merge; exact compact qualification; docs-only evidence follow-up"
   },
   "previousRefreshRecord": {
     "date": "2026-10-23",
@@ -4170,5 +4168,205 @@
     "releaseCaveat": "Main version0.1.170 includes14 commits beyond release tagbd1ef190. Headlines are compared with the last delivered35d044 pin; release notes alone include older features.",
     "costDefaultCaveat": "No settings changed or check-backs scheduled during maintenance. A later scheduled bot turn uses its normal configured model/provider budget; usage charts are recorded app usage rather than a live billing reconciliation. Phone/relay and prior cloud defaults remain untouched.",
     "evidenceDirectory": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261119"
+  },
+  "dailyMaintenance20261120": {
+    "maintainedBranch": "main",
+    "previousIntegration": "c349d73de1eb8e867e3015819b208f26bdbd126e",
+    "previousIntegratedUpstream": "f10d1832f967063038604a806cdd3fa71b79af56",
+    "pinnedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68",
+    "mainVersion": "0.1.173",
+    "upstreamReachableCommits": 443,
+    "upstreamChangedFiles": 741,
+    "conflictedFiles": 21,
+    "localDifferencePaths": 302,
+    "purposeDecisions": {
+      "catalog_history": "Retain per-server count/byte discovery, original schemas/scopes and bounded exact history. Adopt structured context refusals/provider-count fitting and current-tool output shaping only without replaying after parked input/tool work or truncating protected checkpoints. Chat callback/refusal extraction changes must reach local completion helper.",
+      "context_capacity": "Retain actual served window/manual endpoint overrides and member redaction. New catalogs, UI and native context readings complement rather than replace those controls.",
+      "cumulative_checkpoints": "Retain validated cumulative requirements/corrections, protected replay and checkpoint deadlines. Upstream introduces a native-engine backstop/service: compose only for unsupported engines without protected local records; never bypass validated generation for capable engines or discard protected content. Adopt summarizing status/cancellation and native threshold helpers where applicable.",
+      "delegation_ceiling": "Retain transient unsaved revocable source grants, returning-teammate and native dispatched ceilings. Adopt handoff-status/needs-input handling without laundering source authority.",
+      "isolated_review": "Retain native-first isolated exact-action review, strict safety floors, covered grants and Ask on uncertainty. Verify new approval-config/native engine/renderer policies preserve exact normalized one-use identity and selected model/variant.",
+      "live_approval": "Retain live selected-thread gates and native dispatched ceilings; compare upstream Ask propagation and Full outbound defaults. Keep the explicit user Full/exact-review bypass and scope/revocation safeguards. Retire only exact duplicate plumbing if equivalent.",
+      "model_agent_picker": "Keep local picker/ownership/billing feature retired; adopt upstream normal settings/sidebar/composer design without restoring it.",
+      "opencode_reviewer": "Keep separate tool-denied exact-model/variant ACP review. Adopt generalized background-work cancellation and acknowledged-hold liveness only while preserving review independence and no-start hold.",
+      "acp_quiet_timer": "Preserve30-minute quiet default and one current-prompt timer. Adopt suspend-aware elapsed calculations and idle-engine caps without counting host sleep as a stall or restoring duplicate timers.",
+      "supporting_refactors": "Carry changed config/contract/frame/instance fields through local extraction boundaries. Preserve source-size guards; adopt upstream helper equivalents only with semantic proof. New data-folder leases and native input probe must be qualified on disposable paths.",
+      "diagnostics": "Dated efficiency captures remain historical, not current provider latency/cost measurements. No live-model or paid/device probes.",
+      "maintenance_policy": "Single guarded manual run after supported task ownership cleared. Recovery ref+restore/fsck-verified bundle precede integration; public upstream/main only; frozen refs/worktree edits/installed app preserved. Compact-first exact-source qualification and development-signed no-feed arm64 delivery.",
+      "integration_test_alignment": "Use unchanged compact manifest plus concrete context/native-capacity/live-approval/shared-helper regressions. No blanket741-file or full-suite run; explain costly cases before starting. Keep original assertions and record native-policy/validated-checkpoint distinction explicitly.",
+      "routine_model_selection": "Retain model override/follow-default snapshots, permission confirmation and Undo while adopting task/handoff/UI/limit fixes. Exclude all unrelated dirty user work.",
+      "startup_recovery_hold": "Keep production OpenCode post-dispatch no-start registration absent without trusted no-prior-work evidence. New refusal/background/liveness fixes do not establish it.",
+      "automation_instruction_integrity": "Keep upstream complete reads, redacted-edit refusal and race protection; no changes to scheduler or stored instructions."
+    },
+    "recovery": {
+      "ref": "refs/heads/recovery/daily-20261120-181111-manual",
+      "bundleRestoreVerifiedBeforeIntegration": true,
+      "state": "/Users/cedar/Documents/Software_Projects/OpenMausBot/.git/omb-daily-maintenance/runs/20261120-181111-manual/state.json"
+    },
+    "compatibility": [
+      "Route capable engines and protected records through validated checkpoints; lazy native fallback only for unsupported engines without protected records, with shared Stop controller. Preserve upstream native backstop assertions in separate helper tests.",
+      "Carry structured refusals, SSE errors and provider-count fitting into the extracted completion helper while retaining no-replay-after-tool/input guards and protected checkpoint preservation.",
+      "Carry live approval and exact normalized review identity through upstream composer controls; native dispatched ceiling copy matches actual next-turn behavior.",
+      "Carry hearing/native-video fields through extracted typed configuration; retain served model capacity and manual override ownership.",
+      "Keep upstream idle-engine/session/data-folder guards and Pi private agent folder; retain sole ACP current-prompt timer and 30-minute default."
+    ],
+    "testAlignment": [
+      "Native-specific E2E expectations now explicitly exercise the capable validated path, with exact source requirement and tail assertions; native fallback assertions remain unchanged in the native helper suite.",
+      "No-fold threshold case checks resumed native session and complete durable user transcript rather than demanding prior messages in an incremental prompt.",
+      "Approval UI tests target the current menu, assert enabled changes during work, exact update dispatch and native next-turn ceiling explanation."
+    ],
+    "retirements": [],
+    "remainingHolds": [
+      "OpenCode post-dispatch no-start registration remains absent without trusted no-prior-work evidence.",
+      "No live-provider or full-upstream-suite qualification.",
+      "Existing full connection-sheet flow, interrupted-turn recovery safety/intent and exact Moonshot warning/original-description coverage gaps remain distinct."
+    ],
+    "verification": "Exact committed app-source compact qualification and build/artifact receipts are recorded in the dated run evidence; no broader suite is a recurring gate.",
+    "applicationSource": "7c5dec01405a4d24878d6ec305e8a6009fbc2278",
+    "compact": {
+      "files": 28,
+      "passed": 328,
+      "failed": 0,
+      "selectedSkipped": 0,
+      "excludedByNameFilter": 268,
+      "seconds": 54.778,
+      "manifestSha256": "e4adf272e1120c23b5388488cdfbf2e3a909f7231302df74ba942b65db5855f5",
+      "receipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261120-manual/compact-source.json"
+    },
+    "focused": {
+      "compactionAndCompletionSeams": {
+        "files": 7,
+        "passed": 154,
+        "method": "Initial five unaffected files plus corrected chat-size/context/router files; no failing case remains"
+      },
+      "affectedDriverConfigUI": {
+        "files": 17,
+        "passed": 379,
+        "skipped": 2,
+        "method": "Original server/driver passes plus all63 current UI cases in alignment-corrected"
+      },
+      "isolatedAuthorityAndCompactionWorkflows": {
+        "files": 4,
+        "passed": 26,
+        "method": "Initial8 unaffected authority workflow cases; corrected17 compaction passes plus final formerly failing threshold case;4 threshold cases all passed in last rerun"
+      },
+      "catalogHearing": {
+        "files": 4,
+        "passed": 72
+      },
+      "electronAndGuard": {
+        "nodeTestFiles": 13,
+        "passed": 252,
+        "seconds": 32.985
+      }
+    },
+    "staticChecks": {
+      "recordedAtUtc": "2026-11-20T18:45:10.170502+00:00",
+      "sourceCommit": "7c5dec01405a4d24878d6ec305e8a6009fbc2278",
+      "typecheck": {
+        "command": "corepack pnpm typecheck",
+        "exitCode": 0,
+        "log": "typecheck-third.log",
+        "stage": "Production tree identical; later changes only E2E/UI assertions and maintenance documentation"
+      },
+      "lint": {
+        "command": "corepack pnpm lint",
+        "exitCode": 0,
+        "log": "lint.log"
+      },
+      "i18n": {
+        "command": "corepack pnpm i18n:check",
+        "exitCode": 0,
+        "log": "locale.log",
+        "languages": 16,
+        "englishStrings": 11368
+      },
+      "electronContract": {
+        "command": "corepack pnpm check:electron",
+        "exitCode": 0,
+        "log": "electron-contract.log",
+        "modules": 464
+      },
+      "electronGuardAffected": {
+        "commandLog": "electron-guard-affected.log",
+        "exitCode": 0,
+        "passed": 252,
+        "seconds": 32.985
+      }
+    },
+    "artifactHashes": {
+      "app.asar": "f09ac158dec08e8e5545d9ccbdb72d9db07d87297b880f11ab122d6d66d78579",
+      "server/index.js": "4ff4e109fcc999e85bcaf763d06a61ef909d976c599842fe9c9d03c32d4f9557"
+    },
+    "artifactVerification": [
+      {
+        "name": "artifact",
+        "command": [
+          "python3",
+          "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261120-manual/verify-artifact.py"
+        ],
+        "exitCode": 0,
+        "seconds": 1.892,
+        "atUtc": "2026-11-20T18:46:21.362960+00:00"
+      },
+      {
+        "name": "asar",
+        "command": [
+          "node",
+          "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261120-manual/verify-asar.cjs"
+        ],
+        "exitCode": 0,
+        "seconds": 0.32,
+        "atUtc": "2026-11-20T18:46:21.683550+00:00"
+      },
+      {
+        "name": "signature",
+        "command": [
+          "/usr/bin/codesign",
+          "--verify",
+          "--deep",
+          "--strict",
+          "--verbose=2",
+          "/private/tmp/omb-20261120-181111-manual-candidate/release/mac-arm64/OpenMausBot.app"
+        ],
+        "exitCode": 0,
+        "seconds": 0.751,
+        "atUtc": "2026-11-20T18:46:22.435253+00:00"
+      },
+      {
+        "name": "packaged-server",
+        "command": [
+          "node",
+          "scripts/smoke-packaged-server.mjs",
+          "--browser-bundle",
+          "/private/tmp/omb-20261120-181111-manual-candidate/release/mac-arm64/OpenMausBot.app/Contents/Resources/browser-engine"
+        ],
+        "exitCode": 0,
+        "seconds": 18.109,
+        "atUtc": "2026-11-20T18:46:40.544891+00:00"
+      },
+      {
+        "name": "browser-bundle",
+        "command": [
+          "node",
+          "scripts/smoke-browser-bundle.mjs",
+          "--resources",
+          "/private/tmp/omb-20261120-181111-manual-candidate/release/mac-arm64/OpenMausBot.app/Contents/Resources",
+          "--target",
+          "darwin-arm64"
+        ],
+        "exitCode": 0,
+        "seconds": 4.046,
+        "atUtc": "2026-11-20T18:46:44.591461+00:00"
+      }
+    ],
+    "nativeCua": {
+      "version": "0.45.4",
+      "pinnedArchiveSha256": "7dff49530847419828770a1737788cd50642026c0d679a9a4ef383259db94ac5",
+      "currentPreparationPassed": true,
+      "verifiedReusedNativeFiles": 924
+    },
+    "qualifiedAtUtc": "2026-11-20T18:47:34.501570+00:00",
+    "fullUpstreamSuiteRun": false,
+    "liveProviderQualification": false
   }
 }

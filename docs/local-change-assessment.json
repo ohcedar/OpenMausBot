@@ -3,7 +3,7 @@
   "upstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68",
   "previousIntegration": "c349d73de1eb8e867e3015819b208f26bdbd126e",
   "previousIntegratedUpstream": "f10d1832f967063038604a806cdd3fa71b79af56",
-  "implementationReviewedAt": "96edff46341ae4e02ce42db29370567f1a8abc30",
+  "implementationReviewedAt": "7c5dec01405a4d24878d6ec305e8a6009fbc2278",
   "workflow": "main-first; merge upstream/main; frozen PRs refreshed only on explicit user direction",
   "areas": [
     {
@@ -6359,6 +6359,153 @@
       "No live-provider or full-upstream-suite qualification.",
       "Existing full connection-sheet flow, interrupted-turn recovery safety/intent and exact Moonshot warning/original-description coverage gaps remain distinct."
     ],
-    "verification": "Exact committed app-source compact qualification and build/artifact receipts are recorded in the dated run evidence; no broader suite is a recurring gate."
+    "verification": "Exact committed app-source compact qualification and build/artifact receipts are recorded in the dated run evidence; no broader suite is a recurring gate.",
+    "applicationSource": "7c5dec01405a4d24878d6ec305e8a6009fbc2278",
+    "compact": {
+      "files": 28,
+      "passed": 328,
+      "failed": 0,
+      "selectedSkipped": 0,
+      "excludedByNameFilter": 268,
+      "seconds": 54.778,
+      "manifestSha256": "e4adf272e1120c23b5388488cdfbf2e3a909f7231302df74ba942b65db5855f5",
+      "receipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261120-manual/compact-source.json"
+    },
+    "focused": {
+      "compactionAndCompletionSeams": {
+        "files": 7,
+        "passed": 154,
+        "method": "Initial five unaffected files plus corrected chat-size/context/router files; no failing case remains"
+      },
+      "affectedDriverConfigUI": {
+        "files": 17,
+        "passed": 379,
+        "skipped": 2,
+        "method": "Original server/driver passes plus all63 current UI cases in alignment-corrected"
+      },
+      "isolatedAuthorityAndCompactionWorkflows": {
+        "files": 4,
+        "passed": 26,
+        "method": "Initial8 unaffected authority workflow cases; corrected17 compaction passes plus final formerly failing threshold case;4 threshold cases all passed in last rerun"
+      },
+      "catalogHearing": {
+        "files": 4,
+        "passed": 72
+      },
+      "electronAndGuard": {
+        "nodeTestFiles": 13,
+        "passed": 252,
+        "seconds": 32.985
+      }
+    },
+    "staticChecks": {
+      "recordedAtUtc": "2026-11-20T18:45:10.170502+00:00",
+      "sourceCommit": "7c5dec01405a4d24878d6ec305e8a6009fbc2278",
+      "typecheck": {
+        "command": "corepack pnpm typecheck",
+        "exitCode": 0,
+        "log": "typecheck-third.log",
+        "stage": "Production tree identical; later changes only E2E/UI assertions and maintenance documentation"
+      },
+      "lint": {
+        "command": "corepack pnpm lint",
+        "exitCode": 0,
+        "log": "lint.log"
+      },
+      "i18n": {
+        "command": "corepack pnpm i18n:check",
+        "exitCode": 0,
+        "log": "locale.log",
+        "languages": 16,
+        "englishStrings": 11368
+      },
+      "electronContract": {
+        "command": "corepack pnpm check:electron",
+        "exitCode": 0,
+        "log": "electron-contract.log",
+        "modules": 464
+      },
+      "electronGuardAffected": {
+        "commandLog": "electron-guard-affected.log",
+        "exitCode": 0,
+        "passed": 252,
+        "seconds": 32.985
+      }
+    },
+    "artifactHashes": {
+      "app.asar": "f09ac158dec08e8e5545d9ccbdb72d9db07d87297b880f11ab122d6d66d78579",
+      "server/index.js": "4ff4e109fcc999e85bcaf763d06a61ef909d976c599842fe9c9d03c32d4f9557"
+    },
+    "artifactVerification": [
+      {
+        "name": "artifact",
+        "command": [
+          "python3",
+          "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261120-manual/verify-artifact.py"
+        ],
+        "exitCode": 0,
+        "seconds": 1.892,
+        "atUtc": "2026-11-20T18:46:21.362960+00:00"
+      },
+      {
+        "name": "asar",
+        "command": [
+          "node",
+          "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261120-manual/verify-asar.cjs"
+        ],
+        "exitCode": 0,
+        "seconds": 0.32,
+        "atUtc": "2026-11-20T18:46:21.683550+00:00"
+      },
+      {
+        "name": "signature",
+        "command": [
+          "/usr/bin/codesign",
+          "--verify",
+          "--deep",
+          "--strict",
+          "--verbose=2",
+          "/private/tmp/omb-20261120-181111-manual-candidate/release/mac-arm64/OpenMausBot.app"
+        ],
+        "exitCode": 0,
+        "seconds": 0.751,
+        "atUtc": "2026-11-20T18:46:22.435253+00:00"
+      },
+      {
+        "name": "packaged-server",
+        "command": [
+          "node",
+          "scripts/smoke-packaged-server.mjs",
+          "--browser-bundle",
+          "/private/tmp/omb-20261120-181111-manual-candidate/release/mac-arm64/OpenMausBot.app/Contents/Resources/browser-engine"
+        ],
+        "exitCode": 0,
+        "seconds": 18.109,
+        "atUtc": "2026-11-20T18:46:40.544891+00:00"
+      },
+      {
+        "name": "browser-bundle",
+        "command": [
+          "node",
+          "scripts/smoke-browser-bundle.mjs",
+          "--resources",
+          "/private/tmp/omb-20261120-181111-manual-candidate/release/mac-arm64/OpenMausBot.app/Contents/Resources",
+          "--target",
+          "darwin-arm64"
+        ],
+        "exitCode": 0,
+        "seconds": 4.046,
+        "atUtc": "2026-11-20T18:46:44.591461+00:00"
+      }
+    ],
+    "nativeCua": {
+      "version": "0.45.4",
+      "pinnedArchiveSha256": "7dff49530847419828770a1737788cd50642026c0d679a9a4ef383259db94ac5",
+      "currentPreparationPassed": true,
+      "verifiedReusedNativeFiles": 924
+    },
+    "qualifiedAtUtc": "2026-11-20T18:47:34.501570+00:00",
+    "fullUpstreamSuiteRun": false,
+    "liveProviderQualification": false
   }
 }
