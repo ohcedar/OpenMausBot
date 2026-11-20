@@ -6,6 +6,8 @@ gets the complete checkpoint plus recent exchanges; later turns resume that sess
 A visible, expandable note explains what was summarized, even with tool chips off.
 Older excerpt-only records are labelled as excerpts rather than model summaries.
 
+Capable engines use the local validated checkpoint path even when they can also perform a native fold. The checkpoint keeps host-validated user requirements and provenance across repeated folds. An engine without checkpoint generation may use the upstream native fallback only while the conversation has no protected checkpoint. Native policy/unit checks live in `server/host/conversation-compaction.test.ts`; the API fixture verifies the capable validated path, exact recent tail, durable transcript and engine context reporting. The upstream native warm-summary details below apply only to that fallback, not to the validated path.
+
 ## Exercise the real path
 
 ```sh
@@ -35,12 +37,20 @@ the idle gap after the turn before, while the prompt cache is still warm, so
 the next turn starts small.
 
 - **When:** a direct conversation (not a room or a routine's run) whose turn
-  ended with 100k tokens or more of context gets one about 3 minutes later. A
-  conversation at 80% or more of where Claude Code summarizes by itself
-  (`OMB_CLAUDE_AUTOCOMPACT`, 200,000 by default) gets one about 10 seconds
-  later, because its next turn would summarize anyway. For other engines,
-  OpenMausBot's own fold runs while idle once the conversation is at 85% of
-  the threshold its next turn would fold at.
+  ended with 100k tokens or more of context gets one about 3 minutes later.
+  Claude Code summarizes by itself about 33,000 tokens below
+  `OMB_CLAUDE_AUTOCOMPACT` (200,000 by default, so near 167k). A conversation
+  within 27,000 tokens of that point (140k) gets its summary about 10 seconds
+  after the turn, since one more turn of tool work can reach that point; a
+  message sent meanwhile is not held up and the summary is dropped, and
+  after one dropped that way the conversation goes back to the 3 minutes
+  until a summary is written. Within
+  7,000 tokens of it (160k) it starts one second after the turn, because the next turn
+  would summarize anyway; a message sent meanwhile shows "context compaction
+  started (auto)" and its turn starts when the summary is written (at most 3
+  minutes, then the turn goes on without it). For an engine
+  OpenMausBot folds for, the fold runs while idle once the conversation is at
+  85% of the threshold its next turn would fold at.
 - **Claude Code:** `/compact` with instructions to keep the person's latest
   requests and every open question (open question cards are named), on a
   fork of the session (`--resume <session> --fork-session`) launched with
@@ -385,7 +395,8 @@ conversation replay. Context-only settings do not reload provider processes.
 The default threshold is 80% of the known
 model window; a real latest-prompt measurement wins over a transcript estimate. ACP readings marked as meter-only do not trigger compaction.
 Summed input tokens across tool rounds are never treated as context size.
-For Claude, the threshold and post-compaction regrowth floor also leave 10%
+For Claude with a `compactAt` set or its own compaction switched off, the
+threshold and post-compaction regrowth floor also leave 10%
 headroom below the selected account's numeric native-compaction setting.
 That account's setting takes precedence over the inherited launch environment.
 Native `auto`/`off` settings supply no known numeric bound; other engines keep

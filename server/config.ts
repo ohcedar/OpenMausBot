@@ -3,7 +3,7 @@ export type { AppConfig } from "./config-types.ts";
 import { resolvedContextSettingsSchema, openaiCompatSettingsSchema, applyCompatibleContextWindows } from "./config-context.ts";
 import { createApprovalReviewSchemas } from "./config-approval-review.ts";
    import { readFileSync, mkdirSync, existsSync, renameSync } from "node:fs";
-import { dataHome } from "./data-dir.ts";
+import { dataHome, defaultDataDir } from "./data-dir.ts";
 import { signInFromEnv } from "./sign-in-env.ts";
 export { signInFromEnv };
 import { join } from "node:path";
@@ -34,6 +34,7 @@ import { deciderConfigSchema } from "./decider/config.ts";
 import { fishKeyFromLiveKey, liveConfigSchema, liveConfigWithEnv, liveSettingEnv } from "./live-config.ts";
 import { browserEngineConfigSchema, isValidCdpTarget } from "./browser/config.ts";
 import { usageCapsSchema } from "./usage-caps-config.ts";
+import { hearingConfigShape } from "./tts/hearing-config.ts";
 import { localVmConfigSchema } from "./local-vm-settings.ts";
 export * from "./local-vm-settings.ts";
 
@@ -361,7 +362,7 @@ const appConfigSchema = z.object({
       .max(2048)
       .refine((value) => !value || /^https?:\/\//i.test(value), "the Chatterbox server address must start with http:// or https://")
       .optional(),
-    model: optionalText,
+    model: optionalText, ...hearingConfigShape,
     fishModel: z.enum(FISH_TTS_MODELS).optional(), everyReply: z.boolean().optional(), // a voice note with every reply unless a bot's voiceNoteEveryReply says otherwise
   }).optional(),
   decider: deciderConfigSchema.optional(),
@@ -607,7 +608,7 @@ export function engineLaunches(configs: InstanceConfigMap, env: Record<string, s
     .filter((id) => !isDeepStrictEqual(before[id], after[id]));
 }
 
-export const DATA_DIR = process.env.OMB_DATA_DIR || join(dataHome(), ".openmausbot");
+export const DATA_DIR = defaultDataDir();
 const LEGACY_DATA_DIR = join(dataHome(), ".opengrokbot");
 export const EVENTS_DIR = join(DATA_DIR, "events");
 export const NATIVE_DIR = join(DATA_DIR, "native");

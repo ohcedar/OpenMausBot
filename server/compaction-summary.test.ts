@@ -1,3 +1,4 @@
+import { draftSummary as draftNativeSummary } from "./native-compaction-summary.ts";
 import { expect, it, vi } from "vitest";
 import { CHECKPOINT_INSTRUCTION, CHECKPOINT_OUTPUT_TOKENS, CHECKPOINT_WRAPUP, draftSummary, foldPoint, summaryPrompt, type Checkpoint, type CheckpointSource } from "./compaction-summary.ts";
 import type { CheckpointGenerationOptions, CheckpointGenerationResult } from "./contracts.ts";
@@ -168,4 +169,23 @@ it("reports protected instruction capacity before calling the model, without tru
   await expect(draftSummary(history, { ...options(generate), window: 16_000, previous: protectedCheckpoint })).rejects.toThrow(/Protected user requirements.*larger context window/);
   expect(generate).not.toHaveBeenCalled();
   expect(protectedCheckpoint.requirements[0]!.text).toHaveLength(30_000);
+});
+
+it("says it is summarizing from the start of a summary until it is written, failed or stopped", async () => {
+  const seen: boolean[] = [];
+  const onSummarizing = (active: boolean) => seen.push(active);
+  let finish: (text: string) => void = () => {};
+  const written = draftNativeSummary(history, { signal: new AbortController().signal, onSummarizing, generateText: () => new Promise(resolve => { finish = resolve; }) });
+  await vi.waitFor(() => expect(seen).toEqual([true]));
+  finish("The person cancelled the deployment.");
+  await written;
+  expect(seen).toEqual([true, false]);
+  const controller = new AbortController();
+  const stopped = draftNativeSummary(history, { signal: controller.signal, onSummarizing, generateText: () => new Promise(() => {}) });
+  await vi.waitFor(() => expect(seen).toEqual([true, false, true]));
+  controller.abort();
+  await expect(stopped).rejects.toBeDefined();
+  expect(seen).toEqual([true, false, true, false]);
+  await draftNativeSummary(history, { signal: new AbortController().signal, onSummarizing, generateText: () => Promise.reject(new Error("helper down")) });
+  expect(seen).toEqual([true, false, true, false, true, false]);
 });

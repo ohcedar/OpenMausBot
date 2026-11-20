@@ -65,6 +65,9 @@ const DEFAULT_KEY_ENV = "OPENAI_COMPAT_API_KEY";
   ],
 };
 
+/** Gemini takes a clip inline in the request; a larger one keeps going as sampled frames. */
+const GEMINI_VIDEO_BYTES = 12 * 1024 * 1024;
+
 /** Google's Gemini API, added as an OpenAI-compatible server (Settings → API keys → Other). */
 function isGeminiOrigin(url: string): boolean {
   try {
@@ -417,6 +420,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
       completionTokenLimit: (model, tokens): Record<string, number> => config.catalog === "openai" || /^(?:openai\/)?(?:gpt-[5-9](?:[.-]|$)|o\d(?:[.-]|$))/.test(model)
         ? { max_completion_tokens: tokens } : { max_tokens: tokens },
       imageInput: (model) => fact(model)?.vision ?? true,
+      ...(gemini ? { videoBytes: GEMINI_VIDEO_BYTES } : {}),
       toolUse: (model) => fact(model)?.tools ?? true,
       ...(ollamaCandidate ? {
         serverUnavailable: async () => {

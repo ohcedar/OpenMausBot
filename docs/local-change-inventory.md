@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-19**. Main baseline `d382f60bc8719280b978855e340dcbaeed7c4bbb`, pinned upstream `f10d1832f967063038604a806cdd3fa71b79af56` (main 0.1.170), 27 incoming commits across 305 files. All 16 intent areas reviewed; 299 local difference paths mapped.
+Assessment date: **2026-11-20**. Main baseline `c349d73de1eb8e867e3015819b208f26bdbd126e`, pinned upstream `a83c830da1a2846cd72ddf8e6e48c7a965430d68` (main 0.1.173), 443 incoming commits across 741 files. All 16 intent areas reviewed; 302 local difference paths mapped.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -25,6 +25,42 @@ Assessment date: **2026-11-19**. Main baseline `d382f60bc8719280b978855e340dcbae
 | `startup_recovery_hold` | No post-dispatch automatic backup without trusted evidence no earlier model/agent-loop work began. Error strings and absent observed activity do not prove that. | retained; upstream3598 classifier is insufficient for this acceptance boundary |
 
 The additional **automation_instruction_integrity** area protects complete reads and refuses redacted bot instruction replacements, including serialized races. Upstream now supplies this behavior; its two fast redaction tests join the compact retained-purpose selection.
+
+## 2026-11-20 integration decisions
+
+**catalog_history**: Retain per-server count/byte discovery, original schemas/scopes and bounded exact history. Adopt structured context refusals/provider-count fitting and current-tool output shaping only without replaying after parked input/tool work or truncating protected checkpoints. Chat callback/refusal extraction changes must reach local completion helper.
+
+**context_capacity**: Retain actual served window/manual endpoint overrides and member redaction. New catalogs, UI and native context readings complement rather than replace those controls.
+
+**cumulative_checkpoints**: Retain validated cumulative requirements/corrections, protected replay and checkpoint deadlines. Upstream introduces a native-engine backstop/service: compose only for unsupported engines without protected local records; never bypass validated generation for capable engines or discard protected content. Adopt summarizing status/cancellation and native threshold helpers where applicable.
+
+**delegation_ceiling**: Retain transient unsaved revocable source grants, returning-teammate and native dispatched ceilings. Adopt handoff-status/needs-input handling without laundering source authority.
+
+**isolated_review**: Retain native-first isolated exact-action review, strict safety floors, covered grants and Ask on uncertainty. Verify new approval-config/native engine/renderer policies preserve exact normalized one-use identity and selected model/variant.
+
+**live_approval**: Retain live selected-thread gates and native dispatched ceilings; compare upstream Ask propagation and Full outbound defaults. Keep the explicit user Full/exact-review bypass and scope/revocation safeguards. Retire only exact duplicate plumbing if equivalent.
+
+**model_agent_picker**: Keep local picker/ownership/billing feature retired; adopt upstream normal settings/sidebar/composer design without restoring it.
+
+**opencode_reviewer**: Keep separate tool-denied exact-model/variant ACP review. Adopt generalized background-work cancellation and acknowledged-hold liveness only while preserving review independence and no-start hold.
+
+**acp_quiet_timer**: Preserve30-minute quiet default and one current-prompt timer. Adopt suspend-aware elapsed calculations and idle-engine caps without counting host sleep as a stall or restoring duplicate timers.
+
+**supporting_refactors**: Carry changed config/contract/frame/instance fields through local extraction boundaries. Preserve source-size guards; adopt upstream helper equivalents only with semantic proof. New data-folder leases and native input probe must be qualified on disposable paths.
+
+**diagnostics**: Dated efficiency captures remain historical, not current provider latency/cost measurements. No live-model or paid/device probes.
+
+**maintenance_policy**: Single guarded manual run after supported task ownership cleared. Recovery ref+restore/fsck-verified bundle precede integration; public upstream/main only; frozen refs/worktree edits/installed app preserved. Compact-first exact-source qualification and development-signed no-feed arm64 delivery.
+
+**integration_test_alignment**: Use unchanged compact manifest plus concrete context/native-capacity/live-approval/shared-helper regressions. No blanket741-file or full-suite run; explain costly cases before starting. Keep original assertions and record native-policy/validated-checkpoint distinction explicitly.
+
+**routine_model_selection**: Retain model override/follow-default snapshots, permission confirmation and Undo while adopting task/handoff/UI/limit fixes. Exclude all unrelated dirty user work.
+
+**startup_recovery_hold**: Keep production OpenCode post-dispatch no-start registration absent without trusted no-prior-work evidence. New refusal/background/liveness fixes do not establish it.
+
+**automation_instruction_integrity**: Keep upstream complete reads, redacted-edit refusal and race protection; no changes to scheduler or stored instructions.
+
+The guarded entry point created and restore/fsck-verified the recovery branch and bundle before integration. Twenty-one conflicted files were composed in the recorded candidate. Capable engines use validated cumulative checkpoints; engines without that helper and without protected records retain upstream native/manual backstop behavior. Native fallback tests remain independent from the capable-engine E2E contract. No additional local purpose is retired; previously retired picker/counters/duplicate timer remain retired. Frozen branches, user edits and both historical JPEG overlays remain outside this candidate. Exact qualification, packaging and preservation results are in the dated run receipt.
 
 ## 2026-11-19 integration decisions
 

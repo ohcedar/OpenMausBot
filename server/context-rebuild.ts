@@ -15,6 +15,7 @@ export interface ReplayEntry {
   id: string;
   role: "user" | "assistant";
   text: string;
+  priorSummary?: string;
 }
 
 export interface ReplayToolCall {

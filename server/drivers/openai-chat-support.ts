@@ -140,6 +140,7 @@ export interface RuntimeOptions<Config> {
   tools?: boolean;
   computerUse?: boolean;
   imageInput?: (model: string) => boolean;
+  videoBytes?: number;
   toolUse?: (model: string) => boolean;
   serverUnavailable?: () => Promise<Pick<ProviderSnapshot, "reason" | "ollama"> | null>;
   nudgeAnnouncedAction?: boolean;
@@ -166,7 +167,7 @@ export class ChatContextLimitError extends ChatProtocolError {}
  * Generic invalid requests, output limits and authorization errors do not. */
 export function contextLimitError(error: unknown): boolean {
   const detail = object(error);
-  if (detail?.code === "context_length_exceeded" || detail?.type === "context_length_exceeded") return true;
+  if (detail?.code === "context_length_exceeded" || detail?.type === "context_length_exceeded" || detail?.type === "exceed_context_size_error") return true;
   const message = typeof error === "string" ? error : detail?.message;
   return typeof message === "string" && (
     /\b(?:request|input|prompt)\b.{0,100}\bexceeds?\b.{0,60}\b(?:context (?:size|length|window)|context limit)\b/i.test(message) ||

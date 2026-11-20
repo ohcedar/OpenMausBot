@@ -22,6 +22,7 @@
         "server/drivers/openai-chat-catalog.test.ts",
         "server/drivers/openai-context-window.test.ts",
         "server/context-rebuild.test.ts",
+        "server/host/conversation-compaction-routing.test.ts",
         "server/compaction-summary.test.ts",
         "server/host/delegated-approval.test.ts",
         "server/chief-level-delegation.e2e.test.ts",
@@ -118,7 +119,12 @@
       "server/drivers/acp/opencode-go.test.ts",
       "server/drivers/acp/acp.test.ts"
     ],
-    "desktop changes": "Select affected Electron node tests and relevant disposable UI fixture, rather than requiring all Electron workflows on every refresh."
+    "desktop changes": "Select affected Electron node tests and relevant disposable UI fixture, rather than requiring all Electron workflows on every refresh.",
+    "native compaction fallback or validated routing changes": [
+      "server/host/conversation-compaction.test.ts",
+      "server/host/conversation-compaction-routing.test.ts",
+      "server/context-compaction.e2e.test.ts"
+    ]
   },
   "excludedByDefault": [
     "Full upstream Vitest and broker suites",

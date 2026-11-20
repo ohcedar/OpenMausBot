@@ -54,7 +54,12 @@ async function setup(hang: boolean, fakeEnv: NodeJS.ProcessEnv) {
     const checkpoints = () => existsSync(checkpointEvidencePath)
       ? readFileSync(checkpointEvidencePath, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line)) : [];
     ready = true;
-    return { session, checkpointDumpPath, api, cli, bot, thread, messages, task, idle, send, turns, checkpoints,
+    const summarizing = () => {
+      const file = join(session.info.dataDir, "events", `${thread}.ndjson`);
+      return existsSync(file) ? readFileSync(file, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line))
+        .filter(event => event.type === "context.summarizing").map(event => event.active as boolean) : [];
+    };
+    return { session, checkpointDumpPath, api, cli, bot, thread, messages, task, idle, send, turns, checkpoints, summarizing,
       compact: () => api(`/api/bots/${bot.id}/compact`, { threadId: thread }),
       restart: async (beforeLaunch?: () => unknown) => {
         await waitForExit(restarted ?? session.child, { signal: "SIGTERM" });
@@ -92,7 +97,52 @@ async function setup(hang: boolean, fakeEnv: NodeJS.ProcessEnv) {
   }
 }
 
+/** Account environment is a persisted config setting, not writable through the public config patch: this changes only
+ * the stopped fixture's own config. With DISABLE_COMPACT, Claude Code has no compaction and a summary is OpenMausBot's fold. */
+const claudeEnvironment = (f: Awaited<ReturnType<typeof setup>>, values: Record<string, string>) => f.restart(() => {
+  const path = join(f.session.info.dataDir, "config.json");
+  const config = JSON.parse(readFileSync(path, "utf8"));
+  Object.assign(config.instances.claude.environment, values);
+  writeFileSync(path, JSON.stringify(config));
+});
+
+it("Compact now uses a validated checkpoint on a capable native engine without deleting history", () => fixture(async f => {
+  await f.send("OLDER_REQUEST use port 9000");
+  await f.send("CORRECTION use port 9001 instead");
+  await f.send("LATEST and name the service ledger");
+  const before = await f.messages();
+  const oldSession = f.task().resumeCursors.claude;
+  const turnsBefore = f.turns().length;
+  await f.compact();
+  await f.idle();
+  const after = await f.messages();
+  const record = after.at(-1);
+  expect(record).toMatchObject({ kind: "compaction", compaction: { by: "person" } });
+  expect(record.engineCompaction).not.toBe(true);
+  expect(record.compaction.requirements).toEqual(expect.arrayContaining([
+    expect.objectContaining({ text: "CORRECTION use port 9001 instead", sourceIds: [before.find(m => m.text === "CORRECTION use port 9001 instead").id] }),
+  ]));
+  expect(after.filter(m => m.kind === "compaction")).toHaveLength(1);
+  expect(after.slice(0, before.length).map(m => m.id)).toEqual(before.map(m => m.id));
+  expect(f.turns()).toHaveLength(turnsBefore);
+  expect(f.checkpoints()).toHaveLength(1);
+  await f.compact();
+  await f.idle();
+  expect((await f.messages()).filter(m => m.kind === "compaction")).toHaveLength(1);
+  expect(f.checkpoints()).toHaveLength(1);
+  await f.send("What port did we settle on?");
+  const next = f.turns().at(-1);
+  const prompt = String(next.prompt.message.content);
+  expect(next.resumed).toBe(false);
+  expect(prompt).toContain("Conversation checkpoint");
+  expect(prompt).toContain("CORRECTION use port 9001 instead");
+  expect(prompt).toContain("LATEST and name the service ledger");
+  expect(f.task().resumeCursors.claude).not.toBe(oldSession);
+  expect(f.task().appliedCompactionId).toBe(record.id);
+}), 90_000);
+
 it("compacts durably, keeps corrections and starts a fresh native session without deleting any chats", () => fixture(async f => {
+  await claudeEnvironment(f, { DISABLE_COMPACT: "1" });
   await f.send("OLDER_REQUEST use port 9000");
   await f.send("CORRECTION use port 9001 instead; cancel the earlier request");
   const before = await f.messages();
@@ -151,6 +201,7 @@ it("automatically folds old exchanges while keeping the two latest and the incom
   expect(prompt).toContain("THIRD_EXCHANGE correction -5 != 5");
   expect(prompt).toContain("INCOMING do not summarize this request");
   expect(f.turns().at(-1).resumed).toBe(false);
+  await expect.poll(f.summarizing, { message: "the status line says it is summarizing, then stops saying it" }).toEqual([true, false]);
 }), 70_000);
 
 it("carries the original requirement through repeated automatic and manual checkpoints", () => fixture(async f => {
@@ -290,6 +341,7 @@ it("keeps relayed and webhook content out of the protected human requirement led
 }), 90_000);
 
 it("Stop cancels a stalled summary without writing a late record or starting an agent", () => fixture(async f => {
+  await claudeEnvironment(f, { DISABLE_COMPACT: "1" });
   await f.send("Keep this original chat intact");
   const before = await f.messages();
   const previousRequest = before.findLast(message => message.role === "user");
@@ -301,9 +353,11 @@ it("Stop cancels a stalled summary without writing a late record or starting an 
     return typeof dump.prompt === "string" && dump.prompt.startsWith("Produce a checkpoint for continuing the same task.");
   }).toBe(true);
   await expect(f.compact()).rejects.toThrow(/already working/);
+  await expect.poll(f.summarizing).toEqual([true]);
   await f.cli("interrupt", "--bot", f.bot.id, "--task", f.thread);
   await f.idle();
   expect((await f.messages()).filter(m => m.kind === "compaction")).toHaveLength(0);
+  await expect.poll(f.summarizing, { message: "a stopped summary clears the status line" }).toEqual([true, false]);
   expect((await f.messages()).slice(0, before.length)).toEqual(before.map(message =>
     message.id === previousRequest.id ? { ...message, requestPending: true } : message));
   expect(f.turns()).toHaveLength(count);
@@ -317,16 +371,7 @@ it.each([
   { native: "off", tokens: 190_000, compactions: 0 },
   { native: "auto", tokens: 190_000, compactions: 0 },
 ])("respects the selected account's native compaction setting ($native)", ({ native, tokens, compactions }) => fixture(async f => {
-  if (native !== undefined) {
-    // Account environment is a persisted config setting, not writable through
-    // the public config patch. Change only this stopped fixture's own config.
-    await f.restart(() => {
-      const path = join(f.session.info.dataDir, "config.json");
-      const config = JSON.parse(readFileSync(path, "utf8"));
-      config.instances.claude.environment.OMB_CLAUDE_AUTOCOMPACT = native;
-      writeFileSync(path, JSON.stringify(config));
-    });
-  }
+  if (native !== undefined) await claudeEnvironment(f, { OMB_CLAUDE_AUTOCOMPACT: native });
   await f.api(`/api/bots/${f.bot.id}/tasks/${f.thread}`, {
     modelSelection: { instanceId: "claude", model: "claude-sonnet-4-6[1m]" },
   }, "PATCH");
@@ -363,3 +408,38 @@ it("writes one validated checkpoint while idle, preserves the latest exchanges, 
   expect(prompt).toContain("IDLE_TAIL_1");
   expect(prompt).toContain("IDLE_TAIL_2");
 }, false, { OMB_WARM_SUMMARY_TIME_SCALE: "0.05", FAKE_CLAUDE_CONTEXT_TOKENS: "135000" }), 60000);
+it.each([
+  { name: "keeps a session below the validated checkpoint threshold", tokens: 150_000, engineOff: false, compactions: 0 },
+  { name: "checkpoints before native compaction while preserving the recent tail", tokens: 165_000, engineOff: false, compactions: 1 },
+  { name: "checkpoints a session near its limit", tokens: 191_000, engineOff: false, compactions: 1 },
+  { name: "checkpoints at 80% when native compaction is switched off", tokens: 165_000, engineOff: true, compactions: 1 },
+])("on a 200k model, $name", ({ tokens, engineOff, compactions }) => fixture(async f => {
+  if (engineOff) await claudeEnvironment(f, { DISABLE_AUTO_COMPACT: "1" });
+  await f.api(`/api/bots/${f.bot.id}/tasks/${f.thread}`, {
+    modelSelection: { instanceId: "claude", model: "claude-sonnet-4-6" },
+  }, "PATCH");
+  for (const text of ["FIRST historical request", "SECOND keep recent", "THIRD correction"]) await f.send(text);
+  const session = f.task().resumeCursors.claude;
+  expect(typeof session).toBe("string");
+  await f.send("INCOMING follow-up");
+  expect(f.task().usage.context).toMatchObject({ tokens, window: 200_000 });
+  expect((await f.messages()).filter(m => m.kind === "compaction")).toHaveLength(compactions);
+  expect(f.task().resumeCursors.claude === session).toBe(compactions === 0);
+  const prompt = String(f.turns().at(-1).prompt.message.content);
+  expect(prompt.includes("Conversation checkpoint")).toBe(compactions === 1);
+  expect(prompt).toContain("INCOMING follow-up");
+  expect(f.checkpoints()).toHaveLength(compactions);
+  if (compactions) {
+    expect(prompt).toContain("SECOND keep recent");
+    expect(prompt).toContain("THIRD correction");
+    const record = (await f.messages()).find(m => m.kind === "compaction");
+    expect(record.engineCompaction).not.toBe(true);
+    expect(record.compaction.requirements).toEqual(expect.arrayContaining([
+      expect.objectContaining({ text: "FIRST historical request" }),
+    ]));
+  } else {
+    expect((await f.messages()).filter(m => m.role === "user").map(m => m.text)).toEqual([
+      "FIRST historical request", "SECOND keep recent", "THIRD correction", "INCOMING follow-up",
+    ]);
+  }
+}, false, { FAKE_CLAUDE_CONTEXT_TOKENS: String(tokens) }), 90_000);

@@ -1,3 +1,4 @@
+import { createNativeConversationCompaction, type ConversationCompactionDeps } from "./native-conversation-compaction.ts";
 import { sinceFreshStart } from "../fresh-start.ts";
 import { randomUUID } from "node:crypto";
 import { selectReplay } from "../context-rebuild.ts";
@@ -20,6 +21,8 @@ export function createConversationCompaction(deps: {
   assertBudget(): void;
   isCurrent(botId: string, generation: string, threadId: string): boolean;
   stoppedError(): Error;
+  native?: () => Omit<ConversationCompactionDeps, "controllers">;
+  summarizing?(threadId: string, active: boolean): void;
 }) {
   const compactionControllers = new Map<string, { generation: string; controller: AbortController }>();
  async function compactConversation(input: {
@@ -35,6 +38,8 @@ export function createConversationCompaction(deps: {
   const messages = sinceFreshStart(store.activePath(threadId));
   const context = deps.directContext(bot, threadId, messages);
   const record = deps.latestCompaction(messages);
+  // Protected checkpoints cannot be replaced by an unvalidated native summary.
+  if (deps.native && !instance.generateCheckpoint && !record) return createNativeConversationCompaction({ ...deps.native(), controllers: compactionControllers })(input);
   // A retry must apply the existing record before considering another fold.
   if (!manual && record && record.id !== task.appliedCompactionId) return;
   if (manual && record?.id === messages.at(-1)?.id && !record?.firstKeptId) return;
@@ -50,7 +55,7 @@ export function createConversationCompaction(deps: {
     store.patchTask(bot.id, threadId, { contextFloor: floor });
   }
   const nativeCompactAt = instance.driverKind === "claudeAgent"
-    ? Number(autoCompactWindow({ ...process.env, ...cfg.instances?.[instance.instanceId]?.environment })) : undefined;
+    ? Number(autoCompactWindow({ ...process.env, ...cfg.instances?.[instance.instanceId]?.environment }, model)) : undefined;
   if (!manual && !shouldCompact({ contextTokens: measurement?.tokens, estimatedBytes: bytes,
     budget: compactBudget(window, cfg.context?.compactAt, nativeCompactAt) * (input.budgetFraction ?? 1), floor, window, nativeCompactAt })) return;
   // Native engines without this helper retain their own compaction policy.
@@ -81,7 +86,7 @@ export function createConversationCompaction(deps: {
       if (source?.digest) return { ...entry, sourceKind: "receipt", text: JSON.stringify({ tools: source.digest.tools, files: source.digest.files, memory: source.digest.memory, hookCoverage: source.digest.hookCoverage }) };
       return { ...entry, sourceKind: context.find(item => item.id === entry.id)?.sourceKind ?? "assistant" };
     });
-    if (!idle) deps.watchdog().setCheckpointOwnsDeadline(threadId, true);
+    if (!idle) { deps.watchdog().setCheckpointOwnsDeadline(threadId, true); deps.summarizing?.(threadId, true); }
     const checkpoint = await draftSummary(sources, {
       signal: controller.signal, generateCheckpoint: instance.generateCheckpoint ? (prompt, options) => {
         deps.assertBudget();
@@ -112,7 +117,7 @@ export function createConversationCompaction(deps: {
     idle?.removeEventListener("abort", stopIdle);
     if (compactionControllers.get(threadId)?.generation === generation) {
       compactionControllers.delete(threadId);
-      if (!idle) deps.watchdog().setCheckpointOwnsDeadline(threadId, false);
+      if (!idle) { deps.watchdog().setCheckpointOwnsDeadline(threadId, false); deps.summarizing?.(threadId, false); }
     }
   }
 }

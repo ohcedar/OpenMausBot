@@ -1,6 +1,6 @@
 import { turnWaitedOnPerson } from "./waiting-on-person.ts";
 import type { OutboundPolicy } from "../shared/outbound.ts";
-import { DEFAULT_OUTBOUND_POLICY } from "../shared/outbound.ts";
+import { effectiveOutboundPolicy } from "../shared/outbound.ts";
 import type { Notification } from "../shared/notification.ts";
 import { HELD_NOTE } from "./auto-approve.ts";
 import { appendDecision } from "./decision-log.ts";
@@ -31,7 +31,7 @@ export type OutboundHoldAnswer = { ok: true; approved: boolean } | { ok: false; 
 /** The rule a send goes out under without the card, or null when it waits on the card. Full access bypasses the sending rule; below Full the saved rule applies. */
 function sendsWithoutAsking(rule: OutboundPolicy | undefined, fullAccess: boolean, opaque: boolean): "full-access" | "allow" | null {
   if (fullAccess) return "full-access";
-  return (rule ?? DEFAULT_OUTBOUND_POLICY).policy === "allow" && !opaque ? "allow" : null;
+  return effectiveOutboundPolicy(rule, fullAccess).policy === "allow" && !opaque ? "allow" : null;
 }
 
 export interface OutboundHold {

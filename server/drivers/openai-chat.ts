@@ -1,3 +1,4 @@
+import { RuntimeNoticeError } from "./runtime-notice-error.ts";
 import { createChatCompletion } from "./openai-chat-completion.ts";
 import { runtimeErrorText } from "./runtime-notice-error.ts";
 import type {
@@ -24,14 +25,14 @@ import { noteToolBudget } from "../tool-budgets.ts";
 import { StreamTruncatedError } from "./openai-chat-refusals.ts";
 import { ChatRepeatGuard } from "./chat-repeat-guard.ts";
 import { TextCallHoldback, textToolCalls } from "./chat-text-tool-calls.ts";
-import { createModelRoutes, ModelRouteRefused, noRouteLeft, type ResponseItem } from "./openai-responses.ts";
+import { createModelRoutes, isOpenAIAddress, ModelRouteRefused, noRouteLeft, type ResponseItem } from "./openai-responses.ts";
 import type { ChatToolCall } from "./openai-chat-protocol.ts";
 import { appendNative } from "./native.ts";
 import { classifyError, computeBackoff, interruptibleDelay, RETRY_MAX_ATTEMPTS } from "./retry.ts";
 import { plainFailure } from "./engine-errors.ts";
 import { noticeFailure } from "../chat-notices.ts";
 import { toolFailureMessage } from "./tool-failure.ts";
-import { RequestTooLargeError, sizeChange, smallerResend } from "./chat-size-limit.ts";
+import { RequestTooLargeError, resendsAllowed, sizeChange, smallerResend } from "./chat-size-limit.ts";
 import { requestTooLargeMessage } from "../../shared/request-too-large.ts";
 import { toolSchemaProfileFor } from "../tool-schema-profile.ts";
 import { classifyContinuable, writeTurnHandoff } from "../turn-continuation.ts";
@@ -176,7 +177,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     const note = halves.stable === null || (!turn.mentionTurn && priorVolatile === volatile) ? ""
       : volatileContextNote(halves.volatile, Boolean(priorVolatile));
     const userTurn = { ...turn, text: withContextNote(note, turn.text) };
-    const textOnly = (value: string) => !options.computerUse || seesImages(turn) || !turn.images?.length ? value
+    const textOnly = (value: string) => !options.computerUse || seesImages(turn) || !(turn.images?.length || turn.videos?.length) ? value
       : `${value}\n\n${TEXT_ONLY_ATTACHMENT_NOTE}`;
     const current = { role: "user" as const, content: options.computerUse && seesImages(turn)
       ? chatUserContent(userTurn) : textOnly(userTurn.text) };
@@ -364,7 +365,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
           }
           native("out", options.nativeLog.outgoing(turn, messages, model, tools.definitions));
           let attempt = 0;
-          let resized = false;
+          let resends = 0;
           let completion: Completion;
           for (;;) {
             let streamed = false;
@@ -410,7 +411,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               break;
             } catch (value) {
               const error = asError(value);
-              const verdict = classifyError(error);
+              const verdict = classifyError(error, { openAi: isOpenAIAddress(options.apiUrl) });
               // A rejected reused prefix ran nothing in this turn. Rebuild
               // once from the canonical bounded transcript and current notes.
               // Parked input must not be discarded, and earlier output/tools
@@ -431,14 +432,14 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               }
               if (error instanceof RequestTooLargeError && !abort.signal.aborted) {
                 if (error.contextLimit && (contextRebuilt || reused || responseOutput || seenCalls.size || steered || turnEntry.asides.length)) throw error;
-                const resend = resized ? null : smallerResend(messages, request, error.bytes);
+                const resend = resends < resendsAllowed(error) ? smallerResend(messages, request, error.bytes, error.fits) : null;
                 native("out", { refused: "request_too_large", bytes: error.bytes, ...(resend ? { before: resend.before, after: resend.after } : {}) });
                 console.warn(`${options.driverKind}: ${model} refused a ${error.bytes}-byte request as too large; ${resend ? `resending smaller (${sizeChange(resend.before, resend.after)})` : "not resending"}`);
                 if (!resend) throw new ChatProtocolError(requestTooLargeMessage(options.models().options.find(option => option.id === model)?.label ?? model));
                 messages.splice(0, messages.length, ...resend.messages);
-                resized = true;
+                resends += 1;
                 resizedForTurn = true;
-                emit({ ...base(turn.threadId, turnId), type: "turn.retrying", attempt: 1, delayMs: 0, reason: "request_too_large" });
+                emit({ ...base(turn.threadId, turnId), type: "turn.retrying", attempt: resends, delayMs: 0, reason: "request_too_large" });
                 continue;
               }
               // Refused for too many tools, nothing ran: learn the limit and list fewer (after a call only when servers just joined).
@@ -473,7 +474,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               }
               // Never replay a handled call. A stream closed before any completion marker ran nothing upstream, so it may resend even where the caller never opted into retries.
               const truncation = error instanceof StreamTruncatedError, retryScale = truncation ? options.retryScale ?? 1 : options.retryScale;
-              if (retryScale === undefined || abort.signal.aborted || streamed || seenCalls.size || (!truncation && (error instanceof ChatProtocolError || !verdict.transient)) || attempt >= RETRY_MAX_ATTEMPTS - 1) throw error;
+              if (retryScale === undefined || abort.signal.aborted || streamed || seenCalls.size || error instanceof RuntimeNoticeError || (!truncation && (error instanceof ChatProtocolError || !verdict.transient)) || attempt >= RETRY_MAX_ATTEMPTS - 1) throw error;
               const delayMs = computeBackoff(attempt++);
               emit({ ...base(turn.threadId, turnId), type: "turn.retrying", attempt, delayMs, reason: truncation ? "stream_truncated" : verdict.reason });
               await interruptibleDelay(delayMs * retryScale, abort.signal).promise;
@@ -778,7 +779,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
       systemPromptSuffix: options.tools === false ? "" : CHAT_TOOL_DISCOVERY_PROMPT,
       capabilities: { ...(options.computerUse ? { computerMcp: options.tools !== false,
         localComputerMcp: options.tools !== false,
-        browserMcp: options.tools !== false, nativeImageInput: true, images: true } : {}),
+        browserMcp: options.tools !== false, nativeImageInput: true, images: true, ...(options.videoBytes ? { nativeVideoBytes: options.videoBytes } : {}) } : {}),
         ...(options.modelVariants ? { modelVariants: true } : {}), sessionModelSwitch: "in-session", customMcp: options.tools !== false, agentsMcp: options.tools !== false, composioMcp: options.tools !== false,
         dataMcp: options.tools !== false,
         emailMcp: options.tools !== false,

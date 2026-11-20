@@ -1,8 +1,8 @@
-import { StreamTruncatedError } from "./openai-chat-refusals.ts";
+import { sseData, StreamTruncatedError } from "./openai-chat-refusals.ts";
 import { ModelRouteRefused, readResponsesStream, responsesRequest, routeRefusal, selectedReasoningEffort, type ModelRoute, type ResponseItem } from "./openai-responses.ts";
 import { RuntimeNoticeError } from "./runtime-notice-error.ts";
 import { FETCH_LIMIT_MS, fetchPastLimit, prepareChatModel } from "./openai-chat-fetch.ts";
-import { refusesRequestSize, RequestTooLargeError } from "./chat-size-limit.ts";
+import { refusesRequestSize, shareThatFits, RequestTooLargeError } from "./chat-size-limit.ts";
 import type { CheckpointGenerationOptions, TextGenerationOptions } from "../contracts.ts";
 import type { ChatToolDefinition } from "./chat-mcp-tools.ts";
 import { ChatProtocolError, ChatReasoningDetails, ChatToolCalls, object } from "./openai-chat-protocol.ts";
@@ -98,7 +98,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
         const routeRejected = tools.length ? routeRefusal(route, status, body) : null;
         if (routeRejected) return new ModelRouteRefused(routeRejected, message);
         if (rejectsKey(status, body)) noteKeyRejected(options.apiUrl, options.apiKey);
-        if (refusesRequestSize(status, body)) return new RequestTooLargeError(message, Buffer.byteLength(request.body), rejectsContextLimit(status, body));
+        if (refusesRequestSize(status, body)) return new RequestTooLargeError(message, Buffer.byteLength(request.body), shareThatFits(body), rejectsContextLimit(status, body));
         if (rejectsContextLimit(status, body)) return new ChatContextLimitError(message);
         if (rejectsToolsParameter(status, body)) return new UnsupportedChatToolsError(message);
         const refusal = refusedToolCall(status, body);
@@ -178,8 +178,8 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
       const decoder = new TextDecoder();
       let buffer = "";
       const consumeDataLine = (line: string, atEof = false): boolean => {
-        if (!line.startsWith("data:")) return false;
-        const data = line.slice(5).trim();
+        const data = sseData(line, failure);
+        if (data === undefined) return false;
         if (data === "[DONE]") return true;
         let chunk: CompletionJson;
         try {

@@ -92,7 +92,7 @@ export function isModelVariant(value: unknown): value is string {
   source?: "video-frame";
 }
 
-/** A video already admitted to the private attachment store; resolved into TurnImageInput frames before any driver sees it. */
+/** A video already admitted to the private attachment store; a driver with `nativeImageInput` gets it as the clip within its `nativeVideoBytes`. Otherwise, best effort, a driver with `nativeImageInput` gets TurnImageInput frames when the turn has image slots left and ffprobe and ffmpeg can sample it, and none when they can't. */
 export interface TurnVideoInput {
   path: string;
   mime: "video/mp4" | "video/webm" | "video/quicktime";
@@ -134,6 +134,8 @@ export type InstanceConfigMap = Record<InstanceId, InstanceConfig>;
   guestConfined?: boolean;
   confinedWhy?: string;
   images?: TurnImageInput[];
+  /** Video clips for this user turn only, sent as they are; set only for a driver with `capabilities.nativeVideoBytes`. */
+  videos?: TurnVideoInput[];
   model?: string;
   effort?: EffortLevel;
   variant?: string;
@@ -257,6 +259,9 @@ export interface ProviderAdapter {
     /** The engine accepts images in the prompt (gates composer paste). */
     images?: boolean;
     nativeImageInput?: boolean;
+    /** With `nativeImageInput`, sendTurn also takes `videos` as the clips themselves, up to this many bytes per turn; any other clip arrives, best effort, as frames only when the turn has image slots left and ffprobe and ffmpeg can sample it. */
+    nativeVideoBytes?: number;
+    /** Effort levels the driver can pass to its CLI, ascending; absent hides the control. */
     effortLevels?: readonly EffortLevel[];
     /** Isolated review may support effort even when the working session does not. */
     approvalReviewEffortLevels?: readonly EffortLevel[];
@@ -267,6 +272,10 @@ export interface ProviderAdapter {
     localComputerMcp?: boolean;
     customMcp?: boolean;
     strictResume?: boolean;
+    /** The engine compacts its own session as it nears its window and reports it (`context.compacted`), so OpenMausBot
+     * leaves that session alone and folds only one its engine left uncompacted. */
+    nativeCompaction?: boolean;
+    /** sendTurn can register the harness's hook helper with the engine (integrations.hooks). */
     hooks?: boolean;
     guestTurns?: "confined";
     /** "meter": `contextTokens` / `contextWindow` are the engine's own report, shown on the context meter but never used to time compaction. */
