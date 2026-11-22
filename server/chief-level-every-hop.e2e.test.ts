@@ -69,7 +69,7 @@ it("carries a Chief's level down every hop it hands out, in threads and in a roo
     expect(await chips(adaTurn.threadId)).toEqual(["Approve for me — handed on by Clive, a Chief of Staff on Approve for me"]);
     expect(await chips(beaTurn.threadId)).toEqual(["Approve for me — handed on by Ada, from Clive, a Chief of Staff on Approve for me"]);
 
-    // Ola's own Approve for me came from the person, not a Chief: the work she hands Bea stays on Bea's level.
+    // An ordinary sender's level cannot become a saved grant on the recipient.
     plan(ola.id,
       { steps: [coordinate(bea.id, "ordinary-bea", "Run the check and report the result.")], reply: "Handed to Bea." },
       { reply: "Bea ran the check." });

@@ -612,7 +612,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 }
                 if (!allowed && !floored && reviewDenial === undefined) {
                   const summary = shownPreview ?? "This tool has no arguments.";
-                  allowed = await approval.ask(shown.title, reviewAskReason ? `${reviewAskReason}\n\n${summary}` : summary, shown.grant);
+                  allowed = await approval.ask(shown.permissionTool ?? shown.title, reviewAskReason ? `${reviewAskReason}\n\n${summary}` : summary, shown.grant);
                   cardAllowed = allowed;
                 }
                 abort.signal.throwIfAborted();

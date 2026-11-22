@@ -1,4 +1,5 @@
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { crc32 } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -117,8 +118,17 @@ async function expectSkipped(f: ReturnType<typeof fixture>, reason: RegExp) {
   } finally { warn.mockRestore(); }
 }
 
+/** POSIX: signal 0 still reaches a zombie until whatever adopted it collects it, though it no longer runs. */
 function alive(pid: number): boolean {
-  try { process.kill(pid, 0); return true; } catch { return false; }
+  try { process.kill(pid, 0); } catch { return false; }
+  if (process.platform === "linux") {
+    try { const stat = readFileSync(`/proc/${pid}/stat`, "utf8"); return !["Z", "X"].includes(stat.slice(stat.lastIndexOf(")") + 2).split(" ")[0]!); } catch { return false; }
+  }
+  if (process.platform === "darwin") {
+    const state = spawnSync("ps", ["-o", "stat=", "-p", String(pid)], { encoding: "utf8" }).stdout.trim();
+    return state !== "" && !state.startsWith("Z");
+  }
+  return true;
 }
 
 afterEach(async () => {
@@ -888,8 +898,8 @@ describe("Chat MCP approvals by server", () => {
     sessions.push(session);
     expect(session.definitions.map((tool) => tool.function.name).sort()).toEqual(["agents_write", "audit_write", "computer_write"]);
     expect(session.view("agents_write", { value: "x" })).toEqual({ title: "agents_write", input: { value: "x" }, ask: false });
-    expect(session.view("audit_write", { value: "x" })).toEqual({ title: "audit_write", input: { value: "x" }, ask: true, grant: grantFor("audit", "write") });
-    expect(session.view("computer_write", { value: "x" })).toEqual({ title: "computer_write", input: { value: "x" }, ask: true });
+    expect(session.view("audit_write", { value: "x" })).toEqual({ title: "audit_write", permissionTool: "mcp__audit__write", input: { value: "x" }, ask: true, grant: grantFor("audit", "write") });
+    expect(session.view("computer_write", { value: "x" })).toEqual({ title: "computer_write", permissionTool: "mcp__computer__write", input: { value: "x" }, ask: true });
   });
 
   it("ties an allow to the server as launched: the same server keeps it, a changed one under the same name does not", async () => {
@@ -936,7 +946,7 @@ describe("Chat MCP tool directory", () => {
       expect(JSON.parse(search.text).matches[0].name).toBe("payments_list");
       expect(session.view("whop_search_tools", { query: "list payments" })).toEqual({ title: "whop_search_tools", input: { query: "list payments" }, ask: false });
       const args = { name: "payments_list", arguments: { company_id: "biz_1" } };
-      expect(session.view("whop_call_tool", args)).toEqual({ title: "whop_payments_list", input: { company_id: "biz_1" }, ask: true, grant: grantFor("whop", "payments_list") });
+      expect(session.view("whop_call_tool", args)).toEqual({ title: "whop_payments_list", permissionTool: "mcp__whop__payments_list", input: { company_id: "biz_1" }, ask: true, grant: grantFor("whop", "payments_list") });
       await expect(session.execute("whop_call_tool", args, controller.signal)).resolves.toMatchObject({ ok: true, text: "remote execution recorded" });
       expect(remote.calls).toEqual([{ name: "payments_list", arguments: { company_id: "biz_1" } }]);
       const nameless = await session.execute("whop_call_tool", { arguments: {} }, controller.signal);
@@ -973,7 +983,7 @@ describe("Chat MCP tool directory", () => {
       const session = await mountChatTools({ custom: { whop: { type: "http", url: remote.url, headers: {} } } }, controller.signal);
       sessions.push(session);
       expect(session.definitions.map((tool) => tool.function.name)).toEqual(whopLikeCatalog(5).map((tool) => `whop_${tool.name.replace("-", "_")}`));
-      expect(session.view("whop_payments_list", { company_id: "biz_1" })).toEqual({ title: "whop_payments_list", input: { company_id: "biz_1" }, ask: true, grant: grantFor("whop", "payments_list") });
+      expect(session.view("whop_payments_list", { company_id: "biz_1" })).toEqual({ title: "whop_payments_list", permissionTool: "mcp__whop__payments_list", input: { company_id: "biz_1" }, ask: true, grant: grantFor("whop", "payments_list") });
     } finally { await remote.close(); }
   });
 
@@ -1086,7 +1096,7 @@ describe("Chat MCP tool directory", () => {
     expect(JSON.parse(result.text).problems).toContain("must have required property 'company_id'");
     expect(f.read().calls.filter((call) => call.method === "tools/call")).toEqual([]);
     const args = { name: "payments_list", arguments: { company_id: "fixture", first: 2 } };
-    expect(session.view("audit_call_tool", args)).toEqual({ title: "audit_payments_list", input: args.arguments, ask: true, grant: grantFor("audit", "payments_list") });
+    expect(session.view("audit_call_tool", args)).toEqual({ title: "audit_payments_list", permissionTool: "mcp__audit__payments_list", input: args.arguments, ask: true, grant: grantFor("audit", "payments_list") });
     await session.execute("audit_call_tool", args, f.controller.signal);
     expect(f.read().calls.filter((call) => call.method === "tools/call").map((call) => call.params)).toEqual([{ name: "payments_list", arguments: args.arguments }]);
   });
@@ -1111,11 +1121,11 @@ describe("Chat MCP tool directory", () => {
     await session.execute("computer_search_tools", { query: "write", limit: 1 }, f.controller.signal);
     expect(f.read().calls.filter((call) => call.method === "tools/call")).toEqual([]);
     const input = { name: "write", arguments: { value: "computer-fixture" } };
-    expect(session.view("computer_call_tool", input)).toEqual({ title: "computer_write", input: input.arguments, ask: true, grant: grantFor("computer", "write") });
+    expect(session.view("computer_call_tool", input)).toEqual({ title: "computer_write", permissionTool: "mcp__computer__write", input: input.arguments, ask: true, grant: grantFor("computer", "write") });
     await expect(session.execute("computer_call_tool", input, f.controller.signal)).resolves.toMatchObject({ ok: true, text: "recorded:computer-fixture" });
     const host = await mountChatTools({ localComputer: { ...f.server, scope: "local-computer" } }, f.controller.signal, true);
     sessions.push(host);
-    expect(host.view("computer_call_tool", input)).toEqual({ title: "computer_write", input: input.arguments, ask: true });
+    expect(host.view("computer_call_tool", input)).toEqual({ title: "computer_write", permissionTool: "mcp__computer__write", input: input.arguments, ask: true });
   });
 
   it("never exposes or executes excluded tools through a deferred local catalog", async () => {
@@ -1241,7 +1251,7 @@ describe("Chat MCP servers past the tool limit", () => {
     await expect(session.execute("audit_describe_tool", { name: "write" }, signal)).resolves.toMatchObject({ ok: true, text: expect.stringContaining('"required":["value"]') });
 
     const call = { name: "write", arguments: { value: "through search" } };
-    expect(session.view("audit_call_tool", call)).toEqual({ title: "audit_write", input: { value: "through search" }, ask: true, grant: grantFor("audit", "write") });
+    expect(session.view("audit_call_tool", call)).toEqual({ title: "audit_write", permissionTool: "mcp__audit__write", input: { value: "through search" }, ask: true, grant: grantFor("audit", "write") });
     const misfit = { name: "write", arguments: { value: 7 } };
     expect(session.view("audit_call_tool", misfit).ask).toBe(false);
     const refused = await session.execute("audit_call_tool", misfit, signal);

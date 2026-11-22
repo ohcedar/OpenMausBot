@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-20**. Main baseline `c349d73de1eb8e867e3015819b208f26bdbd126e`, pinned upstream `a83c830da1a2846cd72ddf8e6e48c7a965430d68` (main 0.1.173), 443 incoming commits across 741 files. All 16 intent areas reviewed; 302 local difference paths mapped.
+Assessment date: **2026-11-22**. Main baseline `c5fd33d86bdbb6df67f5a098819045a26bfdce68`, pinned upstream `87d8a797daffb71b125809dcb6b147d31d69262f` (main0.1.176), 256 incoming commits across806 files. All16 intent areas reviewed; 303 local difference paths mapped.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -25,6 +25,42 @@ Assessment date: **2026-11-20**. Main baseline `c349d73de1eb8e867e3015819b208f26
 | `startup_recovery_hold` | No post-dispatch automatic backup without trusted evidence no earlier model/agent-loop work began. Error strings and absent observed activity do not prove that. | retained; upstream3598 classifier is insufficient for this acceptance boundary |
 
 The additional **automation_instruction_integrity** area protects complete reads and refuses redacted bot instruction replacements, including serialized races. Upstream now supplies this behavior; its two fast redaction tests join the compact retained-purpose selection.
+
+## 2026-11-22 integration decisions
+
+**catalog_history**: Keep count/byte deferral, full authorized discovery, original validation/scopes, capability fingerprints and bounded exact history. Adopt what_changed/check-before-done tool additions and upstream argument/description changes; regenerate combined catalog fixtures under unchanged budgets.
+
+**context_capacity**: Retain actual served window/manual endpoint overrides and member redaction. New catalogs, UI and native context readings complement rather than replace those controls.
+
+**cumulative_checkpoints**: Keep validated cumulative checkpoints, protected replay/tails and deadlines. Native fallback composition from last qualified source remains unchanged; new file-change comparisons/checkpoints are independent.
+
+**delegation_ceiling**: Preserve transient unsaved revocable source grants, returning-teammate guards and dispatched ceilings. Upstream spawning/migration adds saved source-level inheritance; do not persist borrowed elevation or automatically clear saved Ask controls solely by age. Adopt proven non-widening/default-setting fixes with explicit disposable regression coverage.
+
+**isolated_review**: Keep native-first isolated exact-action review, model/variant identity, safety floors and Ask on uncertainty. New optional check-before-done peer answer checking is a separate off-by-default feature, never a replacement for tool/action review.
+
+**live_approval**: Keep live selected-thread rechecks and native dispatched ceilings; retain Full/exact-review inner-send bypass with explicit scope/revocation guards. Qualify spawn/migration and approval-setting seams without real data migration.
+
+**model_agent_picker**: Keep local picker/ownership/billing feature retired; adopt upstream normal settings/sidebar/composer design without restoring it.
+
+**opencode_reviewer**: Keep separate tool-denied exact-model/variant ACP action review and production no-start hold; new Grok ACP/browser transport cannot imply safe post-dispatch replay.
+
+**acp_quiet_timer**: Preserve30-minute quiet default and one current-prompt timer. Adopt suspend-aware elapsed calculations and idle-engine caps without counting host sleep as a stall or restoring duplicate timers.
+
+**supporting_refactors**: Carry config/frame/bot record fields through local extractions. Adopt new lazy UI, handoff cards, backup/data tables, redaction and browser/runtime guards; native preparation/pins must match before reuse.
+
+**diagnostics**: Dated efficiency captures remain historical, not current provider latency/cost measurements. No live-model or paid/device probes.
+
+**maintenance_policy**: Approved repair restored exactly one historical blob after full offline proof; retain three classified non-main promisor omissions. Failed owner explicitly released only after full fsck and independent self-contained backup. New guarded begin verified recovery before public upstream/main fetch. Preserve all110 original records and edits; no frozen branch work.
+
+**integration_test_alignment**: Exact committed-source compact gate plus concrete approval/spawn/legacy migration, isolated-review, catalog, ACP and affected startup tests. No full upstream or broad806-file gate. Expected focused checks a few minutes; report unexpected delay; all workflows disposable.
+
+**routine_model_selection**: Retain per-routine model override/follow-default, permission confirmation and Undo through new calendar/shared-state changes; adopt paused-bot wakeup and backup/run-result fixes independently.
+
+**startup_recovery_hold**: OpenCode post-dispatch no-start registration remains absent; no output or classifier strings do not prove no earlier work. No hold is lifted.
+
+**automation_instruction_integrity**: Keep complete instruction reads and serialized/redacted-edit protections through upstream app-trigger and routine changes; never modify scheduler definitions here.
+
+Sixteen conflicted files were composed in the guarded candidate. No supported local purpose is retired. The legacy work-thread migration is deliberately not registered: saved Ask is preserved instead of inferred away by date. Cross-bot level inheritance stays transient and revocable; same-bot child settings adopt upstream guards. The approved single-blob repair and independent backups are recorded separately from code qualification. Three known non-main promisor omissions remain untouched. All user edits, frozen refs and installed app remain protected; exact-source qualification and signed delivery are recorded in the dated receipt.
 
 ## 2026-11-20 integration decisions
 

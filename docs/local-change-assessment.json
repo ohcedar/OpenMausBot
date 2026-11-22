@@ -1,8 +1,8 @@
 {
-  "date": "2026-11-20T18:41:30.053926+00:00",
-  "upstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68",
-  "previousIntegration": "c349d73de1eb8e867e3015819b208f26bdbd126e",
-  "previousIntegratedUpstream": "f10d1832f967063038604a806cdd3fa71b79af56",
+  "date": "2026-11-22T00:51:43.654677+00:00",
+  "upstream": "87d8a797daffb71b125809dcb6b147d31d69262f",
+  "previousIntegration": "c5fd33d86bdbb6df67f5a098819045a26bfdce68",
+  "previousIntegratedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68",
   "implementationReviewedAt": "7c5dec01405a4d24878d6ec305e8a6009fbc2278",
   "workflow": "main-first; merge upstream/main; frozen PRs refreshed only on explicit user direction",
   "areas": [
@@ -75,8 +75,8 @@
       ],
       "review20261118": "Retain byte/count per-server discovery, original schemas/scopes, late-join fingerprints and exact bounded history. Adopt upstream owned-pagination/name reservation, malformed/blank/non-object argument replay and secret masking; combine strict original validation with the corrected wire arguments. Verify current models/context/tool lifecycle fields in extracted completion paths. Keep extracted completion path with upstream abort-aware model preparation, selected reasoning, cached-input usage and malformed-tool replay. Clear history if preparation changes the effective model. Trim 17 redundant routine-description bytes; unchanged catalog budget passes55/55.",
       "review20261119": "Retain count/byte per-server discovery, strict original schemas/scopes and exact bounded tool history. Adopt upstream check_back tool and updated descriptions; regenerate combined goldens under unchanged budgets. No chat wire/history implementation changed upstream. Add check_back guidance; remove65 redundant description bytes to satisfy unchanged2% budgets while retaining every schema and permission field. Regenerated catalogs pass55/55.",
-      "latestAssessment": "Retain per-server count/byte discovery, original schemas/scopes and bounded exact history. Adopt structured context refusals/provider-count fitting and current-tool output shaping only without replaying after parked input/tool work or truncating protected checkpoints. Chat callback/refusal extraction changes must reach local completion helper.",
-      "assessedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68"
+      "latestAssessment": "Keep count/byte deferral, full authorized discovery, original validation/scopes, capability fingerprints and bounded exact history. Adopt what_changed/check-before-done tool additions and upstream argument/description changes; regenerate combined catalog fixtures under unchanged budgets.",
+      "assessedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f"
     },
     {
       "id": "context_capacity",
@@ -148,7 +148,7 @@
       "review20261118": "Retain actual served capacity, endpoint/model manual overrides and member redaction. Adopt engine-reported Claude context breakdown, discard counts after conversation changes, and Advanced room token totals; none replaces serving-window controls. ProviderAdapter contextBreakdown contract remains alongside local checkpoint contracts. Combined catalog getter preserves manual served windows alongside upstream discovered reasoning variants; a fixture regression sends the selected reasoning field and refreshes capacity.",
       "review20261119": "Retain served-capacity/manual endpoint overrides and member redaction; endpoint detection and reasoning composition are unchanged. New transcript/rendering performance is not a replacement.",
       "latestAssessment": "Retain actual served window/manual endpoint overrides and member redaction. New catalogs, UI and native context readings complement rather than replace those controls.",
-      "assessedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68"
+      "assessedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f"
     },
     {
       "id": "cumulative_checkpoints",
@@ -226,8 +226,8 @@
       ],
       "review20261118": "Retain host-owned validated cumulative requirements/corrections, bounded protected replay and checkpoint deadlines. Adopt never-deferring genuine unseen-user messages; real user input stays immediately available through both checkpoint and ordinary replay paths. Native compaction/fallback remains distinct.",
       "review20261119": "Retain validated cumulative requirements and protected replay with deadlines. Upstream checkpoint-seeds primes Git file shadows, not conversational semantic checkpoints; adopt it independently, preserving folder exclusions and cancellation.",
-      "latestAssessment": "Retain validated cumulative requirements/corrections, protected replay and checkpoint deadlines. Upstream introduces a native-engine backstop/service: compose only for unsupported engines without protected local records; never bypass validated generation for capable engines or discard protected content. Adopt summarizing status/cancellation and native threshold helpers where applicable.",
-      "assessedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68"
+      "latestAssessment": "Keep validated cumulative checkpoints, protected replay/tails and deadlines. Native fallback composition from last qualified source remains unchanged; new file-change comparisons/checkpoints are independent.",
+      "assessedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f"
     },
     {
       "id": "delegation_ceiling",
@@ -301,8 +301,8 @@
       "upstreamChangedImplementation20261117": [],
       "review20261118": "Retain unsaved live revocable source grants, returning-teammate, outside/consult restrictions and native/queued ceilings. New linked-place and room fixes must forward origin/mode and retain subtree Stop.",
       "review20261119": "Retain transient unsaved revocable source authority, returning teammate and native dispatched ceilings. Adopt check-back/room routing only with existing source and ownership checks; warm engine identity must not reuse stale authority.",
-      "latestAssessment": "Retain transient unsaved revocable source grants, returning-teammate and native dispatched ceilings. Adopt handoff-status/needs-input handling without laundering source authority.",
-      "assessedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68"
+      "latestAssessment": "Preserve transient unsaved revocable source grants, returning-teammate guards and dispatched ceilings. Upstream spawning/migration adds saved source-level inheritance; do not persist borrowed elevation or automatically clear saved Ask controls solely by age. Adopt proven non-widening/default-setting fixes with explicit disposable regression coverage.",
+      "assessedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f"
     },
     {
       "id": "isolated_review",
@@ -383,8 +383,8 @@
       ],
       "review20261118": "Retain native-first isolated exact-action review, safety floors, covered-grant checks and Ask on uncertainty. New connector/model/tool changes do not widen scopes or bypass explicit source revocation.",
       "review20261119": "Retain native-first isolated exact review, safety floors, covered grants and Ask on uncertainty. Carry new Codex approval-config/warm-worker inputs through the existing reviewer, never sharing its working session or tool authority.",
-      "latestAssessment": "Retain native-first isolated exact-action review, strict safety floors, covered grants and Ask on uncertainty. Verify new approval-config/native engine/renderer policies preserve exact normalized one-use identity and selected model/variant.",
-      "assessedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68"
+      "latestAssessment": "Keep native-first isolated exact-action review, model/variant identity, safety floors and Ask on uncertainty. New optional check-before-done peer answer checking is a separate off-by-default feature, never a replacement for tool/action review.",
+      "assessedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f"
     },
     {
       "id": "live_approval",
@@ -456,8 +456,8 @@
       ],
       "review20261118": "Retain live app gates, current source/room selection, dispatched native ceilings and shared Simple approval menu. Adopt unified upstream labels without changing the selected authority or busy-Auto guard.",
       "review20261119": "Retain live app gate rechecks, native dispatched ceilings, busy Auto guard and Full/exact-review sending policy. Codex warm sessions and Claude prestart require focused ceiling/identity coverage.",
-      "latestAssessment": "Retain live selected-thread gates and native dispatched ceilings; compare upstream Ask propagation and Full outbound defaults. Keep the explicit user Full/exact-review bypass and scope/revocation safeguards. Retire only exact duplicate plumbing if equivalent.",
-      "assessedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68"
+      "latestAssessment": "Keep live selected-thread rechecks and native dispatched ceilings; retain Full/exact-review inner-send bypass with explicit scope/revocation guards. Qualify spawn/migration and approval-setting seams without real data migration.",
+      "assessedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f"
     },
     {
       "id": "model_agent_picker",
@@ -506,7 +506,7 @@
       "review20261118": "Local ownership/billing picker remains retired. Adopt upstream context display, sidebar/composer/media and normal provider controls without restoring arrangement/grouping/billing surfaces.",
       "review20261119": "User-retired local ownership/billing picker remains retired. Adopt upstream model/connect/login cards and unchanged normal picker behavior; do not revive local feature-only UI.",
       "latestAssessment": "Keep local picker/ownership/billing feature retired; adopt upstream normal settings/sidebar/composer design without restoring it.",
-      "assessedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68"
+      "assessedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f"
     },
     {
       "id": "opencode_reviewer",
@@ -567,8 +567,8 @@
       "upstreamChangedImplementation20261117": [],
       "review20261118": "Retain the separate tool-denied exact-model/variant reviewer. Adopt upstream ACP log-rotation and steering improvements in the working session, independently of the reviewer session.",
       "review20261119": "Keep separate tool-denied exact-model/variant ACP review. Adopt OpenCode2.3.2 background-work cancellation and bot-only instruction environment; verify shared ACP changes do not widen reviewer authority.",
-      "latestAssessment": "Keep separate tool-denied exact-model/variant ACP review. Adopt generalized background-work cancellation and acknowledged-hold liveness only while preserving review independence and no-start hold.",
-      "assessedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68"
+      "latestAssessment": "Keep separate tool-denied exact-model/variant ACP action review and production no-start hold; new Grok ACP/browser transport cannot imply safe post-dispatch replay.",
+      "assessedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f"
     },
     {
       "id": "acp_quiet_timer",
@@ -640,7 +640,7 @@
       "review20261118": "Preserve upstream sole current-prompt timer with local30-minute default/overrides and shared30-minute turn inactivity. Adopt log-following fixes; no duplicate timer.",
       "review20261119": "Retain30-minute quiet default and single upstream current-prompt timer plus explicit overrides. New background cancellation and session idle changes do not justify resetting silence semantics.",
       "latestAssessment": "Preserve30-minute quiet default and one current-prompt timer. Adopt suspend-aware elapsed calculations and idle-engine caps without counting host sleep as a stall or restoring duplicate timers.",
-      "assessedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68"
+      "assessedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f"
     },
     {
       "id": "supporting_refactors",
@@ -708,8 +708,8 @@
       "upstreamChangedImplementation20261117": [],
       "review20261118": "Adopt upstream hook late-output ownership, config rollback protections, MCP secret-refresh non-replay, environment/cache fixes, store cache eviction and validated skills imports; carry fields through local typed config/frame/instance extraction. Native/build source changes require current pinned preparation.",
       "review20261119": "Preserve extracted config/frame/instance/completion boundaries while adopting CLI-login routes, prestart/warm helpers, bounded transcript/query APIs and check-back wiring. Duplicate implementation may retire only if exact purpose replaced. Retire duplicate src/state/config-frame.ts in favor of upstream src/lib/config-status-frame.ts with the local approvalReview field retained. Preserve public store reexports, upstream toolGroups/pause/held fields and add combined state regression. Retain extracted InstanceInfo with new aiTestReason.",
-      "latestAssessment": "Carry changed config/contract/frame/instance fields through local extraction boundaries. Preserve source-size guards; adopt upstream helper equivalents only with semantic proof. New data-folder leases and native input probe must be qualified on disposable paths.",
-      "assessedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68"
+      "latestAssessment": "Carry config/frame/bot record fields through local extractions. Adopt new lazy UI, handoff cards, backup/data tables, redaction and browser/runtime guards; native preparation/pins must match before reuse.",
+      "assessedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f"
     },
     {
       "id": "diagnostics",
@@ -759,7 +759,7 @@
       "review20261118": "Historical synthetic token/cache captures remain dated evidence. No live-provider quality, cache, latency, billing, device or service claim.",
       "review20261119": "Historical synthetic savings remain dated evidence; upstream performance changes are not proof of measured local cost/latency gains. No live-provider measurements.",
       "latestAssessment": "Dated efficiency captures remain historical, not current provider latency/cost measurements. No live-model or paid/device probes.",
-      "assessedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68"
+      "assessedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f"
     },
     {
       "id": "maintenance_policy",
@@ -811,8 +811,8 @@
       "upstreamChangedImplementation20261117": [],
       "review20261118": "Required shared-lock begin now created dated recovery branch and restore/fsck-verified bundle before fetch/integrate. Only upstream/main fetched; main/frozen refs and all user-edit hashes preserved. Use guarded integrate/promote/release; no ad hoc main move.",
       "review20261119": "Shared guarded entry point creates dated recovery ref and restore/fsck-verified bundle before integration. Main-only isolated merge, pinned pnpm, qualified arm64 development build, safe native reuse and no installed-app changes.",
-      "latestAssessment": "Single guarded manual run after supported task ownership cleared. Recovery ref+restore/fsck-verified bundle precede integration; public upstream/main only; frozen refs/worktree edits/installed app preserved. Compact-first exact-source qualification and development-signed no-feed arm64 delivery.",
-      "assessedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68"
+      "latestAssessment": "Approved repair restored exactly one historical blob after full offline proof; retain three classified non-main promisor omissions. Failed owner explicitly released only after full fsck and independent self-contained backup. New guarded begin verified recovery before public upstream/main fetch. Preserve all110 original records and edits; no frozen branch work.",
+      "assessedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f"
     },
     {
       "id": "integration_test_alignment",
@@ -858,8 +858,8 @@
       "upstreamChangedImplementation20261117": [],
       "review20261118": "Exact final committed source will run the compact manifest plus narrow reasoning, MCP/history, late-hook ownership and ACP seams. No full upstream suite; old JPEG workarounds remain outside candidate.",
       "review20261119": "Compact retained-purpose selection plus narrow changed native-worker/prestart/ACP/check-back and rendering regressions. Keep original assertions, budgets and all user/JPEG edits; no exhaustive suite.",
-      "latestAssessment": "Use unchanged compact manifest plus concrete context/native-capacity/live-approval/shared-helper regressions. No blanket741-file or full-suite run; explain costly cases before starting. Keep original assertions and record native-policy/validated-checkpoint distinction explicitly.",
-      "assessedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68"
+      "latestAssessment": "Exact committed-source compact gate plus concrete approval/spawn/legacy migration, isolated-review, catalog, ACP and affected startup tests. No full upstream or broad806-file gate. Expected focused checks a few minutes; report unexpected delay; all workflows disposable.",
+      "assessedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f"
     },
     {
       "id": "routine_model_selection",
@@ -896,8 +896,8 @@
       "upstreamChangedImplementation20261117": [],
       "review20261118": "Retain per-routine model override/follow-default, stable request snapshots, permission confirmation and Undo. Adopt run-notification routing and prompt-shortening changes, parallel room tasks and always-on thread titles without deleting local model selection.",
       "review20261119": "Retain per-routine model/follow-default snapshots, permission checks and Undo. Adopt cloud-wake retry without replaying a routine after work already began; check existing guards and exact changed tests.",
-      "latestAssessment": "Retain model override/follow-default snapshots, permission confirmation and Undo while adopting task/handoff/UI/limit fixes. Exclude all unrelated dirty user work.",
-      "assessedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68"
+      "latestAssessment": "Retain per-routine model override/follow-default, permission confirmation and Undo through new calendar/shared-state changes; adopt paused-bot wakeup and backup/run-result fixes independently.",
+      "assessedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f"
     },
     {
       "id": "startup_recovery_hold",
@@ -937,8 +937,8 @@
       "upstreamChangedImplementation20261117": [],
       "review20261118": "Keep production OpenCode promptUnreachedModel unregistered. New provider steering/model fixes do not provide trusted evidence of no prior model/tool work.",
       "review20261119": "Keep production OpenCode post-dispatch no-start hook unregistered. Background work cancellation and model-refusal classification do not attest no prior model/tool work.",
-      "latestAssessment": "Keep production OpenCode post-dispatch no-start registration absent without trusted no-prior-work evidence. New refusal/background/liveness fixes do not establish it.",
-      "assessedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68"
+      "latestAssessment": "OpenCode post-dispatch no-start registration remains absent; no output or classifier strings do not prove no earlier work. No hold is lifted.",
+      "assessedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f"
     },
     {
       "id": "automation_instruction_integrity",
@@ -974,8 +974,8 @@
       "upstreamChangedImplementation20261117": [],
       "review20261118": "Upstream complete instruction reads, redacted-edit refusal and serialized race protection remain fully adopted; local model-selection extensions do not bypass them. Upstream shorter prompts do not replace or weaken validation.",
       "review20261119": "Retain adopted upstream complete instruction reads, redacted-edit refusal and serialized checks; new check-back/tool additions grant no instruction replacement bypass.",
-      "latestAssessment": "Keep upstream complete reads, redacted-edit refusal and race protection; no changes to scheduler or stored instructions.",
-      "assessedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68"
+      "latestAssessment": "Keep complete instruction reads and serialized/redacted-edit protections through upstream app-trigger and routine changes; never modify scheduler definitions here.",
+      "assessedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f"
     }
   ],
   "allLocalDifferencePaths": {
@@ -1677,6 +1677,10 @@
     "server/instance-description.ts": [
       "supporting_refactors"
     ],
+    "server/legacy-work-threads.test.ts": [
+      "delegation_ceiling",
+      "integration_test_alignment"
+    ],
     "server/live-approval.e2e.test.ts": [
       "live_approval"
     ],
@@ -2030,7 +2034,7 @@
       "isolated_review"
     ]
   },
-  "coverageCount": 302,
+  "coverageCount": 303,
   "interpretation": "File membership records touched branches from actual snapshot diffs and semantic integration-only additions, not sole ownership of each hunk. Documentation/neutral changes are explicit supporting intents. Runtime readiness is recorded separately by final validation/build metadata.",
   "retirementDecision": "User explicitly retired local #3291 picker/ownership/billing feature in favor of upstream picker. Local arrangement card, grouping, special billing copy, opaque styling and feature-only tests were removed; frozen branch and evidence preserved. Other residual behavior retained where not demonstrably superseded. The duplicate ACP timer implementation remains superseded; the requested 30-minute ACP prompt-silence and server turn-inactivity defaults remain supported.",
   "compatibilityResolutions": [
@@ -6507,5 +6511,58 @@
     "qualifiedAtUtc": "2026-11-20T18:47:34.501570+00:00",
     "fullUpstreamSuiteRun": false,
     "liveProviderQualification": false
+  },
+  "dailyMaintenance20261122": {
+    "maintainedBranch": "main",
+    "previousIntegration": "c5fd33d86bdbb6df67f5a098819045a26bfdce68",
+    "previousIntegratedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68",
+    "pinnedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f",
+    "mainVersion": "0.1.176",
+    "upstreamReachableCommits": 256,
+    "upstreamChangedFiles": 806,
+    "conflictedFiles": 16,
+    "localDifferencePaths": 303,
+    "purposeDecisions": {
+      "catalog_history": "Keep count/byte deferral, full authorized discovery, original validation/scopes, capability fingerprints and bounded exact history. Adopt what_changed/check-before-done tool additions and upstream argument/description changes; regenerate combined catalog fixtures under unchanged budgets.",
+      "context_capacity": "Retain actual served window/manual endpoint overrides and member redaction. New catalogs, UI and native context readings complement rather than replace those controls.",
+      "cumulative_checkpoints": "Keep validated cumulative checkpoints, protected replay/tails and deadlines. Native fallback composition from last qualified source remains unchanged; new file-change comparisons/checkpoints are independent.",
+      "delegation_ceiling": "Preserve transient unsaved revocable source grants, returning-teammate guards and dispatched ceilings. Upstream spawning/migration adds saved source-level inheritance; do not persist borrowed elevation or automatically clear saved Ask controls solely by age. Adopt proven non-widening/default-setting fixes with explicit disposable regression coverage.",
+      "isolated_review": "Keep native-first isolated exact-action review, model/variant identity, safety floors and Ask on uncertainty. New optional check-before-done peer answer checking is a separate off-by-default feature, never a replacement for tool/action review.",
+      "live_approval": "Keep live selected-thread rechecks and native dispatched ceilings; retain Full/exact-review inner-send bypass with explicit scope/revocation guards. Qualify spawn/migration and approval-setting seams without real data migration.",
+      "model_agent_picker": "Keep local picker/ownership/billing feature retired; adopt upstream normal settings/sidebar/composer design without restoring it.",
+      "opencode_reviewer": "Keep separate tool-denied exact-model/variant ACP action review and production no-start hold; new Grok ACP/browser transport cannot imply safe post-dispatch replay.",
+      "acp_quiet_timer": "Preserve30-minute quiet default and one current-prompt timer. Adopt suspend-aware elapsed calculations and idle-engine caps without counting host sleep as a stall or restoring duplicate timers.",
+      "supporting_refactors": "Carry config/frame/bot record fields through local extractions. Adopt new lazy UI, handoff cards, backup/data tables, redaction and browser/runtime guards; native preparation/pins must match before reuse.",
+      "diagnostics": "Dated efficiency captures remain historical, not current provider latency/cost measurements. No live-model or paid/device probes.",
+      "maintenance_policy": "Approved repair restored exactly one historical blob after full offline proof; retain three classified non-main promisor omissions. Failed owner explicitly released only after full fsck and independent self-contained backup. New guarded begin verified recovery before public upstream/main fetch. Preserve all110 original records and edits; no frozen branch work.",
+      "integration_test_alignment": "Exact committed-source compact gate plus concrete approval/spawn/legacy migration, isolated-review, catalog, ACP and affected startup tests. No full upstream or broad806-file gate. Expected focused checks a few minutes; report unexpected delay; all workflows disposable.",
+      "routine_model_selection": "Retain per-routine model override/follow-default, permission confirmation and Undo through new calendar/shared-state changes; adopt paused-bot wakeup and backup/run-result fixes independently.",
+      "startup_recovery_hold": "OpenCode post-dispatch no-start registration remains absent; no output or classifier strings do not prove no earlier work. No hold is lifted.",
+      "automation_instruction_integrity": "Keep complete instruction reads and serialized/redacted-edit protections through upstream app-trigger and routine changes; never modify scheduler definitions here."
+    },
+    "localBehaviorsRetired": [],
+    "compatibility": [
+      "Cross-bot handoffs never persist the sender level; transient local Chief grants and all revocation/native-ceiling checks stay authoritative. Own-bot source-level spawning adopts upstream guards.",
+      "Store startup does not register the date-based legacy-Ask migration. Origin/age cannot prove that saved restrictions were never chosen; narrow disposable Store regressions preserve Ask and later bot-default changes.",
+      "Upstream ACP memory model selection is composed into the existing isolated background helper. Exact approval-review model/variant selection and tool-denied session remain independent.",
+      "MCP permissionTool identity is carried through count/byte-deferred directories and the local review/card path without changing argument validation, scope or exact identity. Native non-send remembered tools remain provider/server scoped.",
+      "Upstream client-file/replay handler extraction retains the local path confinement helper. New handoff strings and local Full/isolated-review copy are both retained.",
+      "Combined catalog fixtures regenerated for actual tools; existing per-profile2% budgets unchanged."
+    ],
+    "repair": {
+      "receipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261122-resumed/object-repair-receipt.json",
+      "oneBlobRestored": "d383c6703a4c71f2be474e56e53d819ccdb19c55",
+      "knownThreePromisorOmissionsUntouched": true,
+      "fullFsckAndMainClosurePassed": true,
+      "freshIndependentMainBackupVerifiedBeforeLeaseTransition": true,
+      "failedRunPreserved": "20261121-130047-cloud"
+    },
+    "remainingHolds": [
+      "Production OpenCode post-dispatch no-start classification remains unregistered without trusted no-prior-work evidence.",
+      "Picker3291, obsolete counters and duplicate ACP timer stay retired.",
+      "Existing complete connection-sheet flow, interrupted-turn recovery safety/intent and exact Moonshot warning/original-description gaps remain distinct.",
+      "No full-upstream-suite, real provider, device/service, microphone or live browser qualification."
+    ],
+    "qualification": "Exact committed-source compact and focused/static/build/artifact receipts follow in this dated evidence folder."
   }
 }

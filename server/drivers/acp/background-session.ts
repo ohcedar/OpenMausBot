@@ -5,7 +5,7 @@ import type { AcpConfig, AcpSupport } from "./core.ts";
 import type { TextGenerationOptions, SendTurnInput, ModelCatalog } from "../../contracts.ts";
 import { newId } from "../../contracts.ts";
 import { spawnCli, killCliTree } from "../../procs.ts";
-import { runAcpOneShot } from "./background-text.ts";
+import { applyOneShotEnv, runAcpOneShot } from "./background-text.ts";
 import { instanceEnvNames } from "../../bot-box/env.ts";
 import { selectExactReviewModel } from "./model-config.ts";
 
@@ -30,7 +30,9 @@ export function createAcpBackgroundText(deps: {
     try {
       const turn = { threadId: `memory-text-${newId()}`, text: prompt, approvalMode: "ask", cwd,
         ...(review ? { model: review.model, variant: review.variant } : {}) } as SendTurnInput;
-      support.applyTurnEnv?.(env, { fullAuto: false, cwd, threadId: turn.threadId, mcpServers: [] });
+      const context = { fullAuto: false as const, cwd, threadId: turn.threadId, mcpServers: [] as [] };
+      const model = review ? undefined : applyOneShotEnv(support, env, options, deps.models(), context);
+      if (review) support.applyTurnEnv?.(env, context);
       if (review) support.configureApprovalReviewEnv?.(env);
       const launch = support.resolveCommand ? await support.resolveCommand(env, turnConfig, instanceId) : { command: turnConfig.cli };
       const spawnEnv = launch.env ?? env;
@@ -43,7 +45,7 @@ export function createAcpBackgroundText(deps: {
         env: spawnEnv,
         cwd,
         prompt,
-        defaultModel: review?.model ?? deps.models().default,
+        defaultModel: review?.model ?? deps.models().default, model,
         pickAuthMethod: (methods) => support.pickAuthMethod(methods, spawnEnv),
         authRequired: support.authFailure === "fail-request" ? "if-requested" : support.authFailure === "fail",
         loginNote: support.loginNote,

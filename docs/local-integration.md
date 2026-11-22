@@ -484,3 +484,13 @@ Pin `a83c830da1a2846cd72ddf8e6e48c7a965430d68` adopts the new native compaction 
 Structured provider context refusals, counted payload fitting and SSE errors must reach the extracted completion helper. They never authorize replay after a tool operation, parked input or output, nor truncation of protected checkpoints. The moved approval menu remains editable while working; its native next-turn copy describes the retained dispatched ceiling.
 
 The November20 run uses the compact manifest plus concrete completion/compaction, approval/delegation, ACP/data-folder and Mac startup seams. Do not turn that affected list into a recurring broad gate. New CUA preparation uses the current probe and the hash-verified pinned0.45.4 universal input; prior native outputs alone are not evidence for changed preparation.
+
+## November22 authority and recovery boundaries
+
+The approved repair restores only historical blob `d383c6703a4c71f2be474e56e53d819ccdb19c55`. The three classified non-main promisor omissions are an explicit baseline, not permission to hydrate frozen refs or fetch origin. Require an empty raw missing list for main, exactly those known all-ref omissions, successful allow-promisor traversal/full fsck and an independently restored main bundle before transitioning a failed owner. Retain all old receipts and recovery refs.
+
+Upstream #6846 own-bot child settings are adopted, but cross-bot work never copies the sender level into saved recipient settings. Keep local transient grants, source revocation, returning-teammate and native ceilings. Do not register the legacy work-thread Ask-clearing migration on startup: age/origin alone cannot prove an existing restriction was never chosen. The three disposable Store tests assert this distinction; include them in the compact gate. No installed data is used by qualification.
+
+ACP memory helpers may select the conversation model through the session, while isolated approval review still requires its exact requested model/variant and denies tools. Keep MCP permission-rule identity on both direct and per-server deferred calls, original schema/scope validation, and exact review arguments. The new optional Check before done answer checker is distinct from action approval and remains off by default.
+
+The current run uses the compact manifest plus concrete authority/spawning/migration, ACP, catalog, frame/UI, provider-grant and changed Mac browser/preload seams. Do not turn this affected selection into a recurring broad gate. Restore missing frozen packages only into the candidate, without version changes or authentication/config leakage; record cache gaps and the exact manager chain.
