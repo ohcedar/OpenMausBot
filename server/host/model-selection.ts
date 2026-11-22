@@ -1,3 +1,4 @@
+import { withAntigravityThinking } from "../drivers/antigravity-models.ts";
 import { userError } from "../user-errors.ts";
 import type { ServerErrorBody } from "../../shared/server-text.ts";
 import { isEffortLevel } from "../../shared/wire.ts";
@@ -14,6 +15,7 @@ return function checkedModelSelection(
   current?: { selection: ModelSelection; busy: boolean },
   requireAvailableModel = false,
   purpose: "session" | "approval-review" = "session",
+  namedByBot = false,
 ): { ok: true; selection: ModelSelection } | ({ ok: false; status: number } & ServerErrorBody) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return { ok: false, status: 400, error: "modelSelection must be an object" };
@@ -25,10 +27,11 @@ return function checkedModelSelection(
   if (typeof value.model !== "string" || !value.model.trim()) {
     return { ok: false, status: 400, error: "modelSelection.model is required" };
   }
-  const selection: ModelSelection = {
+  const named: ModelSelection = {
     instanceId: value.instanceId.trim(),
     model: value.model.trim(),
   };
+  const selection = namedByBot && purpose === "session" ? withAntigravityThinking(deps.getProvider(named.instanceId), named, value.effort !== undefined || value.variant !== undefined) : named;
   const refusal = deps.modelRefusal(selection);
   if (refusal) return { ok: false, status: 400, error: refusal };
   if (value.effort !== undefined) {

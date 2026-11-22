@@ -3133,6 +3133,9 @@
   "model.refresh": "Atualizar os modelos de {name}",
   "model.refreshTitle": "Atualizar os modelos",
   "model.unconfirmed": "{name} ainda não informou quais modelos oferece. Esta lista pode estar desatualizada.",
+  "model.unreadable.failed": "Não foi possível ler a lista de modelos do {name}. Esta lista pode estar desatualizada.",
+  "model.unreadable.signedOut": "O {name} não está conectado, então não foi possível ler a lista de modelos dele.",
+  "model.unreadable.timedOut": "O {name} demorou demais para listar os modelos. Esta lista pode estar desatualizada.",
   "model.localModels": "Modelos locais",
   "model.local.noTools": "Sem ferramentas",
   "model.favorite.add": "Adicionar {name} aos favoritos",
@@ -11475,5 +11478,12 @@
   "viewer.stop": "Parar",
   "sidebar.preview.waitingFor": "Esperando você: {what}",
   "handoff.importSignIn": "Usar meu login do meu próprio navegador",
-  "handoff.inPanel": "Aparece no painel do navegador"
+  "handoff.inPanel": "Aparece no painel do navegador",
+  "chat.handoffExchange.open": "Abrir conversa com {name}",
+  "chat.handoffExchange.label": "Conversa entre os bots {asker} e {helper}",
+  "chat.handoffExchange.backTo": "Voltar para {name}",
+  "chat.handoffExchange.back": "Voltar",
+  "chat.handoffExchange.loading": "Carregando a conversa…",
+  "chat.handoffExchange.failed": "Não foi possível carregar a conversa.",
+  "chat.handoffExchange.empty": "Nenhuma mensagem ainda."
 }

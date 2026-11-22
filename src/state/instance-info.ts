@@ -65,7 +65,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
   access?: "subscription" | "custom" | "api";
   authentication?: { method: "device-code" | "paste-code" | "browser" | "browser-pkce" | "callback-url"; signOut?: boolean };
   install?: EngineInstall;
-  freeUpSpace?: boolean; replyWaitMinutes?: number; modelsUnconfirmed?: true; autoUpdated?: { version: string; at: number };
+  freeUpSpace?: boolean; replyWaitMinutes?: number; modelsUnconfirmed?: true; modelsUnreadable?: "signedOut" | "timedOut" | "failed"; autoUpdated?: { version: string; at: number };
   cli?: string;
   cliDefault?: string;
   cliCandidates?: string[];

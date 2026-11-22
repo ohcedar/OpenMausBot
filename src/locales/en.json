@@ -3305,6 +3305,9 @@
   "model.refresh": "Refresh {name} models",
   "model.refreshTitle": "Refresh models",
   "model.unconfirmed": "{name} hasn't listed its models yet. These may be out of date.",
+  "model.unreadable.failed": "{name}'s model list could not be read. These may be out of date.",
+  "model.unreadable.signedOut": "{name} isn't signed in, so its model list could not be read.",
+  "model.unreadable.timedOut": "{name} took too long to list its models. These may be out of date.",
   "model.localModels": "Local models",
   "model.local.noTools": "No tools",
   "model.favorite.add": "Add {name} to favorites",
@@ -11535,5 +11538,12 @@
   "viewer.stop": "Stop",
   "sidebar.preview.waitingFor": "Waiting for you: {what}",
   "handoff.importSignIn": "Use my sign-in from my own browser",
-  "handoff.inPanel": "Showing in the Browser panel"
+  "handoff.inPanel": "Showing in the Browser panel",
+  "chat.handoffExchange.open": "Open exchange with {name}",
+  "chat.handoffExchange.label": "Bot exchange between {asker} and {helper}",
+  "chat.handoffExchange.backTo": "Back to {name}",
+  "chat.handoffExchange.back": "Back",
+  "chat.handoffExchange.loading": "Loading the conversation…",
+  "chat.handoffExchange.failed": "Couldn't load the conversation.",
+  "chat.handoffExchange.empty": "No messages yet."
 }
