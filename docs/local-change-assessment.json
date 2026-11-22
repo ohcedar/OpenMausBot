@@ -3,7 +3,7 @@
   "upstream": "87d8a797daffb71b125809dcb6b147d31d69262f",
   "previousIntegration": "c5fd33d86bdbb6df67f5a098819045a26bfdce68",
   "previousIntegratedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68",
-  "implementationReviewedAt": "7c5dec01405a4d24878d6ec305e8a6009fbc2278",
+  "implementationReviewedAt": "b3c5d3f629ee56a6ba195ed6d3ac9f8986967a05",
   "workflow": "main-first; merge upstream/main; frozen PRs refreshed only on explicit user direction",
   "areas": [
     {
@@ -6563,6 +6563,21 @@
       "Existing complete connection-sheet flow, interrupted-turn recovery safety/intent and exact Moonshot warning/original-description gaps remain distinct.",
       "No full-upstream-suite, real provider, device/service, microphone or live browser qualification."
     ],
-    "qualification": "Exact committed-source compact and focused/static/build/artifact receipts follow in this dated evidence folder."
+    "qualification": {
+      "sourceCommit": "b3c5d3f629ee56a6ba195ed6d3ac9f8986967a05",
+      "receipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261122-resumed/qualification.json",
+      "compactTests": {
+        "passed": 335,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "excludedByNameFilter": 268
+      },
+      "compactFiles": 29,
+      "compactSeconds": 56.588,
+      "focused": "focused-summary.json",
+      "static": "static-checks.json",
+      "packaged": "packaged-verification.json"
+    }
   }
 }

@@ -146,12 +146,12 @@
     }
   ],
   "latestRefresh": {
-    "date": "2026-11-20",
+    "date": "2026-11-22",
     "integrationBranch": "main",
-    "pinnedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68",
-    "applicationSource": "7c5dec01405a4d24878d6ec305e8a6009fbc2278",
-    "qualificationReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261120-manual/qualification.json",
-    "method": "guarded isolated merge; exact compact qualification; docs-only evidence follow-up"
+    "pinnedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f",
+    "applicationSource": "b3c5d3f629ee56a6ba195ed6d3ac9f8986967a05",
+    "qualificationReceipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261122-resumed/qualification.json",
+    "method": "one-blob approved repair; guarded isolated merge; clean exact-source compact; documentation-only evidence follow-up"
   },
   "previousRefreshRecord": {
     "date": "2026-10-23",
@@ -4368,5 +4368,73 @@
     "qualifiedAtUtc": "2026-11-20T18:47:34.501570+00:00",
     "fullUpstreamSuiteRun": false,
     "liveProviderQualification": false
+  },
+  "dailyMaintenance20261122": {
+    "maintainedBranch": "main",
+    "previousIntegration": "c5fd33d86bdbb6df67f5a098819045a26bfdce68",
+    "previousIntegratedUpstream": "a83c830da1a2846cd72ddf8e6e48c7a965430d68",
+    "pinnedUpstream": "87d8a797daffb71b125809dcb6b147d31d69262f",
+    "mainVersion": "0.1.176",
+    "upstreamReachableCommits": 256,
+    "upstreamChangedFiles": 806,
+    "conflictedFiles": 16,
+    "localDifferencePaths": 303,
+    "purposeDecisions": {
+      "catalog_history": "Keep count/byte deferral, full authorized discovery, original validation/scopes, capability fingerprints and bounded exact history. Adopt what_changed/check-before-done tool additions and upstream argument/description changes; regenerate combined catalog fixtures under unchanged budgets.",
+      "context_capacity": "Retain actual served window/manual endpoint overrides and member redaction. New catalogs, UI and native context readings complement rather than replace those controls.",
+      "cumulative_checkpoints": "Keep validated cumulative checkpoints, protected replay/tails and deadlines. Native fallback composition from last qualified source remains unchanged; new file-change comparisons/checkpoints are independent.",
+      "delegation_ceiling": "Preserve transient unsaved revocable source grants, returning-teammate guards and dispatched ceilings. Upstream spawning/migration adds saved source-level inheritance; do not persist borrowed elevation or automatically clear saved Ask controls solely by age. Adopt proven non-widening/default-setting fixes with explicit disposable regression coverage.",
+      "isolated_review": "Keep native-first isolated exact-action review, model/variant identity, safety floors and Ask on uncertainty. New optional check-before-done peer answer checking is a separate off-by-default feature, never a replacement for tool/action review.",
+      "live_approval": "Keep live selected-thread rechecks and native dispatched ceilings; retain Full/exact-review inner-send bypass with explicit scope/revocation guards. Qualify spawn/migration and approval-setting seams without real data migration.",
+      "model_agent_picker": "Keep local picker/ownership/billing feature retired; adopt upstream normal settings/sidebar/composer design without restoring it.",
+      "opencode_reviewer": "Keep separate tool-denied exact-model/variant ACP action review and production no-start hold; new Grok ACP/browser transport cannot imply safe post-dispatch replay.",
+      "acp_quiet_timer": "Preserve30-minute quiet default and one current-prompt timer. Adopt suspend-aware elapsed calculations and idle-engine caps without counting host sleep as a stall or restoring duplicate timers.",
+      "supporting_refactors": "Carry config/frame/bot record fields through local extractions. Adopt new lazy UI, handoff cards, backup/data tables, redaction and browser/runtime guards; native preparation/pins must match before reuse.",
+      "diagnostics": "Dated efficiency captures remain historical, not current provider latency/cost measurements. No live-model or paid/device probes.",
+      "maintenance_policy": "Approved repair restored exactly one historical blob after full offline proof; retain three classified non-main promisor omissions. Failed owner explicitly released only after full fsck and independent self-contained backup. New guarded begin verified recovery before public upstream/main fetch. Preserve all110 original records and edits; no frozen branch work.",
+      "integration_test_alignment": "Exact committed-source compact gate plus concrete approval/spawn/legacy migration, isolated-review, catalog, ACP and affected startup tests. No full upstream or broad806-file gate. Expected focused checks a few minutes; report unexpected delay; all workflows disposable.",
+      "routine_model_selection": "Retain per-routine model override/follow-default, permission confirmation and Undo through new calendar/shared-state changes; adopt paused-bot wakeup and backup/run-result fixes independently.",
+      "startup_recovery_hold": "OpenCode post-dispatch no-start registration remains absent; no output or classifier strings do not prove no earlier work. No hold is lifted.",
+      "automation_instruction_integrity": "Keep complete instruction reads and serialized/redacted-edit protections through upstream app-trigger and routine changes; never modify scheduler definitions here."
+    },
+    "localBehaviorsRetired": [],
+    "compatibility": [
+      "Cross-bot handoffs never persist the sender level; transient local Chief grants and all revocation/native-ceiling checks stay authoritative. Own-bot source-level spawning adopts upstream guards.",
+      "Store startup does not register the date-based legacy-Ask migration. Origin/age cannot prove that saved restrictions were never chosen; narrow disposable Store regressions preserve Ask and later bot-default changes.",
+      "Upstream ACP memory model selection is composed into the existing isolated background helper. Exact approval-review model/variant selection and tool-denied session remain independent.",
+      "MCP permissionTool identity is carried through count/byte-deferred directories and the local review/card path without changing argument validation, scope or exact identity. Native non-send remembered tools remain provider/server scoped.",
+      "Upstream client-file/replay handler extraction retains the local path confinement helper. New handoff strings and local Full/isolated-review copy are both retained.",
+      "Combined catalog fixtures regenerated for actual tools; existing per-profile2% budgets unchanged."
+    ],
+    "repair": {
+      "receipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261122-resumed/object-repair-receipt.json",
+      "oneBlobRestored": "d383c6703a4c71f2be474e56e53d819ccdb19c55",
+      "knownThreePromisorOmissionsUntouched": true,
+      "fullFsckAndMainClosurePassed": true,
+      "freshIndependentMainBackupVerifiedBeforeLeaseTransition": true,
+      "failedRunPreserved": "20261121-130047-cloud"
+    },
+    "remainingHolds": [
+      "Production OpenCode post-dispatch no-start classification remains unregistered without trusted no-prior-work evidence.",
+      "Picker3291, obsolete counters and duplicate ACP timer stay retired.",
+      "Existing complete connection-sheet flow, interrupted-turn recovery safety/intent and exact Moonshot warning/original-description gaps remain distinct.",
+      "No full-upstream-suite, real provider, device/service, microphone or live browser qualification."
+    ],
+    "qualification": {
+      "sourceCommit": "b3c5d3f629ee56a6ba195ed6d3ac9f8986967a05",
+      "receipt": "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261122-resumed/qualification.json",
+      "compactTests": {
+        "passed": 335,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "excludedByNameFilter": 268
+      },
+      "compactFiles": 29,
+      "compactSeconds": 56.588,
+      "focused": "focused-summary.json",
+      "static": "static-checks.json",
+      "packaged": "packaged-verification.json"
+    }
   }
 }
