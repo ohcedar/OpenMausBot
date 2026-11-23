@@ -244,7 +244,7 @@ export function createRemoteHandoff(deps: RemoteHandoffDeps) {
       names: (node, parent) => (remote(node) ? { requester: (parent && deps.botName(parent.botId)) || "Teammate", assignee: `${nameOf(node.botId)} (another server)` } : inner.names(node, parent)),
       park: (node, question, restored) => { if (!remote(node)) inner.park(node, question, restored); },
       remind: (node, closesAt) => { if (!remote(node)) inner.remind?.(node, closesAt); },
-      levelOf: (target, source) => (isRemoteBotId(target.botId) ? { level: "full" } : inner.levelOf(target, source)),
+      levelOf: (target, source, origin, mode) => (isRemoteBotId(target.botId) ? { level: "full" } : inner.levelOf(target, source, origin, mode)),
       chiefOf: (address) => (isRemoteBotId(address.botId) ? false : inner.chiefOf(address)),
       outward: (node) => (remote(node) ? [] : inner.outward?.(node) ?? []),
       shareAnswer: (first, joiner) => (remote(first) || remote(joiner) ? false : inner.shareAnswer?.(first, joiner) ?? false),

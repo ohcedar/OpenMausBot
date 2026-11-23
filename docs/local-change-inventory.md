@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-23**. Main baseline `bd063c85bb3bb1236f82f55e58b1270f3117c209`, pinned upstream `9066604de2be664c7819403d9d8aed94b827f5eb` (main0.1.177),185 incoming commits across420 files. All16 areas reviewed;307 local difference paths mapped.
+Assessment date: **2026-11-23**. Main baseline `bd063c85bb3bb1236f82f55e58b1270f3117c209`, pinned upstream `9066604de2be664c7819403d9d8aed94b827f5eb` (main0.1.177),185 incoming commits across420 files. All16 areas reviewed;309 local difference paths mapped.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -963,10 +963,15 @@ Current production, server, companion, updater, Android, speech, browser, cloudf
 
 ## November23 integration boundaries
 
-Pin `9066604de2be664c7819403d9d8aed94b827f5eb` (main0.1.177) is185 commits/420 paths after delivered `2e6c3d7757ffc1e91cf60f77c01ffba6250d0b74`. All16 retained/retired intent areas and307 local differences are reviewed; no supported local feature is retired. Keep picker3291, counters and duplicate timers retired, and the production OpenCode no-start/replay hold in force.
+Pin `9066604de2be664c7819403d9d8aed94b827f5eb` (main0.1.177) is185 commits/420 paths after delivered `2e6c3d7757ffc1e91cf60f77c01ffba6250d0b74`. All16 retained/retired intent areas and309 local differences are reviewed; no supported local feature is retired. Keep picker3291, counters and duplicate timers retired, and the production OpenCode no-start/replay hold in force.
 
 Manual native compaction uses the new same-session, selection, usage and Stop checks only through the existing eligible native fallback. Checkpoint-capable engines and protected records retain validated cumulative generation and complete protected replay. Native summary generation remains a separate helper. Keep all original native and checkpoint assertions; the new configured-fold fixture uses this fork's canonical checkpoint framing. Two additional manual protection cases join the named compact selection.
 
 Adopt per-conversation notes with visibility/ownership/lifecycle rules, Library and workflow-skill UI, new themes and explicitly configured remote teammates. Remote replies are information, not approval. Preserve source revocation/native ceilings and the lending ceiling check while adding the upstream own-server argument. The remote transport keeps endpoint/key/redirect restrictions, one-send markers and missing-file/UTF8 fixes. No real remote key, server connection, user-data migration, phone/relay switch or paid call is used for qualification. Named VPS fields remain in the extracted config type.
 
 Catalog fixtures reflect current tool definitions;54 redundant description bytes are removed without dropping arguments, scopes or privacy instructions. The budget test/table match incoming upstream; no locally raised thresholds. Retain both German translation sets and update Italian Full help to match the user's policy. Use the compact manifest plus the explicitly recorded affected groups, never this whole420-file delta as a routine gate. Final source, skips/exclusions, build and preservation evidence: `.omb-scratch/daily-check-20261123`.
+
+
+### November23 local authority wrapper correction
+
+The initial compact run correctly failed both unchanged Chief delegation workflows. Upstream's new remote-teammate host wrapper forwarded two resolver arguments; this fork's resolver also requires origin and handoff mode, so local work was treated as outside and lost its authorized temporary grant. The wrapper now forwards all four arguments for local targets. Three explicit person/outside/routine-consult regression cases reproduce the dropped arguments before the fix and join the compact named selection. Saved Ask, revocation, native ceilings and remote information-only replies remain unchanged. Preserve initial failed receipts and qualify the corrected app-source commit; the initial merge is not a delivered or accepted source.

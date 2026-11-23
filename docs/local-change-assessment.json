@@ -2048,9 +2048,17 @@
     "src/state/store.tsx": [
       "context_capacity",
       "isolated_review"
+    ],
+    "server/host/remote-teammate-handoff.ts": [
+      "delegation_ceiling",
+      "supporting_refactors"
+    ],
+    "server/host/remote-teammate-handoff.test.ts": [
+      "delegation_ceiling",
+      "integration_test_alignment"
     ]
   },
-  "coverageCount": 307,
+  "coverageCount": 309,
   "interpretation": "File membership records touched branches from actual snapshot diffs and semantic integration-only additions, not sole ownership of each hunk. Documentation/neutral changes are explicit supporting intents. Runtime readiness is recorded separately by final validation/build metadata.",
   "retirementDecision": "User explicitly retired local #3291 picker/ownership/billing feature in favor of upstream picker. Local arrangement card, grouping, special billing copy, opaque styling and feature-only tests were removed; frozen branch and evidence preserved. Other residual behavior retained where not demonstrably superseded. The duplicate ACP timer implementation remains superseded; the requested 30-minute ACP prompt-silence and server turn-inactivity defaults remain supported.",
   "compatibilityResolutions": [
@@ -6663,12 +6671,12 @@
     "upstreamReachableCommits": 185,
     "upstreamChangedFiles": 420,
     "conflictedFiles": 11,
-    "localDifferencePaths": 307,
+    "localDifferencePaths": 309,
     "purposeDecisions": {
       "catalog_history": "Keep count/byte discovery, strict original schemas/scopes and full capability reachability. Compose wrong-endpoint MCP disable/retry and new remote/memory tool metadata without silent schema fallback or history replay after work.",
       "context_capacity": "Retain actual served window/manual endpoint overrides and member redaction. New catalogs, UI and native context readings complement rather than replace those controls.",
       "cumulative_checkpoints": "Preserve validated lossless cumulative checkpoints, source provenance, protected history, native fallback and Stop/deadlines. New manual compactSession is allowed only for unsupported engines with no protected checkpoint and the same resumable session; never bypass capable validation.",
-      "delegation_ceiling": "Preserve transient unsaved source-bound grants, returning-teammate/revocation/native ceilings. New cross-server teammates require explicit saved target/key and endpoint safety; do not copy borrowed local Full or review grants into permanent remote settings.",
+      "delegation_ceiling": "Preserve transient unsaved source-bound grants, returning-teammate/revocation/native ceilings. New cross-server teammates require explicit saved target/key and endpoint safety; do not copy borrowed local Full or review grants into permanent remote settings. Forward every local resolver origin/mode argument through the upstream remote wrapper; the saved recipient still stays Ask.",
       "isolated_review": "Keep native-first isolated exact-action review, model/variant identity, safety floors and Ask on uncertainty. New optional check-before-done peer answer checking is a separate off-by-default feature, never a replacement for tool/action review.",
       "live_approval": "Keep live selected-thread rechecks and native dispatched ceilings; retain Full/exact-review inner-send bypass with explicit scope/revocation guards. Qualify spawn/migration and approval-setting seams without real data migration.",
       "model_agent_picker": "Keep local picker/ownership/billing feature retired; adopt upstream normal settings/sidebar/composer design without restoring it.",
@@ -6690,7 +6698,8 @@
       "Cross-server replies are information, never approval; explicit saved targets, outside-work refusal, endpoint/key/redirect checks and one-send markers remain. Preserve local source ceiling before handed-on lending, with the new own-server lender argument.",
       "Carry named VPS configuration through the extracted AppConfig owner; keep local review/context controls, source size guards, per-thread memory and Library visibility. Phone/relay settings are not enabled.",
       "Trim54 redundant memory-tool description bytes, retain all schemas/privacy/scope instructions and regenerate actual combined goldens. Catalog test and budget table equal incoming upstream; no local threshold changes.",
-      "Italian Full-access help follows retained uncapped/exact-review policy; German upstream Bitwarden and local review translations are both retained."
+      "Italian Full-access help follows retained uncapped/exact-review policy; German upstream Bitwarden and local review translations are both retained.",
+      "The new remote wrapper originally dropped local origin/mode resolver arguments, causing the unchanged Chief E2E checks to dispatch at Ask. Forward all four arguments for local targets. Three red-then-green argument regressions and both unchanged Chief workflows qualify the correction; no persistent elevation or assertion weakening."
     ],
     "remainingHolds": [
       "Production OpenCode post-dispatch no-start classification remains unregistered without trusted no-prior-work evidence.",

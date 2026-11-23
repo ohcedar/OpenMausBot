@@ -357,3 +357,12 @@ describe("remote teammate hand-off: the teammate's turn", () => {
     expect(log).toHaveBeenCalledWith(expect.stringContaining("ignoring unreadable"));
   });
 });
+
+
+it.each([["person", "work"], ["outside", "work"], ["routine", "consult"]] as const)("forwards local delegation origin and mode through the remote wrapper: %s/%s", (origin, mode) => {
+  const s = setup();
+  const target = { botId: "local-ada-twin", threadId: "local-work" };
+  const source = s.coordinator.node("gen-1")!;
+  expect(s.host.levelOf(target, source, origin, mode)).toEqual({ level: "ask" });
+  expect(s.inner.levelOf).toHaveBeenCalledWith(target, source, origin, mode);
+});
