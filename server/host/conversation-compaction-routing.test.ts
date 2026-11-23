@@ -20,7 +20,7 @@ function fixture(checkpoint = false, protectedRecord = false, hanging = false) {
   const engineCompact = vi.fn(async (_target: unknown, signal: AbortSignal) => {
     began();
     if (hanging) await new Promise<void>((_resolve, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true }));
-    return true;
+    return "done" as const;
   });
   const directContext = (_bot: BotRecord, _thread: string, messages: Message[]) => messages.map(m => ({ id: m.id, role: m.role === "user" ? "user" as const : "assistant" as const, text: m.text ?? "", sourceKind: m.role === "user" ? "user" as const : "assistant" as const }));
   const latestCompaction = (messages: readonly Message[]) => { const row = messages.findLast(m => m.compaction); return row?.compaction ? { ...row.compaction, id: row.id } : undefined; };
@@ -30,6 +30,7 @@ function fixture(checkpoint = false, protectedRecord = false, hanging = false) {
   const service = createConversationCompaction({ store: () => store, config: () => ({ context: { checkpointTailTokens: 256 } }) as AppConfig,
     watchdog: () => ({ setCheckpointOwnsDeadline: vi.fn() }), directContext, latestCompaction, bookUsage: vi.fn(), assertBudget: vi.fn(), isCurrent: () => true, stoppedError: () => new Error("stopped"),
     native: () => ({ store, context: () => ({}), directContext, latestCompaction, nativeCompactTokens: () => undefined, engineCompactionOn: () => true,
+      resumesSession: () => true, currentSelection: () => ({ instanceId: "fixture", model: "fixture" }),
       engineCompact, generateText: () => undefined, claimIsCurrent: () => true, cancelled: reason => new Error(reason), idleFraction: 1 }),
   });
   const input = { bot: { id: "b", name: "Fixture" } as BotRecord, threadId: "t", generation: "g", instance, model: "fixture", excludedIds: new Set<string>(), manual: true };

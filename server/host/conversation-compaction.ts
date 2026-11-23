@@ -130,3 +130,5 @@ export function createConversationCompaction(deps: {
     },
   };
 }
+
+export type { CompactConversationInput } from "./native-conversation-compaction.ts";

@@ -4,7 +4,7 @@ The intent below is extracted from the preserved snapshot diffs/history and curr
 
 ## Purpose and current disposition
 
-Assessment date: **2026-11-22 scheduled follow-up**. Main baseline `d18928664be419622be35c0df8d90c0419350508`, pinned upstream `2e6c3d7757ffc1e91cf60f77c01ffba6250d0b74` (main0.1.176),14 incoming commits across106 files. All16 areas reviewed;306 local difference paths mapped.
+Assessment date: **2026-11-23**. Main baseline `bd063c85bb3bb1236f82f55e58b1270f3117c209`, pinned upstream `9066604de2be664c7819403d9d8aed94b827f5eb` (main0.1.177),185 incoming commits across420 files. All16 areas reviewed;307 local difference paths mapped.
 
 | Branch / area | Purpose and behavior to preserve | Current disposition |
 | --- | --- | --- |
@@ -959,3 +959,14 @@ The new resume helper composes local checkpoint-aware replay options: capable en
 Clean app source `3c1b8b8c34eaa6bfc0dcfd9133249bb31b17c477` passed340 selected compact cases across31 files in64.676s:0 selected skips/failures and268 name-filter exclusions. Focused coverage passes78 model/replay cases after correcting only the new fixture's count-field assertion,199 connector/Vault/handoff cases and8 native/setup cases;438 cases are name-filter exclusions. One upstream future-format-writing startup test is conditionally skipped while writes1/reads2 remains current, not counted as coverage. Five fail-closed compact-runner checks, types, lint,16 locales/11547 English strings and477 Electron syntax modules pass. Exact commands/files/initial failures and exclusions remain in the receipt. No exhaustive or live-provider/device qualification is claimed.
 
 Current production, server, companion, updater, Android, speech, browser, cloudflared, DuckDB and electron-builder stages pass with pinned pnpm10.33.0 and verified compatible native inputs. Exact external/ASAR sources, native arm64 slices, strict permitted-host signature and disposable packaged-server/browser smokes pass. App source remains the commit above; later changes only record maintenance evidence. Guarded promotion, delivery and final preservation are separately recorded after their checks. Inventory retains all supported local purposes and all existing holds. Receipt: `.omb-scratch/daily-check-20261122-scheduled/final-receipt.json`.
+
+
+## November23 integration boundaries
+
+Pin `9066604de2be664c7819403d9d8aed94b827f5eb` (main0.1.177) is185 commits/420 paths after delivered `2e6c3d7757ffc1e91cf60f77c01ffba6250d0b74`. All16 retained/retired intent areas and307 local differences are reviewed; no supported local feature is retired. Keep picker3291, counters and duplicate timers retired, and the production OpenCode no-start/replay hold in force.
+
+Manual native compaction uses the new same-session, selection, usage and Stop checks only through the existing eligible native fallback. Checkpoint-capable engines and protected records retain validated cumulative generation and complete protected replay. Native summary generation remains a separate helper. Keep all original native and checkpoint assertions; the new configured-fold fixture uses this fork's canonical checkpoint framing. Two additional manual protection cases join the named compact selection.
+
+Adopt per-conversation notes with visibility/ownership/lifecycle rules, Library and workflow-skill UI, new themes and explicitly configured remote teammates. Remote replies are information, not approval. Preserve source revocation/native ceilings and the lending ceiling check while adding the upstream own-server argument. The remote transport keeps endpoint/key/redirect restrictions, one-send markers and missing-file/UTF8 fixes. No real remote key, server connection, user-data migration, phone/relay switch or paid call is used for qualification. Named VPS fields remain in the extracted config type.
+
+Catalog fixtures reflect current tool definitions;54 redundant description bytes are removed without dropping arguments, scopes or privacy instructions. The budget test/table match incoming upstream; no locally raised thresholds. Retain both German translation sets and update Italian Full help to match the user's policy. Use the compact manifest plus the explicitly recorded affected groups, never this whole420-file delta as a routine gate. Final source, skips/exclusions, build and preservation evidence: `.omb-scratch/daily-check-20261123`.

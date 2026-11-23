@@ -52,6 +52,7 @@ export interface AppConfig extends HelperConfig {
   box?: { token?: string };
   /** A named host from the user's SSH config. Authentication stays with SSH. */
   vps?: { sshAlias?: string };
+  vpsServers?: import("./vps-config.ts").VpsServer[];
   opencodeGo?: { apiKey?: string; providerKeys?: Record<string, string> };
   tts?: { hearWith?: "device" | "elevenlabs"; hearLanguage?: string; key?: string; fishKey?: string; geminiKey?: string; voice?: string; provider?: "elevenlabs" | "fish" | "system" | "chatterbox" | "xai" | "gemini" | "openai" | "deepseek"; baseUrl?: string; model?: string; fishModel?: FishTtsModel; everyReply?: boolean };
   decider?: DeciderConfig;
