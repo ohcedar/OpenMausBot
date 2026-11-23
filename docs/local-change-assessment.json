@@ -3,7 +3,7 @@
   "upstream": "9066604de2be664c7819403d9d8aed94b827f5eb",
   "previousIntegration": "bd063c85bb3bb1236f82f55e58b1270f3117c209",
   "previousIntegratedUpstream": "2e6c3d7757ffc1e91cf60f77c01ffba6250d0b74",
-  "implementationReviewedAt": "3c1b8b8c34eaa6bfc0dcfd9133249bb31b17c477",
+  "implementationReviewedAt": "7e6148153cdab758ba789e34be5a589e054a010c",
   "workflow": "main-first; merge upstream/main; frozen PRs refreshed only on explicit user direction",
   "areas": [
     {
@@ -6707,6 +6707,138 @@
       "Existing complete connection-sheet flow, interrupted-turn recovery safety/intent and exact Moonshot warning/original-description gaps remain distinct.",
       "No full-upstream-suite, real provider, device/service, microphone or live browser qualification."
     ],
-    "qualification": "Clean exact-source compact, targeted corrections, static/build/native/package gates and guarded delivery are recorded separately."
+    "qualification": {
+      "qualifiedAtUtc": "2026-11-23T13:27:25.833588+00:00",
+      "applicationSource": "7e6148153cdab758ba789e34be5a589e054a010c",
+      "pinnedUpstream": "9066604de2be664c7819403d9d8aed94b827f5eb",
+      "previousDeliveredUpstream": "2e6c3d7757ffc1e91cf60f77c01ffba6250d0b74",
+      "version": "0.1.177",
+      "compact": {
+        "command": "corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt <evidence>/compact-source.json",
+        "sourceCommit": "7e6148153cdab758ba789e34be5a589e054a010c",
+        "manifestSha256": "a7f3a04b9721fa9c888ab9b540725ab9a385d3f8f20c0898263372922164fa79",
+        "runnerSha256": "c15f858d9a2ab6dc67b42e815adfd30a4fca587d49e0146d96daeae6d8abbf5c",
+        "files": [
+          "scripts/testing/file-size-ratchet.test.ts",
+          "scripts/testing/index-route-ratchet.test.ts",
+          "scripts/testing/verification-docs.test.ts",
+          "server/approval-mode.test.ts",
+          "server/automation-instructions.test.ts",
+          "server/bootstrap-order.test.ts",
+          "server/chief-level-delegation.e2e.test.ts",
+          "server/chief-level-every-hop.e2e.test.ts",
+          "server/compaction-summary.test.ts",
+          "server/context-rebuild.test.ts",
+          "server/drivers/acp/background-text.test.ts",
+          "server/drivers/acp/opencode-startup-policy.test.ts",
+          "server/drivers/acp/prompt-idle-default.test.ts",
+          "server/drivers/chat-mcp-tools.test.ts",
+          "server/drivers/openai-chat-catalog.test.ts",
+          "server/drivers/openai-chat-context.test.ts",
+          "server/drivers/openai-context-window.test.ts",
+          "server/host/approval-review-authority.test.ts",
+          "server/host/approval-review.safety-floor.test.ts",
+          "server/host/conversation-compaction-idle.test.ts",
+          "server/host/conversation-compaction-routing.test.ts",
+          "server/host/delegated-approval.test.ts",
+          "server/host/model-selection.test.ts",
+          "server/host/remote-teammate-handoff.test.ts",
+          "server/host/resume-check.test.ts",
+          "server/host/warm-summary-host.test.ts",
+          "server/legacy-work-threads.test.ts",
+          "server/live-approval.e2e.test.ts",
+          "server/routine-requests.test.ts",
+          "src/components/ModelPicker.interaction.test.ts",
+          "src/components/ModelPicker.simple.test.ts",
+          "src/components/Select.guard.test.ts"
+        ],
+        "fileCount": 32,
+        "tests": {
+          "passed": 359,
+          "failed": 0,
+          "skipped": 0,
+          "excludedByNameFilter": 308,
+          "todo": 0
+        },
+        "durationSeconds": 57.131,
+        "rawReceipt": "compact-source.json",
+        "rawReports": "compact-reports"
+      },
+      "focusedReceipt": "focused-summary.json",
+      "staticReceipt": "static-checks.json",
+      "packageChecks": [
+        {
+          "name": "artifact",
+          "command": [
+            "python3",
+            "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261123/verify-artifact.py"
+          ],
+          "exitCode": 0,
+          "seconds": 2.176,
+          "atUtc": "2026-11-23T13:26:44.168947+00:00"
+        },
+        {
+          "name": "asar",
+          "command": [
+            "node",
+            "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261123/verify-asar.cjs"
+          ],
+          "exitCode": 0,
+          "seconds": 0.321,
+          "atUtc": "2026-11-23T13:26:44.490703+00:00"
+        },
+        {
+          "name": "signature",
+          "command": [
+            "/usr/bin/codesign",
+            "--verify",
+            "--deep",
+            "--strict",
+            "--verbose=2",
+            "/private/tmp/omb-20261123-130050-cloud-candidate/release/mac-arm64/OpenMausBot.app"
+          ],
+          "exitCode": 0,
+          "seconds": 0.769,
+          "atUtc": "2026-11-23T13:26:45.259791+00:00"
+        },
+        {
+          "name": "packaged-server",
+          "command": [
+            "node",
+            "scripts/smoke-packaged-server.mjs",
+            "--browser-bundle",
+            "/private/tmp/omb-20261123-130050-cloud-candidate/release/mac-arm64/OpenMausBot.app/Contents/Resources/browser-engine"
+          ],
+          "exitCode": 0,
+          "seconds": 19.702,
+          "atUtc": "2026-11-23T13:27:04.962435+00:00"
+        },
+        {
+          "name": "browser-bundle",
+          "command": [
+            "node",
+            "scripts/smoke-browser-bundle.mjs",
+            "--resources",
+            "/private/tmp/omb-20261123-130050-cloud-candidate/release/mac-arm64/OpenMausBot.app/Contents/Resources",
+            "--target",
+            "darwin-arm64"
+          ],
+          "exitCode": 0,
+          "seconds": 4.448,
+          "atUtc": "2026-11-23T13:27:09.411092+00:00"
+        }
+      ],
+      "nativeReuse": "native-reuse.json",
+      "sourceProvenance": "artifact-provenance.json",
+      "asarProvenance": "asar-verification.json",
+      "qualificationLimits": [
+        "No full upstream suite, live provider/remote server/device call or installed data migration.",
+        "Existing full connection-sheet flow, interrupted-turn safety/intent and exact Moonshot original-description/fitting-warning assertions remain unqualified.",
+        "Production OpenCode post-dispatch no-start/replay remains held; refusal classification is not trusted no-start proof."
+      ],
+      "allRequiredGatesPassed": true,
+      "promotionAndDelivery": "separately guarded, not yet claimed by this qualification receipt"
+    },
+    "applicationSource": "7e6148153cdab758ba789e34be5a589e054a010c"
   }
 }
