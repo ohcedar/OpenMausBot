@@ -1,11 +1,11 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { AcpConfig, AcpSupport } from "./core.ts";
+import { skipSubscriptionAuthForLocalInject, type AcpConfig, type AcpSupport } from "./core.ts";
 import type { TextGenerationOptions, SendTurnInput, ModelCatalog } from "../../contracts.ts";
 import { newId } from "../../contracts.ts";
 import { spawnCli, killCliTree } from "../../procs.ts";
-import { applyOneShotEnv, runAcpOneShot } from "./background-text.ts";
+import { applyOneShotEnv, oneShotTurnModel, runAcpOneShot } from "./background-text.ts";
 import { instanceEnvNames } from "../../bot-box/env.ts";
 import { selectExactReviewModel } from "./model-config.ts";
 
@@ -28,9 +28,10 @@ export function createAcpBackgroundText(deps: {
     }
     const cwd = mkdtempSync(join(await support.oneShotFolder?.() ?? tmpdir(), "omb-acp-memory-"));
     try {
+      const turnModel = review ? undefined : oneShotTurnModel(support, env, options, deps.models());
       const turn = { threadId: `memory-text-${newId()}`, text: prompt, approvalMode: "ask", cwd,
-        ...(review ? { model: review.model, variant: review.variant } : {}) } as SendTurnInput;
-      const context = { fullAuto: false as const, cwd, threadId: turn.threadId, mcpServers: [] as [] };
+        ...(review ? { model: review.model, variant: review.variant } : turnModel ? { model: turnModel } : {}) } as SendTurnInput;
+      const context = { fullAuto: false as const, cwd, threadId: turn.threadId, mcpServers: [] as [], ...(turnModel ? { model: turnModel } : {}) };
       const model = review ? undefined : applyOneShotEnv(support, env, options, deps.models(), context);
       if (review) support.applyTurnEnv?.(env, context);
       if (review) support.configureApprovalReviewEnv?.(env);
@@ -38,17 +39,18 @@ export function createAcpBackgroundText(deps: {
       const spawnEnv = launch.env ?? env;
       return await runAcpOneShot({
         displayName: support.displayName,
-        spawn: spawnCli,
+        spawn: (...args) => { const child = spawnCli(...args); support.processStarted?.(child, instanceId); return child; },
         kill: killCliTree, box: { allowEnv: instanceEnvNames(deps.environment, spawnEnv), ro: launch.ro },
         command: launch.command,
         argv: [...(launch.args ?? []), ...support.spawnArgs(turnConfig, turn)],
         env: spawnEnv,
         cwd,
         prompt,
-        defaultModel: review?.model ?? deps.models().default, model,
-        pickAuthMethod: (methods) => support.pickAuthMethod(methods, spawnEnv),
-        authRequired: support.authFailure === "fail-request" ? "if-requested" : support.authFailure === "fail",
+        defaultModel: review?.model ?? turnModel ?? deps.models().default, model, ...(turnModel ? { configuredModel: turnModel } : {}),
+        pickAuthMethod: (methods) => support.skipsAuthenticate?.(instanceId) ? null : support.pickAuthMethod(methods, spawnEnv),
+        authRequired: turnModel && skipSubscriptionAuthForLocalInject(options.model ?? options.fallback?.model) ? false : !support.skipsAuthenticate?.(instanceId) && (support.authFailure === "fail-request" ? "if-requested" : support.authFailure === "fail"),
         loginNote: support.loginNote,
+        signInRefused: support.skipsAuthenticate?.(instanceId) && support.signInRequest ? (error) => { const refused = support.signInRequest!.rpcError(error, instanceId); if (refused) support.signInRequest!.required(instanceId); return refused; } : undefined,
         clientCapabilitiesMeta: support.clientCapabilitiesMeta,
         configure: async ({ request, sessionId, session }) => {
           if (review) {
@@ -57,7 +59,7 @@ export function createAcpBackgroundText(deps: {
           }
           if (support.configureSession) await support.configureSession({
             request,
-            sessionId,
+            sessionId, instanceId,
             env: spawnEnv,
             config: turnConfig,
             turn,

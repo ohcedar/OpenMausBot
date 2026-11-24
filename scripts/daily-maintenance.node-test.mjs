@@ -186,3 +186,39 @@ test('a conflicting main ref lock blocks promotion before any worktree update', 
   assert.equal(f.git('status', '--porcelain', '--untracked-files=no'), '');
   assert.equal(JSON.parse(readFileSync(state.statePath)).phase, 'integrating');
 });
+
+
+for (const promised of [false, true]) {
+  test(`missing upstream ${promised ? "promised" : "unclassified"} blob leaves integration safely retryable`, t => {
+    const f = fixture(t);
+    const state = f.begin();
+    const blob = f.git("rev-parse", `${f.upstream}:upstream.txt`);
+    const blobPath = join(f.repo, ".git", "objects", blob.slice(0, 2), blob.slice(2));
+    const original = readFileSync(blobPath);
+    if (promised) {
+      const tree = f.git("rev-parse", `${f.upstream}^{tree}`);
+      const prefix = join(f.repo, ".git", "objects", "pack", "promised-fixture");
+      const pack = execFileSync("git", ["-C", f.repo, "pack-objects", prefix], {
+        encoding: "utf8", input: `${f.upstream}\n${tree}\n`, timeout: 15000,
+      }).trim();
+      writeFileSync(`${prefix}-${pack}.promisor`, "");
+      f.git("config", "remote.upstream.promisor", "true");
+      f.git("config", "remote.upstream.partialclonefilter", "blob:none");
+      f.git("config", "remote.upstream.url", "file:///this-fixture-must-not-be-contacted");
+    }
+    const config = readFileSync(join(f.repo, ".git", "config"));
+    rmSync(blobPath);
+    f.fail("integrate", ["--upstream", f.upstream], /Pinned upstream objects are unavailable/);
+    const failed = JSON.parse(readFileSync(state.statePath));
+    assert.equal(failed.phase, "ready");
+    assert.equal(failed.upstream, undefined);
+    unchanged(f);
+    assert.equal(execFileSync("git", ["-C", f.candidate, "status", "--porcelain"], { encoding: "utf8" }), "");
+    assert.deepEqual(readFileSync(join(f.repo, ".git", "config")), config);
+    f.ok("check");
+    writeFileSync(blobPath, original);
+    f.ok("integrate", ["--upstream", f.upstream]);
+    assert.equal(execFileSync("git", ["-C", f.candidate, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(), f.upstream);
+    f.ok("release");
+  });
+}

@@ -72,6 +72,38 @@ node scripts/daily-maintenance.mjs check --owner "$OWNER"
 node scripts/daily-maintenance.mjs integrate --owner "$OWNER" --upstream "$UPSTREAM"
 ```
 
+Before integration, verify the pinned commit's complete reachable object closure with
+`GIT_NO_LAZY_FETCH=1 git rev-list --objects --quiet --missing=error "$UPSTREAM"`.
+An upstream remote configured with `blob:none` intentionally omits file objects;
+that is different from a missing object in baseline main. The guard now runs
+this availability check before recording an integration attempt, and its Git
+commands disable implicit lazy fetches. An unavailable pin leaves the owner and
+candidate ready, so completing the bounded object preparation can precede the
+first actual merge attempt.
+
+For a partial-clone omission, enumerate only the fixed pin's missing IDs with
+`GIT_NO_LAZY_FETCH=1 git rev-list --objects --missing=print "$UPSTREAM"` and
+confirm `--missing=allow-promisor` accepts that closure. Review the list, exclude
+any separately preserved non-main omissions, and require complete commits/trees
+with `--filter=blob:none --missing=error` before requesting missing blobs.
+Git's promisor fetch uses command-local `fetch.negotiationAlgorithm=noop`;
+without it, negotiation against commits already held can leave wanted blobs
+unfetched. Send only the reviewed IDs through `git -c credential.helper=
+-c http.extraHeader= -c fetch.negotiationAlgorithm=noop fetch --no-tags
+--no-write-fetch-head --no-auto-maintenance --no-write-commit-graph
+--recurse-submodules=no --filter=blob:none --stdin upstream`.
+Do not change persistent fetch configuration, contact origin, move refs or
+hydrate unrelated omissions. Verify each returned type/object ID, complete pin
+closure, unchanged refs/configuration and preserved exclusions before proceeding.
+A non-promisor omission, changed main or unverifiable recovery still needs its
+own diagnosis rather than automatic repair.
+
+A legacy failed run that already recorded an attempt and has no merge state
+must not be edited or retried ad hoc. After checking the exact owner, no active
+command, clean unchanged candidate, valid recovery and preservation, use its
+matching `release`, retain its evidence, and start a fresh guarded `begin` with
+a unique run/candidate and the same reviewed pin. Never clear the lock directly.
+
 `integrate` merges the exact pinned commit only in the recorded candidate. On
 conflict, resolve and commit there; do not invoke `integrate` a second time.
 Commit compatibility and evidence changes there, preserving local history and

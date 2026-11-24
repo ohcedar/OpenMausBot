@@ -491,6 +491,9 @@ function omitBlankDefaults(builtInBrowser: boolean, tool: string, args: unknown)
 }
 
 const DIRECTORY_TOOL_COUNT = 3;
+const ARGUMENTS_MISFIT = (tool: string, problems: readonly string[]): string =>
+  `Tool arguments do not match the advertised input schema: ${tool}: ${problems.join("; ") || "use its required fields and types"}.`;
+const ARGUMENTS_NOT_OBJECT = "arguments must be an object";
 /** Under `schemaProfile` the model reads each tool's schema fitted to its provider; calls are still checked against the full one.
  * A tool result over 50KB is saved whole in `resultFolder`, the bot's working folder, after `scrub` masks secrets (see savedOrBounded). */
 export function directServers(servers: ReadonlyArray<{ name: string; tools: number }>, room: number): Set<string> {
@@ -787,7 +790,8 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     if (!directory && (excluded(tool.name) || (tool.agents && excluded(bridgedCallTarget(tool.name, args), inner)))) throw new Error("Tool selection excludes this tool");
     omitBlankDefaults(tool.builtInBrowser, tool.name, args);
     if (!object(args) || (!directory && !tool.schema(args))) {
-      throw new Error(readsAddressOnly(tool, args) ? readOpenPageOnly(tool.server) : "Tool arguments do not match the advertised input schema; use its required fields and types");
+      const problems = object(args) ? schemaProblems(tool.schema.errors) : [ARGUMENTS_NOT_OBJECT];
+      throw new Error(readsAddressOnly(tool, args) ? readOpenPageOnly(tool.server) : ARGUMENTS_MISFIT(name, problems));
     }
     if (tool.searched && excluded(target(tool, args), inner)) throw new Error("Tool selection excludes this tool");
   };

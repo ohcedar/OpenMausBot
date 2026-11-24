@@ -9,7 +9,7 @@ function requireThat(condition, message) {
 }
 
 function git(cwd, ...args) {
-  return execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trimEnd();
+  return execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } }).trimEnd();
 }
 
 function save(path, value) {
@@ -168,7 +168,10 @@ async function run() {
     requireThat(!state.upstream, 'Integration already attempted; resolve and commit only in the recorded candidate');
     clean(state.candidate);
     requireThat(git(state.candidate, 'rev-parse', 'HEAD') === state.baseline, 'Candidate moved before integration');
-    state.upstream = commit(repo, options['--upstream']);
+    const upstream = commit(repo, options['--upstream']);
+    try { git(repo, 'rev-list', '--objects', '--quiet', '--missing=error', upstream); }
+    catch { throw new Error('Pinned upstream objects are unavailable; materialize its reviewed missing objects under this owner before integration'); }
+    state.upstream = upstream;
     state.phase = 'integrating';
     save(statePath, state);
     git(state.candidate, 'merge', '--no-edit', state.upstream);

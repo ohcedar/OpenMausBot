@@ -22,6 +22,8 @@ export interface InstanceInfo extends InstanceEndpointInfo {
     reason?: string;
     authenticated?: boolean;
     notEngineCli?: true;
+    nativeCli?: true;
+    installing?: true;
     chatgptPlan?: boolean;
     /** Available only through OpenCode's free no-login models: a backup rather than a tested primary AI. */
     freeFallback?: boolean;
@@ -42,7 +44,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
     };
   };
   /** Result of a small connection check for this AI, when one has been run. */
-  models: { default: string; options: Array<{ id: string; label: string; custom?: boolean; loaded?: boolean; provider?: string; contextWindow?: number; variants?: ModelVariantOption[]; orgBlocked?: true; needsCliUpdate?: string; local?: import("../../shared/local-model").LocalModelFacts }> };
+  models: { default: string; options: Array<{ id: string; label: string; custom?: boolean; loaded?: boolean; provider?: string; contextWindow?: number; variants?: ModelVariantOption[]; effortLevels?: readonly EffortLevel[]; orgBlocked?: true; needsCliUpdate?: string; local?: import("../../shared/local-model").LocalModelFacts }> };
   aiTest?: import("../../shared/ai-ranking").AiTestState;
   aiTestError?: string;
   aiTestReason?: import("../../shared/ai-ranking").AiTestReason;

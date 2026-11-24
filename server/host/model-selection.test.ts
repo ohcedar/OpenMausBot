@@ -21,3 +21,21 @@ describe("model selection across session and review purposes", () => {
     expect(check({ instanceId: "anti", model: "gemini-4-neon", variant: "high" }, undefined, true, "approval-review")).toEqual({ ok: true, selection: { instanceId: "anti", model: "gemini-4-neon", variant: "high" } });
   });
 });
+
+
+it("checks session effort against the selected model, including ultra", () => {
+  const instance = { driverKind: "codex", models: { default: "narrow", options: [
+    { id: "narrow", effortLevels: ["low"] }, { id: "wide", effortLevels: ["high", "ultra"] },
+  ] }, adapter: { capabilities: { effortLevels: ["low", "high"] } } } as unknown as ProviderInstance;
+  const select = createModelSelectionCheck({ getProvider: () => instance, changingInstance: () => false, modelRefusal: () => undefined });
+  expect(select({ instanceId: "codex", model: "narrow", effort: "high" })).toMatchObject({ ok: false, status: 400 });
+  expect(select({ instanceId: "codex", model: "wide", effort: "ultra" })).toEqual({ ok: true, selection: { instanceId: "codex", model: "wide", effort: "ultra" } });
+});
+
+it("keeps isolated review effort capabilities separate from session offerings", () => {
+  const instance = { driverKind: "codex", models: { default: "wide", options: [{ id: "wide", effortLevels: ["ultra"] }] },
+    adapter: { capabilities: { effortLevels: ["ultra"], approvalReviewEffortLevels: ["high"] } } } as unknown as ProviderInstance;
+  const select = createModelSelectionCheck({ getProvider: () => instance, changingInstance: () => false, modelRefusal: () => undefined });
+  expect(select({ instanceId: "codex", model: "wide", effort: "ultra" }, undefined, true, "approval-review")).toMatchObject({ ok: false, status: 400 });
+  expect(select({ instanceId: "codex", model: "wide", effort: "high" }, undefined, true, "approval-review")).toEqual({ ok: true, selection: { instanceId: "codex", model: "wide", effort: "high" } });
+});

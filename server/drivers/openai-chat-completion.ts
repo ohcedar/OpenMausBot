@@ -1,3 +1,4 @@
+import { ChatHttpError } from "./openai-chat-refusals.ts";
 import { sseData, StreamTruncatedError } from "./openai-chat-refusals.ts";
 import { ModelRouteRefused, readResponsesStream, responsesRequest, routeRefusal, selectedReasoningEffort, type ModelRoute, type ResponseItem } from "./openai-responses.ts";
 import { RuntimeNoticeError } from "./runtime-notice-error.ts";
@@ -104,7 +105,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
         const refusal = refusedToolCall(status, body);
         if (refusal) return new RejectedToolCallError(message, refusal);
         if (messages.some((entry) => entry.reasoning_content !== undefined) && rejectsReasoningReplay(status, body)) return new UnsupportedReasoningReplayError(message);
-        return new Error(message);
+        return new ChatHttpError(status, message);
       };
       if (!response.ok) throw failure(response.status, await response.text().catch(() => ""));
       noteKeyAccepted(options.apiUrl, options.apiKey);

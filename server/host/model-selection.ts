@@ -1,7 +1,7 @@
 import { withAntigravityThinking } from "../drivers/antigravity-models.ts";
 import { userError } from "../user-errors.ts";
 import type { ServerErrorBody } from "../../shared/server-text.ts";
-import { isEffortLevel } from "../../shared/wire.ts";
+import { isEffortLevel, offeredEffortLevels } from "../../shared/wire.ts";
 import { approvalReviewEffortLevels } from "../../shared/approval-review.ts";
 import { isModelVariant, type ModelSelection, type ProviderInstance } from "../contracts.ts";
 
@@ -77,7 +77,7 @@ return function checkedModelSelection(
   }
   const allowed: readonly string[] = (purpose === "approval-review"
     ? approvalReviewEffortLevels(target?.adapter.capabilities ?? {})
-    : target?.adapter.capabilities.effortLevels) ?? [];
+    : offeredEffortLevels(target, selection.model)) ?? [];
   if (target && selection.effort !== undefined && !allowed.includes(selection.effort)) {
     return { ok: false, status: 400, error: `effort "${selection.effort}" is not offered by this bot's engine` };
   }
