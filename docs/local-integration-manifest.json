@@ -146,12 +146,12 @@
     }
   ],
   "latestRefresh": {
-    "date": "2026-11-23 scheduled8am Eastern",
+    "date": "2026-11-24 scheduled8am Eastern, resumed",
     "integrationBranch": "main",
-    "pinnedUpstream": "9066604de2be664c7819403d9d8aed94b827f5eb",
-    "applicationSource": "7e6148153cdab758ba789e34be5a589e054a010c",
-    "qualificationReceipt": ".omb-scratch/daily-check-20261123/qualification.json",
-    "method": "guarded isolated merge after fresh recovery; exact committed-source compact; documentation-only evidence follow-up"
+    "pinnedUpstream": "752d3f0358916d5be5a818a54cca333297c0a98f",
+    "applicationSource": "6bc47f51e884407a3329f50dfee76e275171dd00",
+    "qualificationReceipt": ".omb-scratch/daily-check-20261124-resumed/qualification.json",
+    "method": "bounded fixed-pin object preparation, fresh guarded recovery/integration; exact-source compact; documentation-only evidence follow-up"
   },
   "previousRefreshRecord": {
     "date": "2026-10-23",
@@ -4673,5 +4673,175 @@
       "promotionAndDelivery": "separately guarded, not yet claimed by this qualification receipt"
     },
     "applicationSource": "7e6148153cdab758ba789e34be5a589e054a010c"
+  },
+  "dailyMaintenance20261124": {
+    "maintainedBranch": "main",
+    "previousIntegration": "ae993ac00d46073c3b10a7e1a4a04c034c84a89d",
+    "previousIntegratedUpstream": "9066604de2be664c7819403d9d8aed94b827f5eb",
+    "pinnedUpstream": "752d3f0358916d5be5a818a54cca333297c0a98f",
+    "mainVersion": "0.1.180",
+    "upstreamReachableCommits": 584,
+    "upstreamChangedFiles": 1058,
+    "conflictedFiles": 19,
+    "localDifferencePaths": 308,
+    "purposeDecisions": {
+      "catalog_history": "Keep byte/count per-server discovery, full reachability, strict original schemas/scopes, fingerprints and exact history. Adopt specific wrong-argument diagnostics and proxy protocol normalization. Combined catalogs pass55 unchanged incoming budget cases.",
+      "context_capacity": "Keep served-capacity/manual endpoint overrides and member redaction. Carry upstream VPS limits, native CLI/model fields and per-model effort through extracted types; these complement capacity controls.",
+      "cumulative_checkpoints": "Keep validated cumulative checkpoints/protected replay/deadlines and no-replay-after-work. Carry upstream ChatHttpError through extracted completion. New memory-freeze restart refusal is independent protection, not proof the older interrupted-turn hold is resolved.",
+      "delegation_ceiling": "Keep transient unsaved source lending, revocation/returning-teammate/native ceilings and four-argument origin/mode wrapper forwarding. Adopt bounded remote rework/thread lifecycle without treating replies as approval or restoring legacy Ask-clearing migration.",
+      "isolated_review": "Keep native-first exact-action/model/variant review, safety floors and no tools. Compose upstream memory one-shot model/auth/process/accounting changes in the extracted helper; reviewer selection stays exact and reviewer effort distinct from per-model session offerings.",
+      "live_approval": "Keep Full/exact-review bypasses with scope/source/native-ceiling rechecks and loopback elevation guard. Adopt Hermes advertised edit modes/current-mode fail-closed handling; retain matching local translated permission help.",
+      "model_agent_picker": "Keep3291 retired. Adopt upstream current Claude API-key naming in existing settings; no arrangement/grouping/billing UI restored. New optional tabs and ordinary picker model effort are upstream features.",
+      "opencode_reviewer": "Keep separate fresh tool-denied ACP reviewer and acknowledged exact model/variant. Adopt shared one-shot plumbing; production post-dispatch no-start hook remains absent.",
+      "acp_quiet_timer": "Keep30-minute quiet default and one current-prompt timer. Compose upstream session-system/prompt-receipt extraction and advertised-mode changes without a second timer.",
+      "supporting_refactors": "Upstream Claude cost-history extraction/public reexports replace duplicate inlined helper bodies; checkpoint helper remains. Propagate feature/VPS/nativeCli/installing/per-model-effort fields through extracted config/instance types and keep config/reviewer exports.",
+      "diagnostics": "Historical efficiency captures remain dated evidence. No live-provider latency, billing, usage or price-benefit measurement is claimed.",
+      "maintenance_policy": "Boundedly fetch only2766 missing blobs reachable from fixed public upstream pin with noop negotiation. Verify types/hashes/closure/full fsck and unchanged refs/config/exclusions. Matching failed owner released through guard, then fresh verified recovery. New pre-attempt availability check passes31temporary-Git cases, including two red/green failure regressions.",
+      "integration_test_alignment": "Preserve assertions and initial failures. Add two per-model/session versus exact-review effort cases. Correct nested translation metadata and one test runner selector without weakening tests. Use compact plus concrete focused groups; no1058-file full sweep.",
+      "routine_model_selection": "Keep per-routine override/follow-default, permission confirmation and Undo snapshots. Adopt environment-aware run-limit helper and independent thread/unread/Skill Burger behavior.",
+      "startup_recovery_hold": "OpenCode no-start/replay remains unregistered without trusted no-prior-work proof. Five new disposable memory-freeze restart cases qualify that separate protection; older interrupted-turn intent/safety remains held.",
+      "automation_instruction_integrity": "Keep complete reads and serialized/redacted instruction replacement checks. Adopt app-event account admission and feature configuration without touching real schedules/settings."
+    },
+    "applicationSource": "6bc47f51e884407a3329f50dfee76e275171dd00",
+    "localBehaviorsRetired": [],
+    "duplicateAdoption": "Upstream Claude cost-history helper/reexports replace duplicate bodies; provider label copy follows upstream. No supported capability retired.",
+    "qualification": {
+      "qualifiedAtUtc": "2026-11-24T13:42:36.182515+00:00",
+      "applicationSource": "6bc47f51e884407a3329f50dfee76e275171dd00",
+      "pinnedUpstream": "752d3f0358916d5be5a818a54cca333297c0a98f",
+      "previousDeliveredUpstream": "9066604de2be664c7819403d9d8aed94b827f5eb",
+      "version": "0.1.180",
+      "compact": {
+        "command": "corepack pnpm exec node scripts/testing/local-maintenance.mjs --receipt <evidence>/compact-source.json",
+        "sourceCommit": "6bc47f51e884407a3329f50dfee76e275171dd00",
+        "manifestSha256": "a7f3a04b9721fa9c888ab9b540725ab9a385d3f8f20c0898263372922164fa79",
+        "runnerSha256": "c15f858d9a2ab6dc67b42e815adfd30a4fca587d49e0146d96daeae6d8abbf5c",
+        "files": [
+          "scripts/testing/file-size-ratchet.test.ts",
+          "scripts/testing/index-route-ratchet.test.ts",
+          "scripts/testing/verification-docs.test.ts",
+          "server/approval-mode.test.ts",
+          "server/automation-instructions.test.ts",
+          "server/bootstrap-order.test.ts",
+          "server/chief-level-delegation.e2e.test.ts",
+          "server/chief-level-every-hop.e2e.test.ts",
+          "server/compaction-summary.test.ts",
+          "server/context-rebuild.test.ts",
+          "server/drivers/acp/background-text.test.ts",
+          "server/drivers/acp/opencode-startup-policy.test.ts",
+          "server/drivers/acp/prompt-idle-default.test.ts",
+          "server/drivers/chat-mcp-tools.test.ts",
+          "server/drivers/openai-chat-catalog.test.ts",
+          "server/drivers/openai-chat-context.test.ts",
+          "server/drivers/openai-context-window.test.ts",
+          "server/host/approval-review-authority.test.ts",
+          "server/host/approval-review.safety-floor.test.ts",
+          "server/host/conversation-compaction-idle.test.ts",
+          "server/host/conversation-compaction-routing.test.ts",
+          "server/host/delegated-approval.test.ts",
+          "server/host/model-selection.test.ts",
+          "server/host/remote-teammate-handoff.test.ts",
+          "server/host/resume-check.test.ts",
+          "server/host/warm-summary-host.test.ts",
+          "server/legacy-work-threads.test.ts",
+          "server/live-approval.e2e.test.ts",
+          "server/routine-requests.test.ts",
+          "src/components/ModelPicker.interaction.test.ts",
+          "src/components/ModelPicker.simple.test.ts",
+          "src/components/Select.guard.test.ts"
+        ],
+        "fileCount": 32,
+        "tests": {
+          "passed": 373,
+          "failed": 0,
+          "skipped": 0,
+          "excludedByNameFilter": 309,
+          "todo": 0
+        },
+        "durationSeconds": 57.329,
+        "rawReceipt": "compact-source.json",
+        "rawReports": "compact-reports"
+      },
+      "focusedReceipt": "focused-summary.json",
+      "staticReceipt": "static-checks.json",
+      "packageChecks": [
+        {
+          "name": "artifact",
+          "command": [
+            "python3",
+            "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261124-resumed/verify-artifact.py"
+          ],
+          "exitCode": 0,
+          "seconds": 2.033,
+          "atUtc": "2026-11-24T13:41:31.572727+00:00"
+        },
+        {
+          "name": "asar",
+          "command": [
+            "node",
+            "/Users/cedar/Documents/Codex/2026-10-23/task/daily-check-20261124-resumed/verify-asar.cjs"
+          ],
+          "exitCode": 0,
+          "seconds": 0.646,
+          "atUtc": "2026-11-24T13:41:32.219280+00:00"
+        },
+        {
+          "name": "signature",
+          "command": [
+            "/usr/bin/codesign",
+            "--verify",
+            "--deep",
+            "--strict",
+            "--verbose=2",
+            "/private/tmp/omb-20261124-132548-resumed-candidate/release/mac-arm64/OpenMausBot.app"
+          ],
+          "exitCode": 0,
+          "seconds": 0.84,
+          "atUtc": "2026-11-24T13:41:33.059381+00:00"
+        },
+        {
+          "name": "packaged-server",
+          "command": [
+            "node",
+            "scripts/smoke-packaged-server.mjs",
+            "--browser-bundle",
+            "/private/tmp/omb-20261124-132548-resumed-candidate/release/mac-arm64/OpenMausBot.app/Contents/Resources/browser-engine"
+          ],
+          "exitCode": 0,
+          "seconds": 18.051,
+          "atUtc": "2026-11-24T13:41:51.111136+00:00"
+        },
+        {
+          "name": "browser-bundle",
+          "command": [
+            "node",
+            "scripts/smoke-browser-bundle.mjs",
+            "--resources",
+            "/private/tmp/omb-20261124-132548-resumed-candidate/release/mac-arm64/OpenMausBot.app/Contents/Resources",
+            "--target",
+            "darwin-arm64"
+          ],
+          "exitCode": 0,
+          "seconds": 4.241,
+          "atUtc": "2026-11-24T13:41:55.352320+00:00"
+        }
+      ],
+      "nativeReuse": "native-reuse.json",
+      "sourceProvenance": "artifact-provenance.json",
+      "asarProvenance": "asar-verification.json",
+      "allRequiredGatesPassed": true,
+      "qualificationLimits": [
+        "No full upstream suite or live provider/Cloud/remote-device calls, user-data migration or installed-app launch.",
+        "Complete connection-sheet flow, older interrupted-turn intent/safety and exact Moonshot original-description/fitting-warning assertions remain unqualified.",
+        "Production OpenCode post-dispatch no-start/replay remains held; no observed activity/classification is not trusted proof."
+      ],
+      "repairAndResumeEvidence": "resume-provenance.json; materialization-result.json; materialization-fsck.json; failed-run-release.log",
+      "promotionAndDelivery": "separately guarded and recorded, not implied by this qualification receipt"
+    },
+    "remainingHolds": [
+      "OpenCode no-start/replay remains absent.",
+      "Complete connection-sheet flow, old interrupted-turn safety/intent and exact Moonshot original-description/fitting-warning assertions remain unqualified.",
+      "3291, counters and duplicate timer stay retired."
+    ]
   }
 }
