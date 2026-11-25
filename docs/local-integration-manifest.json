@@ -149,7 +149,7 @@
     "date": "2026-11-25 afternoon recovery check",
     "integrationBranch": "main",
     "pinnedUpstream": "b4a5b15e999fb30537041e92cd26d1e68843168b",
-    "applicationSource": "pending exact qualified source",
+    "applicationSource": "c0f2c23bf3968453426e63f986e52e4c1020be1f",
     "qualificationReceipt": ".omb-scratch/daily-check-20261125/qualification.json",
     "method": "fresh guarded recovery, fixed-pin bounded object preparation, isolated merge, exact-source compact and canonical disposable entry-point check"
   },
@@ -4872,7 +4872,7 @@
       "startup_recovery_hold": "Preserve OpenCode no-start/replay hold, subtree Stop, memory-freeze protection and context-recovery cases. Adopt deferred CLI probes, compile cache and busy-status fallback. Canonical fixture entry point and package smokes are distinct from unresolved old interrupted-turn safety and full connection-sheet flow.",
       "automation_instruction_integrity": "Keep complete instruction reads and serialized redacted replacement, account admission and routine guards. Adopt upstream app/config changes without touching real schedules, credentials, settings, phone pairing or provider usage."
     },
-    "applicationSource": "pending exact qualified source",
+    "applicationSource": "c0f2c23bf3968453426e63f986e52e4c1020be1f",
     "localBehaviorsRetired": [],
     "duplicateAdoption": "Adopt shared shellOff helper and upstream definitions; keep existing supporting extractions. No supported capability retired.",
     "qualification": "Exact-source compact plus recorded focused checks, canonical disposable control entry point, static/build/native/signature/package verification.",
