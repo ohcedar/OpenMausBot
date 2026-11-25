@@ -142,6 +142,7 @@ describe("ACP memory one-shot (generateMemoryText)", () => {
     try {
       expect(await (await create(createAcpDriver(support))).generateMemoryText!("prompt")).toBe("[]");
       expect(spawn.mock.calls.some(([, , options]) => typeof options?.box === "object" && options.box.ro?.includes(scratch))).toBe(true);
+      expect(spawn.mock.calls.some(([, , options]) => typeof options?.box === "object" && options.box.engine === support.driverKind)).toBe(true);
     } finally {
       spawn.mockRestore();
     }

@@ -21,6 +21,8 @@ export interface InstanceInfo extends InstanceEndpointInfo {
     state: "available" | "unavailable";
     reason?: string;
     authenticated?: boolean;
+    busy?: true;
+    unverified?: true;
     notEngineCli?: true;
     nativeCli?: true;
     installing?: true;
