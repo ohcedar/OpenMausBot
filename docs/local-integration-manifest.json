@@ -149,7 +149,7 @@
     "date": "2026-11-27 afternoon recovery check",
     "integrationBranch": "main",
     "pinnedUpstream": "744bc625e9c9b5cc34325c98a15822853103dd66",
-    "applicationSource": "pending exact qualified source",
+    "applicationSource": "9bc194ab322e7367f4815cdf6e083ee964041fb5",
     "qualificationReceipt": ".omb-scratch/daily-check-20261127/qualification.json",
     "method": "fresh guarded recovery, fixed-pin bounded object preparation, isolated merge, exact-source compact and canonical disposable entry-point check"
   },
@@ -4915,7 +4915,7 @@
       "startup_recovery_hold": "Keep no-start/replay, old interrupted-turn and full connection-sheet limitations distinct. Adopt upstream bounded MCP cold-start waiting, prompt-refresh/session rebuild, Cloud idle/sign-in and attachment-cleanup fixes. No live app/data migration. Real composer send/reply/tool chip is qualified separately from settings/device/native/cloud flows.",
       "automation_instruction_integrity": "Keep complete instruction reads, serialized/redacted replacement, routine account admission and source guards. Adopt upstream room/page/license/app changes without publishing, changing real schedules/settings, reading user accounts or invoking providers. Existing no-paid/no-origin restrictions stay."
     },
-    "applicationSource": "pending exact qualified source",
+    "applicationSource": "9bc194ab322e7367f4815cdf6e083ee964041fb5",
     "localBehaviorsRetired": [],
     "duplicateAdoption": "Equivalent upstream Claude CLI-version/native-result helpers and prompt constants replace duplicate bodies; obsolete feed/board type switches removed. No supported capability retired.",
     "qualification": "Exact-source compact plus recorded focused checks, canonical disposable control entry point, static/build/native/signature/package verification.",

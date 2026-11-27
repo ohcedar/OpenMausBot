@@ -1,9 +1,9 @@
 {
-  "date": "2026-11-27T13:19:14.022648+00:00",
+  "date": "2026-11-27T13:21:59.038580+00:00",
   "upstream": "744bc625e9c9b5cc34325c98a15822853103dd66",
   "previousIntegration": "8b5ed883a67d1969f7d3208427189d215d1bbfc6",
   "previousIntegratedUpstream": "b4a5b15e999fb30537041e92cd26d1e68843168b",
-  "implementationReviewedAt": "pending exact qualified source",
+  "implementationReviewedAt": "9bc194ab322e7367f4815cdf6e083ee964041fb5",
   "workflow": "main-first; merge upstream/main; frozen PRs refreshed only on explicit user direction",
   "areas": [
     {
@@ -2340,7 +2340,7 @@
   "latestMergeReview": {
     "date": "2026-11-27",
     "pinnedUpstream": "744bc625e9c9b5cc34325c98a15822853103dd66",
-    "applicationSource": "pending exact qualified source",
+    "applicationSource": "9bc194ab322e7367f4815cdf6e083ee964041fb5",
     "purposeCount": 16,
     "localDifferencePaths": 310,
     "receipt": ".omb-scratch/daily-check-20261127/final-receipt.json"
@@ -7134,7 +7134,7 @@
       "startup_recovery_hold": "Keep no-start/replay, old interrupted-turn and full connection-sheet limitations distinct. Adopt upstream bounded MCP cold-start waiting, prompt-refresh/session rebuild, Cloud idle/sign-in and attachment-cleanup fixes. No live app/data migration. Real composer send/reply/tool chip is qualified separately from settings/device/native/cloud flows.",
       "automation_instruction_integrity": "Keep complete instruction reads, serialized/redacted replacement, routine account admission and source guards. Adopt upstream room/page/license/app changes without publishing, changing real schedules/settings, reading user accounts or invoking providers. Existing no-paid/no-origin restrictions stay."
     },
-    "applicationSource": "pending exact qualified source",
+    "applicationSource": "9bc194ab322e7367f4815cdf6e083ee964041fb5",
     "localBehaviorsRetired": [],
     "duplicateAdoption": "Equivalent upstream Claude CLI-version/native-result helpers and prompt constants replace duplicate bodies; obsolete feed/board type switches removed. No supported capability retired.",
     "qualification": "Exact-source compact plus recorded focused checks, canonical disposable control entry point, static/build/native/signature/package verification.",
