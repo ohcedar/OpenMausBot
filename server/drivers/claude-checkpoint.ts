@@ -14,7 +14,7 @@ export const CLAUDE_CHECKPOINT_SYSTEM_PROMPT = "Write only the requested checkpo
   const raw = (env.OMB_CLAUDE_AUTOCOMPACT ?? "").trim().toLowerCase();
   if (raw === "off") return null;
   if (raw === "auto") return "auto";
-  const fallback = model?.toLowerCase() === "claude-opus-5-5[1m]" ? 1_000_000 : DEFAULT_AUTOCOMPACT_TOKENS;
+  const fallback = (model && /(?:^|[/.])claude-opus-5-5\[1m\]$/.test(model.toLowerCase())) ? 1_000_000 : DEFAULT_AUTOCOMPACT_TOKENS;
   const parsed = raw ? Number(raw) : fallback;
   if (!Number.isFinite(parsed) || parsed <= 0) return String(fallback);
   return String(Math.min(1_000_000, Math.max(100_000, Math.floor(parsed))));

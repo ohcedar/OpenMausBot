@@ -31,6 +31,6 @@ export function applyCompatibleContextWindows(map: InstanceConfigMap, cfg: AppCo
 export const resolvedContextSettingsSchema = contextSettingsSchema.extend(roomContextSettings).extend(replaySettings);
 
 export const openaiCompatSettingsSchema = z.object({
-  key: z.string().optional(), url: z.string().optional(), model: z.string().optional(), provider: z.string().optional(),
+  key: z.string().trim().optional(), url: z.string().optional(), model: z.string().optional(), provider: z.string().optional(),
   contextWindows: z.record(z.string().min(1), z.record(z.string().trim().min(1), z.number().int().positive())).optional(),
 });

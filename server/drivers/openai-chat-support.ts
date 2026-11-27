@@ -232,14 +232,13 @@ export const fingerprint = (text: string) => createHash("sha256").update(text).d
   return { content, matched: found.map(({ record }) => record), volatile };
 }
 
-export const NUDGE_ANNOUNCED_ACTION = "You said what you would do next but called no tool. Use your tools for only the remaining work, or reply with verified results if nothing is left to do. Never repeat an operation that succeeded, was denied, or may already have taken effect; inspect its state instead. Do not retry a destructive operation.";
 
 export { announcesAction } from "./chat-announcement.ts";
 
-export const TEXT_ONLY_ATTACHMENT_NOTE = "[The person attached image(s), but this model cannot see images. Say so if the request depends on them.]";
-export const TEXT_ONLY_SCREENSHOT_NOTE = "[Screenshot not shown: this model cannot see images. Read the page with a snapshot or a text tool instead.]";
 
 export function completionError(json: CompletionJson, label: string): ChatProtocolError | null {
   const error = upstreamCompletionError(json, label);
   return error && contextLimitError(json.error) ? new ChatContextLimitError(error.message) : error;
 }
+
+export { NUDGE_ANNOUNCED_ACTION, TEXT_ONLY_ATTACHMENT_NOTE, TEXT_ONLY_SCREENSHOT_NOTE } from "./openai-chat-prompts.ts";

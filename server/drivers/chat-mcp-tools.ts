@@ -758,7 +758,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       }
 
     }
-      if (standIn) definitions.push(standIn.definition);
+      if (standIn) definitions.unshift(standIn.definition);
       if (limit !== null && definitions.length > limit - RUNTIME_TOOLS) throw new ChatToolCapacityError(`MCP discovery needs more than the model's ${limit}-tool limit`);
       budget.listed = definitions.length;
       catalogDigest = catalogHash.digest("hex");

@@ -192,6 +192,10 @@ export interface Coordinator {
    * finished before that time. Reads only that thread's rows. */
   inThread(threadId: string, filter?: { open?: boolean; since?: number }): HandoffView[];
   active(): HandoffView[];
+  /** Live thread facts for a list page, including the first queued handoff per bot and thread. */
+  threadActivity(threads: ReadonlyMap<string, ReadonlySet<string>>): {
+    awaitingAnswer: Set<string>; activeDirect: Set<string>; queued: Map<string, Map<string, HandoffView>>;
+  };
   children(id: string): HandoffView[];
   enqueue(source: RoomAddress, generation: string, parentId: string | undefined, target: RoomAddress, text: string,
     options?: HandoffOptions): { node: HandoffView; duplicate: boolean };

@@ -29,7 +29,7 @@ export interface OutboundHoldDeps {
 export type OutboundHoldAnswer = { ok: true; approved: boolean } | { ok: false; text: string };
 
 /** The rule a send goes out under without the card, or null when it waits on the card. Full access bypasses the sending rule; below Full the saved rule applies. */
-function sendsWithoutAsking(rule: OutboundPolicy | undefined, fullAccess: boolean, opaque: boolean): "full-access" | "allow" | null {
+export function sendsWithoutAsking(rule: OutboundPolicy | undefined, fullAccess: boolean, opaque: boolean): "full-access" | "allow" | null {
   if (fullAccess) return "full-access";
   return effectiveOutboundPolicy(rule, fullAccess).policy === "allow" && !opaque ? "allow" : null;
 }
