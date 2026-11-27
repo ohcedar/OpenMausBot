@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { knownContextWindowFor, modelContextReading } from "../context-budget.ts";
 import { replayOptionsForCheckpointSupport, replayToolCalls, selectReplay } from "../context-rebuild.ts";
 import type { ContextMessage } from "../delta-context.ts";
 import { sinceFreshStart } from "../fresh-start.ts";
@@ -7,6 +8,7 @@ import type { BotRecord, Message, Store, TaskRecord } from "../store.ts";
 import type { CompactConversationInput } from "./conversation-compaction.ts";
 
 type Compaction = NonNullable<Parameters<typeof selectReplay>[1]>["compaction"];
+type ReplayInstance = Pick<CompactConversationInput["instance"], "instanceId" | "models" | "generateCheckpoint">;
 
 export interface ResumeCheckDeps {
   store: Pick<Store, "taskByThread" | "activePath">;
@@ -22,11 +24,14 @@ export interface ResumeCheckDeps {
 }
 
 export function createResumeCheck(deps: ResumeCheckDeps) {
-  const replayInputs = (bot: BotRecord, threadId: string, activeMessages: Message[], skip: ReadonlySet<string>, supportsCheckpoint = false) => {
+  const replayInputs = (bot: BotRecord, threadId: string, activeMessages: Message[], skip: ReadonlySet<string>, instance: ReplayInstance, model: string | null | undefined) => {
     const context = deps.directContext(bot, threadId, activeMessages);
     const record = deps.latestCompaction(activeMessages);
     const settings = deps.context();
-    const selection = selectReplay(context, { ...replayOptionsForCheckpointSupport(supportsCheckpoint, settings?.rebuildBytes), excludedIds: skip, compaction: record, tools: replayToolCalls(activeMessages, settings) });
+    const supportsCheckpoint = instance.generateCheckpoint !== undefined;
+    const reading = record && !supportsCheckpoint ? modelContextReading(deps.store.taskByThread(bot.id, threadId), instance.instanceId, model) : undefined;
+    const window = record && !supportsCheckpoint ? knownContextWindowFor(model ?? undefined, instance.models, reading?.window) : undefined;
+    const selection = selectReplay(context, { ...replayOptionsForCheckpointSupport(supportsCheckpoint, settings?.rebuildBytes, window), excludedIds: skip, compaction: record, tools: replayToolCalls(activeMessages, settings) });
     return { context, replayable: context.filter((m) => !skip.has(m.id)), record, selection };
   };
 
@@ -43,7 +48,7 @@ export function createResumeCheck(deps: ResumeCheckDeps) {
     const task = deps.store.taskByThread(input.bot.id, threadId);
     if (!bot || !task || bot.modelSelection.instanceId !== instance.instanceId) return false;
     const { model, effort } = bot.modelSelection;
-    const { context, replayable, record, selection } = replayInputs(bot, threadId, sinceFreshStart(deps.store.activePath(threadId)), input.excludedIds);
+    const { context, replayable, record, selection } = replayInputs(bot, threadId, sinceFreshStart(deps.store.activePath(threadId)), input.excludedIds, instance, model);
     const plan = resumePlan({ task, instanceId: instance.instanceId, strictResume: deps.strictResume(instance.instanceId), compacted: selection.compacted, recordId: record?.id,
       folderChanged: deps.folderToFollow(bot, threadId, task, instance.driverKind) !== undefined, contextOrder: context.map((m) => m.id), replayable,
       externalMarker: deps.externalMarker(task.lastInstanceId), coordinationResumed: false, effort });

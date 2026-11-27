@@ -7574,7 +7574,7 @@ async function beginTurn(
         if ((m.roomRequest.phase === "request" && m.roomRequest.id === opts.coordination.id) ||
           (m.roomRequest.phase === "result" && coordinationChildren?.has(m.roomRequest.id))) skipTranscript.add(m.id);
       }
-      const { context, replayable, record, selection } = replayInputs(bot, threadId, activeMessages, skipTranscript, instance.generateCheckpoint !== undefined);
+      const { context, replayable, record, selection } = replayInputs(bot, threadId, activeMessages, skipTranscript, instance, model);
       const contextOrder = context.map(m => m.id);
       const sourceContext = context.find((message) => message.id === userMessage.id && message.role === "user");
       const transcript = selection.transcript.map(({ id, role, text }) => ({ id, role, text }));

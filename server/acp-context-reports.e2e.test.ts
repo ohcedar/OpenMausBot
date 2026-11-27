@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { checkpointReplayBytes, CONVERSATION_CHECKPOINT_PREFIX, DEFAULT_REBUILD_BYTES } from "./context-rebuild.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 const MODEL = "fixture/context";
@@ -15,6 +16,7 @@ const ASKS = ["FIRST", "SECOND", "THIRD", "FOURTH"].map((label) => `${label} ${L
 let url = "";
 let usageFile = "";
 let updatesFile = "";
+let promptFile = "";
 
 const control = (...args: string[]) => runControlOmb([...args, "--url", url]) as Promise<any>;
 const api = async (method: string, path: string, body?: unknown) => {
@@ -57,6 +59,8 @@ async function withAcpServer(run: () => Promise<void>): Promise<void> {
     url = fixture.info.url;
     usageFile = join(dataDir, "acp-usage.json");
     updatesFile = join(dataDir, "acp-updates.json");
+    const acpDump = join(dataDir, "acp");
+    promptFile = `${acpDump}.prompt.json`;
     reports();
     writeFileSync(updatesFile, "[]");
     // Never discover the person's own CLI or home.
@@ -66,7 +70,8 @@ async function withAcpServer(run: () => Promise<void>): Promise<void> {
     config.instances.opencodeGo = {
       driver: "opencodeGo", displayName: "Context fixture",
       config: { cli: fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url)) },
-      environment: { FAKE_ACP_MODELS: MODEL, FAKE_ACP_USAGE_UPDATES_FILE: usageFile, FAKE_ACP_UPDATES_FILE: updatesFile },
+      environment: { FAKE_ACP_MODELS: MODEL, FAKE_ACP_USAGE_UPDATES_FILE: usageFile, FAKE_ACP_UPDATES_FILE: updatesFile,
+        FAKE_ACP_DUMP: acpDump, FAKE_ACP_DUMP_PROMPT: "1" },
     };
     writeFileSync(configPath, JSON.stringify(config));
     const log = openSync(logPath, "a", 0o600);
@@ -105,6 +110,40 @@ it("reports ACP context without assuming unsupported checkpoint generation", () 
   expect(folded.context).toBeUndefined();
   expect(empty.context).toEqual({ tokens: 10, window: REPORTED_WINDOW });
 }), 180_000);
+
+it("replays a complete fallback checkpoint larger than the default byte cap on OpenCode", () => withAcpServer(async () => {
+  reports(REPORTED_WINDOW / 2);
+  const bot = await acpBot("Checkpoint replay");
+  const threadId = bot.activeTaskId;
+  const wait = () => expect.poll(async () => (await taskOf(bot)).busy, { timeout: 15_000 }).toBe(false);
+  const send = async (text: string) => {
+    expect((await api("POST", `/api/bots/${bot.id}/messages`, { threadId, text })).status).toBe(202);
+    await wait();
+  };
+  const messages = async () => (await api("GET", `/api/threads/${threadId}/messages?limit=100`)).body.messages as any[];
+  const longText = LINE.repeat(Math.ceil(1_400 / LINE.length));
+  for (let index = 0; index < Math.ceil(DEFAULT_REBUILD_BYTES / Buffer.byteLength(longText)) + 1; index++) {
+    await send(`Source ${index}: ${longText}`);
+  }
+  const before = await messages();
+  expect((await taskOf(bot)).usage?.context.window).toBe(REPORTED_WINDOW);
+  expect((await api("POST", `/api/bots/${bot.id}/compact`, { threadId })).status).toBe(202);
+  await wait();
+  const checkpoint = (await messages()).at(-1);
+  expect(checkpoint).toMatchObject({ kind: "compaction", compaction: { by: "person" } });
+  const summary = checkpoint.compaction.summary as string;
+  expect(checkpointReplayBytes(summary)).toBeGreaterThan(DEFAULT_REBUILD_BYTES);
+
+  const followUp = "Confirm the checkpoint reached the model.";
+  await send(followUp);
+  const blocks = JSON.parse(readFileSync(promptFile, "utf8")) as Array<{ text?: string }>;
+  const prompt = blocks.map(block => block.text).join("\n");
+  expect(prompt).toContain(`${CONVERSATION_CHECKPOINT_PREFIX}\n${JSON.stringify(summary)}`);
+  expect(prompt).toContain(followUp);
+  const after = await messages();
+  expect(after.slice(0, before.length).map(message => message.id)).toEqual(before.map(message => message.id));
+  expect(after.findLast(message => message.role === "bot" && message.kind === "text")?.turnSucceeded).toBe(true);
+}), 120_000);
 
 it("does not start a room member on a fresh session because its engine reports a nearly full context", () => withAcpServer(async () => {
   // 95%: above the 90% at which a room resets a member whose reading it trusts.

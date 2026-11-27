@@ -5,7 +5,7 @@ import type { InstanceConfigMap } from "./contracts.ts";
 import { z } from "zod";
 
 export const contextSettingsSchema = z.object({
-    /** Accepted for older configs; ordinary replay now preserves the full tail. */
+    /** Overrides the history byte budget for engines that cannot generate checkpoints. */
     rebuildBytes: z.number().int().min(1_024).max(1_000_000).optional(),
     compactAt: z.number().positive().max(10_000_000).optional(),
     autoCompact: z.boolean().optional(),

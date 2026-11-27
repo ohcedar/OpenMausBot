@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compactBudget } from "../context-budget.ts";
+import { checkpointReplayBytes } from "../context-rebuild.ts";
 import type { BotRecord, Message } from "../store.ts";
 import { claudeCompactionDisabled, createNativeConversationCompaction as createConversationCompaction, foldBackstop, foldDue, type ConversationCompactionDeps } from "./native-conversation-compaction.ts";
 
@@ -127,6 +128,27 @@ describe("compactConversation", () => {
     await stuck.run(false);
     expect(stuck.folds()).toHaveLength(1);
     expect(stuck.asked).toEqual([]);
+  });
+
+  it("preserves the active path when a new fallback checkpoint exceeds the configured replay budget", async () => {
+    const base = setup({ tokens: 164_274, nativeCompaction: false });
+    const rows = base.deps.store.activePath(thread);
+    rows[2]!.text = 'multibyte 🧪 plus "quotes"\n'.repeat(100);
+    const keepIds = rows.map(row => row.id);
+    await base.run(true);
+    const replayBytes = checkpointReplayBytes(base.folds()[0]!.compaction!.summary);
+    expect(replayBytes).toBeGreaterThan(1_024);
+    rows.pop();
+    base.deps.context = () => ({ rebuildBytes: replayBytes - 1 });
+    await expect(base.run(true)).rejects.toThrow("exceeds this model’s replay budget");
+    expect(rows.map(row => row.id)).toEqual(keepIds);
+    base.deps.context = () => ({ rebuildBytes: 1_024 });
+    await expect(base.run(false)).resolves.toBeUndefined();
+    expect(rows.map(row => row.id)).toEqual(keepIds);
+
+    base.deps.context = () => ({ rebuildBytes: replayBytes });
+    await base.run(true);
+    expect(checkpointReplayBytes(base.folds()[0]!.compaction!.summary)).toBe(replayBytes);
   });
 
   it("folds at the usual point when the engine's own compaction is switched off", async () => {

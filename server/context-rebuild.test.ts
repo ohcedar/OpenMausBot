@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   boundedContextText,
+  checkpointReplayBytes,
   replayOptionsForCheckpointSupport,
   replayToolCalls,
   selectReplay,
@@ -40,7 +41,7 @@ describe("context replay", () => {
   });
 
   it("bounds replay when an engine cannot generate a checkpoint", () => {
-    const options = replayOptionsForCheckpointSupport(false);
+    const options = replayOptionsForCheckpointSupport(false, undefined, 262_144);
     const manyMessages = entries(Array.from({ length: DEFAULT_REBUILD_MESSAGES + 10 }, (_, i) => String(i)));
     const replay = selectReplay(manyMessages, options);
     expect(replay.dropped).toBe(10);
@@ -51,12 +52,35 @@ describe("context replay", () => {
     expect(size(selectReplay(large, options))).toBeLessThanOrEqual(DEFAULT_REBUILD_BYTES);
   });
 
-  it("keeps a protected checkpoint complete in bounded fallback replay", () => {
+  it("refuses to shorten a checkpoint when an explicit fallback replay limit is too small", () => {
     const history = entries(["old", "old reply", "retained", "reply", ""]);
     const compaction = { id: "4", firstKeptId: "2", foldedThroughId: "1", summary: "protected ".repeat(200), by: "harness" as const, tokensBefore: 100 };
     expect(() => selectReplay(history, {
-      ...replayOptionsForCheckpointSupport(false, 1_024), compaction,
+      ...replayOptionsForCheckpointSupport(false, 1_024, 262_144), compaction,
     })).toThrow("complete checkpoint");
+  });
+
+  it("replays a checkpoint larger than the ordinary budget in full when the model has room", () => {
+    const history = entries(["old", "old reply", "", "recent message", "recent reply"]);
+    const summary = '🧪 "quoted" recent detail\n'.repeat(DEFAULT_REBUILD_BYTES / 8);
+    const compaction = { id: "2", firstKeptId: "", foldedThroughId: "1", summary, by: "person" as const, tokensBefore: 12_000 };
+    expect(checkpointReplayBytes(summary)).toBeGreaterThan(DEFAULT_REBUILD_BYTES);
+    const result = selectReplay(history, { ...replayOptionsForCheckpointSupport(false, undefined, 262_144), compaction });
+    expect(result.transcript[0]?.text.endsWith(JSON.stringify(summary))).toBe(true);
+    expect(result.transcript.slice(1)).toEqual(history.slice(3));
+    expect(result.representedIds).toEqual(history.map(entry => entry.id));
+    expect(() => selectReplay(history, { ...replayOptionsForCheckpointSupport(false, undefined, 8_192), compaction }))
+      .toThrow("complete checkpoint");
+  });
+
+  it("keeps the ordinary recent-history allowance beside a checkpoint when both fit", () => {
+    const history = entries(["folded", "", "recent detail ".repeat(Math.floor(DEFAULT_REBUILD_BYTES / 16))]);
+    const summary = "s".repeat(Math.floor(DEFAULT_REBUILD_BYTES * 0.9));
+    const compaction = { id: "1", firstKeptId: "", foldedThroughId: "0", summary, by: "person" as const, tokensBefore: 12_000 };
+    expect(checkpointReplayBytes(summary)).toBeLessThan(DEFAULT_REBUILD_BYTES);
+    const replay = selectReplay(history, { ...replayOptionsForCheckpointSupport(false, undefined, 262_144), compaction });
+    expect(replay.transcript.at(-1)).toEqual(history.at(-1));
+    expect(replay.shortened).toEqual([]);
   });
 
   it("preserves complete large checkpoints and refuses bounds that cannot fit them", () => {

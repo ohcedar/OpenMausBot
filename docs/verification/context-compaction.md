@@ -436,8 +436,12 @@ those at the top level. A URL inside a command is left as the command ran.
 automatic folding, `compactAt` is a fraction below 1 or a token count, and
 `checkpointTailTokens` controls the recent tail retained after a fold (default
 15,000 estimated tokens, with at least two exchanges). The active transcript
-remains complete between checkpoints; `rebuildBytes` no longer clips direct
-conversation replay. Context-only settings do not reload provider processes.
+remains complete between checkpoints for engines that generate validated
+checkpoints. Other engines keep bounded replay. With a known model window,
+the fallback reserves the ordinary history allowance for recent messages and
+fits the complete checkpoint and recent messages within a conservative budget. An explicit
+`rebuildBytes` overrides that budget. A fallback checkpoint must fit before
+it can replace active context. Context-only settings do not reload provider processes.
 The default threshold is 80% of the known
 model window; a real latest-prompt measurement wins over a transcript estimate. ACP readings marked as meter-only do not trigger compaction.
 Summed input tokens across tool rounds are never treated as context size.

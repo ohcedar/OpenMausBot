@@ -1,15 +1,24 @@
 import type { ModelCatalog, ProviderInstance } from "./contracts.ts";
 import { modelContextWindow } from "./model-context-window.ts";
+import type { TaskRecord } from "./store.ts";
 
 export const DEFAULT_CONTEXT_WINDOW = 128_000;
 const positive = (n: number | null | undefined): n is number => typeof n === "number" && Number.isFinite(n) && n > 0;
 
-export function contextWindowFor(model: string | undefined, catalog?: ModelCatalog, reported?: number): number {
+export function knownContextWindowFor(model: string | undefined, catalog?: ModelCatalog, reported?: number): number | undefined {
   if (positive(reported)) return reported;
   const declared = catalog?.options.find((option) => option.id === model)?.contextWindow;
   if (positive(declared)) return declared;
   const inferred = model ? modelContextWindow(model) : undefined;
-  return positive(inferred) ? inferred : DEFAULT_CONTEXT_WINDOW;
+  return positive(inferred) ? inferred : undefined;
+}
+
+export function contextWindowFor(model: string | undefined, catalog?: ModelCatalog, reported?: number): number {
+  return knownContextWindowFor(model, catalog, reported) ?? DEFAULT_CONTEXT_WINDOW;
+}
+
+export function modelContextReading(task: Pick<TaskRecord, "lastContextModel" | "rewound" | "usage"> | undefined, instanceId: string, model: string | null | undefined) {
+  return task?.lastContextModel === `${instanceId}:${model}` && !task.rewound ? task.usage?.context : undefined;
 }
 
 /** Compatible usage snapshots can outlive a changed endpoint override;
