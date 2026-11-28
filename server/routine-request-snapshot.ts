@@ -3,25 +3,25 @@ import type { Routine, RoutineInput, RoutineSchedule } from "./routines.ts";
 import { redactSecretsInText } from "./redact.ts";
 import { storedSnapshotSchema } from "./routine-request-schemas.ts";
 
-export function routineSnapshot(routine: Routine): RoutineRequestSnapshot | undefined {
-  if (routine.attachments?.length) return undefined;
-  if (redactSecretsInText(routine.name) !== routine.name || redactSecretsInText(routine.prompt) !== routine.prompt) return undefined;
+export function routineSnapshot(routine: Routine, enabledOnly = false): RoutineRequestSnapshot | undefined {
+  const name = redactSecretsInText(routine.name), instructions = redactSecretsInText(routine.prompt);
+  if (!enabledOnly && (routine.attachments?.length || name !== routine.name || instructions !== routine.prompt)) return undefined;
   const snapshot: RoutineRequestSnapshot = {
-    name: routine.name,
-    instructions: routine.prompt,
-    schedule: requestSchedule(routine.schedule),
+    name: enabledOnly ? name.slice(0, 80) : name,
+    instructions: enabledOnly ? instructions.slice(0, 20_000) : instructions,
+    schedule: enabledOnly && routine.schedule.type === "once" ? { type: "once", at: Math.max(0, Math.trunc(routine.schedule.at)) } : requestSchedule(routine.schedule),
     runOn: routine.runOn,
-    ...(routine.modelSelection ? { modelSelection: routine.modelSelection } : {}),
+    ...(!enabledOnly && routine.modelSelection ? { modelSelection: routine.modelSelection } : {}),
     durationMinutes: routine.durationMinutes,
-    ...(routine.timeoutMinutes === undefined ? {} : { timeoutMinutes: routine.timeoutMinutes }),
-    ...(routine.continuity ? { continuity: true } : {}),
-    ...(routine.sameConversation ? { sameConversation: true } : {}),
-    ...(routine.overlap === "queue" ? { overlap: "queue" as const } : {}),
-    ...(routine.runOnStartup ? { runOnStartup: true } : {}),
+    ...(enabledOnly || routine.timeoutMinutes === undefined ? {} : { timeoutMinutes: routine.timeoutMinutes }),
+    ...(!enabledOnly && routine.continuity ? { continuity: true } : {}),
+    ...(!enabledOnly && routine.sameConversation ? { sameConversation: true } : {}),
+    ...(!enabledOnly && routine.overlap === "queue" ? { overlap: "queue" as const } : {}),
+    ...(!enabledOnly && routine.runOnStartup ? { runOnStartup: true } : {}),
     enabled: routine.enabled,
-    ...(routine.target === "room-goal" ? { target: "room-goal" as const } : {}),
-    ...(routine.groupId ? { groupId: routine.groupId } : {}),
-    ...(routine.resultsThreadId ? { resultsThreadId: routine.resultsThreadId } : {}),
+    ...(!enabledOnly && routine.target === "room-goal" ? { target: "room-goal" as const } : {}),
+    ...(!enabledOnly && routine.groupId ? { groupId: routine.groupId } : {}),
+    ...(!enabledOnly && routine.resultsThreadId ? { resultsThreadId: routine.resultsThreadId } : {}),
   };
   return storedSnapshotSchema.safeParse(snapshot).success ? snapshot : undefined;
 }

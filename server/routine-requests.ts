@@ -987,8 +987,8 @@ export class RoutineRequestService {
     if (args.canCommit && !args.canCommit()) {
       throw new RoutineRequestError("The requesting turn ended before this proposal could be saved", 401);
     }
-    const before = automatic && (operation.action === "update" || operation.action === "delete")
-      ? this.snapshotOf(operation.routineId, owner)
+    const before = automatic && operation.action !== "create" && operation.action !== "run_now"
+      ? this.snapshotOf(operation.routineId, owner, operation.action === "pause" || operation.action === "resume")
       : undefined;
     if (automatic) {
       messageInput.card.options = [];
@@ -1026,9 +1026,9 @@ export class RoutineRequestService {
     throw new RoutineRequestError(result.state === "invalid" ? result.error : "The routine change could not be applied", result.state === "invalid" ? result.status : 409);
   }
 
-  private snapshotOf(routineId: string, owner: string): RoutineRequestSnapshot | undefined {
+  private snapshotOf(routineId: string, owner: string, enabledOnly = false): RoutineRequestSnapshot | undefined {
     const routine = ownedRoutine(this.routines, routineId, owner);
-    return routine ? routineSnapshot(routine) : undefined;
+    return routine ? routineSnapshot(routine, enabledOnly) : undefined;
   }
 
   private recordAutoApplied(
@@ -1104,7 +1104,7 @@ export class RoutineRequestService {
           if (!current || current.updatedAt !== undo.appliedUpdatedAt) return stale;
           const patch = operation.action === "update"
             ? restorePatch(undo.before!, asSchedule(undo.before!.schedule, now))
-            : { enabled: operation.action === "pause" };
+            : { enabled: undo.before?.enabled ?? (operation.action === "pause") };
           this.checkModel(patch, current);
           if (!this.routines.update(routineId, patch)) return stale;
           break;
