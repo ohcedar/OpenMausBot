@@ -4,17 +4,19 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { checkpointReplayBytes, CONVERSATION_CHECKPOINT_PREFIX, DEFAULT_REBUILD_BYTES } from "./context-rebuild.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 const MODEL = "fixture/context";
 const REPORTED_WINDOW = 200_000;
 // Long enough that three exchanges are a few hundred tokens of transcript.
 const LINE = "Keep the quarterly report in the shared folder, name each chart after its source table, and say which figures changed since the last draft. ";
-const ASKS = ["FIRST", "SECOND", "THIRD", "FOURTH"].map((label) => `${label} ${LINE}${LINE}`);
+const ASKS = ["FIRST", "SECOND", "THIRD", "FOURTH"].map((label) => `${label} ${LINE}${LINE}`.trimEnd());
 
 let url = "";
 let usageFile = "";
 let updatesFile = "";
+let promptFile = "";
 
 const control = (...args: string[]) => runControlOmb([...args, "--url", url]) as Promise<any>;
 const api = async (method: string, path: string, body?: unknown) => {
@@ -39,6 +41,8 @@ const taskOf = async (bot: { id: string; activeTaskId: string }) => (await api("
 async function conversation(name: string, ...used: number[]) {
   reports(...used);
   const bot = await acpBot(name);
+  const original = (await api("GET", `/api/threads/${bot.activeTaskId}/messages?limit=100`)).body.messages as any[];
+  const originalIds = new Set(original.map((message) => message.id));
   const compactions: number[] = [];
   for (const text of ASKS) {
     await control("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", text);
@@ -46,7 +50,11 @@ async function conversation(name: string, ...used: number[]) {
     const messages = (await api("GET", `/api/threads/${bot.activeTaskId}/messages?limit=100`)).body.messages as any[];
     compactions.push(messages.filter((message) => message.kind === "compaction").length);
   }
-  return { compactions, context: (await taskOf(bot)).usage?.context };
+  const messages = (await api("GET", `/api/threads/${bot.activeTaskId}/messages?limit=100`)).body.messages as any[];
+  return { compactions, context: (await taskOf(bot)).usage?.context, checkpoint: messages.findLast((message) => message.kind === "compaction"),
+    originalHistoryPreserved: original.every((before) => messages.some((after) => after.id === before.id && after.text === before.text)),
+    userTexts: messages.filter((message) => message.role === "user" && !originalIds.has(message.id)).map((message) => message.text),
+    prompt: (JSON.parse(readFileSync(promptFile, "utf8")) as Array<{ text?: string }>).map(block => block.text).join("\n") };
 }
 
 async function withAcpServer(run: () => Promise<void>): Promise<void> {
@@ -57,6 +65,8 @@ async function withAcpServer(run: () => Promise<void>): Promise<void> {
     url = fixture.info.url;
     usageFile = join(dataDir, "acp-usage.json");
     updatesFile = join(dataDir, "acp-updates.json");
+    const acpDump = join(dataDir, "acp");
+    promptFile = `${acpDump}.prompt.json`;
     reports();
     writeFileSync(updatesFile, "[]");
     // Never discover the person's own CLI or home.
@@ -66,7 +76,8 @@ async function withAcpServer(run: () => Promise<void>): Promise<void> {
     config.instances.opencodeGo = {
       driver: "opencodeGo", displayName: "Context fixture",
       config: { cli: fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url)) },
-      environment: { FAKE_ACP_MODELS: MODEL, FAKE_ACP_USAGE_UPDATES_FILE: usageFile, FAKE_ACP_UPDATES_FILE: updatesFile },
+      environment: { FAKE_ACP_MODELS: MODEL, FAKE_ACP_USAGE_UPDATES_FILE: usageFile, FAKE_ACP_UPDATES_FILE: updatesFile,
+        FAKE_ACP_DUMP: acpDump, FAKE_ACP_DUMP_PROMPT: "1" },
     };
     writeFileSync(configPath, JSON.stringify(config));
     const log = openSync(logPath, "a", 0o600);
@@ -85,7 +96,7 @@ async function withAcpServer(run: () => Promise<void>): Promise<void> {
   }
 }
 
-it("reports ACP context without assuming unsupported checkpoint generation", () => withAcpServer(async () => {
+it("reports ACP context and replays bounded fallback compaction without checkpoint generation", () => withAcpServer(async () => {
   // Default 80% threshold; a few hundred tokens of transcript never folds, whatever the agent reports.
   const quiet = await conversation("Quiet agent");
   const full = await conversation("Nearly full agent", 190_000);
@@ -94,17 +105,59 @@ it("reports ACP context without assuming unsupported checkpoint generation", () 
   expect(quiet.context).toBeUndefined();
   expect(full.context).toEqual({ tokens: 190_000, window: REPORTED_WINDOW });
 
-  // This ACP driver reports context but has no checkpoint generator. A low threshold cannot
-  // manufacture a checkpoint; checkpoint-capable compaction and tail behavior are covered by
-  // context-compaction.e2e.test.ts with a provider that implements that contract.
+  // An agent-reported meter does not drive compaction. The fallback can fold the estimated
+  // transcript at an explicit low threshold, and must replay its complete saved checkpoint.
   expect((await api("PATCH", "/api/config", { context: { compactAt: 100 } })).status).toBe(200);
   const folded = await conversation("Quiet agent, low threshold");
   const empty = await conversation("Nearly empty agent, low threshold", 10);
-  expect(folded.compactions).toEqual([0, 0, 0, 0]);
+  expect(folded.compactions).toEqual([0, 0, 0, 1]);
   expect(empty.compactions).toEqual(folded.compactions);
   expect(folded.context).toBeUndefined();
   expect(empty.context).toEqual({ tokens: 10, window: REPORTED_WINDOW });
+  for (const result of [folded, empty]) {
+    expect(result.originalHistoryPreserved).toBe(true);
+    expect(result.userTexts).toEqual(ASKS);
+    expect(result.checkpoint).toMatchObject({ kind: "compaction", compaction: { by: "harness", summary: expect.any(String), firstKeptId: expect.any(String), foldedThroughId: expect.any(String) } });
+    const summary = result.checkpoint.compaction.summary as string;
+    expect(summary.length).toBeGreaterThan(0);
+    expect(checkpointReplayBytes(summary)).toBeLessThanOrEqual(DEFAULT_REBUILD_BYTES);
+    expect(result.prompt).toContain(`${CONVERSATION_CHECKPOINT_PREFIX}\n${JSON.stringify(summary)}`);
+  }
 }), 180_000);
+
+it("replays a complete fallback checkpoint larger than the default byte cap on OpenCode", () => withAcpServer(async () => {
+  reports(REPORTED_WINDOW / 2);
+  const bot = await acpBot("Checkpoint replay");
+  const threadId = bot.activeTaskId;
+  const wait = () => expect.poll(async () => (await taskOf(bot)).busy, { timeout: 15_000 }).toBe(false);
+  const send = async (text: string) => {
+    expect((await api("POST", `/api/bots/${bot.id}/messages`, { threadId, text })).status).toBe(202);
+    await wait();
+  };
+  const messages = async () => (await api("GET", `/api/threads/${threadId}/messages?limit=100`)).body.messages as any[];
+  const longText = LINE.repeat(Math.ceil(1_400 / LINE.length));
+  for (let index = 0; index < Math.ceil(DEFAULT_REBUILD_BYTES / Buffer.byteLength(longText)) + 1; index++) {
+    await send(`Source ${index}: ${longText}`);
+  }
+  const before = await messages();
+  expect((await taskOf(bot)).usage?.context.window).toBe(REPORTED_WINDOW);
+  expect((await api("POST", `/api/bots/${bot.id}/compact`, { threadId })).status).toBe(202);
+  await wait();
+  const checkpoint = (await messages()).at(-1);
+  expect(checkpoint).toMatchObject({ kind: "compaction", compaction: { by: "person" } });
+  const summary = checkpoint.compaction.summary as string;
+  expect(checkpointReplayBytes(summary)).toBeGreaterThan(DEFAULT_REBUILD_BYTES);
+
+  const followUp = "Confirm the checkpoint reached the model.";
+  await send(followUp);
+  const blocks = JSON.parse(readFileSync(promptFile, "utf8")) as Array<{ text?: string }>;
+  const prompt = blocks.map(block => block.text).join("\n");
+  expect(prompt).toContain(`${CONVERSATION_CHECKPOINT_PREFIX}\n${JSON.stringify(summary)}`);
+  expect(prompt).toContain(followUp);
+  const after = await messages();
+  expect(after.slice(0, before.length).map(message => message.id)).toEqual(before.map(message => message.id));
+  expect(after.findLast(message => message.role === "bot" && message.kind === "text")?.turnSucceeded).toBe(true);
+}), 120_000);
 
 it("does not start a room member on a fresh session because its engine reports a nearly full context", () => withAcpServer(async () => {
   // 95%: above the 90% at which a room resets a member whose reading it trusts.

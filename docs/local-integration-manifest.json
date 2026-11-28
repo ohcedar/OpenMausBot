@@ -146,12 +146,12 @@
     }
   ],
   "latestRefresh": {
-    "date": "2026-11-27 afternoon recovery check",
+    "date": "2026-11-28",
     "integrationBranch": "main",
-    "pinnedUpstream": "744bc625e9c9b5cc34325c98a15822853103dd66",
-    "applicationSource": "9bc194ab322e7367f4815cdf6e083ee964041fb5",
-    "qualificationReceipt": ".omb-scratch/daily-check-20261127/qualification.json",
-    "method": "fresh guarded recovery, fixed-pin bounded object preparation, isolated merge, exact-source compact and canonical disposable entry-point check"
+    "pinnedUpstream": "e1cc6a290d024203be40f41928f5cf1ee3ba83b6",
+    "applicationSource": "pending exact qualified source",
+    "qualificationReceipt": ".omb-scratch/daily-check-20261128/qualification.json",
+    "method": "guarded fixed-pin merge plus completed user checkpoint fix; exact-source compact and canonical renderer fixture"
   },
   "previousRefreshRecord": {
     "date": "2026-10-23",
@@ -4928,6 +4928,51 @@
       "Upstream room feed/Team Board have no feature switch; this run changes no live settings.",
       "Upstream together default waits for its one-time notice and preserves explicit off choices; no real pairing/Cloud/phone/device call was made.",
       "Pinned main is newer than published0.1.184 tagaa64bae; no live-provider/account/Cloud/phone/publish/license/Reminders qualification."
+    ]
+  },
+  "dailyMaintenance20261128": {
+    "maintainedBranch": "main",
+    "previousIntegration": "d3acf75ff40a2f74255d9ef02190448846086415",
+    "previousIntegratedUpstream": "744bc625e9c9b5cc34325c98a15822853103dd66",
+    "pinnedUpstream": "e1cc6a290d024203be40f41928f5cf1ee3ba83b6",
+    "mainVersion": "0.1.186",
+    "upstreamReachableCommits": 186,
+    "upstreamChangedFiles": 288,
+    "conflictedFiles": 8,
+    "localDifferencePaths": 309,
+    "purposeDecisions": {
+      "catalog_history": "Keep per-server count/byte deferral, full reachability, original schemas/scopes, stable fingerprints and exact history. Adopt new teammate-skill catalog definitions; unchanged catalog byte budgets pass. Native provider-limit scoping and no-start capability admission are complementary and do not replace local catalog efficiency.",
+      "context_capacity": "Keep actual served windows, endpoint-scoped manual override and member redaction. Merge completed user fixdf88b632cb: fallback checkpoint replay uses the selected model known window and ignores another model or rewound reading; explicit replay overrides remain authoritative. Upstream member capability DTOs omit accounts/paths/addresses, covered by route fixtures.",
+      "cumulative_checkpoints": "Keep validated cumulative checkpoints and no context rebuild after parked/tool work. Completed local fixdf88b632cb permits a full protected fallback checkpoint larger than24KB within selected known capacity, and rejects a new fallback checkpoint before saving if it cannot be replayed. Unit and isolated OpenCode tests cover full replay/history preservation; unknown capacity retains conservative default.",
+      "delegation_ceiling": "Keep temporary unsaved source grants, revocation/returning-teammate and native dispatched ceilings. Adopt non-waiting ancestor follow-up support and explicit handed-question records without treating answers or ancestor routing as authority. Moved ownThreads construction keeps local sourceLevel and mayRaise callbacks before coordinator startup.",
+      "isolated_review": "Keep fresh exact model/variant tool-denied review, safety floors and source/native rechecks. Adopt Claude retirement of an MCP-disconnected session. New backup capability checks are fail-closed admission, not evidence authorizing post-dispatch replay. No review capability retired.",
+      "live_approval": "Keep user-selected Full and exact isolated-review send bypasses, scope/source/native rechecks and loopback elevation guard. New teammate-skill stage uses existing appliesDirectly/source authority and revalidates access/content on Undo. Do not adopt saved-Ask precedence over Full or restore obsolete daily counters.",
+      "model_agent_picker": "Keep3291 ownership/billing UI/helpers retired. Preserve ordinary upstream picker and local routine model/follow-default controls. Member model capabilities now support steering without exposing account or address details.",
+      "opencode_reviewer": "Keep isolated tool-denied ACP reviewer and exact acknowledged model/variant, per-engine identity and authMeta. Adopt provider-specific OpenCode usage-hold models from structured log evidence; test fake catalogs/refusals only. Production post-dispatch promptUnreachedModel stays absent.",
+      "acp_quiet_timer": "Keep30-minute default and one current-prompt timer. Adopt logged failing-model attribution for provider limit holds; this changes hold scope, not the quiet deadline or no-start proof.",
+      "supporting_refactors": "Keep extracted config/context/checkpoint/completion/routine-snapshot helpers. Port upstream enabledOnly redacted pause/resume snapshot and saved enabled-state Undo into local snapshot helper while retaining model selection in full update/delete snapshots and confirmation permission rechecks. Drop duplicated inlined snapshot/restore bodies and keep upstream handed-question helpers.",
+      "diagnostics": "Keep dated efficiency evidence and redacted diagnostics. Provider-specific hold classification, attachment lookup index and queued-run batching are reviewed code changes; no live provider usage/latency/cost benchmark, account read or usage-monitoring retry.",
+      "maintenance_policy": "Use guarded recovery/merge/promotion, fixed public upstream pin and622 exact missing blobs verified by type/hash/closure. Preserve118 original worktree records and12 edit hashes, frozen refs and20 missing paths. Review completed user branch through supported task status, merge its exact commit only in candidate and preserve its ref/worktree. Reuse924 hash-matching native files only after all11 preparation/pin/lock inputs match.",
+      "integration_test_alignment": "Compact baseline adds one large-checkpoint fake-OpenCode workflow and one prior-enabled-state Undo case. The old ACP expectation that no generator means no fallback checkpoint was stale: retain default-threshold/no-meter-trigger assertions and add bounded full saved replay plus original-history/source-message assertions. Fixture inputs match canonical CLI whitespace normalization. Initial failures retained, targeted reruns only; no broad suite.",
+      "routine_model_selection": "Keep routine model override/follow-default, permission confirmation and exact Undo snapshots. Adopt upstream restoring actual previous enabled state and batching queued-run wait writes. Redacted enabled-only snapshots cannot replace full instruction/model snapshots. No real automation settings changed.",
+      "startup_recovery_hold": "Keep no-start/replay, old interrupted-turn and complete connection-sheet limitations explicit. OwnThreads now precedes coordinator so restart reports can name conversations, retaining local callbacks. Adopt backup-engine workspace/tool compatibility checks and parked-question separation without lifting safety holds. User entry point uses disposable real-renderer composer fixture.",
+      "automation_instruction_integrity": "Keep complete reads and serialized/redacted replacement, source/account admission and routine permission checks. Upstream enabled-only Undo can snapshot redacted limited metadata for pause/resume; full edits/deletions still require safe complete original snapshots and retained models. No live schedules, credentials, data migrations, phone/relay or Cloud configuration touched."
+    },
+    "applicationSource": "pending exact qualified source",
+    "completedLocalFixMerged": "df88b632cbf64aba0465d6e8e0d15a1b0d2253b6",
+    "localBehaviorsRetired": [],
+    "equivalentDifferencesRemoved": {
+      "server/system-prompt.test.ts": "Old local difference was only removal of an empty EOF line; current file matches pinned upstream with new MausBot map cases."
+    },
+    "qualification": "Compact exact committed source plus concrete checkpoint/routine/privacy/skill/limit fixtures, essential static/build and packaged source/native/signature/smokes.",
+    "remainingHolds": [
+      "OpenCode production post-dispatch no-start hook remains absent.",
+      "Older interrupted-turn safety/intent, complete settings/connection-sheet and exact Moonshot warning/original-description assertions remain unqualified.",
+      "3291,counters and duplicate ACP timer stay retired."
+    ],
+    "caveats": [
+      "No live262K model/provider/Cloud/phone/publish operation; checkpoint proof uses synthetic OpenCode.",
+      "Pin newer than published0.1.186 tag70eb44c; Cloud browser hardening is Cloud-home-side and is not deployed by a desktop update."
     ]
   }
 }

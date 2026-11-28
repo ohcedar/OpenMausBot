@@ -1,7 +1,7 @@
 import { draftSummary, foldPoint } from "../native-compaction-summary.ts";
-import { compactBudget, compactionReading, contextWindowFor, shouldCompact } from "../context-budget.ts";
-import { MAX_SUMMARY_BYTES, selectReplay } from "../context-rebuild.ts";
-import type { ModelCatalog } from "../contracts.ts";
+import { compactBudget, compactionReading, contextWindowFor, knownContextWindowFor, modelContextReading, shouldCompact } from "../context-budget.ts";
+import { checkpointReplayBytes, fallbackCheckpointReplayBudget, MAX_SUMMARY_BYTES, selectReplay } from "../context-rebuild.ts";
+import type { ModelCatalog, ProviderInstance } from "../contracts.ts";
 import type { EngineCompactCheck, EngineCompactOutcome } from "./warm-summary-host.ts";
 import type { ContextMessage } from "../delta-context.ts";
 import { sinceFreshStart } from "../fresh-start.ts";
@@ -40,6 +40,7 @@ interface CompactionInstance {
   instanceId: string;
   driverKind: string;
   models?: ModelCatalog;
+  generateCheckpoint?: ProviderInstance["generateCheckpoint"];
   adapter: { capabilities: { contextReading?: "meter"; nativeCompaction?: boolean } };
 }
 
@@ -50,7 +51,7 @@ export interface CompactConversationInput {
 
 export interface ConversationCompactionDeps {
   store: Pick<Store, "taskByThread" | "activePath" | "patchTask" | "appendMessage">;
-  context(): { autoCompact?: boolean; compactAt?: number } | undefined;
+  context(): { autoCompact?: boolean; compactAt?: number; rebuildBytes?: number } | undefined;
   directContext(bot: BotRecord, threadId: string, messages: Message[]): ContextMessage[];
   latestCompaction(messages: readonly Message[]): ({ id: string; firstKeptId?: string } & Record<string, unknown>) | undefined;
   /** Where the engine compacts by itself, in tokens, when OpenMausBot set that point. */
@@ -92,7 +93,8 @@ export function createNativeConversationCompaction(deps: ConversationCompactionD
     });
     const history = selected.transcript.filter(entry => entry.id);
     if (!history.length) return;
-    const measurement = compactionReading(instance.adapter.capabilities, task.lastContextModel === `${instance.instanceId}:${model}` && !task.rewound ? task.usage?.context : undefined);
+    const contextReading = modelContextReading(task, instance.instanceId, model);
+    const measurement = compactionReading(instance.adapter.capabilities, contextReading);
     const window = contextWindowFor(model, instance.models, measurement?.window);
     const bytes = history.reduce((n, entry) => n + Buffer.byteLength(entry.text), 0);
     let floor = task.contextFloor, seededFloor = false;
@@ -131,6 +133,12 @@ export function createNativeConversationCompaction(deps: ConversationCompactionD
       controller.signal.throwIfAborted();
       if (prefix !== JSON.stringify(sinceFreshStart(store.activePath(threadId)).slice(0, messages.length))) {
         if (manual) throw new Error("the conversation changed during summarization — please retry");
+        return;
+      }
+      const replayWindow = knownContextWindowFor(model, instance.models, contextReading?.window);
+      const replayBudget = fallbackCheckpointReplayBudget(deps.context()?.rebuildBytes, replayWindow);
+      if (checkpointReplayBytes(summary) > replayBudget) {
+        if (manual) throw new Error("The conversation checkpoint exceeds this model’s replay budget. The original history was kept.");
         return;
       }
       store.appendMessage(threadId, {
