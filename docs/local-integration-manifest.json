@@ -149,7 +149,7 @@
     "date": "2026-11-28",
     "integrationBranch": "main",
     "pinnedUpstream": "e1cc6a290d024203be40f41928f5cf1ee3ba83b6",
-    "applicationSource": "pending exact qualified source",
+    "applicationSource": "fcdf1cf86d6da1fff9de9291e4d3d2db17f68611",
     "qualificationReceipt": ".omb-scratch/daily-check-20261128/qualification.json",
     "method": "guarded fixed-pin merge plus completed user checkpoint fix; exact-source compact and canonical renderer fixture"
   },
@@ -4958,7 +4958,7 @@
       "startup_recovery_hold": "Keep no-start/replay, old interrupted-turn and complete connection-sheet limitations explicit. OwnThreads now precedes coordinator so restart reports can name conversations, retaining local callbacks. Adopt backup-engine workspace/tool compatibility checks and parked-question separation without lifting safety holds. User entry point uses disposable real-renderer composer fixture.",
       "automation_instruction_integrity": "Keep complete reads and serialized/redacted replacement, source/account admission and routine permission checks. Upstream enabled-only Undo can snapshot redacted limited metadata for pause/resume; full edits/deletions still require safe complete original snapshots and retained models. No live schedules, credentials, data migrations, phone/relay or Cloud configuration touched."
     },
-    "applicationSource": "pending exact qualified source",
+    "applicationSource": "fcdf1cf86d6da1fff9de9291e4d3d2db17f68611",
     "completedLocalFixMerged": "df88b632cbf64aba0465d6e8e0d15a1b0d2253b6",
     "localBehaviorsRetired": [],
     "equivalentDifferencesRemoved": {
