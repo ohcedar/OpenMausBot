@@ -732,7 +732,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
   const helperAborts = new Set<AbortController>();
   const generateCheckpoint = async (prompt: string, checkpoint: CheckpointGenerationOptions, system?: string): Promise<CheckpointGenerationResult> => {
     checkpoint.signal.throwIfAborted();
-    if (checkpoint.variant) throw new Error("This provider does not support model variants for isolated text generation.");
+    if (checkpoint.variant && !options.modelVariants) throw new Error("This provider does not support model variants for isolated text generation.");
     const model = checkpoint.model || options.generateModel?.() || options.models().default;
     const messages: OpenAIChatMessage[] = [...(system ? [{ role: "system" as const, content: system }] : []), { role: "user", content: prompt }];
     if (checkpoint.continuation) messages.push(
@@ -744,7 +744,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     try {
       const completion = await complete(messages, model, true, AbortSignal.any([checkpoint.signal, abort.signal]), (delta, kind) =>
         checkpoint.onProgress?.(kind === "assistant_text" ? { textDelta: delta } : { reasoningDelta: delta }),
-      [], checkpoint.onUsage, checkpoint);
+      [], checkpoint.onUsage, checkpoint, undefined, checkpoint.variant);
       if (completion.toolCalls.length) throw new ChatProtocolError("provider returned tool calls to an isolated text helper");
       if (completion.finishReason !== "stop" && completion.finishReason !== "length") {
         throw new ChatProtocolError(`isolated text completion ended with ${completion.finishReason ?? "no stop reason"}`);
@@ -819,6 +819,10 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
       return text.trim() ? text : reasoning;
     },
     generateCheckpoint,
+    ...(options.modelVariants ? {
+      approvalReviewReasoningVariants: options.approvalReviewReasoningVariants
+        ?? (model => options.models().options.find(option => option.id === model)?.variants ?? []),
+    } : {}),
     reviewPermission: async (prompt, review) => {
       if (typeof review?.model !== "string" || !review.model.trim()) throw new Error("Permission review requires an explicit model.");
       const result = await generateCheckpoint(prompt, { ...review, signal: review.signal ?? new AbortController().signal,

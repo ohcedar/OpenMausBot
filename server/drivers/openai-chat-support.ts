@@ -2,7 +2,7 @@ import { completionError as upstreamCompletionError, type ProviderBody } from ".
 export { httpErrorDetail, UnsupportedChatToolsError, UnsupportedReasoningReplayError, RejectedToolCallError, rejectsToolsParameter, rejectsReasoningReplay, refusedToolCall, refusedToolCallFailure } from "./openai-chat-refusals.ts";
 import type { ResponseItem } from "./openai-responses.ts";
 import { createHash } from "node:crypto";
-import type { DriverCreateInput, ModelCatalog, ProviderSnapshot, SendTurnInput } from "../contracts.ts";
+import type { DriverCreateInput, ModelCatalog, ProviderInstance, ProviderSnapshot, SendTurnInput } from "../contracts.ts";
 
 
 
@@ -122,6 +122,7 @@ export interface RuntimeOptions<Config> {
   httpErrorLabel: string;
   plainRefusal?: (status: number, body: string) => string | undefined;
   modelVariants?: boolean;
+  approvalReviewReasoningVariants?: NonNullable<ProviderInstance["approvalReviewReasoningVariants"]>;
   missingKeyError: string;
   unavailableReason: string;
   timeoutMs: number;

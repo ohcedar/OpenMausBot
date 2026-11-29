@@ -13,17 +13,19 @@ node_modules/.bin/tsc -p tsconfig.server.json
 
 The HTTP test launches a disposable fake-engine server and loopback model/MCP
 services. Its tools only write fixed artifacts inside the fixture. It checks
-allow, deny, Ask fallback, exact model routing, persisted settings, reasoning
-`none`, and stale-review refusal. Working-agent effort remains unchanged.
+allow, deny, Ask fallback, exact model routing, persisted settings, and
+stale-review refusal. It checks that a conversation using High can use the same
+model for review with reasoning set to None.
 
 The separate settings smoke mounts the real settings component in a disposable
 Electron profile. These checks establish synthetic behavior only; they make no
 live model, Splash, mailbox, or user-workspace calls.
 
-Reviewer effort defaults to None when the provider advertises it, otherwise
-the lowest advertised effort (Low for Claude). Variant-only providers retain
-their exact variant without adding an effort. An explicit unsupported effort
-is refused rather than replaced. The working agent’s effort is unchanged.
+Reviewer effort defaults to None when the provider supports it, otherwise the
+lowest supported effort (Low for Claude). Chat Completions reviewers following
+the conversation's model also select the lowest known reasoning variant, or use
+the provider default when no levels are known. An explicitly selected reviewer
+level takes precedence. An unavailable reviewer level requires human approval.
 OpenCode reviews use a fresh ACP process with no MCP servers, no client file or
 terminal access, and denied native tools. The selected model and variant must
 be acknowledged before the prompt; otherwise the action goes to the person.

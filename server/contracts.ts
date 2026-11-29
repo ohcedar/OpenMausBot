@@ -652,6 +652,8 @@ export interface ProviderInstance {
   generateCheckpoint?(prompt: string, options: CheckpointGenerationOptions): Promise<CheckpointGenerationResult>;
   generateText?(prompt: string, options?: TextGenerationOptions): Promise<string>;
   generateMemoryText?(prompt: string, options?: TextGenerationOptions): Promise<string>;
+  /** Reasoning variants known to this driver, advertised by the endpoint, or configured for this model. */
+  approvalReviewReasoningVariants?(model: string): readonly ModelVariantOption[];
   reviewPermission?(prompt: string, options: PermissionReviewOptions): Promise<string>;
   dispose(): Promise<void>;
 }

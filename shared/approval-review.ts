@@ -3,8 +3,8 @@ import { EFFORT_LEVELS, type EffortLevel, type ModelSelection } from "./wire.ts"
 export const MAX_APPROVAL_REVIEW_INSTRUCTIONS_LENGTH = 24_000;
 
 /** Provider-native review takes precedence. An absent selection follows the
- * session's exact model and variant. Review uses None when supported, otherwise
- * the lowest supported effort; an explicit reviewer effort remains exact. */
+ * session model and uses the lowest supported review reasoning level where the
+ * provider exposes one. An explicitly selected reviewer level remains exact. */
 export interface ApprovalReviewSettings {
   model?: ModelSelection;
   instructions?: string;

@@ -103,7 +103,7 @@ export function createClaudeCheckpointHelper(deps: {
           if (timer) clearTimeout(timer);
           const timeout = sawProgress ? options.idleTimeoutMs : options.prefillTimeoutMs;
           if (timeout === null) return;
-          timer = setTimeout(() => fail(new DOMException(sawProgress ? "Claude checkpoint idle timeout elapsed" : "Claude checkpoint prefill timeout elapsed", "AbortError")), timeout);
+          timer = setTimeout(() => fail(new DOMException(sawProgress ? "Claude checkpoint idle timeout elapsed" : "Claude checkpoint prefill timeout elapsed", "TimeoutError")), timeout);
           timer.unref?.();
         };
         const progress = (delta: { textDelta?: string; reasoningDelta?: string }) => {

@@ -52,7 +52,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
       const timeout = checkpoint ? (sawProgress ? checkpoint.idleTimeoutMs : checkpoint.prefillTimeoutMs) : options.timeoutMs;
       if (timeout === null) return;
       idleTimer = setTimeout(() => {
-        timeoutController.abort(new DOMException(!checkpoint || sawProgress ? "Streaming idle timeout elapsed" : "Streaming prefill timeout elapsed", "AbortError"));
+        timeoutController.abort(new DOMException(!checkpoint || sawProgress ? "Streaming idle timeout elapsed" : "Streaming prefill timeout elapsed", checkpoint ? "TimeoutError" : "AbortError"));
       }, timeout);
     };
 
@@ -268,7 +268,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
       if (!sawChoice) throw new ChatProtocolError("provider returned no streaming completion choice");
       return { text, reasoning, usage, toolCalls: calls.finish(finishReason, malformedFrame), finishReason, protocolReasoning, protocolReasoningDetails: details.blocks };
     } catch (error) {
-      if (timeoutController.signal.reason instanceof RuntimeNoticeError) throw timeoutController.signal.reason;
+      if (checkpoint || timeoutController.signal.reason instanceof RuntimeNoticeError) timeoutController.signal.throwIfAborted();
       throw error;
     } finally {
       if (idleTimer) clearTimeout(idleTimer);

@@ -131,13 +131,13 @@ describe("isolated approval routing", () => {
     f.call.mockImplementation(async () => { Object.assign(f.provider, { enabled: false }); return '{"decision":"allow","reason":"Scoped read."}'; });
     expect(await reviewApproval(f.input)).toMatchObject({ decision: "ask" });
   });
-  it.each(["not JSON", '{"decision":"allow"}', '{"decision":"allow","reason":"","extra":1}', '{"decision":"allow","reason":"ok","allowSession":true}'])("asks on invalid output %s", async (output) => {
+  it.each(["not JSON", '{"decision":"allow"}', '{"decision":["allow"],"reason":"ok"}', '{"decision":"allow","reason":"","extra":1}', '{"decision":"allow","reason":"ok","allowSession":true}'])("asks on invalid output %s", async (output) => {
     const f = setup(); f.call.mockResolvedValue(output);
-    expect(await reviewApproval(f.input)).toMatchObject({ decision: "ask" });
+    expect(await reviewApproval(f.input)).toEqual({ decision: "ask", reason: serverLine("en", "server.localReview.invalidDecision") });
   });
   it("asks on provider failure", async () => {
     const f = setup(); f.call.mockRejectedValue(new Error("offline"));
-    expect(await reviewApproval(f.input)).toMatchObject({ decision: "ask" });
+    expect(await reviewApproval(f.input)).toEqual({ decision: "ask", reason: serverLine("en", "server.localReview.providerError") });
   });
 });
 

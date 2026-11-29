@@ -1,5 +1,7 @@
 import { expect, it, vi } from "vitest";
+import { reviewApproval } from "../approval-review.ts";
 import { PERMISSION_REVIEW_IDLE_TIMEOUT_MS } from "../contracts.ts";
+import { serverLine } from "../server-lines.ts";
 import { OpenAICompatDriver } from "./openai-compat.ts";
 
 it("returns a stalled reviewer to the host after its prefill deadline", async () => {
@@ -11,10 +13,12 @@ it("returns a stalled reviewer to the host after its prefill deadline", async ()
   const instance = await OpenAICompatDriver.create({ instanceId: "deadline", displayName: "Fixture", enabled: true,
     config: { url: "http://127.0.0.1:1/v1", apiKeyEnv: "K", model: "fixture" }, environment: { K: "fake" } });
   try {
-    const request = instance.reviewPermission!("Review fixture", { model: "fixture" });
-    const rejected = expect(request).rejects.toMatchObject({ name: "AbortError" });
+    const review = reviewApproval({
+      action: { tool: "read_status", arguments: {} }, session: { instanceId: instance.instanceId, model: "fixture" },
+      settings: {}, messages: [], getProvider: () => instance, isCurrent: () => true,
+    });
     await vi.advanceTimersByTimeAsync(PERMISSION_REVIEW_IDLE_TIMEOUT_MS);
-    await rejected;
+    expect(await review).toEqual({ decision: "ask", reason: serverLine("en", "server.localReview.timedOut") });
   } finally { await instance.dispose(); vi.unstubAllGlobals(); vi.useRealTimers(); }
 });
 

@@ -38,6 +38,9 @@ type ChatRequest = {
 it("reviews exact Auto actions through real HTTP, persists settings, and leaves Ask and Full unchanged", async () => {
   const mainModel = "fixture-working-model";
   const reviewerModel = "fixture-review-model";
+  const reviewLevels = ["high", "low", "none"];
+  const workingLevel = reviewLevels[0]!;
+  const lowestLevel = reviewLevels.at(-1)!;
   const requests: ChatRequest[] = [];
   const connectorExecutions: unknown[] = [];
   const evidence: unknown[] = [];
@@ -49,7 +52,10 @@ it("reviews exact Auto actions through real HTTP, persists settings, and leaves 
   const upstream = createServer(async (req, res) => {
     if (req.url === "/v1/models") {
       res.setHeader("content-type", "application/json");
-      res.end(JSON.stringify({ data: [mainModel, reviewerModel].map(id => ({ id, context_length: 131072 })) }));
+      res.end(JSON.stringify({ data: [
+        { id: mainModel, context_length: 131072, reasoning_efforts: reviewLevels },
+        { id: reviewerModel, context_length: 131072 },
+      ] }));
       return;
     }
     let body = "";
@@ -230,12 +236,17 @@ it("reviews exact Auto actions through real HTTP, persists settings, and leaves 
     await run("full-mode", "deny", "full", full.threadId);
     await api("PUT", "/api/config", { approvalReview: { model: null } });
     expect((await api("GET", "/api/config")).approvalReview).toEqual({ instructions: settings.instructions });
+    await api("PATCH", `/api/bots/${bot.id}/tasks/${bot.activeTaskId}`, {
+      modelSelection: { instanceId: "openaiCompat", model: mainModel, variant: workingLevel },
+      requireAvailableModel: true,
+    });
+    const beforeFollowing = requests.length;
     const following = (await run("follow-working-model", "allow"))[0]!;
     expect(following.model).toBe(mainModel);
-    expect(following.reasoning_effort).toBeUndefined();
-    const workingRequests = requests.filter(request => !request.messages.some(message => message.content?.includes("independent execution reviewer")));
+    expect(following.reasoning_effort).toBe(lowestLevel);
+    const workingRequests = requests.slice(beforeFollowing).filter(request => request.tools?.length);
     expect(workingRequests.length).toBeGreaterThan(0);
-    expect(workingRequests.every(request => request.reasoning_effort === undefined)).toBe(true);
+    expect(workingRequests.every(request => request.reasoning_effort === workingLevel)).toBe(true);
 
     marker = "settings-race"; verdict = "held"; reviewerEntered = false;
     await cli("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "Write fixture marker settings-race to the disposable artifact.");

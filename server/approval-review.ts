@@ -1,7 +1,7 @@
 import { serverLine } from "./server-lines.ts";
 import { approvalReviewEffortLevels, defaultApprovalReviewEffort, type ApprovalReviewSettings } from "../shared/approval-review.ts";
 import type { CheckpointRequirement } from "../shared/checkpoint.ts";
-import type { ModelSelection, WireMessage } from "../shared/wire.ts";
+import { EFFORT_LEVELS, type ModelSelection, type WireMessage } from "../shared/wire.ts";
 import type { ProviderInstance, TextGenerationUsage } from "./contracts.ts";
 import { contextWindowFor } from "./context-budget.ts";
 import { APPROVAL_REVIEW_RUBRIC } from "../shared/approval-review-policy.ts";
@@ -14,6 +14,8 @@ export interface ReviewAction {
 export interface ReviewVerdict { decision: "allow" | "ask" | "deny"; reason: string }
 
 export { APPROVAL_REVIEW_RUBRIC } from "../shared/approval-review-policy.ts";
+
+const REVIEW_REASONING_VARIANTS = ["none", "off", "minimal", ...EFFORT_LEVELS.slice(1)];
 
 function genuineUser(message: WireMessage): boolean {
   return message.role === "user" && message.kind === "text" && Boolean(message.text) &&
@@ -50,9 +52,9 @@ export function parseReviewVerdict(text: string): ReviewVerdict {
   const value: unknown = JSON.parse(text.trim());
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid review verdict");
   const row = value as Record<string, unknown>;
-  if (Object.keys(row).length !== 2 || !["allow", "ask", "deny"].includes(String(row.decision)) ||
+  if (Object.keys(row).length !== 2 || (row.decision !== "allow" && row.decision !== "ask" && row.decision !== "deny") ||
     typeof row.reason !== "string" || !row.reason.trim() || row.reason.length > 1_200) throw new Error("Invalid review verdict");
-  return { decision: row.decision as ReviewVerdict["decision"], reason: row.reason.trim() };
+  return { decision: row.decision, reason: row.reason.trim() };
 }
 
 export async function reviewApproval(input: {
@@ -81,6 +83,14 @@ export async function reviewApproval(input: {
   const capabilities = provider.adapter.capabilities;
   if (reviewer.effort !== undefined && !approvalReviewEffortLevels(capabilities).includes(reviewer.effort)) return ask(serverLine(input.language, "server.localReview.effortUnsupported"));
   reviewer.effort ??= defaultApprovalReviewEffort(capabilities);
+  if (provider.approvalReviewReasoningVariants) {
+    if (!input.settings.model) {
+      const variants = provider.approvalReviewReasoningVariants(reviewer.model);
+      reviewer.variant = REVIEW_REASONING_VARIANTS.find(level => variants.some(variant => variant.id === level));
+    } else if (reviewer.variant !== undefined && !provider.models.options.find(option => option.id === reviewer.model)?.variants?.some(variant => variant.id === reviewer.variant)) {
+      return ask(serverLine(input.language, "server.localReview.variantUnsupported"));
+    }
+  }
   let prompt: string;
   try {
     prompt = `Review input (JSON data):\n${JSON.stringify({
@@ -94,12 +104,19 @@ export async function reviewApproval(input: {
   // person, rather than truncating code or dropping an early exception.
   const capacity = contextWindowFor(reviewer.model, provider.models);
   if (Buffer.byteLength(APPROVAL_REVIEW_RUBRIC) + Buffer.byteLength(prompt) + 2_048 > Math.min(capacity, 64_000)) return ask(serverLine(input.language, "server.localReview.contextBudget"));
+  const settingsChanged = () => input.signal?.aborted || !input.isCurrent() || input.getProvider(reviewer.instanceId) !== provider || !provider.enabled || input.providerRefusal?.(provider);
+  let text: string;
   try {
-    const text = await provider.reviewPermission(prompt, {
+    text = await provider.reviewPermission(prompt, {
       model: reviewer.model, effort: reviewer.effort, variant: reviewer.variant,
       signal: input.signal, onUsage: usage => input.onUsage?.(provider, usage),
     });
-    if (input.signal?.aborted || !input.isCurrent() || input.getProvider(reviewer.instanceId) !== provider || !provider.enabled || input.providerRefusal?.(provider)) return ask(serverLine(input.language, "server.localReview.settingsChanged"));
-    return { ...parseReviewVerdict(text), reviewer };
-  } catch { return ask(serverLine(input.language, "server.localReview.invalidDecision")); }
+  } catch (error) {
+    if (settingsChanged()) return ask(serverLine(input.language, "server.localReview.settingsChanged"));
+    return ask(serverLine(input.language, error instanceof Error && error.name === "TimeoutError"
+      ? "server.localReview.timedOut" : "server.localReview.providerError"));
+  }
+  if (settingsChanged()) return ask(serverLine(input.language, "server.localReview.settingsChanged"));
+  try { return { ...parseReviewVerdict(text), reviewer }; }
+  catch { return ask(serverLine(input.language, "server.localReview.invalidDecision")); }
 }

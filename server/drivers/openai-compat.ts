@@ -244,9 +244,9 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
 
     const facts = new Map<string, OllamaModel>();
     const reasoningMetadata = new Map<string, ReasoningChoices>();
-    const reasoningFor = (model: string) => reasoningChoices({
+    const reasoningFor = (model: string, allowManual = true) => reasoningChoices({
       model, catalog, metadata: reasoningMetadata, configured: config.reasoningEfforts,
-      manual: config.catalog !== "openai" && !isOllamaServer(config),
+      manual: allowManual && config.catalog !== "openai" && !isOllamaServer(config),
       wire: isOpenRouterOrigin(config.url) ? "nested" : "flat",
     });
     const fact = (model: string) => facts.get(model) ?? facts.get(`${model}:latest`);
@@ -433,6 +433,8 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
         },
       } : {}),
       modelVariants: true,
+      approvalReviewReasoningVariants: model => reasoningFor(model, false)?.choices
+        ?? catalog.options.find(option => option.id === model)?.variants ?? [],
       requestBody: (model, messages, stream, variant, threadId, selectedModel) => ({
         model,
         messages,
