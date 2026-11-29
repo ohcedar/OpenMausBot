@@ -66,7 +66,8 @@ it("wakes the same bot in the same conversation at its time with no human action
 
     await expect.poll(turnPrompt, { timeout: 90_000, interval: 500 }).toContain("What to check: see if CI passed");
     const prompt = turnPrompt();
-    expect(prompt).toContain("[Earlier conversation summary");
+    expect(prompt).toContain("[Conversation checkpoint — continue the active task from this summary.");
+    expect(prompt).toContain("## User requirements and later corrections");
     expect(prompt).toContain("Merge it, then check CI in a minute");
     expect(prompt).toContain("[Check back:");
     expect(prompt).not.toContain("Now reply to the user's latest message");
@@ -74,6 +75,7 @@ it("wakes the same bot in the same conversation at its time with no human action
     const woken = await turnToken();
     expect(await lines()).toMatchObject([{ status: "started" }, { status: "cancelled" }]);
     const rows = await transcript();
+    expect(rows.filter((m) => m.role === "user").map((m) => m.text)).toEqual(["Merge it, then check CI in a minute"]);
     expect(rows.filter((m) => m.card && !m.card.answered && !m.card.dismissed)).toEqual([]);
     expect(rows.filter((m) => m.role === "user" && String(m.text ?? "").includes("[Check back:"))).toEqual([]);
 

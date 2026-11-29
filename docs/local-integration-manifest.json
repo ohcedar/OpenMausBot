@@ -146,12 +146,12 @@
     }
   ],
   "latestRefresh": {
-    "date": "2026-11-28",
+    "date": "2026-11-29",
     "integrationBranch": "main",
-    "pinnedUpstream": "e1cc6a290d024203be40f41928f5cf1ee3ba83b6",
-    "applicationSource": "fcdf1cf86d6da1fff9de9291e4d3d2db17f68611",
-    "qualificationReceipt": ".omb-scratch/daily-check-20261128/qualification.json",
-    "method": "guarded fixed-pin merge plus completed user checkpoint fix; exact-source compact and canonical renderer fixture"
+    "pinnedUpstream": "8eb147a79282c8282f10f4a7f33fc50c7ecae7dc",
+    "applicationSource": "pending exact qualified source",
+    "qualificationReceipt": ".omb-scratch/daily-check-20261129/qualification.json",
+    "method": "guarded fixed-pin merge; exact-source compact and canonical renderer fixture"
   },
   "previousRefreshRecord": {
     "date": "2026-10-23",
@@ -4974,5 +4974,48 @@
       "No live262K model/provider/Cloud/phone/publish operation; checkpoint proof uses synthetic OpenCode.",
       "Pin newer than published0.1.186 tag70eb44c; Cloud browser hardening is Cloud-home-side and is not deployed by a desktop update."
     ]
+  },
+  "dailyMaintenance20261129": {
+    "maintainedBranch": "main",
+    "previousIntegration": "fef270564046295f28868e0c46b97eb57b2f3189",
+    "previousDeliveredUpstream": "e1cc6a290d024203be40f41928f5cf1ee3ba83b6",
+    "pinnedUpstream": "8eb147a79282c8282f10f4a7f33fc50c7ecae7dc",
+    "mainVersion": "0.1.187",
+    "upstreamReachableCommits": 294,
+    "upstreamChangedPaths": 342,
+    "conflictedFiles": 9,
+    "localDifferencePaths": 310,
+    "applicationSource": "pending exact qualified source",
+    "purposeDecisions": {
+      "catalog_history": "Keep per-server count/byte deferral, full authorized reachability, strict original schema validation/scopes, stable names/fingerprints and exact tool history. Upstream count-only layout does not replace these. Adopt uncancelled MCP initialize, phase diagnostics and bounded request/cleanup timing within local layout, and new chat_folders/schema brief definitions. Regenerate combined goldens under unchanged budgets; named late-collision and byte-heavy fixtures pass.",
+      "context_capacity": "Keep actual served capacity, endpoint-scoped manual override, member redaction and completed selected-window checkpoint replay fixdf88b632cb. Upstream slash context reading opens the chosen conversation without sending text; it complements actual-capacity detection and does not supply the manual override. No live provider or settings read.",
+      "cumulative_checkpoints": "Keep validated cumulative checkpoints, full protected requirements, selected known replay window, history retention and no rebuild after parked/tool work. Adopt upstream fresh-engine continuation wording so a folded check-back resumes its work rather than answering a nonexistent user message. Align only the excerpt-label fixture to the stronger validated checkpoint/requirements marker and assert the exact one-message user history.",
+      "delegation_ceiling": "Keep transient unsaved source grants, revocation, returning-teammate and native dispatched ceilings. Adopt per-conversation crossed-request admission, department mentions and native handoff images without treating names, images or answers as authority. New Cloud own-wait provenance is excluded from external-event confinement only with recorded waitSetBy; unknown and externally contaminated waits remain outside.",
+      "isolated_review": "Keep fresh exact model/variant tool-denied review, safety floors and source/native rechecks. Adopt correct native Ask modes for Kimi/Qwen/Mistral and stricter ACP trailing-tool-markup errors; errors do not authorize replay or bypass review. New shell timeout text explicitly says outcome unknown. No local review feature retired.",
+      "live_approval": "Keep uncapped Full and exact isolated-review outbound bypass, scope/source/native rechecks and dispatched native ceilings. Upstream canManageSetup broadens a Chief to shared bots within its departments, retaining authority boundary; peer-roster and native approval matrix/mode fixtures cover changed admission. Do not restore saved-Ask precedence or obsolete daily counters.",
+      "model_agent_picker": "Keep3291 ownership/billing UI/helpers retired by explicit user choice. Keep upstream normal picker and local routine model/follow-default choices. Partial OpenCode Go catalog retention is upstream discovery correctness and does not revive retired picker UI.",
+      "opencode_reviewer": "Keep exact acknowledged model/variant tool-denied ACP reviewer and authMeta identity. Adopt retention of previously offered Go models only while synthetic stored Go login exists; mark the merged catalog unconfirmed for re-read. Production post-dispatch promptUnreachedModel remains absent. No credential reads or usage-monitoring retries by maintenance.",
+      "acp_quiet_timer": "Keep30-minute default and one current-prompt timer; current upstream mode/catalog/turn-tail changes do not supersede it. Native incomplete tool markup now fails rather than claiming success, retaining Stop semantics and no-start hold.",
+      "supporting_refactors": "Keep extracted config/context/checkpoint/completion/routine snapshot helpers. Use new upstream room-speaker liveness and Local VM availability helpers instead of duplicate old inline behavior; preserve generation checks, bounded readiness and managed/hardened eligibility. No independent local purpose removed.",
+      "diagnostics": "Keep dated synthetic efficiency evidence and redacted diagnostics. Upstream MCP startup phase notes are log-only, distinguishing initialize/tools-list budget, matching response and cleanup; shell timeout reports unknown outcome. No real-world latency/cost/usage or provider benchmark claimed.",
+      "maintenance_policy": "Use required guarded baseline recovery branch/independently restored bundle before merge; fixed public pin with774 exact missing blob types/hashes/closure verified. Preserve119 original records,12 edit hashes,20 missing paths, all frozen refs and installed output. Ten native preparation/build inputs unchanged; parsed lock differs only in Electron43.8.13 and Undici8.13.1, all other locked dependencies identical;924 native cached files hash-verified, current CUA SDK/speech rebuilt.",
+      "integration_test_alignment": "Use unchanged compact selection plus only concrete incoming units, named MCP/catalog/runtime/check-back and desktop-startup fixtures. One incoming check-back label assumed upstream excerpts; retain continuation/no-invented-message assertions and require complete validated checkpoint/requirements with exact original user history. Initial failure preserved, only targeted rerun. No broad upstream suite or assertion weakening.",
+      "routine_model_selection": "Keep routine override/follow-default and permission-confirmed complete model snapshots/Undo. Upstream own-wait author provenance and shell preservation are complementary, not authority to change routine model/account ceilings or live schedules.",
+      "startup_recovery_hold": "Keep post-dispatch no-start/replay hold, full connection-sheet and older interrupted-turn safety/intent limitations. Upstream private desktop token re-post/readiness closes a startup race, not a permission grant. Use isolated desktop auth/probe/supervisor, canonical renderer composer and packaged entry smokes; do not qualify untested settings/global shortcut flows.",
+      "automation_instruction_integrity": "Keep complete reads, serialized redacted-replacement refusal, source/account admission and full routine snapshots. Own-wait follow-ups keep shell only for proven person-origin records; old/unproven/external waits remain confined. Do not migrate or edit real schedules, phone/Cloud configuration, account data or settings."
+    },
+    "localBehaviorsRetired": [],
+    "upstreamEquivalentPlumbingAdopted": [
+      "managed bounded Local VM readiness helper",
+      "typed room-speaker liveness helper",
+      "MCP initialize cancellation/cleanup and phase diagnostics"
+    ],
+    "qualification": "Exact-source compact; concrete changed units/named MCP/runtime/check-back and canonical renderer plus static/build/native/package/signature gates.",
+    "remainingHolds": [
+      "OpenCode post-dispatch no-start proof absent; production hook remains unregistered.",
+      "Complete connection-sheet, older interrupted-turn intent/safety and exact Moonshot original-description/warning assertions remain unqualified.",
+      "3291,counters and duplicate ACP timer remain retired."
+    ],
+    "releaseCaveat": "Fixed main0.1.187 is newer than published tag238f2c67ea; release notes repeat features delivered Nov28 and only actual incoming changes count as new."
   }
 }
