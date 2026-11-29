@@ -1,9 +1,9 @@
 {
-  "date": "2026-11-29T13:14:58.494197+00:00",
+  "date": "2026-11-29T13:19:31.644088+00:00",
   "upstream": "8eb147a79282c8282f10f4a7f33fc50c7ecae7dc",
   "previousIntegration": "fef270564046295f28868e0c46b97eb57b2f3189",
   "previousIntegratedUpstream": "e1cc6a290d024203be40f41928f5cf1ee3ba83b6",
-  "implementationReviewedAt": "pending exact qualified source",
+  "implementationReviewedAt": "36d0f648dac925c9b405c903bcfa1818c1464383",
   "workflow": "main-first; merge upstream/main; frozen PRs refreshed only on explicit user direction",
   "areas": [
     {
@@ -1386,6 +1386,10 @@
     "server/cancelled-turn.e2e.test.ts": [
       "catalog_history"
     ],
+    "server/check-backs.e2e.test.ts": [
+      "cumulative_checkpoints",
+      "integration_test_alignment"
+    ],
     "server/chief-level-delegation.e2e.test.ts": [
       "delegation_ceiling"
     ],
@@ -2138,10 +2142,6 @@
     "src/state/store.tsx": [
       "context_capacity",
       "isolated_review"
-    ],
-    "server/check-backs.e2e.test.ts": [
-      "cumulative_checkpoints",
-      "integration_test_alignment"
     ]
   },
   "coverageCount": 310,
@@ -2373,7 +2373,7 @@
   "latestMergeReview": {
     "date": "2026-11-29",
     "pinnedUpstream": "8eb147a79282c8282f10f4a7f33fc50c7ecae7dc",
-    "applicationSource": "pending exact qualified source",
+    "applicationSource": "36d0f648dac925c9b405c903bcfa1818c1464383",
     "purposeCount": 16,
     "localDifferencePaths": 310,
     "receipt": ".omb-scratch/daily-check-20261129/final-receipt.json"
@@ -7237,7 +7237,7 @@
     "upstreamChangedPaths": 342,
     "conflictedFiles": 9,
     "localDifferencePaths": 310,
-    "applicationSource": "pending exact qualified source",
+    "applicationSource": "36d0f648dac925c9b405c903bcfa1818c1464383",
     "purposeDecisions": {
       "catalog_history": "Keep per-server count/byte deferral, full authorized reachability, strict original schema validation/scopes, stable names/fingerprints and exact tool history. Upstream count-only layout does not replace these. Adopt uncancelled MCP initialize, phase diagnostics and bounded request/cleanup timing within local layout, and new chat_folders/schema brief definitions. Regenerate combined goldens under unchanged budgets; named late-collision and byte-heavy fixtures pass.",
       "context_capacity": "Keep actual served capacity, endpoint-scoped manual override, member redaction and completed selected-window checkpoint replay fixdf88b632cb. Upstream slash context reading opens the chosen conversation without sending text; it complements actual-capacity detection and does not supply the manual override. No live provider or settings read.",
