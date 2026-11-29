@@ -53,6 +53,7 @@ A visible, expandable note explains what was summarized, even with tool chips of
 Older excerpt-only records are labelled as excerpts rather than model summaries.
 
 Capable engines use the local validated checkpoint path even when they can also perform a native fold. The checkpoint keeps host-validated user requirements and provenance across repeated folds. An engine without checkpoint generation may use the upstream native fallback only while the conversation has no protected checkpoint. Native policy/unit checks live in `server/host/conversation-compaction.test.ts`; the API fixture verifies the capable validated path, exact recent tail, durable transcript and engine context reporting. The upstream native warm-summary details below apply only to that fallback, not to the validated path.
+If a check-back or continuation opens the new session without a new user message, its prompt resumes pending work in the user’s language.
 
 ## Exercise the real path
 
@@ -72,6 +73,10 @@ busy/idle state. The route accepts no agent-written summary or file path.
 From 80% of a known window, the bot's 1:1 header shows the figure with a
 **Compact now** button that calls this route (hidden again once a compaction
 record is newer than the last reply).
+
+In an existing bot conversation, enter `/context` by itself in the composer to
+open that conversation's reading. Enter `/compact` by itself to run **Compact
+context**. The commands stay out of the transcript.
 
 ## Warm summaries: summarizing while the conversation is idle
 
