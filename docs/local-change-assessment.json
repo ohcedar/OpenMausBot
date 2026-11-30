@@ -1,9 +1,9 @@
 {
-  "date": "2026-11-30T13:12:54.088015+00:00",
+  "date": "2026-11-30T13:17:39.895516+00:00",
   "upstream": "3ed8c1b0c18e33153ac2a5141da239c0bbf3295b",
   "previousIntegration": "19fdbc3d20021c5e5f6f6aa3ab0bd7a56b2ab68e",
   "previousIntegratedUpstream": "8eb147a79282c8282f10f4a7f33fc50c7ecae7dc",
-  "implementationReviewedAt": "pending exact qualified source",
+  "implementationReviewedAt": "5b828147d415e187b8aadfdb9c4448b1b426f77b",
   "workflow": "main-first; merge upstream/main; frozen PRs refreshed only on explicit user direction",
   "areas": [
     {
@@ -2389,7 +2389,7 @@
   "latestMergeReview": {
     "date": "2026-11-30",
     "pinnedUpstream": "3ed8c1b0c18e33153ac2a5141da239c0bbf3295b",
-    "applicationSource": "pending exact qualified source",
+    "applicationSource": "5b828147d415e187b8aadfdb9c4448b1b426f77b",
     "purposeCount": 16,
     "localDifferencePaths": 310,
     "receipt": ".omb-scratch/daily-check-20261130/final-receipt.json"
@@ -7296,7 +7296,7 @@
     "upstreamChangedPaths": 15,
     "conflictedFiles": 0,
     "localDifferencePaths": 310,
-    "applicationSource": "pending exact qualified source",
+    "applicationSource": "5b828147d415e187b8aadfdb9c4448b1b426f77b",
     "purposeDecisions": {
       "catalog_history": "Retain per-server count/byte discovery, strict original schemas, scopes, stable fingerprints/names and exact history. Neither incoming analytics wiring nor the fixture-clock patch alters catalog/history code or supersedes its efficiency purpose. No new catalog snapshot needed.",
       "context_capacity": "Retain actual served windows and manual endpoint/model overrides plus selected-window full checkpoint replay. Incoming code does not overlap these paths. Preserve compatible reviewer isolated-generation reasoning support from completed user fix19fdbc3d2.",
