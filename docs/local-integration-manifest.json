@@ -146,12 +146,12 @@
     }
   ],
   "latestRefresh": {
-    "date": "2026-11-29",
+    "date": "2026-11-30",
     "integrationBranch": "main",
-    "pinnedUpstream": "8eb147a79282c8282f10f4a7f33fc50c7ecae7dc",
-    "applicationSource": "36d0f648dac925c9b405c903bcfa1818c1464383",
-    "qualificationReceipt": ".omb-scratch/daily-check-20261129/qualification.json",
-    "method": "guarded fixed-pin merge; exact-source compact and canonical renderer fixture"
+    "pinnedUpstream": "3ed8c1b0c18e33153ac2a5141da239c0bbf3295b",
+    "applicationSource": "pending exact qualified source",
+    "qualificationReceipt": ".omb-scratch/daily-check-20261130/qualification.json",
+    "method": "clean guarded fixed-pin merge; retained completed reviewer reasoning fix; exact-source compact"
   },
   "previousRefreshRecord": {
     "date": "2026-10-23",
@@ -5017,5 +5017,45 @@
       "3291,counters and duplicate ACP timer remain retired."
     ],
     "releaseCaveat": "Fixed main0.1.187 is newer than published tag238f2c67ea; release notes repeat features delivered Nov28 and only actual incoming changes count as new."
+  },
+  "dailyMaintenance20261130": {
+    "maintainedBranch": "main",
+    "previousIntegration": "19fdbc3d20021c5e5f6f6aa3ab0bd7a56b2ab68e",
+    "previousDeliveredUpstream": "8eb147a79282c8282f10f4a7f33fc50c7ecae7dc",
+    "pinnedUpstream": "3ed8c1b0c18e33153ac2a5141da239c0bbf3295b",
+    "mainVersion": "0.1.187",
+    "upstreamReachableCommits": 2,
+    "upstreamChangedPaths": 15,
+    "conflictedFiles": 0,
+    "localDifferencePaths": 310,
+    "applicationSource": "pending exact qualified source",
+    "purposeDecisions": {
+      "catalog_history": "Retain per-server count/byte discovery, strict original schemas, scopes, stable fingerprints/names and exact history. Neither incoming analytics wiring nor the fixture-clock patch alters catalog/history code or supersedes its efficiency purpose. No new catalog snapshot needed.",
+      "context_capacity": "Retain actual served windows and manual endpoint/model overrides plus selected-window full checkpoint replay. Incoming code does not overlap these paths. Preserve compatible reviewer isolated-generation reasoning support from completed user fix19fdbc3d2.",
+      "cumulative_checkpoints": "Retain validated cumulative checkpoints, protected requirements, conservative unknown-window fallback and no rebuild after parked/tool work. No incoming compaction changes. Compatible isolated helpers now accept supported reasoning variants from the completed user fix; compact replay/idle fixtures remain.",
+      "delegation_ceiling": "Retain temporary unsaved source grants, revocation, returning-teammate guards and native dispatched ceilings. Incoming analytics does not change dispatch/source/room authority; no new grant or counter migration is applied.",
+      "isolated_review": "Retain exact model/action, tool-denied independent review, strict verdict validation and fail-safe Ask. Completed user fix19fdbc3d2 follows the conversation model but chooses the lowest known independent reasoning variant for compatible Chat Completions reviewers, otherwise provider default; an explicitly selected reviewer level remains exact. Preserve distinct provider/timeout/malformed errors and unchanged working-agent effort. Real isolated HTTP flow and stubbed driver cases qualify this purpose.",
+      "live_approval": "Retain Full and exact-review send bypass, source/native floors, immediate revocation and scope rechecks. Incoming commits do not alter approval policy. Reviewer fixture checks Auto/Ask/Full, scope revocation and stopped/stale reviews without live connector calls.",
+      "model_agent_picker": "Keep3291 ownership/billing feature retired. Retain upstream ordinary picker and local routine-model controls. No incoming picker change; no frozen branch revived.",
+      "opencode_reviewer": "Retain tool-denied ACP reviewer and exact acknowledged OpenCode model/variant, authMeta and no-start hold. The new compatible-chat independent reasoning hook does not loosen OpenCode acknowledgment or tool denial. No incoming OpenCode changes or credentials read.",
+      "acp_quiet_timer": "Retain30-minute default and single upstream current-prompt timer. Incoming commits do not change silence detection or justify a duplicate timer.",
+      "supporting_refactors": "Retain context/config/completion/routine helpers and typed exports. Desktop analytics uses upstream own prefs and launch helpers, adding no parallel local implementation. No supporting helper superseded by these two changes.",
+      "diagnostics": "Retain redacted synthetic efficiency evidence. Adopt upstream analytics fix only with existing consent semantics, random analytics-only ID independent of account/licensing IDs, no name/email/account payload, remote-page ID isolation and no testing telemetry. Do not claim live analytics reception or new user-performance benefits.",
+      "maintenance_policy": "Use guarded baseline19fdbc3d2 recovery branch and independently restored bundle before clean merge. Only15 exact missing pin blobs fetched, type/hash/closure verified, three non-main omissions preserved. Preserve121 original records,12 edits and20 missing paths. All11 native preparation/pin/lock inputs match and924 cached files hash-match; current CUA/speech prep and exact-source qualification remain mandatory.",
+      "integration_test_alignment": "Keep compact tests around retained purposes; add only5 cheap stubbed reviewer reasoning cases with minimum/required-name checks so the completed fix stays covered. Focused incoming tests use recording analytics transports and fake prefs; corrected sweep case uses fixture time. No assertions weakened, no full-suite run or live provider/telemetry call.",
+      "routine_model_selection": "Retain routine override/follow-default and complete permission-confirmed snapshots/Undo. Incoming analytics and fixture time do not change routine model choices. Independent review reasoning does not change the working model effort.",
+      "startup_recovery_hold": "Retain post-dispatch no-start/replay, interrupted-turn and full connection-sheet holds. New analytics is optional under the existing switch; it is not startup authority, recovery proof or permission to inspect live prefs. Actual renderer composer and packaged entry smokes use disposable data and silenced analytics.",
+      "automation_instruction_integrity": "Retain complete reads, serialized/redacted replacement refusal and source/account admission. Neither incoming change touches automation instructions or author provenance. No real schedules, settings, installed data, phone or Cloud configuration altered."
+    },
+    "retainedCompletedUserFix": "19fdbc3d20021c5e5f6f6aa3ab0bd7a56b2ab68e",
+    "localBehaviorsRetired": [],
+    "analyticsCaveat": "Packaged app sends only when existing Usage analytics semantics permit, including existing no-choice/default behavior. Stable random analytics-only install ID replaces launch-only/page-separated IDs; opt-out deletes ID/day. No actual user choice read/changed. Development/smoke/CI are silenced; tests record fake requests.",
+    "qualification": "Exact-source compact with5 additional cheap reasoning cases, incoming analytics/synthetic clock checks, isolated real reviewer HTTP and composer, static/build/package/native/signature gates.",
+    "holds": [
+      "OpenCode production post-dispatch no-start hook remains absent.",
+      "Full connection-sheet, older interrupted-turn safety/intent and exact Moonshot original-description/warning assertion gaps remain.",
+      "3291,daily counters and duplicate ACP timer stay retired."
+    ],
+    "releaseCaveat": "Still0.1.187; fixed pin newer than latest published tag238f2c67ea. Do not repeat Nov29 release features as new."
   }
 }

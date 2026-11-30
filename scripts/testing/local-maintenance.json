@@ -127,6 +127,21 @@
         "replays a complete fallback checkpoint larger than the default byte cap on OpenCode"
       ],
       "minimumTests": 1
+    },
+    {
+      "id": "review-reasoning",
+      "purposes": [
+        "isolated_review",
+        "context_capacity"
+      ],
+      "files": [
+        "server/drivers/approval-review-effort.test.ts"
+      ],
+      "minimumTests": 5,
+      "requiredNamePatterns": [
+        "inherited review on endpoints that accept",
+        "does not assume reviewer effort support"
+      ]
     }
   ],
   "riskExtensions": {
