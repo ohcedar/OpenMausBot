@@ -65,8 +65,8 @@
         "server/drivers/chat-host-computer.test.ts",
         "server/drivers/openai-chat.test.ts"
       ],
-      "testNamePattern": "searches a 300-tool|neither finds nor runs|defers the real agent|fingerprints hidden|searches a large stdio|reports executed original|never exposes or executes excluded|writes one validated cumulative checkpoint while idle|cancels idle generation|rejects an idle result|uses the validated fold|refits a learned provider limit|mounts identical authenticated remote entries|fails closed rather than silently losing a server|rebuilds a rejected reused prefix once|rebuilds a rejected full prefix|refuses a rebuild while mid-turn|does not rebuild after handling a tool operation|rebuilds an HTTP400 type context refusal|rechecks model permissions on confirmation and rejects limit-reset overrides|preserves the model in reviewed changes and Undo, including returning to the default|leaves manual compaction to the validated fold|forwards local delegation origin and mode|caps the source-bound live approval callback|takes the stand-in's place out of the tool budget once|retains a completed output-limit continuation in exact wire history|rebuilds after output-limit continuations are exhausted|undoes each kind of change once, and refuses a run or a stale change",
-      "minimumTests": 33,
+      "testNamePattern": "searches a 300-tool|neither finds nor runs|defers the real agent|fingerprints hidden|searches a large stdio|reports executed original|never exposes or executes excluded|writes one validated cumulative checkpoint while idle|cancels idle generation|rejects an idle result|uses the validated fold|refits a learned provider limit|mounts identical authenticated remote entries|fails closed rather than silently losing a server|rebuilds a rejected reused prefix once|rebuilds a rejected full prefix|refuses a rebuild while mid-turn|does not rebuild after handling a tool operation|rebuilds an HTTP400 type context refusal|rechecks model permissions on confirmation and rejects limit-reset overrides|preserves the model in reviewed changes and Undo, including returning to the default|leaves manual compaction to the validated fold|forwards local delegation origin and mode|caps the source-bound live approval callback|takes the stand-in's place out of the tool budget once|retains a completed output-limit continuation in exact wire history|rebuilds after output-limit continuations are exhausted|undoes each kind of change once, and refuses a run or a stale change|searches the scoped remote proxy catalog|reports a still-starting Gmail catalog|returns a late catalog.s startup error|offers the normal Connected Apps lookup",
+      "minimumTests": 37,
       "requiredNamePatterns": [
         "searches a 300-tool",
         "neither finds nor runs",
@@ -95,7 +95,11 @@
         "takes the stand-in's place out of the tool budget once",
         "retains a completed output-limit continuation in exact wire history",
         "rebuilds after output-limit continuations are exhausted",
-        "undoes each kind of change once, and refuses a run or a stale change"
+        "undoes each kind of change once, and refuses a run or a stale change",
+        "searches the scoped remote proxy catalog",
+        "reports a still-starting Gmail catalog",
+        "returns a late catalog.s startup error",
+        "offers the normal Connected Apps lookup"
       ]
     },
     {

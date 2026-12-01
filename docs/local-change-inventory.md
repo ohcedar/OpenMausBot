@@ -1100,3 +1100,42 @@ Exact clean application source `5b828147d415e187b8aadfdb9c4448b1b426f77b` passed
 Focused results:36 analytics-wire/reviewer/deadline unit cases,40 desktop analytics/prefs/launch cases,1 corrected sweep-clock case and1 isolated real HTTP approval workflow pass. The HTTP flow takes34.909s and checks independent review reasoning versus unchanged working-agent High, allow/deny/Ask, exact actions, Full, Stop and source/scope revalidation. No live connector/provider or telemetry call. Canonical real-renderer composer passes1 case in20.582s with2 name exclusions, opting out of analytics before render. No assertions changed or test failures.
 
 Typecheck/lint/locale/Electron syntax exit0. Exact-source production build exits0 in85.538s; current CUA/speech prep passes and924 native inputs retain verified hashes. All packaged UI/server/companion files and590 ASAR source/locale comparisons match;38 Mach-O files contain arm64. Strict host deep signature and isolated packaged-server/browser entry smokes pass. Later source differences are four maintenance documents only; the test manifest/runner and application code remain as qualified. Final preservation, safe delivery and matching guard release are recorded separately. Full live settings/connection-sheet, older interrupted-turn safety/intent, exact Moonshot assertions and live telemetry reception remain unqualified.
+
+
+## December1 integration assessment
+
+Pinned upstream `e00b8f7843b14442aa1a4f974f5cd412356aac8c` (main0.1.191, newer than reviewed publishedv0.1.190) brings626 commits/1172 paths since delivered `3ed8c1b0c18e33153ac2a5141da239c0bbf3295b`. Same guarded lease/recovery and recorded isolated candidate;32 initial conflicts resolved by subsystem, plus completed discovery branch06c59aade merged without changing its original worktree. All16 purposes and319 difference paths assessed in the JSON inventory.
+
+**catalog_history**: Retain byte/count deferral, original strict schema validation, source/catalog identity and bounded anchored prefix continuity. Adopt upstream exact protocol replay, local full-catalog startup wait and measured refused windows. Integrate completed discovery branch06c59aade: first-request cross-integration search, truthful pending/failure states, late availability notices, original scoped dispatch. Separate exact recall-bearing replay from recall-free canonical recovery. Retire unused duplicate delivered-note helper; retain anchored prefix extension because focused tests prove additional value when the displayed window slides.
+
+**context_capacity**: Retain served capacity/manual endpoint/model overrides; combine upstream custom-header configuration and GLM/native discovery. Known-window protected fallback stays complete; unknown capacity stays conservative.
+
+**cumulative_checkpoints**: Retain typed source-ledger validated cumulative checkpoints, output/deadline/Stop controls and protected requirements. Upstream native string summaries are not equivalent. Apply stable history cuts only to compatible native paths without a checkpoint. Native fallback retains size safety and now forwards thread context.
+
+**delegation_ceiling**: Keep transient unsaved source grants, revocation, returning-teammate authority and native ceilings. Adopt upstream concurrent-room guard, Skill Burger journal API and source-bound replay-computer gate together.
+
+**isolated_review**: Keep exact tool-denied review, strict verdict and fail-safe Ask, lowest-known inherited compatible reasoning with exact explicit choices, working-agent effort unchanged. Restore exact-action approval hook in composed chat dispatcher; preserve source/scope rechecks.
+
+**live_approval**: Keep uncapped Full/exact-review sends and source/native ceilings. Upstream current approval callback is adapted to existing currentApprovalMode contract, including Skill Burger source gate. Daily counters remain retired.
+
+**model_agent_picker**: 3291 stays retired. Adopt upstream ordinary picker and thread-specific choices; preserve independent routine-model selection/Undo.
+
+**opencode_reviewer**: Keep exact acknowledged model/variant and tool denial. Production promptUnreachedModel remains absent; refusal classification is not trusted no-start proof.
+
+**acp_quiet_timer**: Keep30-minute quiet default and sole upstream current-prompt timer; no duplicate timer.
+
+**supporting_refactors**: Preserve extracted config/completion/instance types and all local review/context fields; incorporate upstream headers/browser/thread settings and UI store selectors. Extract pure tool notices/refit helpers to satisfy unchanged source-size gate.
+
+**diagnostics**: Retain synthetic redacted efficiency evidence; adopt upstream cache repetition metrics and ESM/store/polling performance work without claiming measured user speedups. No live provider or telemetry qualification.
+
+**maintenance_policy**: Same guarded owner and recovery before integration; exact3271 upstream blobs materialized with types/hashes and complete closure, unrelated three omissions untouched. Preserve123 original worktree records/12 edit hashes/20 missing paths. Eleven preparation/pin inputs and924 native assets match; current preparation/signing/package checks required.
+
+**integration_test_alignment**: Compact remains routine gate; four cheap cross-integration discovery cases added with required-name/minimum checks. Preserve assertions; fix actual replay failures and size-gate violation, do not raise budgets. Thai two stale permission translations use accurate English fallback. Catalog snapshots generated under unchanged budgets.
+
+**routine_model_selection**: Retain permission-checked routine overrides/default and Undo; compose upstream kept computer and continuation with existing modelRefusal callback.
+
+**startup_recovery_hold**: Keep no-start/replay hold. Adopt upstream private-parent-port dispatcher and test startup capability using disposable launcher. Closure and absent output do not prove no work began.
+
+**automation_instruction_integrity**: Keep upstream instruction pinning equivalent; guarded CLI remains sole daily writer and promotion path.
+
+Validation is compact plus concrete replay/discovery/header/catalog/startup/UI seams, static/build and exact packaged smokes; never a full upstream suite. Record exact final-source compact results, exclusions and failures separately. Reviewed incoming headlines: append-only/cache-stable local requests; Gmail draft cards/IMAP attachments; GLM Advanced setup, own-account Composio Connect and Cartesia voice; ESM/UI/store/polling optimizations and private-port startup fix. No measured speedup or live-provider claim. Keep feature opt-ins unchanged and Applications/installed data untouched. Recovery and receipts: `.omb-scratch/daily-check-20261201`. Earlier held receipts remain historical evidence, not current qualification.

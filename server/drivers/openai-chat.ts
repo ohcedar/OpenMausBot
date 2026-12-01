@@ -155,7 +155,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     const userTurn = note ? { ...turn, text: withContextNote(note, turn.text) } : turn;
     const content = options.computerUse && seesImages(turn) ? chatUserContent(userTurn) : textOnly(userTurn.text);
     const kept = turn.recalled ? turn.text.replace(`${turn.recalled}\n\n`, "") : turn.text;
-    const record = replay.record({ ...(turn.sourceMessage?.id ? { id: turn.sourceMessage.id } : {}), text: kept, sent: textOnly(withContextNote(volatileContextNote(halves.volatile, Boolean(replay.volatile)), kept)), ...(note ? { volatile } : {}) });
+    const record = replay.record({ ...(turn.sourceMessage?.id ? { id: turn.sourceMessage.id } : {}), text: kept, sent: textOnly(userTurn.text), fallbackSent: textOnly(withContextNote(volatileContextNote(halves.volatile, Boolean(replay.volatile)), kept)), ...(note ? { volatile } : {}) });
     const system = systemFor(turn);
     if (reuse) return { messages: [...previous.messages, ...appended.map(entry => ({ role: entry.role, content: entry.text })), { role: "user", content }], record, reused: true };
     return { messages: [...(system ? [{ role: "system" as const, content: system }] : []), ...replay.history, { role: "user", content }], record, reused: replay.reused };

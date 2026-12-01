@@ -8,6 +8,7 @@ export interface DeliveredUserMessage {
   id?: string;
   text: string;
   sent: string;
+  fallbackSent?: string;
   volatile?: string;
   after: string;
   /** What its turn sent after it, through the final reply, and the replies the app stored: the turn is replayed as sent
@@ -40,6 +41,7 @@ function replayDelivered(
   transcript: readonly TranscriptEntry[],
   records: readonly DeliveredUserMessage[],
   model: string,
+  fallback = false,
 ): { content: Map<number, string>; turns: Map<number, { messages: OpenAIChatMessage[]; through: number }>; matched: DeliveredUserMessage[]; volatile: string | undefined } {
   const found: Array<{ index: number; record: DeliveredUserMessage }> = [];
   let next = records.length - 1;
@@ -61,7 +63,7 @@ function replayDelivered(
   const turns = new Map<number, { messages: OpenAIChatMessage[]; through: number }>();
   let volatile: string | undefined;
   for (const { index, record } of found) {
-    content.set(index, record.sent);
+    content.set(index, fallback ? record.fallbackSent ?? record.sent : record.sent);
     if (record.volatile !== undefined) volatile = record.volatile;
     // The app may store more after a turn's replies (a summary of the work it did); that follows the replayed turn.
     const stored = record.turn ? transcript.slice(index + 1, index + 1 + record.turn.replies.length) : [];
@@ -81,14 +83,14 @@ export function createChatReplay() {
     replay(conversation: string, transcript: readonly TranscriptEntry[], model: string, identity = "", reset = false, fallback = false) {
       if (reset || identities.get(conversation) !== identity) { delivered.delete(conversation); lastSent.delete(conversation); }
       keepRecent(identities, conversation, identity);
-      const found = replayDelivered(transcript, delivered.get(conversation) ?? [], model);
+      const found = replayDelivered(transcript, delivered.get(conversation) ?? [], model, fallback);
       const history: OpenAIChatMessage[] = [];
       for (let index = 0; index < transcript.length; index++) {
         history.push({ role: transcript[index]!.role, content: found.content.get(index) ?? transcript[index]!.text });
         const sent = fallback ? undefined : found.turns.get(index);
         if (sent) { history.push(...sent.messages); index = sent.through; }
       }
-      const record = (request: Pick<DeliveredUserMessage, "id" | "text" | "sent" | "volatile">): DeliveredUserMessage => {
+      const record = (request: Pick<DeliveredUserMessage, "id" | "text" | "sent" | "fallbackSent" | "volatile">): DeliveredUserMessage => {
         const kept = { ...request, after: transcript.length ? fingerprint(transcript.at(-1)!.text) : "" };
         keepRecent(delivered, conversation, [...found.matched, kept]);
         return kept;
