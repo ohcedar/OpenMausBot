@@ -3,7 +3,7 @@
   "upstream": "e00b8f7843b14442aa1a4f974f5cd412356aac8c",
   "previousIntegration": "003396d29dce5216fe9fcd433d2961fb54b4a63d",
   "previousIntegratedUpstream": "3ed8c1b0c18e33153ac2a5141da239c0bbf3295b",
-  "implementationReviewedAt": "5b828147d415e187b8aadfdb9c4448b1b426f77b",
+  "implementationReviewedAt": "a2883d92cee1367b4c76d9b5420a41b0cd5f49da",
   "workflow": "main-first; merge upstream/main; frozen PRs refreshed only on explicit user direction",
   "areas": [
     {
@@ -1658,7 +1658,8 @@
     "pinnedUpstream": "e00b8f7843b14442aa1a4f974f5cd412356aac8c",
     "purposeCount": 16,
     "localDifferencePaths": 319,
-    "receipt": ".omb-scratch/daily-check-20261201/final-receipt.json"
+    "receipt": ".omb-scratch/daily-check-20261201/final-receipt.json",
+    "applicationSource": "a2883d92cee1367b4c76d9b5420a41b0cd5f49da"
   },
   "upgrade20261026": {
     "pinnedUpstream": "0d8eacc65cd3b783a0d28d019d39e6367780b911",

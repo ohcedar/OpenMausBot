@@ -150,7 +150,8 @@
     "integrationBranch": "main",
     "pinnedUpstream": "e00b8f7843b14442aa1a4f974f5cd412356aac8c",
     "qualificationReceipt": ".omb-scratch/daily-check-20261201/qualification.json",
-    "method": "same-owner guarded merge with composed checkpoint/replay/discovery contracts"
+    "method": "same-owner guarded merge with composed checkpoint/replay/discovery contracts",
+    "applicationSource": "a2883d92cee1367b4c76d9b5420a41b0cd5f49da"
   },
   "previousRefreshRecord": {
     "date": "2026-10-23",
@@ -5056,5 +5057,6 @@
       "3291,daily counters and duplicate ACP timer stay retired."
     ],
     "releaseCaveat": "Still0.1.187; fixed pin newer than latest published tag238f2c67ea. Do not repeat Nov29 release features as new."
-  }
+  },
+  "implementationReviewedAt": "a2883d92cee1367b4c76d9b5420a41b0cd5f49da"
 }
