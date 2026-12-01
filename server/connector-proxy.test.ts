@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createPageSchema } from "./testing/oversized-tool-schema.ts";
 import { schemaBytes, TOOL_SCHEMA_PROFILE_ENV } from "./tool-schema-profile.ts";
 import { TOOL_LIMIT_ENV } from "./tool-count-limit.ts";
+import { CONNECTOR_CATALOG_STATUS_META } from "./connector-discovery-fallback.ts";
 
 const ENTRY = join(dirname(fileURLToPath(import.meta.url)), "connector-proxy.ts");
 /** What the bridge lists when the connected-apps service does not answer discovery. */
@@ -529,6 +530,7 @@ describe("connector MCP bridge", () => {
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 42, method: "tools/list", params: {} })}\n`);
     const reply = await nextJson(lines);
     expect(Date.now() - started).toBeLessThan(4_500);
+    expect(reply.result._meta?.[CONNECTOR_CATALOG_STATUS_META]).toBe("temporarily_unavailable");
     expect(reply.result.tools.map((tool: { name: string }) => tool.name)).toEqual(expect.arrayContaining(["COMPOSIO_SEARCH_TOOLS", "COMPOSIO_MULTI_EXECUTE_TOOL"]));
   }, 15_000);
 
@@ -650,7 +652,7 @@ describe("connector MCP bridge", () => {
     });
     const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 8, method: "tools/list" })}\n`);
-    expect(await nextJson(lines)).toEqual({ jsonrpc: "2.0", id: 8, result: { tools: [] } });
+    expect(await nextJson(lines)).toEqual({ jsonrpc: "2.0", id: 8, result: { tools: [], _meta: { [CONNECTOR_CATALOG_STATUS_META]: "refused" } } });
     expect(listings).toBe(1);
   });
 

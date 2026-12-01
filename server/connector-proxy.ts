@@ -11,7 +11,7 @@ import {
   withConnectionParameters,
 } from "./connector-advertisement.ts";
 import { APP_TOOL_NAMES_ENV, APP_TOOLS_ENV, appToolAnswer, appToolCall, appToolEntries, parseAppToolsEnv } from "./connector-app-tools.ts";
-import { DISCOVERY_FALLBACK_TOOLS } from "./connector-discovery-fallback.ts";
+import { CONNECTOR_CATALOG_STATUS_META, DISCOVERY_FALLBACK_TOOLS } from "./connector-discovery-fallback.ts";
 import { ARGUMENT_REFUSAL, argumentRefusalNote, fitArguments, fittedArgumentsNote, preservesNumericText } from "./connector-arguments.ts";
 import { annotateFailedCall } from "./connector-scope-hint.ts";
 import { withSignedOutHint } from "./connector-signed-out-hint.ts";
@@ -282,6 +282,7 @@ function refusedListing(failure: { status?: number } | Json | null): boolean {
 }
 
 async function listTools(message: Json): Promise<Json> {
+  if (!UPSTREAM) return { jsonrpc: "2.0", id: message.id, result: { tools: [] } };
   let refused = false;
   const deadline = Date.now() + TOOLS_LIST_BUDGET_MS;
   for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -302,7 +303,10 @@ async function listTools(message: Json): Promise<Json> {
     ? "connector-proxy: Connected apps refused this bot's tool list.\n"
     : "connector-proxy: Connected apps are temporarily unavailable; start a new session to retry discovery.\n");
   // In an outage, with a service to send calls to, its own tools still go on the list: calls reach it once it answers again.
-  return { jsonrpc: "2.0", id: message.id, result: { tools: UPSTREAM && !refused ? structuredClone(DISCOVERY_FALLBACK_TOOLS) : [] } };
+  return { jsonrpc: "2.0", id: message.id, result: {
+    tools: refused ? [] : structuredClone(DISCOVERY_FALLBACK_TOOLS),
+    _meta: { [CONNECTOR_CATALOG_STATUS_META]: refused ? "refused" : "temporarily_unavailable" },
+  } };
 }
 
 async function handle(received: Json): Promise<void> {

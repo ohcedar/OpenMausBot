@@ -1,5 +1,6 @@
+import { type WireHistory, transcriptContinuation, selectedTranscript, WIRE_HISTORY_MAX_BYTES, WIRE_HISTORY_MAX_MESSAGES, WIRE_HISTORY_MAX_THREADS } from "./openai-chat-support.ts";
 import { createChatCompletion } from "./openai-chat-completion.ts";
-import type { RuntimeOptions, OpenAIChatMessage, Completion, Usage } from "./openai-chat-support.ts";
+import { ChatContextLimitError, type RuntimeOptions, type OpenAIChatMessage, type Completion, type Usage } from "./openai-chat-support.ts";
 export type { OpenAIChatMessage, Completion } from "./openai-chat-support.ts";
 import { RuntimeNoticeError, runtimeErrorText } from "./runtime-notice-error.ts";
 import { createChatReplay, keepRecent, type DeliveredUserMessage } from "./openai-chat-replay.ts";
@@ -10,7 +11,7 @@ import { ASK_USER_TOOL, ASK_USER_TOOL_DEFINITION, askQuestionSummary, parseAskQu
 import { allowsTool, parseToolScope } from "../../shared/tool-scope.ts";
 import { redactSecretsInText } from "../redact.ts";
 import { toolDetailPreview } from "../tool-summary.ts";
-import { CHAT_TOOL_DISCOVERY_PROMPT, ChatToolSessionError, chatToolNotices, joinLateChatTools, mountChatTools, refitChatTools, withHostFileTools, type ChatToolDefinition, type ChatToolSession, type ChatToolResult } from "./chat-mcp-tools.ts";
+import { CHAT_TOOL_DISCOVERY_PROMPT, CHAT_TOOL_SEARCH, ChatToolSessionError, chatToolNotices, joinLateChatTools, mountChatTools, refitChatTools, withHostFileTools, type ChatToolDefinition, type ChatToolSession, type ChatToolResult } from "./chat-mcp-tools.ts";
 import { noteToolBudget } from "../tool-budgets.ts";
 import { chatToolLimitFor, chatToolLimitKey } from "../tool-count-limit.ts";
 import { assertImageTransport, chatImageBudget, chatToolImages, chatUserContent, type ChatContentPart } from "./chat-images.ts";
@@ -70,6 +71,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     return reply;
   };
   const conversations = createChatReplay();
+  const wireHistory = new Map<string, WireHistory>();
   /** Per bot (or conversation): the MCP servers its last turn listed tools from, started before the next turn's first request. */
   const listedServers = new Map<string, Set<string>>();
   /** The window a local server refused an oversized request with (llama.cpp's n_ctx), for compaction to time folds by. */
@@ -125,7 +127,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     const halves = promptHalves(turn);
     const system = halves.stable ?? turn.system ?? "";
     const integrations = turn.integrations;
-    const hasMcp = Boolean(integrations?.agents || integrations?.composio || integrations?.data || integrations?.email ||
+    const hasMcp = Boolean(integrations?.agents || integrations?.composio || integrations?.composioOwn || integrations?.data || integrations?.email || integrations?.device ||
       (options.computerUse && (integrations?.localComputer || integrations?.browser)) ||
       Object.keys(integrations?.custom ?? {}).length);
     return system + (options.tools === false || !hasMcp || system.endsWith(CHAT_TOOL_DISCOVERY_PROMPT) ? "" : CHAT_TOOL_DISCOVERY_PROMPT);
@@ -136,21 +138,27 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
   ]);
   /** Thread ids may coincide across bots, so what one bot sent is never replayed to another. */
   const conversationKey = (turn: SendTurnInput) => JSON.stringify([turn.threadId, turn.botId ?? null]);
-  const messagesFor = (turn: SendTurnInput, model: string, catalogFingerprint: string): { messages: OpenAIChatMessage[]; record: DeliveredUserMessage } => {
+  const messagesFor = (turn: SendTurnInput, model: string, catalogFingerprint: string, fallback = false): { messages: OpenAIChatMessage[]; record: DeliveredUserMessage; reused: boolean } => {
     const halves = promptHalves(turn);
     const transcript = turn.transcript ?? [];
-    const replay = conversations.replay(conversationKey(turn), transcript, model, JSON.stringify([systemFor(turn), policyFor(turn), catalogFingerprint]), turn.replayReset);
+    const key = conversationKey(turn), previous = wireHistory.get(key);
+    const appended = previous ? transcriptContinuation(turn.transcript, previous) : null;
+    const reuse = !fallback && !turn.replayReset && halves.stable !== null && previous && appended !== null
+      && previous.model === model && previous.system === systemFor(turn) && previous.policy === policyFor(turn) && previous.catalogFingerprint === catalogFingerprint;
+    if (!reuse) wireHistory.delete(key);
+    const replay = conversations.replay(conversationKey(turn), transcript, model, JSON.stringify([systemFor(turn), policyFor(turn), catalogFingerprint]), turn.replayReset, fallback);
     const volatile = halves.volatile.trim();
-    const note = halves.stable === null || (!turn.mentionTurn && replay.volatile === volatile) ? ""
-      : volatileContextNote(volatile, Boolean(replay.volatile));
+    const note = halves.stable === null || (!turn.mentionTurn && (reuse ? previous.volatile.trim() : replay.volatile) === volatile) ? ""
+      : volatileContextNote(volatile, Boolean(reuse ? previous.volatile.trim() : replay.volatile));
     const textOnly = (text: string) => !options.computerUse || seesImages(turn) || !(turn.images?.length || turn.videos?.length) ? text
       : `${text}\n\n${TEXT_ONLY_ATTACHMENT_NOTE}`;
     const userTurn = note ? { ...turn, text: withContextNote(note, turn.text) } : turn;
     const content = options.computerUse && seesImages(turn) ? chatUserContent(userTurn) : textOnly(userTurn.text);
     const kept = turn.recalled ? turn.text.replace(`${turn.recalled}\n\n`, "") : turn.text;
-    const record = replay.record({ ...(turn.sourceMessage?.id ? { id: turn.sourceMessage.id } : {}), text: kept, sent: textOnly(userTurn.text), ...(note ? { volatile } : {}) });
+    const record = replay.record({ ...(turn.sourceMessage?.id ? { id: turn.sourceMessage.id } : {}), text: kept, sent: textOnly(withContextNote(volatileContextNote(halves.volatile, Boolean(replay.volatile)), kept)), ...(note ? { volatile } : {}) });
     const system = systemFor(turn);
-    return { messages: [...(system ? [{ role: "system" as const, content: system }] : []), ...replay.history, { role: "user", content }], record };
+    if (reuse) return { messages: [...previous.messages, ...appended.map(entry => ({ role: entry.role, content: entry.text })), { role: "user", content }], record, reused: true };
+    return { messages: [...(system ? [{ role: "system" as const, content: system }] : []), ...replay.history, { role: "user", content }], record, reused: replay.reused };
   };
 
   const sendTurn = async (turn: SendTurnInput) => {
@@ -164,8 +172,8 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     let record: DeliveredUserMessage | undefined;
     const replies: string[] = [];
     const serversKey = turn.botId ?? turn.threadId;
-    const retainImages = chatImageBudget();
-    let responseOutput = false, replayInvalidated = false;
+    let retainImages = chatImageBudget();
+    let responseOutput = false, replayInvalidated = false, reused = false, contextRebuilt = false;
     let model = turn.model || options.models().default;
     const maskable = (value: unknown): value is string => typeof value === "string" && value.length >= 8; // a short placeholder key ("1") would redact every match
     const headerContext: RuntimeHeaderContext = { threadId: turn.threadId, botId: turn.botId, turnId, providerInstanceId: input.instanceId };
@@ -254,15 +262,16 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
         // The tool list leads the prompt: a server joining mid-turn makes a local hybrid model (Qwen3.6) read all of it again,
         // minutes per step, so a local model waits for every server and others wait for the ones this bot used last turn.
         tools = await mountChatTools(toolsOff ? undefined : withHostFileTools(turn.integrations), abort.signal, options.computerUse, scope, turn.mcpCallTimeoutMs,
-          toolSchemaProfileFor({ url: options.apiUrl, model }), turn.cwd ?? turn.toolResultFolder, safeText, chatToolLimitFor(options.apiUrl, model), { background: !options.localModel, waitFor: listedServers.get(serversKey), conversation: turn.threadId, notice: ({ message, text }) => emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: safeText(message), text }) });
+          toolSchemaProfileFor({ url: options.apiUrl, model }), turn.cwd ?? turn.toolResultFolder, safeText, chatToolLimitFor(options.apiUrl, model), { background: !options.localModel, unifiedDiscovery: true, waitFor: listedServers.get(serversKey), conversation: turn.threadId, notice: ({ message, text }) => emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: safeText(message), text }) });
         noteToolBudget(turn.botId, tools.budget);
         for (const message of chatToolNotices(tools)) emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: safeText(message) });
+        let reportedSkipped = tools.skipped.length;
         const questionAllowed = !toolsOff && allowsTool(scope, { kind: "native", name: ASK_USER_TOOL });
           // An MCP server squatting ask_user cannot shadow it (dispatch intercepts the name); skip its definition.
         if (questionAllowed && !tools.definitions.some((definition) => definition.function.name === ASK_USER_TOOL)) {
           tools.definitions.push(ASK_USER_TOOL_DEFINITION);
         }
-        ({ messages, record } = messagesFor(turn, model, tools.catalogFingerprint ?? JSON.stringify(tools.definitions)));
+        ({ messages, record, reused } = messagesFor(turn, model, tools.catalogFingerprint ?? JSON.stringify(tools.definitions)));
         request = messages.at(-1)!;
         for (const message of messages) retainImages(message.content);
         for (let round = 0; ; round++) {
@@ -275,9 +284,39 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
             deliveredAsides.push(...unread);
           }
           // Servers still starting join between rounds, never once the tools were dropped (none left while ask_user is allowed).
+          const beforeJoin = tools.definitions.map((tool) => tool.function.name);
           const joined = !questionAllowed || tools.definitions.length ? await joinLateChatTools(tools, [ASK_USER_TOOL_DEFINITION]) : undefined;
-          if (joined) replayInvalidated = true;
+          if (joined) {
+            replayInvalidated = true;
+            if (round === 0 && reused) {
+              conversations.forget(conversationKey(turn)); wireHistory.delete(conversationKey(turn));
+              ({ messages, record, reused } = messagesFor(turn, model, tools.catalogFingerprint ?? JSON.stringify(tools.definitions)));
+              if (unread.length) messages.push({ role: "user", content: unread.join("\n\n") });
+              request = messages.at(-1)!;
+              retainImages = chatImageBudget();
+              for (const message of messages) retainImages(message.content);
+            }
+          }
           for (const message of joined ?? []) emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: safeText(message) });
+          const failedCatalogs = tools.skipped.slice(reportedSkipped).map(({ server }) => server);
+          reportedSkipped = tools.skipped.length;
+          let availability: OpenAIChatMessage | undefined;
+          const updateAvailability = () => {
+            if (!joined || round === 0 || !tools) return;
+            const prior = availability ? messages.indexOf(availability) : -1;
+            if (prior !== -1) messages.splice(prior, 1);
+            const added = tools.definitions.map((tool) => tool.function.name).filter((name) => !beforeJoin.includes(name));
+            const search = tools.definitions.some((tool) => tool.function.name === CHAT_TOOL_SEARCH) ? ` Use ${CHAT_TOOL_SEARCH} to find the tool you need.` : "";
+            const shown = added.slice(0, 12).join(", ") + (added.length > 12 ? ` and ${added.length - 12} more` : "");
+            const update = [
+              ...(added.length ? [`New tools available: ${shown}.${search}`] : []),
+              ...(failedCatalogs.length ? [`Tool catalogs failed to start: ${failedCatalogs.join(", ")}.${search}`] : []),
+            ];
+            if (!update.length) return;
+            availability = { role: "user", content: safeText(`[OpenMausBot tool availability update]\n${update.join("\n")}`) };
+            messages.push(availability);
+          };
+          updateAvailability();
           native("out", { ...object(options.nativeLog.outgoing(turn, messages, model, tools.definitions)), ...conversations.repeated(conversationKey(turn), messages, tools.definitions),
             ...(process.env.OPENMAUS_LOG_CHAT_REQUESTS === "1" ? { messages, tools: tools.definitions } : {}) });
           let attempt = 0;
@@ -324,6 +363,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               if (refit && tools.definitions.length < listedBefore) {
                 for (const message of refit) emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: safeText(message) });
                 noteToolBudget(turn.botId, tools.budget);
+                updateAvailability();
                 emit({ ...base(turn.threadId, turnId), type: "turn.retrying", attempt: 1, delayMs: 0, reason: "tool_limit" });
                 continue;
               }
@@ -333,9 +373,19 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 for (const message of messages) delete message.reasoning_content;
                 continue;
               }
+              if ((error instanceof ChatContextLimitError || (error instanceof RequestTooLargeError && error.contextLimit)) && reused && !contextRebuilt && round === 0
+                && !responseOutput && !seenCalls.size && !deliveredAsides.length && !turnEntry.asides.length && !abort.signal.aborted) {
+                contextRebuilt = true; replayInvalidated = true;
+                wireHistory.delete(conversationKey(turn));
+                ({ messages, record, reused } = messagesFor(turn, model, tools.catalogFingerprint ?? JSON.stringify(tools.definitions), true));
+                request = messages.at(-1)!;
+                retainImages = chatImageBudget();
+                for (const message of messages) retainImages(message.content);
+                continue;
+              }
               // A provider refuses an oversized request before running anything, so a smaller copy may go again.
               if (error instanceof RequestTooLargeError && !abort.signal.aborted) {
-                if (error.contextLimit && (responseOutput || seenCalls.size || deliveredAsides.length || turnEntry.asides.length)) throw error;
+                if (error.contextLimit && (contextRebuilt || reused || responseOutput || seenCalls.size || deliveredAsides.length || turnEntry.asides.length)) throw error;
                 replayInvalidated = true;
                 if (error.window) refusedWindows.set(model, error.window);
                 const resend = resends < resendsAllowed(error) ? smallerResend(messages, request, error.bytes, error.fits) : null;
@@ -409,7 +459,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               // A person's "no" is never answered with another attempt; a failure may first get the configured corrective rounds.
               if (!denials.length && correctiveRounds < Math.max(turn.toolErrorCorrectiveRounds ?? 0, options.localModel ? LOCAL_CORRECTIVE_ROUNDS : 0)) {
                 correctiveRounds += 1;
-                messages.push({ role: "user", content: CORRECTIVE_ROUND });
+                messages.push(assistantReply(model, completion, completion.text), { role: "user", content: CORRECTIVE_ROUND });
                 continue;
               }
               stopReason = "tool_error"; blockedAfterReply = failedCalls.length > 0 && unfloored === 0;
@@ -541,7 +591,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 : safeText(asError(error).message).slice(0, 2_000) };
             }
             if (!started) emit({ ...base(turn.threadId, turnId), type: "item.started", itemType: "tool", itemId: call.id, title: call.function.name });
-            const repeatNote = skipRepeatCount ? undefined : repeats?.noteAfter(call.function.name, call.function.arguments, result);
+            const repeatNote = skipRepeatCount || result.initializing ? undefined : repeats?.noteAfter(call.function.name, call.function.arguments, result);
             const text = safeText(result.text);
             const output = preview({ ok: result.ok, result: text });
             emit({ ...base(turn.threadId, turnId), type: "item.completed", itemType: "tool", itemId: call.id, ok: result.ok, output });
@@ -573,6 +623,23 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
         }
         if (abort.signal.aborted) { ok = false; stopReason = "interrupted"; }
         const asked = request ? messages.indexOf(request) : -1;
+        const key = conversationKey(turn);
+        if (!ok || cleanupFailed || replayInvalidated || !turn.sourceMessage?.id || deliveredAsides.length || turnEntry.asides.length) {
+          wireHistory.delete(key);
+        } else {
+          const previous = wireHistory.get(key), selected = selectedTranscript(turn.transcript);
+          const appended = reused && previous ? transcriptContinuation(turn.transcript, previous) : null;
+          if ((reused && previous && appended !== null) || selected.entries.every(entry => Boolean(entry.id))) {
+            const transcript = [...(reused && previous && appended !== null ? [...previous.transcript, ...appended] : selected.entries), turn.sourceMessage,
+              ...replies.map(text => ({ role: "assistant" as const, text }))];
+            if (messages.length <= WIRE_HISTORY_MAX_MESSAGES && Buffer.byteLength(JSON.stringify(messages)) <= WIRE_HISTORY_MAX_BYTES) {
+              keepRecent(wireHistory, key, { model, system: systemFor(turn), volatile: promptHalves(turn).volatile, policy: policyFor(turn),
+                catalogFingerprint: tools?.catalogFingerprint ?? JSON.stringify(tools?.definitions ?? []), transcript,
+                transcriptOmitted: reused && previous ? previous.transcriptOmitted : selected.omitted, messages: [...messages] });
+              while (wireHistory.size > WIRE_HISTORY_MAX_THREADS) wireHistory.delete(wireHistory.keys().next().value!);
+            } else wireHistory.delete(key);
+          } else wireHistory.delete(key);
+        }
         if (!ok || cleanupFailed || replayInvalidated) conversations.forget(conversationKey(turn));
         if (ok && !cleanupFailed && !replayInvalidated && record && asked >= 0) conversations.keepTurn(record, model, messages.slice(asked + 1), replies);
         if (!ok && (unread.length || turnEntry.asides.length)) emit({ ...base(turn.threadId, turnId), type: "runtime.notice", ...noticeFailure("chat.notice.unreadMessage") });
@@ -718,6 +785,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
       const turns = [...active.values()];
       for (const turn of turns) turn.abort.abort();
       await Promise.all(turns.map((turn) => turn.done));
+      wireHistory.clear();
       listeners.clear();
     },
   };

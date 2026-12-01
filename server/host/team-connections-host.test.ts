@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Audience } from "../audience.ts";
+import type { ConnectorServiceState } from "../composio.ts";
 import type { AppConfig } from "../config.ts";
 import type { McpServerSpec } from "../contracts.ts";
 import { McpOAuthManager } from "../mcp-oauth.ts";
@@ -42,11 +43,14 @@ function setup(options: { team?: boolean; requester?: Record<string, string>; se
     console: { type: "http", url: "https://console.example/mcp", headers: { Authorization: "Bearer team-console-key" }, enabled: true },
   } } as unknown as AppConfig;
   const minted: Array<{ threadId: string; connectorsFor?: string }> = [];
+  const connectedServices = vi.fn(async (_cfg: AppConfig, as?: { token: string }): Promise<Record<string, ConnectorServiceState>> => (
+    as?.token === ADA_ACCESS.token || as?.token === CLEO_ACCESS.token
+      ? { gmail: { connected: true, pending: false, status: "ACTIVE", accounts: [{ id: "ca_1", status: "ACTIVE", alias: "own@gmail.example" }] } } : {}));
   const composio = {
     configured: () => true,
     mcpIntegration: vi.fn(async (_cfg: AppConfig, context: { commsToken: string; as?: unknown }) => ({ command: "node", args: ["bridge"], env: { TOKEN: context.commsToken, AS: context.as ? "own" : "team" } })),
-    connectedServices: vi.fn(async (_cfg: AppConfig, as?: { token: string }) => (as?.token === ADA_ACCESS.token || as?.token === CLEO_ACCESS.token
-      ? { gmail: { connected: true, pending: false, status: "ACTIVE", accounts: [{ id: "ca_1", status: "ACTIVE", alias: "own@gmail.example" }] } } : {})),
+    connectedServices,
+    connectedServicesInventory: vi.fn(async (...args: Parameters<typeof connectedServices>) => ({ services: await connectedServices(...args), complete: true })),
     verifiedConnectedServiceSlugs: vi.fn(async () => ["google_search_console"] as readonly string[]),
     authorizeService: vi.fn(),
     removeService: vi.fn(),
@@ -490,6 +494,23 @@ describe("the connected apps a turn's app tools come from", () => {
     expect(composio.connectedServices, "not read again at once").toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(10_000);
     expect(appTools(await host.appsIntegrations(bot, "main-chat", "g3"))).toContain("gmail.search_emails");
+  });
+
+  it("keeps known app tools after an incomplete refresh and retries on the failure interval", async () => {
+    vi.useFakeTimers();
+    const { host, composio } = setup({ team: false });
+    composio.connectedServicesInventory.mockResolvedValueOnce({ services: GMAIL, complete: true })
+      .mockResolvedValueOnce({ services: {}, complete: false })
+      .mockResolvedValueOnce({ services: {}, complete: true });
+    expect(appTools(await host.appsIntegrations(bot, "main-chat", "g1"))).toContain("gmail.search_emails");
+    await vi.advanceTimersByTimeAsync(61_000);
+    expect(appTools(await host.appsIntegrations(bot, "main-chat", "g2"))).toContain("gmail.search_emails");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(appTools(await host.appsIntegrations(bot, "main-chat", "g3"))).toContain("gmail.search_emails");
+    await vi.advanceTimersByTimeAsync(10_000);
+    await host.appsIntegrations(bot, "main-chat", "g4");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(appTools(await host.appsIntegrations(bot, "main-chat", "g5"))).toEqual([]);
   });
 });
 

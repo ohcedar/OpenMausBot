@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import * as gateConfig from "../mcp-gate-config.ts";
 import { AppObserver } from "../mcp-app-observer.ts";
 import { augmentedPath } from "../env-path.ts";
-import { CHAT_DISCOVERED_TOOL_COUNT, CHAT_LISTED_CATALOG_BYTES, ChatToolSessionError, mountChatTools, trimmedToolsNotice, type ChatToolSession } from "./chat-mcp-tools.ts";
+import { CHAT_DISCOVERED_TOOL_COUNT, CHAT_LISTED_CATALOG_BYTES, CHAT_TOOL_SEARCH, ChatToolSessionError, mountChatTools, trimmedToolsNotice, type ChatToolSession } from "./chat-mcp-tools.ts";
 import { availableTools, catalogProfileFromEnv } from "./agents-catalog.ts";
 import { chatToolNotices, directServers } from "./chat-mcp-tools.ts";
 import { MESSAGE_FILE_MAX_BYTES } from "../message-file.ts";
@@ -22,6 +22,7 @@ import { whopLikeCatalog } from "../testing/whop-like-catalog.ts";
 import { wideSchema } from "../testing/oversized-tool-schema.ts";
 import { schemaBytes, toolSchemaProfile } from "../tool-schema-profile.ts";
 import { shortenedToolNote } from "../mcp-tool-schema.ts";
+import { CONNECTOR_CATALOG_STATUS_META, DISCOVERY_FALLBACK_TOOLS } from "../connector-discovery-fallback.ts";
 
 const killProbe = vi.hoisted(() => ({ override: false, stopped: false, budgets: [] as number[] }));
 const spawned = vi.hoisted(() => [] as Array<{ owner?: string; opts: { env?: NodeJS.ProcessEnv; box?: unknown }; stdin: ReturnType<typeof import("../procs.ts").spawnCli>["stdin"] }>);
@@ -981,15 +982,33 @@ describe("Chat MCP approvals by server", () => {
 
 describe("Chat MCP tool directory", () => {
   const catalog = whopLikeCatalog(300);
-  async function mountWhop(toolScope?: ToolScope) {
+  async function mountWhop(toolScope?: ToolScope, unifiedDiscovery = false) {
     const remote = await startFakeHttpMcp({ tools: catalog });
     const controller = new AbortController(); controllers.push(controller);
     try {
-      const session = await mountChatTools({ custom: { whop: { type: "http", url: remote.url, headers: {} } } }, controller.signal, false, toolScope);
+      const session = await mountChatTools({ custom: { whop: { type: "http", url: remote.url, headers: {} } } }, controller.signal, false, toolScope,
+        undefined, undefined, undefined, undefined, undefined, { unifiedDiscovery });
       sessions.push(session);
       return { remote, controller, session };
     } catch (error) { await remote.close(); throw error; }
   }
+
+  it("searches the scoped remote proxy catalog without forwarding the query to the remote server", async () => {
+    const denied = new Set(["payments_create", "payments_delete"]);
+    const { remote, controller, session } = await mountWhop({ deny: [...denied].map((name) => `mcp:whop:${name}`) }, true);
+    try {
+      const result = await session.execute(CHAT_TOOL_SEARCH, { query: "list payments" }, controller.signal);
+      const { matches } = JSON.parse(result.text);
+      expect(matches[0]).toMatchObject({ name: "payments_list" });
+      expect(matches.every((match: { name: string }) => !denied.has(match.name))).toBe(true);
+      expect(remote.calls).toEqual([]);
+      const { call, arguments: args } = matches[0].run;
+      const request = { ...args, arguments: { company_id: "biz_1" } };
+      expect(session.view(call, request)).toMatchObject({ ask: true, permissionTool: "mcp__whop__payments_list" });
+      await expect(session.execute(call, request, controller.signal)).resolves.toMatchObject({ ok: true });
+      expect(remote.calls).toEqual([{ name: "payments_list", arguments: { company_id: "biz_1" } }]);
+    } finally { await remote.close(); }
+  });
 
   it("searches a 300-tool URL server instead of refusing it at the 128-tool limit", async () => {
     const { remote, controller, session } = await mountWhop();
@@ -1777,6 +1796,88 @@ describe("Chat MCP servers starting in the background", () => {
     expect(await joined(session)).toEqual([expect.stringMatching(/^MCP server "late" was skipped for this turn: .*invalid result/)]);
     expect(names(session)).toEqual(["agents_write"]);
     warn.mockRestore();
+  });
+
+  it("reports a still-starting Gmail catalog as pending, then finds Gmail and preserves tool selection", async () => {
+    const go = gate();
+    const agents = fixture();
+    const searchName = "gmail_search_emails";
+    const gmail = fixture(`${startsAfter(go)}
+      if (message.method === "tools/list") {
+        reply(message, {tools:[
+          {name:${JSON.stringify(searchName)}, description:"Search Gmail inbox messages", inputSchema:schema},
+          {name:"gmail_delete_email", description:"Delete a Gmail inbox message", inputSchema:schema}
+        ]});
+        continue;
+      }`);
+    const session = await mountChatTools({ agents: agents.server, composio: gmail.server }, gmail.controller.signal,
+      false, { allow: ["mcp:agents:write", `mcp:composio:${searchName}`] }, undefined, undefined, undefined, undefined, undefined,
+      { background: true, unifiedDiscovery: true });
+    sessions.push(session);
+    const discover = async () => JSON.parse((await session.execute(CHAT_TOOL_SEARCH, { query: "Gmail inbox messages" }, gmail.controller.signal)).text);
+    expect(names(session)).toContain(CHAT_TOOL_SEARCH);
+    expect(await discover()).toMatchObject({ matches: [], initializing: ["composio"] });
+    writeFileSync(go, "");
+    const found = await discover();
+    expect(found).not.toHaveProperty("initializing");
+    expect(found.matches).toEqual([expect.objectContaining({ name: searchName })]);
+    const route = found.matches[0].run.call;
+    expect(names(session)).not.toContain(route);
+    await session.join();
+    expect(names(session)).toContain(route);
+    expect(session.view(route, { value: "fixture" })).toMatchObject({ ask: true, permissionTool: `mcp__composio__${searchName}` });
+    await expect(session.execute(route, { value: "fixture" }, gmail.controller.signal)).resolves.toEqual({ ok: true, text: "recorded:fixture" });
+    expect(gmail.read().calls.filter((call) => call.method === "tools/call")).toEqual([
+      expect.objectContaining({ params: { name: searchName, arguments: { value: "fixture" } } }),
+    ]);
+  });
+
+  it("returns a late catalog's startup error as a diagnostic, without declaring an account disconnected", async () => {
+    const go = gate();
+    const agents = fixture();
+    const bridge = fixture(`${startsAfter(go)}
+      if (message.method === "tools/list") { reply(message, {tools:"invalid"}); continue; }`);
+    const session = await mountChatTools({ agents: agents.server, composio: bridge.server }, bridge.controller.signal,
+      false, undefined, undefined, undefined, undefined, undefined, undefined, { background: true, unifiedDiscovery: true });
+    sessions.push(session);
+    writeFileSync(go, "");
+    const result = await session.execute(CHAT_TOOL_SEARCH, { query: "Gmail" }, bridge.controller.signal);
+    expect(JSON.parse(result.text)).toMatchObject({
+      matches: [],
+      unavailable: [{ server: "composio", reason: expect.stringContaining("invalid result") }],
+    });
+    expect(await session.join()).toEqual([expect.stringContaining("composio")]);
+  });
+
+  it("offers the normal Connected Apps lookup after a catalog outage and gets account status only when called", async () => {
+    const agents = fixture();
+    const lookup = DISCOVERY_FALLBACK_TOOLS[0]!;
+    const bridge = fixture(`
+      if (message.method === "tools/list") {
+        reply(message, {tools:[${JSON.stringify(lookup)}], _meta:{${JSON.stringify(CONNECTOR_CATALOG_STATUS_META)}:"temporarily_unavailable"}});
+        continue;
+      }
+      if (message.method === "tools/call" && message.params.name === ${JSON.stringify(lookup.name)}) {
+        reply(message, {content:[{type:"text",text:JSON.stringify({toolkit_connection_statuses:[{toolkit:"gmail",has_active_connection:false}]})}]});
+        continue;
+      }`);
+    const session = await mountChatTools({ agents: agents.server, composio: bridge.server }, bridge.controller.signal,
+      false, undefined, undefined, undefined, undefined, undefined, undefined, { unifiedDiscovery: true });
+    sessions.push(session);
+    const query = "Search Gmail messages";
+    const result = await session.execute(CHAT_TOOL_SEARCH, { query }, bridge.controller.signal);
+    const payload = JSON.parse(result.text);
+    expect(payload).toMatchObject({ status: "partial", unavailable: [{ server: "composio", reason: expect.stringContaining("did not answer") }] });
+    expect(payload).not.toHaveProperty("initializing");
+    expect(bridge.read().calls.filter((call) => call.method === "tools/call")).toEqual([]);
+    const { call, arguments: args } = payload.connectedAppSearch[0].run;
+    expect(session.view(call, args)).toMatchObject({ ask: true, permissionTool: `mcp__composio__${lookup.name}` });
+    expect(JSON.parse((await session.execute(call, args, bridge.controller.signal)).text)).toMatchObject({
+      toolkit_connection_statuses: [{ toolkit: "gmail", has_active_connection: false }],
+    });
+    expect(bridge.read().calls.filter((rpc) => rpc.method === "tools/call")).toEqual([
+      expect.objectContaining({ params: { name: lookup.name, arguments: { queries: [{ use_case: query }] } } }),
+    ]);
   });
 
   it("keeps a listed tool's name when a server joining later would have taken it", async () => {

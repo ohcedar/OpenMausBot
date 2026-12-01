@@ -5,6 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { launchVerificationServer, runControlOmb } from "./control-omb.ts";
 import { localTokenizerUrl, measureChatRequests } from "./measure-chat-tokens.ts";
+import { CHAT_TOOL_SEARCH } from "../server/drivers/chat-mcp-tools.ts";
 
 const runnerUrl = process.env.OMB_BENCHMARK_URL;
 if (!runnerUrl?.trim()) throw new Error("Set OMB_BENCHMARK_URL to the local runner endpoint");
@@ -104,7 +105,7 @@ async function main() {
     const tokenReport = await measureChatRequests(captured.map((item) => item.request), localTokenizerUrl(RUNNER));
     evidence.result = { status: status?.status, toolNames, lastReply, actionReceipts: existsSync(receipts) ? readFileSync(receipts, "utf8") : "", tokenReport, rawPath };
     assert(status?.status === "settled", `Discovery did not settle: ${status?.status}`);
-    assert(toolNames.includes("cua_reference_search_tools"), "Model did not search CUA catalog");
+    assert(toolNames.includes(CHAT_TOOL_SEARCH) || toolNames.includes("cua_reference_search_tools"), "Model did not search CUA catalog");
     assert(toolNames.includes("cua_reference_describe_tool"), "Model did not request full tool instructions");
     assert(lastReply.includes("get_desktop_state"), "Model did not identify get_desktop_state");
     assert(!existsSync(receipts), "Model attempted an underlying desktop action");

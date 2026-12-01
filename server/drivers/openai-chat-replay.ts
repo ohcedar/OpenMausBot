@@ -78,14 +78,14 @@ export function createChatReplay() {
   const delivered = new Map<string, DeliveredUserMessage[]>();
   const lastSent = new Map<string, { tools: string; messages: string[] }>();
   return {
-    replay(conversation: string, transcript: readonly TranscriptEntry[], model: string, identity = "", reset = false) {
+    replay(conversation: string, transcript: readonly TranscriptEntry[], model: string, identity = "", reset = false, fallback = false) {
       if (reset || identities.get(conversation) !== identity) { delivered.delete(conversation); lastSent.delete(conversation); }
       keepRecent(identities, conversation, identity);
       const found = replayDelivered(transcript, delivered.get(conversation) ?? [], model);
       const history: OpenAIChatMessage[] = [];
       for (let index = 0; index < transcript.length; index++) {
         history.push({ role: transcript[index]!.role, content: found.content.get(index) ?? transcript[index]!.text });
-        const sent = found.turns.get(index);
+        const sent = fallback ? undefined : found.turns.get(index);
         if (sent) { history.push(...sent.messages); index = sent.through; }
       }
       const record = (request: Pick<DeliveredUserMessage, "id" | "text" | "sent" | "volatile">): DeliveredUserMessage => {
@@ -93,7 +93,7 @@ export function createChatReplay() {
         keepRecent(delivered, conversation, [...found.matched, kept]);
         return kept;
       };
-      return { history, volatile: found.volatile, record };
+      return { history, volatile: found.volatile, record, reused: found.turns.size > 0 };
     },
     forget(conversation: string) { delivered.delete(conversation); lastSent.delete(conversation); identities.delete(conversation); },
     keepTurn(record: DeliveredUserMessage, model: string, sent: OpenAIChatMessage[], replies: string[]) {
