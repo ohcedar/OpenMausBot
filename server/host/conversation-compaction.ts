@@ -132,3 +132,5 @@ export function createConversationCompaction(deps: {
 }
 
 export type { CompactConversationInput } from "./native-conversation-compaction.ts";
+
+export { foldBackstop } from "./native-conversation-compaction.ts";

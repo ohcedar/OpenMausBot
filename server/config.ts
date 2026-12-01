@@ -5,7 +5,7 @@ import { createApprovalReviewSchemas } from "./config-approval-review.ts";
    import { readFileSync, mkdirSync, existsSync, renameSync } from "node:fs";
 import { dataHome, defaultDataDir } from "./data-dir.ts";
 import { signInFromEnv } from "./sign-in-env.ts";
-export { signInFromEnv };
+export { signInFromEnv }; import { boatSignInUsed } from "./boat-sign-in-use.ts";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
@@ -25,27 +25,25 @@ import { API_KEY_FLEET, DEFAULT_FLEET, OPENAI_API_INSTANCE, OPENROUTER_API_INSTA
 export { CLAUDE_API_INSTANCE, OPENAI_API_INSTANCE, OPENROUTER_API_INSTANCE, XAI_API_INSTANCE } from "./instance-fleets.ts";
 import { DEFAULT_WINDOW_MINUTES, MAX_WINDOW_MINUTES } from "./cache-keepwarm.ts";
 import { PROVIDER_ICON_PRESETS, providerIconError } from "../shared/provider-icon.ts";
-import { helperStoredShape } from "./side-jobs.ts";
+import { helperStoredShape, ONE_OFF_MODEL_ID } from "./side-jobs.ts";
 import { loopGuardConfigSchema } from "./host/loop-guard.ts";
 import { migrateLegacyFeatureFlags } from "./legacy-feature-flags.ts";
 import { settledFileCache, settledFileStamp } from "./settled-file.ts";
 import { isRemoteMcpServer, mcpServerServes, parseStoredMcpServer } from "./mcp-registry.ts"; import { postizKeyHeaders } from "./postiz/connection.ts";
 import { parseJson, schemaIssue, type JsonObject, type JsonValue } from "./schema.ts";
 import { deciderConfigSchema } from "./decider/config.ts";
+import { applyOpenAiCompatHeaderDefaults } from "./drivers/openai-compat-headers.ts";
 import { fishKeyFromLiveKey, liveConfigSchema, liveConfigWithEnv, liveSettingEnv } from "./live-config.ts";
-import { browserEngineConfigSchema, isValidCdpTarget } from "./browser/config.ts";
+import { ttsConfigSchema } from "./tts/config.ts";
+export { FISH_TTS_MODELS, type FishTtsModel } from "./tts/config.ts";
+import { browserEngineConfigSchema, browserEnginePatchSchema, browserProfileSchema, isValidCdpTarget, legacyBrowserProfileSchema, type BrowserProfile } from "./browser/config.ts";
+export type { BrowserProfile } from "./browser/config.ts";
 import { usageCapsSchema } from "./usage-caps-config.ts";
-import { hearingConfigShape } from "./tts/hearing-config.ts";
-import { localVmConfigSchema } from "./local-vm-settings.ts";
+import { localVmConfigSchema } from "./local-vm-settings.ts"; import { configSwitchesPatchShape, configSwitchesStoredShape } from "./config-switches.ts";
 export * from "./local-vm-settings.ts";
 export * from "./vps-config.ts";
 
 const optionalText = z.string().optional(), secretText = z.string().trim().optional(); // secretText: a saved key without a paste's surrounding whitespace (a trailing newline), so it can go in a header.
-const LEGACY_BROWSER_PROFILE_ID = /^[A-Za-z0-9_-]{1,40}$/;
-const BROWSER_PROFILE_ID = /^[a-z0-9_-]{1,40}$/;
-
- export const FISH_TTS_MODELS = ["s2.1-pro", "s2.1-pro-free"] as const;
-export type FishTtsModel = (typeof FISH_TTS_MODELS)[number];
 
 export const DEFAULT_ROOM_TURN_TIMEOUT_MINUTES = 5;
 export const MIN_ROOM_TURN_TIMEOUT_MINUTES = 1;
@@ -72,20 +70,6 @@ const mcpConfigSchema = z.object({
     .max(MAX_MCP_CALL_TIMEOUT_MINUTES)
     .optional(),
 }).strict();
-/** A named browser session; its id names a durable Electron partition. */
-const browserProfileSchema = z.object({
-  // Lowercase only: Chromium partition directories collide on case-insensitive filesystems.
-  id: z.string().regex(BROWSER_PROFILE_ID).refine((id) => id !== "guest", "guest is reserved"),
-  name: z.string().trim().min(1).max(40),
-  browser: z.literal("chrome").optional(),
-}).strict();
-   const legacyBrowserProfileSchema = z.object({
-  id: z.string().regex(LEGACY_BROWSER_PROFILE_ID).refine((id) => id !== "guest", "guest is reserved"),
-  name: z.string().trim().min(1).max(40),
-  partitionId: z.string().regex(LEGACY_BROWSER_PROFILE_ID).refine((id) => id !== "guest", "guest is reserved").optional(),
-  browser: z.literal("chrome").optional(),
-}).strict();
-
 interface StoredBrowserProfileMigration {
   profiles: BrowserProfile[];
   aliases: ReadonlyMap<string, string>;
@@ -171,6 +155,7 @@ function migrateStoredBrowserProfiles(
     const partitionId = effectivePartitions[index]!;
     const migrated: BrowserProfile = { id, name: profile.name };
     if (profile.browser) migrated.browser = profile.browser;
+    if (profile.cdpUrl) migrated.cdpUrl = profile.cdpUrl;
     if (partitionId !== id) migrated.partitionId = partitionId;
     if (!aliases.has(profile.id)) aliases.set(profile.id, id);
     return migrated;
@@ -221,7 +206,7 @@ const browserProfilesSchema = z.array(browserProfileSchema).max(20).superRefine(
   /** Room jobs to several members run side by side, each in a thread of its own. On unless false. */
   parallelRoomJobs: z.boolean().optional(),
   acpPlanLines: z.boolean().optional(), // An ACP agent's plan as activity lines. Off unless true.
-}).extend({ agentsToolBridge: z.boolean().optional(), savedSteps: z.boolean().optional(), usbPhoneTakeover: z.boolean().optional(), cloudComputerAutoReplace: z.boolean().optional(), phonePush: z.boolean().optional(), skillBurger: z.boolean().optional(), threadTabs: z.boolean().optional(), suggestedReplies: z.boolean().optional() }); // suggestedReplies: a faded next-line suggestion in an empty composer after a bot replies, written by the bot's own engine's smallest model, on unless false; skillBurger: Skill Burgers in chat, the side menu and the bot panel, and the tools that run them, on unless false; threadTabs: a bot's threads as tabs above its chat, off unless true; cloudComputerAutoReplace: set a dead or silent cloud computer aside (kept seven days with its files) and give its bot a new one by itself, on unless false (OMB_CLOUD_COMPUTER_AUTO_REPLACE wins); agentsToolBridge: the find_tool / use_tool bridge, off unless true; savedSteps: repeat a computer task from its saved steps, on unless false; usbPhoneTakeover: watch and take over the bots' USB phone, off unless true; phonePush: wake a paired phone whose app is closed through the hosted push relay, on unless false (OMB_PHONE_PUSH=0 or 1 wins)
+}).extend({ agentsToolBridge: z.boolean().optional(), savedSteps: z.boolean().optional(), usbPhoneTakeover: z.boolean().optional(), cloudComputerAutoReplace: z.boolean().optional(), phonePush: z.boolean().optional(), skillBurger: z.boolean().optional(), threadTabs: z.boolean().optional(), suggestedReplies: z.boolean().optional(), promotions: z.boolean().optional() }); // suggestedReplies: a faded next-line suggestion in an empty composer after a bot replies, written by the bot's own engine's smallest model, on unless false; skillBurger: Skill Burgers in chat, the side menu and the bot panel, and the tools that run them, on unless false; threadTabs: a bot's threads as tabs above its chat, off unless true; cloudComputerAutoReplace: set a dead or silent cloud computer aside (kept seven days with its files) and give its bot a new one by itself, on unless false (OMB_CLOUD_COMPUTER_AUTO_REPLACE wins); agentsToolBridge: the find_tool / use_tool bridge, off unless true; savedSteps: repeat a computer task from its saved steps, on unless false; usbPhoneTakeover: watch and take over the bots' USB phone, off unless true; phonePush: wake a paired phone whose app is closed through the hosted push relay, on unless false (OMB_PHONE_PUSH=0 or 1 wins)
 const onboardingConfigSchema = z.object({
   completedAt: z.string().trim().max(40).optional(),
   version: z.number().int().min(0).max(1000).optional(),
@@ -329,28 +314,14 @@ const appConfigSchema = z.object({
     })
     .optional(),
   openaiCompat: openaiCompatSettingsSchema.optional(),
+  /** Composio project key; `userId`/`sessionId` reuse one Composio Session. */
   composio: z.object({ apiKey: secretText, userId: optionalText, sessionId: optionalText }).optional(),
   box: z.object({ token: secretText }).optional(),
   vps: vpsConfigSchema.optional(),
   vpsServers: vpsServersSchema.optional(),
   /** OpenCode key, plus `providerKeys` for its other providers by the env name OpenCode reads; both write-only and only for its child. */
   opencodeGo: z.object({ apiKey: secretText, providerKeys: z.record(z.string(), z.string()).optional() }).optional(),
-  /** `provider`: "elevenlabs" (default, `key`), "fish" (`fishKey`, `fishModel`), "system", "xai" (`xai.key`), "gemini" (`geminiKey`, `model`), "openai" (`openai.key`), "deepseek" (`deepseek.key`; it also hears dictation) or "chatterbox" (local; `baseUrl`, `model`). */
-  tts: z.object({
-    key: secretText,
-    fishKey: secretText,
-    geminiKey: secretText,
-    voice: optionalText,
-    provider: z.enum(["elevenlabs", "fish", "system", "chatterbox", "xai", "gemini", "openai", "deepseek"]).optional(),
-    baseUrl: z
-      .string()
-      .trim()
-      .max(2048)
-      .refine((value) => !value || /^https?:\/\//i.test(value), "the Chatterbox server address must start with http:// or https://")
-      .optional(),
-    model: optionalText, ...hearingConfigShape,
-    fishModel: z.enum(FISH_TTS_MODELS).optional(), everyReply: z.boolean().optional(), // a voice note with every reply unless a bot's voiceNoteEveryReply says otherwise
-  }).optional(),
+  tts: ttsConfigSchema.optional(),
   decider: deciderConfigSchema.optional(),
   live: liveConfigSchema.optional(),
   /** Image provider credentials stay separate; choosing a router never reuses a cloud key. */
@@ -370,10 +341,15 @@ const appConfigSchema = z.object({
     tidyHour: z.number().int().min(0).max(23).optional(),
   }).strict().optional(),
   threads: threadsConfigSchema.optional(), /** Burst mode on an open-source install; a Cloud's plan sets it instead. `maxParallel`: burst threads running at once (default 10). */ burst: z.object({ maxParallel: z.number().int().min(1).max(100).optional() }).strict().optional(),
+  /** Null selects automatic routing. Follow-up renames are off unless enabled. */
+  threadTitles: z.object({
+    model: z.object({ instanceId: defaultModelSelectionSchema.shape.instanceId, model: defaultModelSelectionSchema.shape.model.regex(ONE_OFF_MODEL_ID) }).strict().nullable().optional(),
+    followUp: z.boolean().optional(),
+  }).strict().optional(),
   /** Minimum days of decision-log month files kept; OMB_DECISION_RETENTION_DAYS wins. */
   decisions: z.object({ retentionDays: z.number().int().min(1).max(3650).optional() }).strict().optional(),
   loopGuard: loopGuardConfigSchema.optional(),
-  safetyFloor: z.object({ enabled: z.boolean().optional() }).strict().optional(), // off by default: safetyFloorEnabled in server/safety-floor-gate.ts
+  safetyFloor: z.object({ enabled: z.boolean().optional() }).strict().optional(), ...configSwitchesStoredShape, // safetyFloor: off by default (server/safety-floor-gate.ts); teammateSkills, maxTurnToolCalls: server/config-switches.ts
   vpsIdle: vpsIdleConfigSchema.optional(), localVm: localVmConfigSchema.optional(),
   features: featureConfigSchema.optional(),
   onboarding: onboardingConfigSchema.optional(),
@@ -393,12 +369,9 @@ const storedAppConfigSchema = appConfigSchema.extend(helperStoredShape).extend({
   }).optional(),
 });
 const appConfigPatchSchema = appConfigSchema.omit({ instances: true, mcpServers: true, cliStartup: true, customDomain: true })
-  .extend({ threads: threadsPatchSchema.optional(), newBots: newBotsPatchSchema.optional(), approvalReview: approvalReviewPatchSchema.optional(), imageGen: imageGenPatchSchema.optional() }); export const CONFIG_PATCH_FIELDS = appConfigPatchSchema.shape;
+  .extend({ threads: threadsPatchSchema.optional(), newBots: newBotsPatchSchema.optional(), approvalReview: approvalReviewPatchSchema.optional(), imageGen: imageGenPatchSchema.optional(), browserEngine: browserEnginePatchSchema.optional(), ...configSwitchesPatchShape }); export const CONFIG_PATCH_FIELDS = appConfigPatchSchema.shape;
 const jsonObjectSchema = z.record(z.string(), z.json());
 
-export type BrowserProfile = z.output<typeof browserProfileSchema> & {
-  partitionId?: string;
-};
 export type ConfigPatch = z.output<typeof appConfigPatchSchema>;
 
  export function browserProfilePartitionId(profile: BrowserProfile): string {
@@ -652,8 +625,8 @@ export function loadConfig(): AppConfig {
   if (process.env.OPENAI_COMPAT_PROVIDER !== undefined) cfg.openaiCompat.provider = process.env.OPENAI_COMPAT_PROVIDER;
   cfg.composio = { ...cfg.composio };
   if (process.env.COMPOSIO_API_KEY !== undefined) cfg.composio.apiKey = process.env.COMPOSIO_API_KEY;
-  cfg.box = { ...cfg.box };
-  if (process.env.BOX_TOKEN !== undefined) cfg.box.token = process.env.BOX_TOKEN;
+  cfg.box = { ...cfg.box, ...(process.env.BOX_TOKEN !== undefined ? { token: process.env.BOX_TOKEN } : {}) };
+  if (boatSignInUsed(Boolean(cfg.box.token?.trim()))) cfg.box.signIn = true; else delete cfg.box.signIn;
   cfg.opencodeGo = { ...cfg.opencodeGo };
   if (process.env.OPENCODE_API_KEY !== undefined) cfg.opencodeGo.apiKey = process.env.OPENCODE_API_KEY;
   cfg.tts = { ...cfg.tts };
@@ -662,6 +635,7 @@ export function loadConfig(): AppConfig {
   if (presetVoice && !cfg.tts.voice?.trim() && (cfg.tts.provider ?? "elevenlabs") === "elevenlabs") cfg.tts.voice = presetVoice;
   if (process.env.OMB_FISH_AUDIO_API_KEY !== undefined) cfg.tts.fishKey = process.env.OMB_FISH_AUDIO_API_KEY;
   if (process.env.OMB_GEMINI_API_KEY !== undefined) cfg.tts.geminiKey = process.env.OMB_GEMINI_API_KEY;
+  if (process.env.OMB_CARTESIA_API_KEY !== undefined) cfg.tts.cartesiaKey = process.env.OMB_CARTESIA_API_KEY;
   cfg.decider = { ...cfg.decider };
   if (process.env.OMB_JEV_API_KEY !== undefined) cfg.decider.key = process.env.OMB_JEV_API_KEY; if (process.env.OMB_CUSTOM_DECIDER_KEY !== undefined) cfg.decider.customKey = process.env.OMB_CUSTOM_DECIDER_KEY;
   if (process.env.OMB_OPENROUTER_DECIDER_KEY !== undefined) cfg.decider.openrouterKey = process.env.OMB_OPENROUTER_DECIDER_KEY; if (process.env.OMB_WORKERS_AI_TOKEN !== undefined) cfg.decider.workersAiToken = process.env.OMB_WORKERS_AI_TOKEN;
@@ -687,7 +661,7 @@ export function loadConfig(): AppConfig {
 }
 
 /** Keeps process.env in step with a saved credential ("" drops the var), because loadConfig() prefers env. */
-export function syncCredentialEnv(patch: Partial<Omit<AppConfig, "threads" | "newBots" | "imageGen" | "approvalReview">> & { imageGen?: ImageGenCredentialPatch }): void {
+export function syncCredentialEnv(patch: Partial<Omit<AppConfig, "threads" | "newBots" | "imageGen" | "browserEngine" | "approvalReview">> & { imageGen?: ImageGenCredentialPatch }): void {
   const secrets: Array<[value: string | undefined, name: string]> = [
     [patch.xai?.key, "XAI_API_KEY"],
     [patch.mistral?.key, "MISTRAL_API_KEY"],
@@ -706,6 +680,7 @@ export function syncCredentialEnv(patch: Partial<Omit<AppConfig, "threads" | "ne
     [patch.tts?.key, "OMB_TTS_KEY"],
     [patch.tts?.fishKey, "OMB_FISH_AUDIO_API_KEY"],
     [patch.tts?.geminiKey, "OMB_GEMINI_API_KEY"],
+    [patch.tts?.cartesiaKey, "OMB_CARTESIA_API_KEY"],
     [patch.decider?.key, "OMB_JEV_API_KEY"], [patch.decider?.customKey, "OMB_CUSTOM_DECIDER_KEY"],
     [patch.decider?.openrouterKey, "OMB_OPENROUTER_DECIDER_KEY"], [patch.decider?.workersAiToken, "OMB_WORKERS_AI_TOKEN"],
     [patch.imageGen?.key, "OMB_OPENAI_IMAGE_KEY"],
@@ -788,25 +763,21 @@ const configSaveListeners = new Set<(before: JsonObject, after: JsonObject) => v
 }
 
 /** Secrets are never echoed back; callers report configured-or-not only. */
+type SaveSectionOverrides = Pick<ConfigPatch, "threads" | "newBots" | "imageGen" | "browserEngine" | "approvalReview">;
 export function saveConfig(
-  patch: Partial<Omit<AppConfig, "threads" | "newBots" | "imageGen" | "approvalReview">> & {
-    threads?: z.output<typeof threadsPatchSchema>;
-    newBots?: z.output<typeof newBotsPatchSchema>;
-    imageGen?: z.output<typeof imageGenPatchSchema>;
-    approvalReview?: z.output<typeof approvalReviewPatchSchema>;
-  },
+  patch: Partial<Omit<AppConfig, keyof SaveSectionOverrides>> & SaveSectionOverrides,
   options: { replaceInstances?: boolean } = {},
 ): void {
   const p = join(DATA_DIR, "config.json");
   const read = readConfigFile(p);
   if (read.state === "unreadable" || read.state === "invalid") throw configSaveRefusal(read, p);
   const disk: JsonObject = read.state === "ok" ? read.value : {};
-  const checkedPatch = appConfigSchema.partial().extend({ threads: threadsPatchSchema.optional(), newBots: newBotsPatchSchema.optional(), imageGen: imageGenPatchSchema.optional(), approvalReview: approvalReviewPatchSchema.optional() }).parse(patch);
+  const checkedPatch = appConfigSchema.partial().extend({ threads: threadsPatchSchema.optional(), newBots: newBotsPatchSchema.optional(), approvalReview: approvalReviewPatchSchema.optional(), imageGen: imageGenPatchSchema.optional(), browserEngine: browserEnginePatchSchema.optional() }).parse(patch);
   const before = configSaveListeners.size ? structuredClone(disk) : disk;
   const keepImageModels = keepKeysOutOfImageModels(disk, checkedPatch.imageGen);
   const storedProfiles = storedBrowserProfilesSchema.safeParse(disk.browserProfiles);
   if (storedProfiles.success) disk.browserProfiles = storedProfiles.data;
-  for (const key of ["xai", "anthropic", "mistral", "cerebras", "treg", "postiz", "groq", "greenference", "modelgo", "meta", "deepseek", "openai", "openrouter", "openaiCompat", "composio", "box", "opencodeGo", "tts", "decider", "imageGen", "live", "profile", "rooms", "mcp", "threads", "approvalReview", "context", "memory", "localVm", "vpsIdle", "features", "budgets", "billing", "decisions", "loopGuard", "onboarding", "browserEngine", "newBots", "safetyFloor"] as const) {
+  for (const key of ["xai", "anthropic", "mistral", "cerebras", "treg", "postiz", "groq", "greenference", "modelgo", "meta", "deepseek", "openai", "openrouter", "openaiCompat", "composio", "box", "opencodeGo", "tts", "decider", "imageGen", "live", "profile", "rooms", "mcp", "threads", "threadTitles", "approvalReview", "context", "memory", "localVm", "vpsIdle", "features", "budgets", "billing", "decisions", "loopGuard", "onboarding", "browserEngine", "newBots", "safetyFloor"] as const) {
     const section = checkedPatch[key];
     if (!section) continue;
     const current = jsonObjectSchema.safeParse(disk[key]);
@@ -814,14 +785,14 @@ export function saveConfig(
     if (key === "threads" && !current.success) merged.maxConcurrentPerBot = defaultBotThreads();
     Object.assign(merged, section, key === "browserEngine" && checkedPatch.browserEngine?.egress ? { egress: { ...jsonObjectSchema.safeParse(merged.egress).data, ...checkedPatch.browserEngine.egress } } : {}); // a partial egress patch keeps the stored allow-list
     for (const [sectionKey, sectionValue] of Object.entries(section as Record<string, unknown>)) {
-      if (sectionValue === null) delete merged[sectionKey];
+      if (sectionValue === null && key !== "threadTitles") delete merged[sectionKey];
     }
     disk[key] = merged;
   }
   keepImageModels();
   if (checkedPatch.vps !== undefined) disk.vps = normalizeVpsConfig(checkedPatch.vps, disk.vps);
   // vpsServers is kept even when empty: the running config is updated by Object.assign, which cannot drop a key.
-  for (const key of ["language", "computerName", "everyBotRules", "vpsServers"] as const) if (checkedPatch[key] !== undefined) disk[key] = checkedPatch[key];
+  for (const key of ["language", "computerName", "everyBotRules", "vpsServers", "teammateSkills", "maxTurnToolCalls"] as const) if (checkedPatch[key] === null) delete disk[key]; else if (checkedPatch[key] !== undefined) disk[key] = checkedPatch[key] as JsonValue;
   if (checkedPatch.customDomain !== undefined) disk.customDomain = checkedPatch.customDomain;
   if (checkedPatch.signIn !== undefined) disk.signIn = checkedPatch.signIn;
   // Replace the section so clearing a backup cannot revive the old selection.
@@ -854,8 +825,9 @@ export function saveConfig(
       (storedProfiles.success ? storedProfiles.data : []).map((profile) => [profile.id, profile]),
     );
     const nextProfiles: BrowserProfile[] = checkedPatch.browserProfiles.map((profile) => {
-      const partitionId = existingProfiles.get(profile.id)?.partitionId;
-      return partitionId ? { ...profile, partitionId } : profile;
+      const previous = existingProfiles.get(profile.id);
+      const cdpUrl = profile.browser === "chrome" ? previous?.cdpUrl : undefined;
+      return { ...profile, ...(previous?.partitionId ? { partitionId: previous.partitionId } : {}), ...(cdpUrl ? { cdpUrl } : {}) };
     });
     const routingConflict = browserProfileReplacementConflict(
       storedProfiles.success ? storedProfiles.data : [],
@@ -1087,7 +1059,7 @@ export function instanceConfigs(cfg: AppConfig): InstanceConfigMap {
       if (cfg.openaiCompat.url) defaults.url = cfg.openaiCompat.url;
       if (cfg.openaiCompat.model) defaults.model = cfg.openaiCompat.model;
       if (cfg.openaiCompat.provider) defaults.provider = cfg.openaiCompat.provider;
-      if (Object.keys(defaults).length) {
+      if (Object.keys(defaults).length || (!ownsRouting && cfg.openaiCompat.customHeaders)) {
         const raw = entry.config;
         const current = typeof raw === "object" && raw !== null && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
         const merged = { ...current };
@@ -1097,6 +1069,7 @@ export function instanceConfigs(cfg: AppConfig): InstanceConfigMap {
           if (k === "provider" && typeof merged[k] === "string") continue;
           if (typeof merged[k] !== "string" || !(merged[k] as string).trim()) merged[k] = v;
         }
+        applyOpenAiCompatHeaderDefaults(merged, ownsRouting ? undefined : cfg.openaiCompat.customHeaders);
         entry.config = merged;
       }
     }

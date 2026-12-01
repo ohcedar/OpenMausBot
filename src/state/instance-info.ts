@@ -2,6 +2,7 @@ import type { InstanceEndpointInfo } from "../../shared/claude-endpoint";
 import type { EffortLevel } from "../../shared/wire";
 import type { ModelVariantOption } from "../../shared/runtime-events";
 
+import type { OpenAiCompatCustomHeadersSummary } from "./config-status";
 import type { EngineInstall } from "./engine-install";
 export type { EngineInstall } from "./engine-install";
 
@@ -69,7 +70,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
   access?: "subscription" | "custom" | "api";
   authentication?: { method: "device-code" | "paste-code" | "browser" | "browser-pkce" | "callback-url"; signOut?: boolean };
   install?: EngineInstall;
-  freeUpSpace?: boolean; replyWaitMinutes?: number; modelsUnconfirmed?: true; modelsUnreadable?: "signedOut" | "timedOut" | "failed"; autoUpdated?: { version: string; at: number };
+  freeUpSpace?: boolean; replyWaitMinutes?: number; customHeaders?: OpenAiCompatCustomHeadersSummary; modelsUnconfirmed?: true; modelsUnreadable?: "signedOut" | "timedOut" | "failed"; autoUpdated?: { version: string; at: number };
   cli?: string;
   cliDefault?: string;
   cliCandidates?: string[];

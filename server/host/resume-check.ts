@@ -1,14 +1,18 @@
 import { createHash } from "node:crypto";
-import { knownContextWindowFor, modelContextReading } from "../context-budget.ts";
-import { replayOptionsForCheckpointSupport, replayToolCalls, selectReplay } from "../context-rebuild.ts";
+import { contextWindowFor, knownContextWindowFor, modelContextReading } from "../context-budget.ts";
+import { DEFAULT_REBUILD_BYTES, replayOptionsForCheckpointSupport, replayToolCalls, selectReplay } from "../context-rebuild.ts";
 import type { ContextMessage } from "../delta-context.ts";
 import { sinceFreshStart } from "../fresh-start.ts";
 import { resumePlan } from "../resume-plan.ts";
 import type { BotRecord, Message, Store, TaskRecord } from "../store.ts";
+import { replaysNatively } from "../turn-context.ts";
 import type { CompactConversationInput } from "./conversation-compaction.ts";
 
+/** About half the window at four bytes a token, leaving the rest to the instructions, tools and the turn's own work. */
+const EVERY_TURN_BYTES_PER_WINDOW_TOKEN = 2;
+
 type Compaction = NonNullable<Parameters<typeof selectReplay>[1]>["compaction"];
-type ReplayInstance = Pick<CompactConversationInput["instance"], "instanceId" | "models" | "generateCheckpoint">;
+type ReplayInstance = Pick<CompactConversationInput["instance"], "instanceId" | "models" | "generateCheckpoint" | "driverKind">;
 
 export interface ResumeCheckDeps {
   store: Pick<Store, "taskByThread" | "activePath">;
@@ -31,7 +35,10 @@ export function createResumeCheck(deps: ResumeCheckDeps) {
     const supportsCheckpoint = instance.generateCheckpoint !== undefined;
     const reading = record && !supportsCheckpoint ? modelContextReading(deps.store.taskByThread(bot.id, threadId), instance.instanceId, model) : undefined;
     const window = record && !supportsCheckpoint ? knownContextWindowFor(model ?? undefined, instance.models, reading?.window) : undefined;
-    const selection = selectReplay(context, { ...replayOptionsForCheckpointSupport(supportsCheckpoint, settings?.rebuildBytes, window), excludedIds: skip, compaction: record, tools: replayToolCalls(activeMessages, settings) });
+    const nativeWindow = replaysNatively(instance.driverKind)
+      ? contextWindowFor(model ?? undefined, instance.models, modelContextReading(deps.store.taskByThread(bot.id, threadId), instance.instanceId, model)?.window) : undefined;
+    const bounds = nativeWindow && !record ? { budgetBytes: settings?.rebuildBytes ?? Math.max(DEFAULT_REBUILD_BYTES, Math.floor(nativeWindow * EVERY_TURN_BYTES_PER_WINDOW_TOKEN)), maxMessages: Number.MAX_SAFE_INTEGER, stable: true } : {};
+    const selection = selectReplay(context, { ...replayOptionsForCheckpointSupport(supportsCheckpoint, settings?.rebuildBytes, window), ...bounds, excludedIds: skip, compaction: record, tools: replayToolCalls(activeMessages, settings) });
     return { context, replayable: context.filter((m) => !skip.has(m.id)), record, selection };
   };
 

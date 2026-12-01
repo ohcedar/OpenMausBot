@@ -32,6 +32,11 @@ export function compactionReading<T>(capabilities: { contextReading?: "meter" } 
   return capabilities?.contextReading === "meter" ? undefined : reading;
 }
 
+/** The context a thread's last turn on this engine and model reported, the reading compaction times its folds by. */
+export function lastContextReading(instance: { instanceId: string; adapter: { capabilities: { contextReading?: "meter" } } }, model: string | undefined, task: Pick<TaskRecord, "lastContextModel" | "rewound" | "usage">) {
+  return compactionReading(instance.adapter.capabilities, task.lastContextModel === `${instance.instanceId}:${model}` && !task.rewound ? task.usage?.context : undefined);
+}
+
 /** Leave headroom even for a small local model: an 8k floor would make compaction unreachable on an 8k window. */
 export function compactBudget(window: number, compactAt?: number, nativeCompactAt?: number): number {
   if (!positive(window)) throw new Error("invalid model context window");

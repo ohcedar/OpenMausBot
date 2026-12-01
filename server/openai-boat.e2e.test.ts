@@ -31,8 +31,10 @@ it("keeps the selected API model for direct, group and scheduled Boat turns and 
     if (path === "/v1/chat/completions") {
       if (isTitleCall(body)) { res.statusCode = 500; return res.end("{}"); }
       requests.push(body);
+      // Earlier turns come back with their tool calls, so only a result since this turn's request means the call ran.
+      const asked = body.messages.findLastIndex((message: any) => message.role === "user" && JSON.stringify(message.content).includes("Inspect the assigned cloud desktop."));
+      const previousCall = body.messages.slice(asked + 1).findLast((message: any) => message.tool_calls?.length)?.tool_calls[0];
       const last = body.messages.at(-1);
-      const previousCall = [...body.messages].reverse().find((message: any) => message.tool_calls?.length)?.tool_calls[0];
       const tool = body.tools?.find((entry: any) => entry.function.name === "computer_screenshot");
       let call: { name: string; arguments: string } | undefined;
       if (last.role === "tool" && previousCall?.function.name === "computer_search_tools") {

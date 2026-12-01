@@ -20,7 +20,7 @@ it.each(["mount", "join"] as const)("invalidates complete history when original 
       return [];
     }, trimmed: [], budget: { limit: 128, listed: 1, servers: [] },
     validate: () => {}, view: (name, input) => ({ title: name, input, ask: false }),
-    execute, close: async () => {},
+    execute, close: async () => {}, listedServers: () => [],
   }));
   const bodies: any[] = [];
   vi.stubGlobal("fetch", vi.fn(async (url: unknown, init?: RequestInit) => {
@@ -70,7 +70,7 @@ it("discards retained wire history when a corrective round fails after an earlie
     definitions: [{ type: "function", function: { name: "fixture_tool", description: "Fixture", parameters: { type: "object" } } }],
     catalogFingerprint: "fixture", skipped: [], merged: [], refit: async () => {}, join: async () => undefined, trimmed: [], budget: { limit: 128, listed: 1, servers: [] }, validate: () => {},
     view: (name, input) => ({ title: name, input, ask: false }),
-    execute: async () => ({ text: "failed", ok: false }), close: async () => {},
+    execute: async () => ({ text: "failed", ok: false }), close: async () => {}, listedServers: () => [],
   });
   const bodies: any[] = [];
   vi.stubGlobal("fetch", vi.fn(async (url: unknown, init?: RequestInit) => {
@@ -105,7 +105,7 @@ it("discards a nudged announcement when the following provider request fails", a
   vi.spyOn(chatTools, "mountChatTools").mockResolvedValue({
     definitions: [{ type: "function", function: { name: "fixture_tool", description: "Fixture", parameters: { type: "object" } } }],
     catalogFingerprint: "fixture", skipped: [], merged: [], refit: async () => {}, join: async () => undefined, trimmed: [], budget: { limit: 128, listed: 1, servers: [] }, validate: () => {}, view: (name, input) => ({ title: name, input, ask: false }),
-    execute: async () => ({ text: "receipt", ok: true }), close: async () => {},
+    execute: async () => ({ text: "receipt", ok: true }), close: async () => {}, listedServers: () => [],
   });
   const bodies: any[] = [];
   vi.stubGlobal("fetch", vi.fn(async (_url: unknown, init?: RequestInit) => {

@@ -114,6 +114,7 @@ export interface RuntimeOptions<Config> {
   driverKind: string;
   apiKey: string;
   apiUrl: string;
+  customHeaders?: import("./openai-compat-headers.ts").OpenAICompatCustomHeadersConfig;
   models: () => ModelCatalog;
   prepareTurn?: (turn: SendTurnInput, signal: AbortSignal) => Promise<void> | undefined;
   selectedReasoning?: (model: string, variant?: string) => boolean;

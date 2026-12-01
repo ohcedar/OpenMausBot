@@ -130,7 +130,7 @@ describe("whether the next turn carries on a session", () => {
 });
 
 const bot = { id: "b", name: "B" } as BotRecord;
-const instance = { instanceId: "fixture" };
+const instance = { instanceId: "fixture", driverKind: "fixture" };
 const history: ContextMessage[] = Array.from({ length: 250 }, (_, n) => ({ id: String(n), role: n % 2 ? "assistant" : "user", text: `${n}: ${"requirements ".repeat(40)}` }));
 const helper = createResumeCheck({ store: { taskByThread: () => undefined, activePath: () => [] }, folderToFollow: () => undefined, externalMarker: () => undefined, strictResume: () => false, currentBot: () => null, directContext: () => history, latestCompaction: () => undefined, context: () => ({ rebuildBytes: 1024 }), everyBotRules: () => undefined, sectionPrompt: () => "" });
 

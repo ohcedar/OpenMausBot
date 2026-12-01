@@ -2,6 +2,7 @@ import { roomContextSettings } from "./room-context-settings.ts";
 import { replaySettings } from "./replay-settings.ts";
 import type { AppConfig } from "./config-types.ts";
 import type { InstanceConfigMap } from "./contracts.ts";
+import { openAiCompatConfigHeadersSchema } from "./drivers/openai-compat-headers.ts";
 import { z } from "zod";
 
 export const contextSettingsSchema = z.object({
@@ -32,5 +33,6 @@ export const resolvedContextSettingsSchema = contextSettingsSchema.extend(roomCo
 
 export const openaiCompatSettingsSchema = z.object({
   key: z.string().trim().optional(), url: z.string().optional(), model: z.string().optional(), provider: z.string().optional(),
+  customHeaders: openAiCompatConfigHeadersSchema.optional(),
   contextWindows: z.record(z.string().min(1), z.record(z.string().trim().min(1), z.number().int().positive())).optional(),
 });

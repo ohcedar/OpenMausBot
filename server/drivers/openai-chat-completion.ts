@@ -1,9 +1,10 @@
+import { resolveCustomHeaders, type RuntimeHeaderContext } from "./openai-compat-headers.ts";
 import { ChatHttpError } from "./openai-chat-refusals.ts";
 import { sseData, StreamTruncatedError } from "./openai-chat-refusals.ts";
 import { ModelRouteRefused, readResponsesStream, responsesRequest, routeRefusal, selectedReasoningEffort, type ModelRoute, type ResponseItem } from "./openai-responses.ts";
 import { RuntimeNoticeError } from "./runtime-notice-error.ts";
 import { FETCH_LIMIT_MS, fetchPastLimit, prepareChatModel } from "./openai-chat-fetch.ts";
-import { refusesRequestSize, shareThatFits, RequestTooLargeError } from "./chat-size-limit.ts";
+import { refusesRequestSize, shareThatFits, refusedWindow, RequestTooLargeError } from "./chat-size-limit.ts";
 import type { CheckpointGenerationOptions, TextGenerationOptions } from "../contracts.ts";
 import type { ChatToolDefinition } from "./chat-mcp-tools.ts";
 import { ChatProtocolError, ChatReasoningDetails, ChatToolCalls, object } from "./openai-chat-protocol.ts";
@@ -42,6 +43,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
     checkpoint?: CheckpointGenerationOptions,
     onProtocolOutput?: () => void,
     variant?: string, threadId?: string,
+    extras: Pick<TextGenerationOptions, "maxOutputTokens"> & { headerContext?: RuntimeHeaderContext } = {},
   ): Promise<Completion> => {
     // Slow helper prefill waits for Stop; semantic output starts its idle watchdog.
     const timeoutController = new AbortController();
@@ -75,10 +77,13 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
         ...(checkpoint ? { ...(options.completionTokenLimit?.(model, checkpoint.maxTokens) ?? { max_tokens: checkpoint.maxTokens }), stream_options: { include_usage: true },
           ...(checkpoint.effort ? { reasoning_effort: checkpoint.effort } : {}) } : {}),
       };
+      const tokens = checkpoint?.maxTokens ?? extras.maxOutputTokens;
+      if (tokens !== undefined) Object.assign(requestBody, route === "responses" ? { max_output_tokens: tokens } : options.completionTokenLimit?.(model, tokens) ?? { max_tokens: tokens });
+      const customHeaders = options.customHeaders ? resolveCustomHeaders(options.customHeaders, extras.headerContext ?? { threadId, providerInstanceId: options.input.instanceId }) : undefined;
       const request = {
         method: "POST",
-        ...(messages.some(message => Array.isArray(message.content) && message.content.some(part => part.type === "image_url")) ? { redirect: "error" as const } : {}),
-        headers: { authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
+        ...((Object.keys(customHeaders ?? {}).length || messages.some(message => Array.isArray(message.content) && message.content.some(part => part.type === "image_url"))) ? { redirect: "error" as const } : {}),
+        headers: { ...customHeaders, authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
         body: JSON.stringify(requestBody),
         signal: activeSignal,
       };
@@ -99,7 +104,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
         const routeRejected = tools.length ? routeRefusal(route, status, body) : null;
         if (routeRejected) return new ModelRouteRefused(routeRejected, message);
         if (rejectsKey(status, body)) noteKeyRejected(options.apiUrl, options.apiKey);
-        if (refusesRequestSize(status, body)) return new RequestTooLargeError(message, Buffer.byteLength(request.body), shareThatFits(body), rejectsContextLimit(status, body));
+        if (refusesRequestSize(status, body)) return new RequestTooLargeError(message, Buffer.byteLength(request.body), shareThatFits(body), refusedWindow(body), rejectsContextLimit(status, body));
         if (rejectsContextLimit(status, body)) return new ChatContextLimitError(message);
         if (rejectsToolsParameter(status, body)) return new UnsupportedChatToolsError(message);
         const refusal = refusedToolCall(status, body);
@@ -112,6 +117,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
       if (route === "responses") {
         const reply = await readResponsesStream(response.body, { reasoning: Boolean(options.reasoning), onBytes: () => { onProtocolOutput?.(); resetIdleTimer(); }, onDelta: (text, kind) => onDelta?.(text, kind), fail: failure });
         activeSignal.throwIfAborted();
+        onUsage?.({ model, input: reply.usage?.input, output: reply.usage?.output, cachedInput: reply.usage?.cachedInput });
         return reply;
       }
 

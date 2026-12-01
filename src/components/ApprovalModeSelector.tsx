@@ -4,6 +4,7 @@ import { Check, ChevronDown, ListChecks } from "lucide-react";
 import { approvalModeFor, supportsLiveApprovalMode, type ApprovalMode } from "../../shared/approval-mode";
 import { cn } from "@/lib/cn";
 import { useMenuMotion } from "./MenuMotion";
+import { useMenuPress } from "./menu-press";
 import { MENU_ITEM_SEPARATOR, MENU_SHEET } from "./menu-recipe";
 import { APPROVAL_LEVELS_URL, openExternalLink } from "@/lib/app-links";
 import { t } from "@/lib/i18n";
@@ -52,6 +53,7 @@ export {
 }) {
   const [open, setOpen] = useState(false);
   const motion = useMenuMotion(open);
+  const press = useMenuPress(() => setOpen((value) => !value));
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const mode = shownApprovalMode(driverKind, approvalModeFor({ approvalMode, autoApprove }));
@@ -110,7 +112,7 @@ export {
         aria-label={t("approvalMode.triggerAria", { mode: current.label, provider: providerName })}
         disabled={triggerDisabled}
         title={disabled ? t("approvalMode.whileWorking") : wide ? undefined : current.chip}
-        onClick={() => setOpen((value) => !value)}
+        {...press.triggerProps}
         className={cn(
           wide
             ? "flex h-10 w-full items-center justify-between rounded-lg border border-hairline/40 bg-inset px-3.5 text-[13px] text-ink hover:bg-raised"

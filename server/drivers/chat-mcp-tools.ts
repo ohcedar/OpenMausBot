@@ -20,6 +20,7 @@ import { CALL_TOOL, DESCRIBE_TOOL, LISTED_TOOLS_MAX, SEARCH_TOOL, ToolDirectory,
 import { appMountFor, mcpStdioServer } from "../mcp-gate-config.ts";
 import { AppObserver, modelVisible, withUiExtension } from "../mcp-app-observer.ts";
 import { REMOTE_MCP_STARTUP_MS, remoteMcpSpec } from "../mcp-http.ts";
+import { startCheckTimeout } from "../mcp-start-time.ts";
 import { compileServerToolSchema, schemaProblems } from "../mcp-schema-validator.ts";
 import { toolCountLimitFromError, learnToolCountLimit } from "../tool-count-limit.ts";
 import { fitToolList } from "../mcp-tool-schema.ts";
@@ -60,6 +61,7 @@ export interface ChatToolSession {
   /** Host-only identity of the authorized original catalogs, including hidden definitions. */
   readonly catalogFingerprint?: string;
   trimmed: TrimmedChatMcpServer[];
+  listedServers(): string[];
   validate(name: string, args: unknown): void;
   view(name: string, args: Record<string, unknown>): ChatToolCallView;
   execute(name: string, args: Record<string, unknown>, signal: AbortSignal): Promise<ChatToolResult>;
@@ -103,12 +105,15 @@ export function agentsStartupMs(env: Record<string, string | undefined> = proces
  * waits only for the built-ins a turn acts through (agents, a computer, the browser); the rest are listed by `join` once
  * started. `onSettled` hears each server's name once it has listed its tools or failed. */
 export interface ChatToolMountOptions {
-  background?: boolean;
-  onSettled?: (server: string) => void;
   startupMs?: number;
   hostComputerMs?: number;
   conversation?: string;
   notice?: (line: { message: string; text: ServerText }) => void;
+  background?: boolean;
+  /** Started before the first request even with `background`: servers the conversation listed before, since a tool list
+   * that changes mid-conversation makes the model read the whole prompt again. */
+  waitFor?: ReadonlySet<string>;
+  onSettled?: (server: string) => void;
 }
 const DEFAULT_CALL_MS = 10 * 60_000;
 const FRAME_BYTES = 2 * 1024 * 1024;
@@ -643,6 +648,15 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   };
   try {
     if (signal.aborted) throw aborted();
+    // Waited for in the background too: what the turn can't run without, the computer and browser a computer-use turn acts
+    // through from its first step, and a server sharing its name with another, whose tools' names depend on the order.
+    const waited = (index: number) => {
+      const [name, descriptor] = servers[index]!;
+      return (index < builtIns && (mustHave(descriptor) || !OPTIONAL_BUILT_INS.has(name) || descriptor === integrations?.localComputer || descriptor === integrations?.browser))
+        || servers.filter(([other]) => other === name).length > 1 || options.waitFor?.has(name) === true;
+    };
+    const waitAll = !options.background || !servers.some(([, descriptor]) => descriptor === agentsServer);
+    // Concurrent starts, consumed in config order so names and collision suffixes stay stable.
     const mounts = servers.map(async ([name, descriptor], index) => {
       if (signal.aborted || closed) throw aborted();
       const client = new ChatMcpClient(descriptor, computerUse, index >= builtIns);
@@ -657,7 +671,10 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       const host: HostComputerStart | undefined = hostComputer
         ? await startHostComputer(hostComputerKey(descriptor), (record) => client.tools(signal, record, hostComputerMs), include, { quickMs: Math.min(startupMs, HOST_COMPUTER_QUICK_MS), firstMs: startupMs }, signal)
         : undefined;
-      const budgetMs = searchable.has(name) ? REMOTE_MCP_STARTUP_MS : index < builtIns ? (descriptor === agentsServer ? agentsMs : startupMs) : configuredStartupMs;
+      // A configured server joining in the background through a package runner gets as long as its start check gave it.
+      const joinsLater = !waitAll && !waited(index);
+      const budgetMs = searchable.has(name) ? REMOTE_MCP_STARTUP_MS : index < builtIns ? (descriptor === agentsServer ? agentsMs : startupMs)
+        : Math.max(configuredStartupMs, (joinsLater && startCheckTimeout(descriptor.command)) || 0);
       const tools = host ? (host.state === "listed" || host.state === "pending" ? host.tools : []) : await client.tools(signal, include, budgetMs, observers.get(name));
       if (!tools.length && scope === undefined && descriptor === integrations?.localComputer && (!host || host.state === "listed")) throw new Error("The Local VM listed no tools");
       // Harness mounts are known by descriptor, never by a name a configured server could claim. A grant
@@ -668,12 +685,6 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     });
     const settled = mounts.map((mount, index) => mount.then((value) => { mounted[index] = { status: "fulfilled", value }; },
       (reason: unknown) => { mounted[index] = { status: "rejected", reason }; }).then(() => options.onSettled?.(servers[index]![0])));
-    const waited = (index: number) => {
-      const [name, descriptor] = servers[index]!;
-      return (index < builtIns && (mustHave(descriptor) || !OPTIONAL_BUILT_INS.has(name) || descriptor === integrations?.localComputer || descriptor === integrations?.browser))
-        || servers.filter(([other]) => other === name).length > 1;
-    };
-    const waitAll = !options.background || !servers.some(([, descriptor]) => descriptor === agentsServer);
     await Promise.all(settled.filter((_, index) => waitAll || waited(index)));
     const layout = async (limit: number | null) => {
       standIn = undefined;
@@ -916,6 +927,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       await refit(budget.limit);
       return [...skipped.slice(before).map(skippedServerNotice), ...toolLimitNotices({ trimmed, budget })];
     },
+    listedServers: () => [...new Set([...registered.values()].map((tool) => tool.server))],
     async refit(limit) {
       if (closed || signal.aborted) throw new ChatToolSessionError("MCP session closed");
       await refit(limit);
