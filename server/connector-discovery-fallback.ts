@@ -5,6 +5,7 @@
 // to the service when it is made, and judged there and by the relay like any other.
 
 const NOTE = " (The connected-apps service did not answer when this session started; if a call fails, try it again shortly.)";
+export const CONNECTOR_CATALOG_STATUS_META = "openmausbot/connectorCatalogStatus";
 
 /** The tools a session of the connected-apps service always offers, in the shape it takes them. */
 export const DISCOVERY_FALLBACK_TOOLS: ReadonlyArray<Record<string, unknown>> = [

@@ -64,7 +64,7 @@ export interface TeamConnectionsHostDeps {
   /** Whether this bot's turn in this conversation runs at Full access: its tools/list then offers the apps' sandbox, unless its
    * scopes limit its apps. */
   fullAccess?(botId: string, threadId: string): boolean;
-  composio: Pick<typeof Composio, "configured" | "mcpIntegration" | "connectedServices" | "verifiedConnectedServiceSlugs" | "authorizeService" | "removeService">;
+  composio: Pick<typeof Composio, "configured" | "mcpIntegration" | "connectedServices" | "connectedServicesInventory" | "verifiedConnectedServiceSlugs" | "authorizeService" | "removeService">;
 }
 
 const list = (names: readonly string[]) => names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
@@ -101,19 +101,24 @@ export function createTeamConnectionsHost(deps: TeamConnectionsHostDeps) {
   /** The apps connected for an installation, the team's or a member's own. A turn never waits on a refresh: what is known
    * is used at once, and read again in the background once it is a minute old. Only an installation's first answer is
    * waited for, at most a few seconds, and a failed first read is tried again soon; `primeApps` reads the team's at start. */
-  const connectedApps = new Map<string, { at: number; apps: string[] | null; reading: Promise<void> | null }>();
+  const connectedApps = new Map<string, { at: number; complete: boolean; apps: string[] | null; reading: Promise<void> | null }>();
   const appsKey = (as?: PersonAppsAccess) => isProjectAccess(as) ? `project\u0000${as.composio.userId}` : as ? createHash("sha256").update(as.url).update("\u0000").update(as.token).digest("hex") : "";
   const appsConnected = async (as?: PersonAppsAccess): Promise<string[]> => {
     const key = appsKey(as);
-    const entry = connectedApps.get(key) ?? { at: -Infinity, apps: null, reading: null };
+    const entry = connectedApps.get(key) ?? { at: -Infinity, complete: false, apps: null, reading: null };
     connectedApps.set(key, entry);
-    if (!entry.reading && Date.now() - entry.at >= (entry.apps ? APPS_FRESH_MS : APPS_RETRY_MS)) {
-      entry.reading = deps.composio.connectedServices(...via(as)).then((services) => {
-        entry.apps = Object.entries(services).filter(([, state]) => state.connected).map(([slug]) => slug);
-      }, () => {}).finally(() => { entry.at = Date.now(); entry.reading = null; });
+    if (!entry.reading && Date.now() - entry.at >= (entry.complete ? APPS_FRESH_MS : APPS_RETRY_MS)) {
+      entry.reading = deps.composio.connectedServicesInventory(...via(as)).then(({ services, complete }) => {
+        const confirmed = Object.entries(services).filter(([, state]) => state.connected).map(([slug]) => slug);
+        entry.apps = complete ? confirmed : [...new Set([...(entry.apps ?? []), ...confirmed])];
+        entry.complete = complete;
+      }, () => { entry.complete = false; }).finally(() => { entry.at = Date.now(); entry.reading = null; });
     }
     if (!entry.apps && entry.reading) {
-      await Promise.race([entry.reading, new Promise<void>((resolve) => { setTimeout(resolve, FIRST_APPS_WAIT_MS).unref?.(); })]);
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await Promise.race([entry.reading, new Promise<void>((resolve) => { timer = setTimeout(resolve, FIRST_APPS_WAIT_MS).unref(); })]);
+      } finally { clearTimeout(timer); }
     }
     return entry.apps ?? [];
   };

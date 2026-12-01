@@ -182,14 +182,14 @@ describe("this desktop's own computer in a chat turn", () => {
       controller.signal, true, undefined, undefined, undefined, undefined, undefined, undefined,
       { startupMs: 5_000, hostComputerMs: 20_000, background: true, onSettled: (server) => settled.push(server) });
     sessions.push(session);
-    expect(names(session)).toEqual(["agents_write", HOST_COMPUTER_STAND_IN]);
+    expect(names(session)).toEqual([HOST_COMPUTER_STAND_IN, "agents_write"]);
     expect(settled).not.toContain("notes");
     session.definitions.push(ask);
 
     writeFileSync(gate, "");
     await vi.waitFor(() => expect(settled).toContain("notes"), { timeout: 10_000, interval: 20 });
     expect(await joinLateChatTools(session, [ask])).toEqual([]);
-    expect(names(session)).toEqual(["agents_write", "notes_write", HOST_COMPUTER_STAND_IN, "ask_user"]);
+    expect(names(session)).toEqual([HOST_COMPUTER_STAND_IN, "agents_write", "notes_write", "ask_user"]);
 
     await expect(session.execute(HOST_COMPUTER_STAND_IN, {}, controller.signal)).resolves.toEqual({ ok: true, text: HOST_COMPUTER_READY });
     expect(names(session)).toEqual(["computer_write", "agents_write", "notes_write", "ask_user"]);

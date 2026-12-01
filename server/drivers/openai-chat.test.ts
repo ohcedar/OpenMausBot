@@ -12,7 +12,7 @@ import { MinimaxDriver } from "./minimax.ts";
 import { OpenAICompatDriver } from "./openai-compat.ts";
 import { MistralDriver } from "./mistral.ts";
 import { selectReplay } from "../context-rebuild.ts";
-import { CHAT_TOOL_DISCOVERY_PROMPT } from "./chat-mcp-tools.ts";
+import { CHAT_TOOL_DISCOVERY_PROMPT, CHAT_TOOL_SEARCH } from "./chat-mcp-tools.ts";
 import { startFakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
 import { whopLikeCatalog } from "../testing/whop-like-catalog.ts";
 
@@ -452,7 +452,7 @@ describe("createOpenAIChatRuntime tool approvals", () => {
     try {
       await instance.adapter.sendTurn({ threadId: "scoped-api", text: "Use only the selected tool.", approvalMode: "full", toolScope: { allow: ["mcp:fx:write"] }, integrations: { custom: { fx: toolServer(receipt) } } });
       await vi.waitFor(() => expect(bodies.length).toBeGreaterThan(0), { timeout: 10_000 });
-      expect(bodies[0].tools.map((tool: any) => tool.function.name)).toEqual(["fx_write"]);
+      expect(bodies[0].tools.map((tool: any) => tool.function.name)).toEqual(["fx_write", CHAT_TOOL_SEARCH]);
       await vi.waitFor(() => expect(events.some((event) => event.type === "turn.completed")).toBe(true), { timeout: 10_000 });
       expect(events.filter((event) => event.type === "request.opened")).toEqual([]);
       expect(events.filter(event => event.type === "thread.token-usage.updated")).toMatchObject([

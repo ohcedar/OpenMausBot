@@ -14,9 +14,9 @@ import { augmentedPath } from "../env-path.ts";
 import { mcpCommandEnvironment } from "../mcp-environment.ts";
 import { cloudHomeConfigured } from "../cloud-home.ts";
 import { killCliTree, spawnCli } from "../procs.ts";
-import { bridgedCallTarget, unbridgedServer } from "./agents-bridge.ts";
+import { bridgedCallTarget, FIND_TOOL, unbridgedServer, USE_TOOL } from "./agents-bridge.ts";
 import { chatImage, type ChatImagePart } from "./chat-images.ts";
-import { CALL_TOOL, DESCRIBE_TOOL, LISTED_TOOLS_MAX, SEARCH_TOOL, ToolDirectory, directoryCallTarget, isDirectoryTool, type CatalogTool } from "../mcp-directory.ts";
+import { CALL_TOOL, DESCRIBE_TOOL, LISTED_TOOLS_MAX, SEARCH_TOOL, SEARCH_LIMIT_DEFAULT, ToolDirectory, bm25Ranker, directoryCallTarget, isDirectoryTool, oneLine, toolSearchMatch, type CatalogTool } from "../mcp-directory.ts";
 import { appMountFor, mcpStdioServer } from "../mcp-gate-config.ts";
 import { AppObserver, modelVisible, withUiExtension } from "../mcp-app-observer.ts";
 import { REMOTE_MCP_STARTUP_MS, remoteMcpSpec } from "../mcp-http.ts";
@@ -33,12 +33,14 @@ import { CATALOG_FINGERPRINT_META, fingerprintCatalog } from "../mcp-catalog-fin
 import type { ServerText } from "../../shared/server-text.ts";
 import { allowsTool, canUseMcpServer, parseToolScope, type ToolScope } from "../../shared/tool-scope.ts";
 import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
+import { interruptibleDelay } from "./retry.ts";
+import { CONNECTOR_CATALOG_STATUS_META } from "../connector-discovery-fallback.ts";
 
 export interface ChatToolDefinition {
   type: "function";
   function: { name: string; description: string; parameters: Record<string, unknown> };
 }
-export interface ChatToolResult { text: string; ok: boolean; images?: ChatImagePart[] }
+export interface ChatToolResult { text: string; ok: boolean; images?: ChatImagePart[]; initializing?: true }
 /** How a call is shown and granted. A grant names the exact tool on the server as launched; the
  * person's own computer never gets a session-wide one. */
 export interface ChatToolCallView { title: string; /** mcp__<server>__<tool>: the name a saved grant knows it by. */ permissionTool?: string; input: Record<string, unknown>; ask: boolean; grant?: string }
@@ -70,6 +72,10 @@ type Server = { command: string; args: string[]; env: Record<string, string> };
 /** `required`: a server the turn must not run without (see `mustHave` in mountChatTools). */
 type RegisteredTool = { client: ChatMcpClient; server: string; launch: string; builtInBrowser: boolean; agents: boolean; hostComputer: boolean; required: boolean; name: string; schema: ValidateFunction; searched: boolean;
   /** Listed from this computer's last start while this one finishes: a call waits for it. */ ready?: Promise<void> };
+type DirectoryRoute = { directory: ToolDirectory; operation: string; server: string; byOriginal: Map<string, string> };
+type DiscoveryRoute = { call: string; arguments?: Record<string, unknown> };
+type DiscoverySource = { index: number; catalog: CatalogTool[]; originals: Map<string, string>; routes: Map<string, string>; deferred: boolean };
+type HostStandIn = { definition: ChatToolDefinition; mountIndex: number; ready?: Promise<unknown[]>; reason?: string };
 function chatToolName(server: string, tool: string): string {
   return `${server}_${tool}`.toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 64) || "mcp_tool";
 }
@@ -104,6 +110,7 @@ export function agentsStartupMs(env: Record<string, string | undefined> = proces
  * started. `onSettled` hears each server's name once it has listed its tools or failed. */
 export interface ChatToolMountOptions {
   background?: boolean;
+  unifiedDiscovery?: boolean;
   onSettled?: (server: string) => void;
   startupMs?: number;
   hostComputerMs?: number;
@@ -117,8 +124,18 @@ export const CHAT_DISCOVERED_TOOL_COUNT = 4096;
 /** Large local catalogs stay in the host, just like searched remote MCP.
  * A small selected catalog still supports direct calls without discovery. */
 export const CHAT_LISTED_CATALOG_BYTES = 8_000;
+export const CHAT_TOOL_SEARCH = "search_available_tools";
 export const CHAT_TOOL_DISCOVERY_PROMPT =
-  "\nTool catalogs may be deferred. When a tool named in these instructions is absent from the offered tools, use that server's search_tools to find it, describe_tool for its full instructions and schema, and call_tool to run it by its original name. All available capabilities remain reachable through these tools; discovery grants no extra permissions.";
+  `\nUse ${CHAT_TOOL_SEARCH} to find tools across integrations. If only server searches are offered, each covers that server. Discovery grants no extra permissions.`;
+const CHAT_TOOL_SEARCH_DEFINITION: ChatToolDefinition = {
+  type: "function",
+  function: {
+    name: CHAT_TOOL_SEARCH,
+    description: "Find tools across this turn's integrations, including connected apps such as Gmail. Search by task or tool name before choosing a browser workaround or asking for access. Results show how to call a match and whether any catalogs are still starting or failed.",
+    parameters: { type: "object", properties: { query: { type: "string", description: "The app and action, e.g. search Gmail messages." } }, required: ["query"], additionalProperties: false },
+  },
+};
+const SEARCH_STARTUP_WAIT_MS = 2_000;
 /** ask_user, which the runtime lists after the MCP tools. */
 const RUNTIME_TOOLS = 1;
 const MAX_PAGES = 100;
@@ -148,6 +165,8 @@ export function chatMcpEnvironment(serverEnv: Record<string, string>, source: No
 
 export class ChatMcpClient {
   catalogFingerprint?: string;
+  connectorCatalogStatus?: "refused" | "temporarily_unavailable";
+  get available(): boolean { return !this.closed; }
   private readonly frameBytes: number;
   private child: ReturnType<typeof spawnCli>;
   private buffer = "";
@@ -347,6 +366,8 @@ export class ChatMcpClient {
       observer?.listed(result);
       const metadata = object(result._meta) ? result._meta[CATALOG_FINGERPRINT_META] : undefined;
       if (typeof metadata === "string" && /^[a-f0-9]{64}$/.test(metadata)) this.catalogFingerprint = metadata;
+      const connectorStatus = object(result._meta) ? result._meta[CONNECTOR_CATALOG_STATUS_META] : undefined;
+      if (connectorStatus === "refused" || connectorStatus === "temporarily_unavailable") this.connectorCatalogStatus = connectorStatus;
       tools.push(...result.tools.filter((tool) => modelVisible(tool) && include(tool)));
       if (tools.length > CHAT_DISCOVERED_TOOL_COUNT) throw new Error("MCP tool count exceeds the discovery limit");
       if (result.nextCursor === undefined) return tools;
@@ -573,7 +594,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   const configuredStartupMs = options.startupMs ?? mcpStartupMs(process.env, process.platform, false);
   const agentsMs = options.startupMs ?? agentsStartupMs();
   const hostComputerMs = Math.max(startupMs, options.hostComputerMs ?? hostComputerStartupMs());
-  let standIn: { definition: ChatToolDefinition; mountIndex: number; ready?: Promise<unknown[]>; reason?: string } | undefined;
+  let standIn: HostStandIn | undefined;
   const builtIns = servers.length;
   const besideBrowser = servers.some(([, descriptor]) => descriptor === integrations?.browser);
   const merged: MergedChatMcpServers[] = [];
@@ -619,19 +640,17 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   const cancel = () => { void close().catch(() => {}); };
   signal.addEventListener("abort", cancel, { once: true });
   const definitions: ChatToolDefinition[] = [];
-  const registered = new Map<string, RegisteredTool>();
-  const directories = new Map<string, { directory: ToolDirectory; operation: string; server: string; byOriginal: Map<string, string> }>();
+  let registered = new Map<string, RegisteredTool>();
+  let directories = new Map<string, DirectoryRoute>();
   const budget: ToolBudget = { limit: toolLimit, listed: 0, servers: [] };
   const skippedMounts = new Set<number>();
-  let catalogBytes = 0;
-  let catalogHash = createHash("sha256");
   let catalogDigest = "";
   let advertised = new Set<string>();
   let refit: (limit: number | null) => Promise<void>;
-  let mounted: Array<PromiseSettledResult<{ name: string; client: ChatMcpClient; launch: string; builtInBrowser: boolean; agents: boolean; required: boolean; hostComputer: boolean; tools: unknown[]; host: HostComputerStart | undefined; ready?: Promise<void> }> | undefined> = [];
-  const consumed = new Set<number>();
+  const mounted: Array<PromiseSettledResult<{ name: string; client: ChatMcpClient; launch: string; builtInBrowser: boolean; agents: boolean; required: boolean; hostComputer: boolean; tools: unknown[]; host: HostComputerStart | undefined; ready?: Promise<void> }> | undefined> = Array(servers.length).fill(undefined);
+  const unified = options.unifiedDiscovery && servers.length > 0;
   const names = new Map<ChatMcpClient, Map<string, string>>();
-  const reserved = new Set<string>();
+  const reserved = new Set(unified ? [CHAT_TOOL_SEARCH] : []);
   const stableName = (client: ChatMcpClient, key: string, base: string): string => {
     const known = names.get(client)?.get(key);
     if (known) return known;
@@ -641,7 +660,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     reserved.add(name);
     return name;
   };
-  try {
+  const start = async () => {
     if (signal.aborted) throw aborted();
     const mounts = servers.map(async ([name, descriptor], index) => {
       if (signal.aborted || closed) throw aborted();
@@ -675,18 +694,19 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     };
     const waitAll = !options.background || !servers.some(([, descriptor]) => descriptor === agentsServer);
     await Promise.all(settled.filter((_, index) => waitAll || waited(index)));
-    const layout = async (limit: number | null) => {
-      standIn = undefined;
-      definitions.length = 0;
-      registered.clear();
-      directories.clear();
-      budget.servers.length = 0;
-      budget.limit = limit;
-      catalogBytes = 0;
-      catalogHash = createHash("sha256");
-    for (const [index, mount] of mounted.entries()) {
+    const layout = async (limit: number | null, search: boolean) => {
+      let standIn: HostStandIn | undefined;
+      const definitions: ChatToolDefinition[] = [];
+      const registered = new Map<string, RegisteredTool>();
+      const directories = new Map<string, DirectoryRoute>();
+      const catalogSources: DiscoverySource[] = [];
+      const budgetServers: ToolBudget["servers"] = [];
+      let hash = createHash("sha256");
+      let catalogBytes = 0;
+      const snapshot = mounted.slice();
+      const reservedSlots = RUNTIME_TOOLS + Number(search);
+    for (const [index, mount] of snapshot.entries()) {
       if (!mount) continue;
-      consumed.add(index);
       const configured = servers[index]![0];
       if (skippedMounts.has(index)) continue;
       if (signal.aborted || closed) throw aborted();
@@ -720,9 +740,9 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       const registeredBefore = new Set(registered.keys());
       const directoriesBefore = new Set(directories.keys());
       const definitionsBefore = definitions.length;
-      const budgetBefore = budget.servers.length;
+      const budgetBefore = budgetServers.length;
       const bytesBefore = catalogBytes;
-      const hashBefore = catalogHash.copy();
+      const hashBefore = hash.copy();
       try {
       const originalNames = new Set<string>();
       const direct: ChatToolDefinition[] = [];
@@ -753,12 +773,13 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         catalog.push(tool as CatalogTool);
         direct.push({ type: "function", function: { name, description, parameters } });
       }
-      catalogHash.update(JSON.stringify([server, fingerprintCatalog(server, catalog),
+      hash.update(JSON.stringify([server, fingerprintCatalog(server, catalog),
         searchable.has(server) ? client.catalogFingerprint : undefined]));
       const alreadySearched = searchable.has(server) && catalog.every((tool) => isDirectoryTool(tool.name));
-      const room = limit === null ? Infinity : Math.max(0, limit - RUNTIME_TOOLS - (standIn ? 1 : 0));
+      const room = limit === null ? Infinity : Math.max(0, limit - reservedSlots - (standIn ? 1 : 0));
       const deferred = !alreadySearched && (direct.length > Math.min(LISTED_TOOLS_MAX, room - definitions.length - (mounts.length - index - 1) * 3) || Buffer.byteLength(JSON.stringify(direct)) > CHAT_LISTED_CATALOG_BYTES);
-      if (index >= builtIns) budget.servers.push({ name: server, tools: catalog.length, direct: !deferred });
+      if (index >= builtIns) budgetServers.push({ name: server, tools: catalog.length, direct: !deferred });
+      const routes = deferred ? new Map<string, string>() : byOriginal;
       if (deferred) {
         const directory = new ToolDirectory(catalog, { check: (tool, args) => {
           const entry = registered.get(byOriginal.get(tool.name)!)!;
@@ -768,39 +789,73 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         for (const tool of directory.listed({ server })) {
           const original = tool.name as string;
           const name = stableName(client, `directory:${original}`, chatToolName(server, original));
+          routes.set(original, name);
           directories.set(name, { directory, operation: original, server, byOriginal });
           definitions.push({ type: "function", function: { name, description: tool.description as string, parameters: tool.inputSchema as Record<string, unknown> } });
         }
       } else {
         definitions.push(...direct);
       }
-      if (limit !== null && definitions.length > limit - RUNTIME_TOOLS) throw new ChatToolCapacityError(`MCP discovery needs more than the model's ${limit}-tool limit`);
+      if (limit !== null && definitions.length > limit - reservedSlots) throw new ChatToolCapacityError(`MCP discovery needs more than the model's ${limit}-tool limit`);
+      if (unified) catalogSources.push({ index, catalog, originals: byOriginal, routes, deferred });
       } catch (error) {
         for (const key of registered.keys()) if (!registeredBefore.has(key)) registered.delete(key);
         for (const key of directories.keys()) if (!directoriesBefore.has(key)) directories.delete(key);
         definitions.length = definitionsBefore;
-        budget.servers.length = budgetBefore;
+        budgetServers.length = budgetBefore;
         catalogBytes = bytesBefore;
-        catalogHash = hashBefore;
+        hash = hashBefore;
         if (error instanceof ChatToolCapacityError || (index < builtIns && (!OPTIONAL_BUILT_INS.has(server) || mustHave(servers[index]![1])))) throw error;
         await skip(error);
       }
 
     }
       if (standIn) definitions.unshift(standIn.definition);
-      if (limit !== null && definitions.length > limit - RUNTIME_TOOLS) throw new ChatToolCapacityError(`MCP discovery needs more than the model's ${limit}-tool limit`);
-      budget.listed = definitions.length;
-      catalogDigest = catalogHash.digest("hex");
-      advertised = new Set(definitions.map(tool => tool.function.name));
+      if (limit !== null && definitions.length > limit - reservedSlots) throw new ChatToolCapacityError(`MCP discovery needs more than the model's ${limit}-tool limit`);
+      if (search) definitions.push(CHAT_TOOL_SEARCH_DEFINITION);
+      return { snapshot, definitions, registered, directories, catalogSources, budgetServers, catalogDigest: hash.digest("hex"), standIn, search, limit };
     };
-    await layout(toolLimit);
-    refit = layout;
+    return { settled, layout };
+  };
+  const { settled, layout } = await start().catch(async (error) => { await close(); throw error; });
+  type ChatToolLayout = Awaited<ReturnType<typeof layout>>;
+  let active: ChatToolLayout, staged: ChatToolLayout | undefined;
+  const build = async (limit: number | null) => {
+    try { return await layout(limit, Boolean(unified)); }
+    catch (error) {
+      if (!unified || !(error instanceof ChatToolCapacityError)) throw error;
+      return layout(limit, false);
+    }
+  };
+  const publish = (next: ChatToolLayout) => {
+    active = next;
+    staged = undefined;
+    definitions.splice(0, definitions.length, ...next.definitions);
+    registered = next.registered;
+    directories = next.directories;
+    standIn = next.standIn;
+    budget.limit = next.limit;
+    budget.listed = definitions.length;
+    budget.servers = next.budgetServers;
+    catalogDigest = next.catalogDigest;
+    advertised = new Set(definitions.map(tool => tool.function.name));
+  };
+  refit = async (limit) => publish(await build(limit));
+  try {
+    await refit(toolLimit);
     if (signal.aborted || closed) throw aborted();
   } catch (error) { await close(); throw error; }
+  let reportedSkipped = skipped.length;
+  const includesArrivals = (state: ChatToolLayout) => mounted.every((mount, index) => mount === state.snapshot[index]);
+  const pendingLayout = async () => {
+    if (includesArrivals(active)) return active;
+    if (!staged || !includesArrivals(staged)) staged = await build(budget.limit);
+    return staged;
+  };
   const target = (tool: { name: string; searched: boolean }, args: unknown) => tool.searched ? directoryCallTarget(tool.name, args) : tool.name;
   const validate = (name: string, args: unknown) => {
     if (closed || signal.aborted) throw new ChatToolSessionError("MCP session closed");
-    if (name === standIn?.definition.function.name) return;
+    if (name === standIn?.definition.function.name || (active.search && name === CHAT_TOOL_SEARCH)) return;
     const deferred = directories.get(name);
     if (deferred) {
       if (!object(args)) throw new Error("Tool arguments must be an object");
@@ -825,7 +880,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     if (tool.searched && excluded(target(tool, args), inner)) throw new Error("Tool selection excludes this tool");
   };
   const view = (name: string, args: Record<string, unknown>): ChatToolCallView => {
-    if (name === standIn?.definition.function.name) return { title: name, input: args, ask: false };
+    if (name === standIn?.definition.function.name || (active.search && name === CHAT_TOOL_SEARCH)) return { title: name, input: args, ask: false };
     const deferred = directories.get(name);
     if (deferred) {
       const call = deferred.operation === CALL_TOOL ? deferred.directory.call(args) : undefined;
@@ -896,8 +951,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       return { ok: false, text: hostComputerDidNotStart(failure) };
     }
     if (standIn !== waiting) return { ok: true, text: HOST_COMPUTER_READY };
-    const runtime = definitions.filter((definition) => !registered.has(definition.function.name) && !directories.has(definition.function.name)
-      && definition !== waiting.definition);
+    const runtime = definitions.filter((definition) => !active.definitions.includes(definition));
     const mount = mounted[waiting.mountIndex];
     if (mount?.status !== "fulfilled") throw new ChatToolSessionError("Computer mount disappeared");
     mount.value.tools = tools;
@@ -907,14 +961,120 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     definitions.push(...runtime);
     return { ok: true, text: HOST_COMPUTER_READY };
   };
+  const discover = async (args: Record<string, unknown>, callSignal: AbortSignal): Promise<ChatToolResult> => {
+    const query = typeof args.query === "string" ? args.query.trim() : "";
+    if (!query || query.length > 1_000) return { ok: false, text: `${CHAT_TOOL_SEARCH} needs a short "query" describing the app and action.` };
+    const searching = AbortSignal.any([signal, callSignal]);
+    const pending = settled.filter((_, index) => mounted[index] === undefined);
+    if (pending.length) {
+      const wait = interruptibleDelay(SEARCH_STARTUP_WAIT_MS, searching);
+      try { await Promise.race([Promise.all(pending), wait.promise]); }
+      finally { wait.cancel(); }
+    }
+    if (searching.aborted) throw new ChatToolSessionError("MCP operation cancelled");
+
+    // Calls in the current model batch still use the catalog sent with that request.
+    const state = await pendingLayout();
+    const discovered = new Map<CatalogTool, { server: string; run: DiscoveryRoute; describe?: DiscoveryRoute }>();
+    const followUp: Array<{ server: string; run: DiscoveryRoute; describe?: DiscoveryRoute; execute?: DiscoveryRoute }> = [];
+    const catalogIssues: Array<{ server: string; reason: string }> = [];
+    const delegated: Array<Promise<{ server: string; matches: unknown[]; failed?: boolean }>> = [];
+    const route = (routes: Map<string, string>, deferred: boolean, name: string, input?: Record<string, unknown>): DiscoveryRoute => deferred
+      ? { call: routes.get(CALL_TOOL)!, arguments: { name, arguments: input ?? {} } }
+      : { call: routes.get(name)!, ...(input ? { arguments: input } : {}) };
+    for (const { index, catalog, originals, routes, deferred } of state.catalogSources) {
+      const [server, descriptor] = servers[index]!;
+      const client = startedAt[index]!;
+      if (!client.available) {
+        catalogIssues.push({ server, reason: "This integration's tool session closed. Retry in a new turn." });
+        continue;
+      }
+      const connector = descriptor === integrations?.composio || descriptor === integrations?.composioOwn;
+      const connectorStatus = connector ? client.connectorCatalogStatus : undefined;
+      if (connectorStatus) catalogIssues.push({
+        server,
+        reason: connectorStatus === "refused"
+          ? "The Connected Apps service refused this bot's catalog request. Check the bot's Connected Apps access and the workspace's Connected Apps settings."
+          : "The Connected Apps service did not answer its catalog request. Retry shortly. This does not indicate a disconnected account.",
+      });
+      const remoteSearch = state.registered.get(originals.get(SEARCH_TOOL) ?? "");
+      const agentsSearch = state.registered.get(originals.get(FIND_TOOL) ?? "");
+      const localSearch = remoteSearch?.searched && remoteSearch.client.catalogFingerprint ? remoteSearch : agentsSearch?.agents ? agentsSearch : undefined;
+      if (localSearch) {
+        delegated.push((async () => {
+          const input = { query };
+          if (!localSearch.schema(input)) return { server, matches: [], failed: true };
+          const result = await run(localSearch, input, searching);
+          if (!result.ok) return { server, matches: [], failed: true };
+          const describe = localSearch.agents ? undefined : routes.get(DESCRIBE_TOOL);
+          try {
+            const payload: unknown = JSON.parse(result.text);
+            if (!object(payload) || !Array.isArray(payload.matches)) return { server, matches: [], failed: !localSearch.agents };
+            const matches = payload.matches;
+            return { server, matches: matches.slice(0, SEARCH_LIMIT_DEFAULT).flatMap((match: unknown) => {
+              if (!object(match) || typeof match.name !== "string" || match.name.length > 1_000) return [];
+              const name = match.name;
+              const args = { name };
+              const invoke = { name, arguments: {} };
+              const run = localSearch.agents ? route(routes, deferred, USE_TOOL, invoke) : route(routes, false, CALL_TOOL, invoke);
+              return [{ server, name, description: oneLine(match.description, 200), input: oneLine(match.input, 300),
+                run,
+                ...(describe ? { describe: { call: describe, arguments: args } } : {}),
+                ...(localSearch.agents ? { inputSchema: match.inputSchema } : {}),
+              }];
+            }) };
+          } catch {
+            return { server, matches: [], failed: !localSearch.agents };
+          }
+        })());
+      }
+      if (connector && originals.has("COMPOSIO_SEARCH_TOOLS")) {
+        const toolNames = { describe: "COMPOSIO_GET_TOOL_SCHEMAS", execute: "COMPOSIO_MULTI_EXECUTE_TOOL" };
+        followUp.push({
+          server,
+          run: route(routes, deferred, "COMPOSIO_SEARCH_TOOLS", { queries: [{ use_case: query }] }),
+          ...(originals.has(toolNames.describe) ? { describe: route(routes, deferred, toolNames.describe) } : {}),
+          ...(originals.has(toolNames.execute) ? { execute: route(routes, deferred, toolNames.execute) } : {}),
+        });
+      }
+      for (const tool of catalog) {
+        if ((remoteSearch?.searched && isDirectoryTool(tool.name)) || (agentsSearch?.agents && (tool.name === FIND_TOOL || tool.name === USE_TOOL))) continue;
+        if (connector && tool.name === "COMPOSIO_SEARCH_TOOLS") continue;
+        discovered.set(tool, { server, run: route(routes, deferred, tool.name), ...(deferred ? { describe: { call: routes.get(DESCRIBE_TOOL)!, arguments: { name: tool.name } } } : {}) });
+      }
+    }
+    const local = await bm25Ranker(query, [...discovered.keys()], SEARCH_LIMIT_DEFAULT);
+    const remote = await Promise.all(delegated);
+    if (searching.aborted) throw new ChatToolSessionError("MCP operation cancelled");
+    const matches = [
+      ...local.map((tool) => ({ ...toolSearchMatch(tool), ...discovered.get(tool)! })),
+      ...remote.flatMap((row) => row.matches).slice(0, SEARCH_LIMIT_DEFAULT),
+    ];
+    const initializing = servers.flatMap(([server], index) => !state.snapshot[index] ? [server] : []);
+    const unavailable = [
+      ...skipped.map(({ server, reason }) => ({ server, reason: `${reason}. Check the integration's setup and retry in a new turn.` })),
+      ...catalogIssues,
+      ...remote.filter((row) => row.failed).map(({ server }) => ({ server, reason: "Catalog search failed. Retry this search or check the integration's setup." })),
+    ];
+    return { ok: true, ...(initializing.length ? { initializing: true } : {}), text: JSON.stringify({
+      status: initializing.length || unavailable.length || followUp.length ? "partial" : matches.length ? "matched" : "no_match",
+      matches,
+      ...(initializing.length ? { initializing, retry: `Search again with ${CHAT_TOOL_SEARCH} if the desired tool is missing. These catalogs have not finished starting.` } : {}),
+      ...(unavailable.length ? { unavailable } : {}),
+      ...(followUp.length ? { connectedAppSearch: followUp, connectionStatus: "For a missing app operation or to verify the account connection, try connectedAppSearch before switching to browser or asking for help." } : {}),
+      next: "Call the exact function in run.call. Fill the innermost empty arguments object with the tool's inputs, or pass the inputs directly if no wrapper is shown. Use describe for the full schema when provided. Search results do not grant access.",
+    }) };
+  };
   return {
     definitions, skipped, trimmed, merged, budget, validate, view, close,
     get catalogFingerprint() { return createHash("sha256").update(catalogDigest).update(JSON.stringify(definitions)).digest("hex"); },
     async join() {
-      if (!mounted.some((mount, index) => mount && !consumed.has(index))) return undefined;
-      const before = skipped.length;
-      await refit(budget.limit);
-      return [...skipped.slice(before).map(skippedServerNotice), ...toolLimitNotices({ trimmed, budget })];
+      const next = staged ?? await pendingLayout();
+      if (next === active) return undefined;
+      publish(next);
+      const notices = skipped.slice(reportedSkipped).map(skippedServerNotice);
+      reportedSkipped = skipped.length;
+      return [...notices, ...toolLimitNotices({ trimmed, budget })];
     },
     async refit(limit) {
       if (closed || signal.aborted) throw new ChatToolSessionError("MCP session closed");
@@ -923,6 +1083,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     async execute(name, args, callSignal) {
       validate(name, args);
       if (callSignal.aborted) { await close(); throw aborted(); }
+      if (active.search && name === CHAT_TOOL_SEARCH) return discover(args, callSignal);
       if (name === standIn?.definition.function.name) return awaitHostComputer(callSignal);
       const deferred = directories.get(name);
       let originalName = name;

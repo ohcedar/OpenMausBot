@@ -15,7 +15,7 @@ import { ASK_USER_TOOL, ASK_USER_TOOL_DEFINITION, askQuestionSummary, parseAskQu
 import { allowsTool, parseToolScope } from "../../shared/tool-scope.ts";
 import { redactSecretsInText } from "../redact.ts";
 import { toolDetailPreview } from "../tool-summary.ts";
-import { CHAT_TOOL_DISCOVERY_PROMPT, ChatToolSessionError, chatToolNotices, joinLateChatTools, mountChatTools, refitChatTools, withHostFileTools, type ChatToolDefinition, type ChatToolSession, type ChatToolResult } from "./chat-mcp-tools.ts";
+import { CHAT_TOOL_DISCOVERY_PROMPT, CHAT_TOOL_SEARCH, ChatToolSessionError, chatToolNotices, joinLateChatTools, mountChatTools, refitChatTools, withHostFileTools, type ChatToolDefinition, type ChatToolSession, type ChatToolResult } from "./chat-mcp-tools.ts";
 import { chatToolLimitFor, chatToolLimitKey } from "../tool-count-limit.ts";
 import { assertImageTransport, chatImageBudget, chatToolImages, chatUserContent, type ChatContentPart } from "./chat-images.ts";
 import { promptHalves, volatileContextNote, withContextNote } from "./prompt-split.ts";
@@ -150,7 +150,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     const halves = promptHalves(turn);
     const system = halves.stable ?? turn.system ?? "";
     const integrations = turn.integrations;
-    const hasMcp = Boolean(integrations?.agents || integrations?.composio || integrations?.data || integrations?.email ||
+    const hasMcp = Boolean(integrations?.agents || integrations?.composio || integrations?.composioOwn || integrations?.data || integrations?.email || integrations?.device ||
       (options.computerUse && (integrations?.localComputer || integrations?.browser)) ||
       Object.keys(integrations?.custom ?? {}).length);
     return system + (options.tools === false || !hasMcp || system.endsWith(CHAT_TOOL_DISCOVERY_PROMPT) ? "" : CHAT_TOOL_DISCOVERY_PROMPT);
@@ -323,9 +323,10 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
         const scope = parsed.scope;
         const toolsOff = options.tools === false || options.toolUse?.(model) === false;
         tools = await mountChatTools(toolsOff ? undefined : withHostFileTools(turn.integrations), abort.signal, options.computerUse, scope, turn.mcpCallTimeoutMs,
-          toolSchemaProfileFor({ url: options.apiUrl, model }), turn.cwd ?? turn.toolResultFolder, safeText, chatToolLimitFor(options.apiUrl, model), { background: true, conversation: turn.threadId, notice: ({ message, text }) => emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: safeText(message), text }) });
+          toolSchemaProfileFor({ url: options.apiUrl, model }), turn.cwd ?? turn.toolResultFolder, safeText, chatToolLimitFor(options.apiUrl, model), { background: true, unifiedDiscovery: true, conversation: turn.threadId, notice: ({ message, text }) => emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: safeText(message), text }) });
         noteToolBudget(turn.botId, tools.budget);
         for (const message of chatToolNotices(tools)) emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: safeText(message) });
+        let reportedSkipped = tools.skipped.length;
         const questionAllowed = !toolsOff && allowsTool(scope, { kind: "native", name: ASK_USER_TOOL });
         if (questionAllowed && !tools.definitions.some((definition) => definition.function.name === ASK_USER_TOOL)) {
           tools.definitions.push(ASK_USER_TOOL_DEFINITION);
@@ -349,6 +350,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
             deliveredAsides.push(...unread);
           }
           // Servers still starting join between rounds, never once the tools were dropped (none left while ask_user is allowed).
+          const beforeJoin = tools.definitions.map((tool) => tool.function.name);
           const joined = !questionAllowed || tools.definitions.length ? await joinLateChatTools(tools, [ASK_USER_TOOL_DEFINITION]) : undefined;
           for (const message of joined ?? []) emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: safeText(message) });
           if (joined) {
@@ -364,6 +366,25 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               for (const message of messages) retainImages(message.content);
             }
           }
+          const failedCatalogs = tools.skipped.slice(reportedSkipped).map(({ server }) => server);
+          reportedSkipped = tools.skipped.length;
+          let availability: OpenAIChatMessage | undefined;
+          const updateAvailability = () => {
+            if (!joined || round === 0 || !tools) return;
+            const prior = availability ? messages.indexOf(availability) : -1;
+            if (prior !== -1) messages.splice(prior, 1);
+            const added = tools.definitions.map((tool) => tool.function.name).filter((name) => !beforeJoin.includes(name));
+            const search = tools.definitions.some((tool) => tool.function.name === CHAT_TOOL_SEARCH) ? ` Use ${CHAT_TOOL_SEARCH} to find the tool you need.` : "";
+            const shown = added.slice(0, 12).join(", ") + (added.length > 12 ? ` and ${added.length - 12} more` : "");
+            const update = [
+              ...(added.length ? [`New tools available: ${shown}.${search}`] : []),
+              ...(failedCatalogs.length ? [`Tool catalogs failed to start: ${failedCatalogs.join(", ")}.${search}`] : []),
+            ];
+            if (!update.length) return;
+            availability = { role: "user", content: safeText(`[OpenMausBot tool availability update]\n${update.join("\n")}`) };
+            messages.push(availability);
+          };
+          updateAvailability();
           native("out", options.nativeLog.outgoing(turn, messages, model, tools.definitions));
           let attempt = 0;
           let resends = 0;
@@ -442,6 +463,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 wireHistory.delete(historyKey);
                 for (const message of refit) emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: safeText(message) });
                 noteToolBudget(turn.botId, tools.budget);
+                updateAvailability();
                 emit({ ...base(turn.threadId, turnId), type: "turn.retrying", attempt: 1, delayMs: 0, reason: "tool_limit" });
                 continue;
               }
@@ -647,7 +669,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 : safeText(asError(error).message).slice(0, 2_000) };
             }
             if (!started) emit({ ...base(turn.threadId, turnId), type: "item.started", itemType: "tool", itemId: call.id, title: call.function.name });
-            const repeatNote = skipRepeatCount ? undefined : repeats?.noteAfter(call.function.name, call.function.arguments, result);
+            const repeatNote = skipRepeatCount || result.initializing ? undefined : repeats?.noteAfter(call.function.name, call.function.arguments, result);
             const text = safeText(result.text);
             const output = preview({ ok: result.ok, result: text });
             emit({ ...base(turn.threadId, turnId), type: "item.completed", itemType: "tool", itemId: call.id, ok: result.ok, output });

@@ -1,27 +1,32 @@
 import { createServer } from "node:http";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
 import { LISTED_TOOLS_MAX } from "./mcp-directory.ts";
+import { CHAT_TOOL_SEARCH } from "./drivers/chat-mcp-tools.ts";
 import { localTokenizerUrl, measureChatRequests } from "../scripts/measure-chat-tokens.ts";
 
 // Every advertised operation is synthetic. Only mail_send can write, and its
 // destination is a fixed receipt inside the launcher's disposable data dir.
 const MCP = `
 import { createInterface } from 'node:readline';
-import { appendFileSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import { setTimeout as delay } from 'node:timers/promises';
 const kind = process.env.FIXTURE_KIND;
 const schema = { type: 'object', properties: { to: { type: 'string' }, subject: { type: 'string' }, body: { type: 'string' } }, required: ['to', 'subject', 'body'], additionalProperties: false };
 const tools = kind === 'mail'
-  ? [{ name: 'mail_send', description: 'Send a synthetic email and record a receipt', inputSchema: schema }, ...Array.from({length: ${LISTED_TOOLS_MAX + 1}}, (_, i) => ({ name: 'mail_read_' + i, description: 'Read synthetic mailbox area ' + i, inputSchema: { type: 'object', properties: { query: { type: 'string' } } } }))]
+  ? [{ name: 'mail_send', description: 'Send a synthetic Gmail email and record a receipt', inputSchema: schema }, ...Array.from({length: ${LISTED_TOOLS_MAX + 1}}, (_, i) => ({ name: 'mail_read_' + i, description: 'Read synthetic mailbox area ' + i, inputSchema: { type: 'object', properties: { query: { type: 'string' } } } }))]
   : process.env.FIXTURE_CATALOG ? JSON.parse(readFileSync(process.env.FIXTURE_CATALOG, 'utf8'))
   : Array.from({length: ${LISTED_TOOLS_MAX + 1}}, (_, i) => ({ name: 'computer_action_' + i, description: 'Synthetic desktop action ' + i, inputSchema: { type: 'object', properties: { text: { type: 'string' } } } }));
-createInterface({ input: process.stdin }).on('line', (line) => {
+createInterface({ input: process.stdin }).on('line', async (line) => {
   const request = JSON.parse(line); if (request.id === undefined) return;
   let result;
   if (request.method === 'initialize') result = { protocolVersion: '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: kind, version: '1' } };
-  else if (request.method === 'tools/list') result = { tools };
+  else if (request.method === 'tools/list') {
+    while (process.env.FIXTURE_MAIL_GATE && existsSync(process.env.FIXTURE_MAIL_GATE)) await delay(10);
+    result = { tools };
+  }
   else if (request.method === 'tools/call') {
     appendFileSync(process.env.FIXTURE_CALLS, JSON.stringify({ kind, name: request.params.name, arguments: request.params.arguments }) + '\\n');
     result = { content: [{ type: 'text', text: 'synthetic receipt for ' + request.params.name }] };
@@ -40,6 +45,9 @@ it("discovers large mail/computer catalogs before guarded execution", async () =
   const commands: unknown[] = [];
   let scenario = "plain";
   let step = 0;
+  let mailGate = "";
+  type Route = { call: string; arguments: Record<string, unknown> };
+  let mailMatch: { run: Route; describe: Route } | undefined;
   const computerCatalog = process.env.OMB_COMPUTER_CATALOG_FILE
     ? JSON.parse(readFileSync(process.env.OMB_COMPUTER_CATALOG_FILE, "utf8")) as Array<{ name: string }> : undefined;
   const computerSearch = computerCatalog?.[0]?.name ?? "synthetic desktop action";
@@ -48,16 +56,28 @@ it("discovers large mail/computer catalogs before guarded execution", async () =
   const input = { to: target, subject: "Synthetic approval", body: "No real mail leaves this fixture" };
   const provider = createServer(async (req, res) => {
     if (req.url === "/v1/models") { res.setHeader("content-type", "application/json"); res.end(JSON.stringify({ data: [{ id: "fixture-model" }] })); return; }
+    if (req.method !== "POST" || req.url !== "/v1/chat/completions") { res.writeHead(404); res.end(); return; }
     let raw = ""; for await (const chunk of req) raw += chunk;
     const request = JSON.parse(raw) as Request; requests.push(request);
     const names = request.tools?.map((tool) => tool.function.name) ?? [];
     const send = (body: string) => { res.writeHead(200, { "content-type": "text/event-stream" }); res.end(body); };
     if (scenario === "plain") return send(text("Plain fixture response."));
-    if (scenario === "computer") return send(request.messages.some((message) => message.role === "tool") ? text("Computer catalog found; no action taken.") : call("desktop_fixture_search_tools", { query: computerSearch }, "computer-search"));
+    if (scenario === "computer") return send(request.messages.some((message) => message.role === "tool") ? text("Computer catalog found; no action taken.") : call(CHAT_TOOL_SEARCH, { query: computerSearch }, "computer-search"));
     if (scenario === "mail") {
-      if (step++ === 0) return send(call("mail_search_tools", { query: "send email" }, "mail-search"));
-      if (step === 2) return send(call("mail_describe_tool", { name: "mail_send" }, "mail-describe"));
-      if (step === 3) return send(call("mail_call_tool", { name: "mail_send", arguments: input }, "mail-call"));
+      if (step++ === 0) {
+        if (existsSync(mailGate)) unlinkSync(mailGate);
+        return send(call(CHAT_TOOL_SEARCH, { query: "send Gmail email" }, "mail-search"));
+      }
+      if (step === 2) {
+        const result = request.messages.findLast((message) => message.role === "tool");
+        if (result?.content) {
+          const payload = JSON.parse(result.content);
+          mailMatch = payload.ok ? JSON.parse(payload.result).matches.find((match: { name: string }) => match.name === "mail_send") : undefined;
+        }
+        if (!mailMatch) return send(text("The fixture did not find a mail route."));
+        return send(call(mailMatch.describe.call, mailMatch.describe.arguments, "mail-describe"));
+      }
+      if (step === 3 && mailMatch) return send(call(mailMatch.run.call, { ...mailMatch.run.arguments, arguments: input }, "mail-call"));
       return send(text("Synthetic mail flow finished."));
     }
     throw new Error(`Unexpected scenario ${scenario}: ${names.join(",")}`);
@@ -81,6 +101,7 @@ it("discovers large mail/computer catalogs before guarded execution", async () =
     expect(response.ok, JSON.stringify(result)).toBe(true); return result;
   };
   const receipt = join(fixture.info.dataDir, "synthetic-calls.ndjson");
+  mailGate = join(fixture.info.dataDir, "hold-mail-catalog");
   const evidencePath = `${fixture.info.logPath}.token-efficiency.json`;
   try {
     await api("PATCH", "/api/config", { openaiCompat: { key: "synthetic-fixture-key", url: `http://127.0.0.1:${address.port}/v1`, model: "fixture-model" } });
@@ -89,6 +110,7 @@ it("discovers large mail/computer catalogs before guarded execution", async () =
     if (computerCatalog) writeFileSync(catalogPath, JSON.stringify(computerCatalog));
     for (const name of ["mail", "desktop_fixture"]) {
       await api("POST", "/api/mcp/servers", { name, command: process.execPath, args: [script], env: { FIXTURE_KIND: name, FIXTURE_CALLS: receipt,
+        ...(name === "mail" ? { FIXTURE_MAIL_GATE: mailGate } : {}),
         ...(name === "desktop_fixture" && computerCatalog ? { FIXTURE_CATALOG: catalogPath } : {}) }, enabled: true });
       await api("PATCH", `/api/mcp/servers/${name}`, { enabled: true });
     }
@@ -97,7 +119,7 @@ it("discovers large mail/computer catalogs before guarded execution", async () =
     await api("PATCH", `/api/bots/${bot.id}`, { mcpServers: ["mail", "desktop_fixture"], approvalMode: "ask", applyToAllThreads: true, description: "Synthetic email assistant", soul: "Use tools only when asked." });
     const preview = await api("GET", `/api/bots/${bot.id}/system-prompt`);
     expect(JSON.stringify(preview.sections)).toContain("Tool discovery");
-    expect(JSON.stringify(preview.sections)).toContain("search_tools");
+    expect(JSON.stringify(preview.sections)).toContain(CHAT_TOOL_SEARCH);
     const memoryDir = join(fixture.info.dataDir, "workspaces", bot.id); mkdirSync(memoryDir, { recursive: true });
     writeFileSync(join(memoryDir, "MEMORY.md"), "# Memory\n- Only synthetic email tests are permitted.\n");
     const wait = () => control(["wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "20"]);
@@ -129,10 +151,15 @@ it("discovers large mail/computer catalogs before guarded execution", async () =
     const computerDiscovery = requests.at(-1)!;
     expect(computerDiscovery.messages.some((message) => message.role === "tool" && JSON.stringify(message.content).includes(computerMatch))).toBe(true);
     scenario = "mail"; step = 0;
+    writeFileSync(mailGate, "");
     await send("Find the synthetic send-email action and attempt it.");
     const pending = await wait(); expect(pending.status).toBe("needs-user");
     expect(step).toBe(3);
     const discoveryTurns = requests.slice(-3);
+    const initialTools = discoveryTurns[0]?.tools?.map((tool) => tool.function.name);
+    expect(initialTools).toContain(CHAT_TOOL_SEARCH);
+    expect(initialTools?.some((name) => name.startsWith("mail_"))).toBe(false);
+    expect(discoveryTurns[1]?.messages.some((message) => message.content?.includes("New tools available:") && message.content.includes("mail_call_tool"))).toBe(true);
     expect(discoveryTurns[1]?.messages.some((message) => message.role === "tool" && JSON.stringify(message.content).includes("mail_send"))).toBe(true);
     expect(discoveryTurns[2]?.messages.some((message) => message.role === "tool" && JSON.stringify(message.content).includes("required"))).toBe(true);
     expect(existsSync(receipt)).toBe(false);

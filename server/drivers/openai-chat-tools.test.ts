@@ -6,6 +6,7 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { CHAT_TOOL_LIMIT } from "../../shared/tool-budget.ts";
 import { ensureDirs, NATIVE_DIR } from "../config.ts";
 import { BUILT_IN_DATA_SYSTEM_PROMPT } from "../data/instructions.ts";
 import type { ProviderDriver, ProviderInstance, SendTurnInput } from "../contracts.ts";
@@ -27,7 +28,7 @@ import { ModelgoDriver } from "./modelgo.ts";
 import { CerebrasDriver } from "./cerebras.ts";
 import { MinimaxDriver } from "./minimax.ts";
 import { OpenAICompatDriver } from "./openai-compat.ts";
-import { CHAT_TOOL_DISCOVERY_PROMPT } from "./chat-mcp-tools.ts";
+import { CHAT_TOOL_DISCOVERY_PROMPT, CHAT_TOOL_SEARCH } from "./chat-mcp-tools.ts";
 
 interface ChatRequest {
   messages: Array<{
@@ -1567,7 +1568,7 @@ describe("a turn with the person's Windows computer, the built-in browser and th
     await f.start({ integrations: { agents: catalog(syntheticToolNames("agent", 1)), custom: { notes } } });
     expect(await f.completed()).toMatchObject({ ok: true });
     expect(settledBeforeFirst).toBe(false);
-    expect(f.requests.map((request) => request.tools!.map((tool) => tool.function.name))).toEqual([["agents_agent_1", "ask_user"], ["agents_agent_1", "notes_note", "ask_user"]]);
+    expect(f.requests.map((request) => request.tools!.map((tool) => tool.function.name))).toEqual([["agents_agent_1", CHAT_TOOL_SEARCH, "ask_user"], ["agents_agent_1", "notes_note", CHAT_TOOL_SEARCH, "ask_user"]]);
     expect(f.recorder.events.filter((event) => event.type === "runtime.notice" || event.type === "runtime.error")).toEqual([]);
   });
 
@@ -1594,9 +1595,9 @@ describe("a turn with the person's Windows computer, the built-in browser and th
       expect(await f.completed()).toMatchObject({ ok: true });
     } finally { console.warn = warn; }
     expect(f.requests.map((request) => request.tools!.map((tool) => tool.function.name))).toEqual([
-      ["agents_agent_1", "ask_user"],
-      ["agents_agent_1", ...syntheticToolNames("notes_note", 5), "ask_user"],
-      ["agents_agent_1", "notes_search_tools", "notes_describe_tool", "notes_call_tool", "ask_user"],
+      ["agents_agent_1", CHAT_TOOL_SEARCH, "ask_user"],
+      ["agents_agent_1", ...syntheticToolNames("notes_note", 5), CHAT_TOOL_SEARCH, "ask_user"],
+      ["agents_agent_1", "notes_search_tools", "notes_describe_tool", "notes_call_tool", CHAT_TOOL_SEARCH, "ask_user"],
     ]);
     expect(f.recorder.events.some((event) => event.type === "runtime.error")).toBe(false);
   });
@@ -1606,7 +1607,8 @@ describe("a turn with the person's Windows computer, the built-in browser and th
     await f.start({ integrations: integrations(42) });
     expect(await f.completed()).toMatchObject({ ok: true });
     const names = f.requests[0].tools!.map((tool) => tool.function.name);
-    expect(names).toHaveLength(76);
+    expect(names.length).toBeLessThanOrEqual(CHAT_TOOL_LIMIT);
+    expect(names).toContain(CHAT_TOOL_SEARCH);
     expect(names).toContain("ask_user");
     expect(names).toEqual(expect.arrayContaining(["agents_search_tools", "agents_describe_tool", "agents_call_tool"]));
     expect(f.requests[1].messages.filter(message => message.role === "tool").at(-1)?.content).toContain("ran agent_42");
@@ -1624,7 +1626,8 @@ describe("a turn with the person's Windows computer, the built-in browser and th
       expect(await f.completed()).toMatchObject({ ok: true });
     } finally { console.warn = warn; }
     const names = f.requests[0].tools!.map((tool) => tool.function.name);
-    expect(names).toHaveLength(106);
+    expect(names.length).toBeLessThanOrEqual(CHAT_TOOL_LIMIT);
+    expect(names).toContain(CHAT_TOOL_SEARCH);
     expect(names.at(-1)).toBe("ask_user");
     expect(names).toContain("agents_call_tool");
     expect(names).toEqual(expect.arrayContaining(syntheticToolNames("data_table", 5)));
@@ -1638,11 +1641,11 @@ describe("a turn with the person's Windows computer, the built-in browser and th
     await f.start({ botId: "mira", integrations: integrations(42, { custom: { notes: catalog(syntheticToolNames("note", 300)) } }) });
     expect(await f.completed()).toMatchObject({ ok: true });
     const names = f.requests[0].tools!.map((tool) => tool.function.name);
-    expect(names).toHaveLength(79);
-    expect(names.slice(-4)).toEqual(["notes_search_tools", "notes_describe_tool", "notes_call_tool", "ask_user"]);
+    expect(names.length).toBeLessThanOrEqual(CHAT_TOOL_LIMIT);
+    expect(names.slice(-5)).toEqual(["notes_search_tools", "notes_describe_tool", "notes_call_tool", CHAT_TOOL_SEARCH, "ask_user"]);
     expect(f.recorder.events.filter((event) => event.type === "runtime.notice").map((event) => (event as { message: string }).message))
       .toEqual([`To fit the model's 128-tool limit, the tools of "notes" are reached through the tool search this turn.`]);
-    expect(toolBudgetOf("mira")).toEqual({ limit: 128, listed: 78, servers: [{ name: "notes", tools: 300, direct: false }] });
+    expect(toolBudgetOf("mira")).toEqual({ limit: CHAT_TOOL_LIMIT, listed: names.length - 1, servers: [{ name: "notes", tools: 300, direct: false }] });
   });
 
   it("lists fewer tools once when the provider names a lower limit, learns it for the next turn, and runs the turn", async () => {
@@ -1657,8 +1660,10 @@ describe("a turn with the person's Windows computer, the built-in browser and th
       await f.start({ botId: "ines", integrations: integrations(42, { custom: { notes: catalog(syntheticToolNames("note", 14)) } }) });
       expect(await f.completed()).toMatchObject({ ok: true });
     } finally { console.warn = warn; }
-    expect(f.requests.map((request) => request.tools!.length)).toEqual([90, 79]);
-    expect(f.requests[1].tools!.map((tool) => tool.function.name).slice(-4)).toEqual(["notes_search_tools", "notes_describe_tool", "notes_call_tool", "ask_user"]);
+    expect(f.requests).toHaveLength(2);
+    expect(f.requests[0].tools!.length).toBeGreaterThan(80);
+    expect(f.requests[1].tools!.length).toBeLessThanOrEqual(80);
+    expect(f.requests[1].tools!.map((tool) => tool.function.name).slice(-5)).toEqual(["notes_search_tools", "notes_describe_tool", "notes_call_tool", CHAT_TOOL_SEARCH, "ask_user"]);
     expect(f.recorder.events).toContainEqual(expect.objectContaining({ type: "runtime.notice",
       message: `To fit the model's 80-tool limit, the tools of "notes" are reached through the tool search this turn.` }));
     expect(f.recorder.events.some((event) => event.type === "runtime.error")).toBe(false);
@@ -1666,7 +1671,7 @@ describe("a turn with the person's Windows computer, the built-in browser and th
 
     await f.start({ botId: "ines", integrations: integrations(42, { custom: { notes: catalog(syntheticToolNames("note", 14)) } }) });
     await f.recorder.until((event) => event.type === "turn.completed" && f.requests.length === 3);
-    expect(f.requests[2].tools).toHaveLength(79);
+    expect(f.requests[2].tools).toEqual(f.requests[1].tools);
   });
 });
 

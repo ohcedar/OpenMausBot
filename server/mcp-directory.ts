@@ -383,6 +383,20 @@ function excluded(): DirectoryResult {
 
 const HOW_TO_SEARCH = `Find tool names with ${SEARCH_TOOL}({ "query": "what you want to do" }), then run one with ${CALL_TOOL}({ "name": "...", "arguments": {...} }).`;
 
+export function toolSearchMatch(tool: CatalogTool) {
+  const annotations = isRecord(tool.annotations) ? tool.annotations : {};
+  const description = tool.description ?? tool.title;
+  const input = inputSignature(tool.inputSchema);
+  const abbreviated = (typeof description === "string" && description.replace(/\s+/g, " ").trim().length > DESCRIPTION_CHARS) || input.includes("…") || signatureOmitsDetails(tool.inputSchema);
+  return {
+    name: tool.name,
+    description: oneLine(description, DESCRIPTION_CHARS),
+    input,
+    ...(abbreviated ? { needsDescription: true } : {}),
+    ...(annotations.readOnlyHint === true ? { readOnly: true } : annotations.destructiveHint === true ? { destructive: true } : {}),
+  };
+}
+
  export const DESCRIBE_BYTES = 40_000;
 const encoder = new TextEncoder();
 const byteLength = (text: string) => encoder.encode(text).length;
@@ -521,19 +535,7 @@ export interface DirectoryOptions {
     }
     const limit = Math.min(SEARCH_LIMIT_MAX, Math.max(1, Math.floor((rawLimit as number | undefined) ?? SEARCH_LIMIT_DEFAULT)));
     const found = await this.ranker(query, this.tools, limit);
-    const matches = found.slice(0, limit).filter((tool) => this.index.get(tool.name) === tool).map((tool) => {
-      const annotations = isRecord(tool.annotations) ? tool.annotations : {};
-      const description = tool.description ?? tool.title;
-      const input = inputSignature(tool.inputSchema);
-      const abbreviated = (typeof description === "string" && description.replace(/\s+/g, " ").trim().length > DESCRIPTION_CHARS) || input.includes("…") || signatureOmitsDetails(tool.inputSchema);
-      return {
-        name: tool.name,
-        description: oneLine(description, DESCRIPTION_CHARS),
-        input,
-        ...(abbreviated ? { needsDescription: true } : {}),
-        ...(annotations.readOnlyHint === true ? { readOnly: true } : annotations.destructiveHint === true ? { destructive: true } : {}),
-      };
-    });
+    const matches = found.slice(0, limit).filter((tool) => this.index.get(tool.name) === tool).map(toolSearchMatch);
     return result(matches.length
       ? { matches, next: `Run one with ${CALL_TOOL}({ "name": "...", "arguments": {...} }). For matches marked needsDescription, read ${DESCRIBE_TOOL} before first use for full instructions and schema.` }
       : { matches, next: `Nothing matched. Try other words, or one of these areas: ${areaSummary(this.tools, 600)}.` });
