@@ -37,7 +37,7 @@ export function createResumeCheck(deps: ResumeCheckDeps) {
     const window = record && !supportsCheckpoint ? knownContextWindowFor(model ?? undefined, instance.models, reading?.window) : undefined;
     const nativeWindow = replaysNatively(instance.driverKind)
       ? contextWindowFor(model ?? undefined, instance.models, modelContextReading(deps.store.taskByThread(bot.id, threadId), instance.instanceId, model)?.window) : undefined;
-    const bounds = nativeWindow && !record ? { budgetBytes: settings?.rebuildBytes ?? Math.max(DEFAULT_REBUILD_BYTES, Math.floor(nativeWindow * EVERY_TURN_BYTES_PER_WINDOW_TOKEN)), maxMessages: Number.MAX_SAFE_INTEGER, stable: true } : {};
+    const bounds = nativeWindow && !supportsCheckpoint && !record ? { budgetBytes: settings?.rebuildBytes ?? Math.max(DEFAULT_REBUILD_BYTES, Math.floor(nativeWindow * EVERY_TURN_BYTES_PER_WINDOW_TOKEN)), maxMessages: Number.MAX_SAFE_INTEGER, stable: true } : {};
     const selection = selectReplay(context, { ...replayOptionsForCheckpointSupport(supportsCheckpoint, settings?.rebuildBytes, window), ...bounds, excludedIds: skip, compaction: record, tools: replayToolCalls(activeMessages, settings) });
     return { context, replayable: context.filter((m) => !skip.has(m.id)), record, selection };
   };

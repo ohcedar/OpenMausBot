@@ -136,7 +136,7 @@ const helper = createResumeCheck({ store: { taskByThread: () => undefined, activ
 
 describe("checkpoint-aware extracted replay inputs", () => {
   it("keeps every active-tail entry for a checkpoint-capable engine despite a small native rebuild budget", () => {
-    const result = helper.replayInputs(bot, "thread", [], new Set(), { ...instance, generateCheckpoint: async () => ({ text: "", stopReason: "stop" }) }, "fixture");
+    const result = helper.replayInputs(bot, "thread", [], new Set(), { ...instance, driverKind: "openai-compat", models: { default: "fixture", options: [{ id: "fixture", label: "Fixture", contextWindow: 128_000 }] }, generateCheckpoint: async () => ({ text: "", stopReason: "stop" }) }, "fixture");
     expect(result.selection.compacted).toBe(0);
     expect(result.selection.transcript.map((m) => m.id)).toEqual(history.map((m) => m.id));
     expect(result.selection.transcript.map((m) => m.text)).toEqual(history.map((m) => m.text));
