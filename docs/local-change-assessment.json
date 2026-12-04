@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-01T21:19:09.341609+00:00",
-  "upstream": "e00b8f7843b14442aa1a4f974f5cd412356aac8c",
-  "previousIntegration": "003396d29dce5216fe9fcd433d2961fb54b4a63d",
-  "previousIntegratedUpstream": "3ed8c1b0c18e33153ac2a5141da239c0bbf3295b",
-  "implementationReviewedAt": "a2883d92cee1367b4c76d9b5420a41b0cd5f49da",
+  "date": "2026-12-04",
+  "upstream": "705d9494719b0391fed9a84d2adb831ad58ca4db",
+  "previousIntegration": "534f9eb051891ec79b6dad257483217f5da3b959",
+  "previousIntegratedUpstream": "e00b8f7843b14442aa1a4f974f5cd412356aac8c",
+  "implementationReviewedAt": "2026-12-04T13:21:23.615872+00:00",
   "workflow": "main-first; merge upstream/main; frozen PRs refreshed only on explicit user direction",
   "areas": [
     {
@@ -1234,6 +1234,7 @@
     "server/drivers/acp/background-text.test.ts",
     "server/drivers/acp/background-text.ts",
     "server/drivers/acp/core.ts",
+    "server/drivers/acp/driver-hooks.ts",
     "server/drivers/acp/model-config.ts",
     "server/drivers/acp/opencode-go.ts",
     "server/drivers/acp/opencode-startup-policy.test.ts",
@@ -1247,6 +1248,7 @@
     "server/drivers/agents-catalog-goldens/profiles.json",
     "server/drivers/agents-catalog.ts",
     "server/drivers/agents-routine-model-schema.ts",
+    "server/drivers/antigravity.ts",
     "server/drivers/approval-review-deadline.test.ts",
     "server/drivers/approval-review-effort.test.ts",
     "server/drivers/chat-host-computer.test.ts",
@@ -1410,6 +1412,8 @@
     "src/locales/de.json",
     "src/locales/en.json",
     "src/locales/es.json",
+    "src/locales/fa.json",
+    "src/locales/id.json",
     "src/locales/it.json",
     "src/locales/ja.json",
     "src/locales/ko.json",
@@ -1427,7 +1431,7 @@
     "src/state/store.test.ts",
     "src/state/store.tsx"
   ],
-  "coverageCount": 319,
+  "coverageCount": 323,
   "interpretation": "File membership records touched branches from actual snapshot diffs and semantic integration-only additions, not sole ownership of each hunk. Documentation/neutral changes are explicit supporting intents. Runtime readiness is recorded separately by final validation/build metadata.",
   "retirementDecision": "User explicitly retired local #3291 picker/ownership/billing feature in favor of upstream picker. Local arrangement card, grouping, special billing copy, opaque styling and feature-only tests were removed; frozen branch and evidence preserved. Other residual behavior retained where not demonstrably superseded. The duplicate ACP timer implementation remains superseded; the requested 30-minute ACP prompt-silence and server turn-inactivity defaults remain supported.",
   "compatibilityResolutions": [
@@ -1654,12 +1658,11 @@
     ]
   },
   "latestMergeReview": {
-    "date": "2026-12-01",
-    "pinnedUpstream": "e00b8f7843b14442aa1a4f974f5cd412356aac8c",
-    "purposeCount": 16,
-    "localDifferencePaths": 319,
-    "receipt": ".omb-scratch/daily-check-20261201/final-receipt.json",
-    "applicationSource": "a2883d92cee1367b4c76d9b5420a41b0cd5f49da"
+    "date": "2026-12-04",
+    "upstream": "705d9494719b0391fed9a84d2adb831ad58ca4db",
+    "applicationSource": "caa6c64dabbb3281c44e82b8c5e100dbd9eb0017",
+    "retirementDecision": "No maintained local purpose retired; Chat Completions global discovery and automatic context-room rewrite intentionally excluded pending equivalent protection; duplicate Claude account declaration removed with extracted helper retained.",
+    "verification": "Selected compact initial plus targeted recovery, focused controls, static, renderer and packaging passed."
   },
   "upgrade20261026": {
     "pinnedUpstream": "0d8eacc65cd3b783a0d28d019d39e6367780b911",
@@ -7118,6 +7121,100 @@
       "focused": "9 selected tests passed, including nested gateway capacity, bridge-only refusal and startup throttle",
       "catalog": "64 passed, regenerate then verify with unchanged assertions"
     },
-    "qualification": "pending"
+    "qualification": {
+      "atUtc": "2026-12-04T13:21:23.615872+00:00",
+      "applicationSource": "caa6c64dabbb3281c44e82b8c5e100dbd9eb0017",
+      "upstream": "705d9494719b0391fed9a84d2adb831ad58ca4db",
+      "compactInitialSource": "9163a6f0f801f5373050f1faebc71b43db0a6d21",
+      "compactInitial": {
+        "passed": 388,
+        "failed": 5,
+        "durationSeconds": 44.907
+      },
+      "compactRecovery": {
+        "delegatedApprovalFixture": "17/17 after adding missing synthetic middle bot; no expectation changed",
+        "isolatedE2E": "4/4 passed on host after sandbox EPERM; 8 unselected"
+      },
+      "selectedCompactCases": 393,
+      "remainingSelectedFailures": 0,
+      "focusedAdditional": {
+        "gatewayAndStartupAndBridge": 9,
+        "catalog": 64,
+        "quietContextStartupContinuationSelected": 4,
+        "controlsAndContinueAfterLimit": 14,
+        "realRendererComposer": 1
+      },
+      "static": {
+        "types": true,
+        "lint": true,
+        "layers": true,
+        "locales19": true
+      },
+      "packaged": [
+        {
+          "name": "artifact",
+          "command": [
+            "python3",
+            "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261204/verify-artifact.py"
+          ],
+          "exitCode": 0,
+          "seconds": 0.764,
+          "atUtc": "2026-12-04T13:19:51.544509+00:00"
+        },
+        {
+          "name": "asar",
+          "command": [
+            "node",
+            "/Users/cedar/Documents/Software_Projects/OpenMausBot/.omb-scratch/daily-check-20261204/verify-asar.cjs"
+          ],
+          "exitCode": 0,
+          "seconds": 0.147,
+          "atUtc": "2026-12-04T13:19:51.692392+00:00"
+        },
+        {
+          "name": "signature",
+          "command": [
+            "/usr/bin/codesign",
+            "--verify",
+            "--deep",
+            "--strict",
+            "--verbose=2",
+            "/private/tmp/omb-20261204-125915-cloud-candidate/release/mac-arm64/OpenMausBot.app"
+          ],
+          "exitCode": 0,
+          "seconds": 0.219,
+          "atUtc": "2026-12-04T13:19:51.911461+00:00"
+        },
+        {
+          "name": "packaged-server",
+          "command": [
+            "node",
+            "scripts/smoke-packaged-server.mjs",
+            "--browser-bundle",
+            "/private/tmp/omb-20261204-125915-cloud-candidate/release/mac-arm64/OpenMausBot.app/Contents/Resources/browser-engine"
+          ],
+          "exitCode": 0,
+          "seconds": 16.913,
+          "atUtc": "2026-12-04T13:20:08.825293+00:00"
+        },
+        {
+          "name": "browser-bundle",
+          "command": [
+            "node",
+            "scripts/smoke-browser-bundle.mjs",
+            "--resources",
+            "/private/tmp/omb-20261204-125915-cloud-candidate/release/mac-arm64/OpenMausBot.app/Contents/Resources",
+            "--target",
+            "darwin-arm64"
+          ],
+          "exitCode": 0,
+          "seconds": 3.836,
+          "atUtc": "2026-12-04T13:20:12.661451+00:00"
+        }
+      ],
+      "nativeArm64Checks": 42,
+      "buildRetry": "default signing failed Apple timestamp; exact candidate host retry passed unchanged signing config",
+      "scope": "No full upstream suite, live models/services, or qualification of deliberately excluded Chat Completions rewrite/retry semantics. No settings or installed app changes."
+    }
   }
 }
