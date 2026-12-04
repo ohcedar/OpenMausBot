@@ -3776,7 +3776,7 @@
   "permissions.approval.helpHanded": "新しいスレッド、ルーティン、このボットに任された作業の既定値です。「承認を求める」と「フルアクセス」は、既存のすべてのスレッドにも即座に適用されます。",
   "permissions.approval.applyFull": "すべてのスレッドにフルアクセスを適用",
   "permissions.outbound.title": "代理での送信",
-  "permissions.outbound.help": "接続済みアプリを通じたメール、メッセージ、投稿、招待、支払いが対象です。読み取りと下書きは送信に含まれません。フルアクセスでは、ここでルールを設定しない限り、確認せずに送信します。",
+  "permissions.outbound.help": "接続済みアプリを通じたメール、メッセージ、投稿、招待、支払いが対象です。読み取りと下書きは送信に含まれません。これらの送信ルールはフルアクセス未満のレベルで適用されます。フルアクセスでは承認カードや1日の上限なしで送信しますが、アプリとツールの制限は引き続き適用されます。",
   "permissions.outbound.ask": "毎回確認する",
   "permissions.outbound.askHint": "送信のたびに、あなたの操作を待ちます。",
   "permissions.outbound.allow": "確認せずに送信",
