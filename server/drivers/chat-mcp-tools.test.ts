@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import * as gateConfig from "../mcp-gate-config.ts";
 import { AppObserver } from "../mcp-app-observer.ts";
 import { augmentedPath } from "../env-path.ts";
-import { CHAT_DISCOVERED_TOOL_COUNT, CHAT_LISTED_CATALOG_BYTES, CHAT_TOOL_SEARCH, ChatToolSessionError, mountChatTools, trimmedToolsNotice, type ChatToolSession } from "./chat-mcp-tools.ts";
+import { CONFIGURED_STARTS_AT_ONCE, CHAT_DISCOVERED_TOOL_COUNT, CHAT_LISTED_CATALOG_BYTES, CHAT_TOOL_SEARCH, ChatToolSessionError, mountChatTools, trimmedToolsNotice, type ChatToolSession } from "./chat-mcp-tools.ts";
 import { availableTools, catalogProfileFromEnv } from "./agents-catalog.ts";
 import { chatToolNotices, directServers } from "./chat-mcp-tools.ts";
 import { MESSAGE_FILE_MAX_BYTES } from "../message-file.ts";
@@ -582,6 +582,22 @@ describe("Chat MCP session", () => {
     await vi.waitFor(() => expect(alive(failed.read().pid)).toBe(false));
     expect(alive(ready.read().pid)).toBe(true);
     await expect(session.execute("ready_write", { value: "still works" }, ready.controller.signal)).resolves.toMatchObject({ ok: true, text: "recorded:still works" });
+    warn.mockRestore();
+  });
+
+  it("starts at most CONFIGURED_STARTS_AT_ONCE configured servers at once, and the rest as those finish", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const hung = fixture(`if (message.method === "initialize") continue;`);
+    const before = spawned.length;
+    const servers = Object.fromEntries(Array.from({ length: CONFIGURED_STARTS_AT_ONCE + 4 }, (_, i) => [`h${i}`, hung.server]));
+    const mounting = mountChatTools({ custom: servers }, hung.controller.signal, false, undefined, undefined, undefined, undefined, undefined, undefined, { startupMs: 1_500 });
+    await vi.waitFor(() => expect(spawned.length - before).toBe(CONFIGURED_STARTS_AT_ONCE));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(spawned.length - before).toBe(CONFIGURED_STARTS_AT_ONCE);
+    const session = await mounting;
+    sessions.push(session);
+    expect(spawned.length - before).toBe(CONFIGURED_STARTS_AT_ONCE + 4);
+    expect(session.skipped).toHaveLength(CONFIGURED_STARTS_AT_ONCE + 4);
     warn.mockRestore();
   });
 

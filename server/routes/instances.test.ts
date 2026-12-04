@@ -200,6 +200,11 @@ describe("whether the server can start a bot", () => {
     const none = await serve({ describeInstances: async () => [{ instanceId: "codex", snapshot: { state: "unavailable" } }] });
     expect(await none.call("GET", "/api/health/engines")).toEqual({ app: "openmausbot", engines: 0 });
   });
+
+  it("counts none while the bots' sandbox is required and not running, so an update that leads there is rolled back", async () => {
+    const refusing = await serve({ describeInstances: async () => [{ instanceId: "claude", snapshot: { state: "available" } }], boxRefusing: () => true });
+    expect(await refusing.call("GET", "/api/health/engines")).toEqual({ app: "openmausbot", engines: 0, sandbox: "refusing" });
+  });
 });
 
 describe("an engine's check", () => {
@@ -594,5 +599,18 @@ describe("the body a route reads", () => {
       expect(response.status, path).toBe(413);
       expect(((await response.json()) as { error?: string }).error, path).toBe("body too large");
     }
+  });
+});
+
+describe("an install's progress", () => {
+  it("answers for an Antigravity account, nothing running, and is no route for another engine", async () => {
+    const { base, registry } = await serve();
+    const fakeEngine = await fetch(`${base}/api/instances/a/install`);
+    expect(fakeEngine.status).toBe(404);
+    Object.assign(registry.get("a")!, { driverKind: "antigravityAgent" });
+    const antigravity = await fetch(`${base}/api/instances/a/install`);
+    expect(antigravity.status).toBe(200);
+    expect(antigravity.headers.get("cache-control")).toBe("no-store");
+    expect(await antigravity.json()).toEqual({ installing: false });
   });
 });

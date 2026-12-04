@@ -22,6 +22,7 @@ import { CALL_TOOL, DESCRIBE_TOOL, LISTED_TOOLS_MAX, SEARCH_TOOL, ToolDirectory,
 import { appMountFor, mcpStdioServer } from "../mcp-gate-config.ts";
 import { AppObserver, modelVisible, withUiExtension } from "../mcp-app-observer.ts";
 import { REMOTE_MCP_STARTUP_MS, remoteMcpSpec } from "../mcp-http.ts";
+import { startSlots } from "../start-slots.ts";
 import { startCheckTimeout } from "../mcp-start-time.ts";
 import { compileServerToolSchema, schemaProblems } from "../mcp-schema-validator.ts";
 import { fitToolList } from "../mcp-tool-schema.ts";
@@ -83,6 +84,7 @@ function chatToolName(server: string, tool: string): string {
   return `${server}_${tool}`.toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 64) || "mcp_tool";
 }
 const STARTUP_MS = 8_000;
+export const CONFIGURED_STARTS_AT_ONCE = 8;
 /** A small Cloud home that is busy can take this long to load Node and a server's own imports. */
 const CLOUD_STARTUP_MS = 30_000;
 /** Windows starts each of the app's built-ins as its own Electron process, all at once, and scans each new executable first. */
@@ -603,7 +605,8 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     };
     const waitAll = !options.background || !servers.some(([, descriptor]) => descriptor === agentsServer);
     // Concurrent starts, consumed in config order so names and collision suffixes stay stable.
-    const mounts = servers.map(async ([name, descriptor], index) => {
+    const slot = startSlots(CONFIGURED_STARTS_AT_ONCE);
+    const startOne = async ([name, descriptor]: (typeof servers)[number], index: number) => {
       if (signal.aborted || closed) throw aborted();
       const client = new ChatMcpClient(descriptor, computerUse, index >= builtIns);
       clients.push(client);
@@ -628,7 +631,8 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       const launch = createHash("sha256").update(JSON.stringify(descriptor)).digest("hex");
       return { name, client, launch, builtInBrowser: descriptor === integrations?.browser, agents: descriptor === agentsServer,
         required: index < builtIns && mustHave(descriptor), hostComputer: descriptor === integrations?.localComputer && integrations?.localComputer?.scope === "local-computer", tools, host, ...(host?.state === "pending" ? { ready: host.ready } : {}) };
-    });
+    };
+    const mounts = servers.map((row, index) => index < builtIns ? startOne(row, index) : slot(() => startOne(row, index)));
     const settled = mounts.map((mount, index) => mount.then((value) => { mounted[index] = { status: "fulfilled", value }; },
       (reason: unknown) => { mounted[index] = { status: "rejected", reason }; }).then(() => options.onSettled?.(servers[index]![0])));
     await Promise.all(settled.filter((_, index) => waitAll || waited(index)));

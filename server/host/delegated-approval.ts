@@ -14,16 +14,21 @@ export function createDelegatedApprovals(deps: {
   driverKind(selection: ModelSelection): string | undefined;
   cloudGuestDriven(threadId: string): boolean;
   handsNoLevel?(threadId: string): boolean;
+  bridged?(from: BotRecord, target: BotRecord): boolean;
   sourceApprovalMode(botId: string, threadId: string): ApprovalMode;
   approvalModeForTurn(bot: BotRecord, peerInitiated?: boolean, threadId?: string): ApprovalMode;
 }) {
 type GrantSource = Pick<HandoffView, "botId" | "threadId"> & Partial<Pick<HandoffView, "parentId" | "mode" | "status">>;
-function chiefSource(source: GrantSource | undefined): GrantSource | undefined {
+function chiefSource(source: GrantSource | undefined, target: BotRecord): GrantSource | undefined {
   let grantSource = source;
+  let below = target;
   const visited = new Set<string>();
   for (let steps = 0; grantSource && steps < 32; steps++) {
     if (grantSource.mode === "consult" || grantSource.status === "failed" || grantSource.status === "cancelled" || deps.handsNoLevel?.(grantSource.threadId)) { grantSource = undefined; break; }
-    if (chiefLevel(deps.store().bot(grantSource.botId))) break;
+    const sender = deps.store().bot(grantSource.botId);
+    if (deps.bridged && (!sender || deps.bridged(sender, below))) return undefined;
+    if (chiefLevel(sender)) break;
+    if (sender) below = sender;
     const parent = grantSource.parentId;
     if (!parent || visited.has(parent)) { grantSource = undefined; break; }
     visited.add(parent);
@@ -36,7 +41,7 @@ function noteDelegation(bot: BotRecord, threadId: string, handoffId: string, sel
   const handoff = deps.coordinator().node(handoffId);
   const source = handoff?.parentId ? deps.coordinator().node(handoff.parentId) : undefined;
   const origin = delegationOriginKind(handoff ? deps.coordinator().node(handoff.rootId) : undefined);
-  const grant = chiefSource(source);
+  const grant = chiefSource(source, bot);
   const chief = grant && deps.store().bot(grant.botId);
   const from = source && deps.store().bot(source.botId);
   const own = deps.approvalModeForTurn(deps.store().projectBotForTask(bot.id, threadId) ?? bot, true, threadId);
@@ -70,7 +75,7 @@ function delegatedLevel(from: BotRecord, fromThreadId: string, target: BotRecord
 
  function roomTurnLevel(bot: BotRecord, threadId: string, source: Pick<HandoffView, "botId" | "threadId"> & Partial<Pick<HandoffView, "parentId" | "mode" | "status">> | undefined, origin: "person" | "routine" | "outside" = "outside", mode?: HandoffView["mode"], ceiling?: ApprovalMode): ApprovalMode {
   if (deps.cloudGuestDriven(threadId)) return "ask";
-  const grantSource = deps.handsNoLevel?.(threadId) ? undefined : chiefSource(source);
+  const grantSource = deps.handsNoLevel?.(threadId) ? undefined : chiefSource(source, bot);
   const from = grantSource ? deps.store().bot(grantSource.botId) : undefined;
   const recipient = deps.store().projectBotForTask(bot.id, threadId) ?? bot;
   const own = deps.approvalModeForTurn(recipient, source !== undefined, threadId);

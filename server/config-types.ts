@@ -3,6 +3,8 @@ import type { ModelSelection, InstanceConfigMap } from "./contracts.ts";
 import type { NewBotDefaults } from "./new-bot-defaults.ts";
 import type { EffortLevel } from "../shared/wire.ts";
 import type { ApprovalReviewSettings } from "../shared/approval-review.ts";
+import type { PrivacyConfig } from "../shared/privacy.ts";
+import type { VideoGenerationConfig } from "./video-generation-config.ts";
 import type { ImageGenerationConfig } from "../shared/image-generation.ts";
 import type { LoopGuardConfig } from "./host/loop-guard.ts";
 import type { UsageCapsConfig } from "./usage-caps-config.ts";
@@ -32,7 +34,7 @@ export interface AppConfig extends HelperConfig {
   mcpServers?: Record<string, unknown>;
   language?: string; computerName?: string;
   xai?: { key?: string; url?: string };
-  mistral?: { key?: string };
+  mistral?: { key?: string }; minimax?: { key?: string };
   cerebras?: { key?: string }; treg?: { key?: string }; /** Postiz: an organisation API key and the server it belongs to (blank: Postiz Cloud). */ postiz?: { key?: string; url?: string };
   groq?: { key?: string; url?: string };
   greenference?: { key?: string }; modelgo?: { key?: string };
@@ -46,7 +48,7 @@ export interface AppConfig extends HelperConfig {
   budgets?: { monthlyUsd?: number; warnAtPercent?: number }; usageCaps?: UsageCapsConfig;
   decisions?: { retentionDays?: number };
   loopGuard?: LoopGuardConfig;
-  safetyFloor?: { enabled?: boolean };
+  safetyFloor?: { enabled?: boolean }; privacy?: PrivacyConfig;
   billing?: { currency?: string; prices?: Record<string, { inputPerMillion: number; outputPerMillion: number; cachedInputPerMillion?: number }> };
   openaiCompat?: { key?: string; url?: string; model?: string; provider?: string; customHeaders?: OpenAICompatCustomHeadersConfig; contextWindows?: Record<string, Record<string, number>> };
   composio?: { apiKey?: string; userId?: string; sessionId?: string };
@@ -58,6 +60,7 @@ export interface AppConfig extends HelperConfig {
   tts?: TtsConfig;
   decider?: DeciderConfig;
   imageGen?: ImageGenerationConfig;
+  videoGen?: VideoGenerationConfig;
   live?: LiveConfig;
   profile?: { name?: string; email?: string; aboutMe?: string; avatarUrl?: string }; everyBotRules?: string;
   threads?: { maxConcurrentPerBot: number; eventLogMaxBytes?: number; eventLogRetentionDays?: number }; burst?: { maxParallel?: number };
@@ -70,7 +73,7 @@ export interface AppConfig extends HelperConfig {
   rooms?: { turnTimeoutMinutes: number };
   mcp?: { callTimeoutMinutes?: number };
   memory?: { captureQuietMs?: number; tidyHour?: number };
-  features?: { skillAuthoring?: boolean; skillReview?: boolean; skillReviewSteps?: number; showToolCalls?: boolean; browser?: boolean; sharedComputers?: boolean; claudeUserMcp?: boolean; claudeUserSkills?: boolean; llmThreadTitles?: boolean; smartSetupChoices?: boolean; autoRecall?: boolean; skillsLibrary?: boolean; shareLearnedSkills?: "off" | "ask" | "auto"; roomMemoryCapture?: boolean; parallelRoomJobs?: boolean; chiefEscalations?: boolean; acpPlanLines?: boolean; savedSteps?: boolean; agentsToolBridge?: boolean; usbPhoneTakeover?: boolean; cloudComputerAutoReplace?: boolean; phonePush?: boolean; skillBurger?: boolean; threadTabs?: boolean; suggestedReplies?: boolean; promotions?: boolean };
+  features?: { skillAuthoring?: boolean; skillReview?: boolean; skillReviewSteps?: number; showToolCalls?: boolean; browser?: boolean; sharedComputers?: boolean; claudeUserMcp?: boolean; claudeUserSkills?: boolean; llmThreadTitles?: boolean; smartSetupChoices?: boolean; autoRecall?: boolean; skillsLibrary?: boolean; shareLearnedSkills?: "off" | "ask" | "auto"; roomMemoryCapture?: boolean; parallelRoomJobs?: boolean; chiefEscalations?: boolean; acpPlanLines?: boolean; savedSteps?: boolean; agentsToolBridge?: boolean; continueAfterLimit?: boolean; usbPhoneTakeover?: boolean; cloudComputerAutoReplace?: boolean; phonePush?: boolean; skillBurger?: boolean; threadTabs?: boolean; suggestedReplies?: boolean; promotions?: boolean };
   onboarding?: { completedAt?: string; version?: number; reelSeen?: boolean; hintsSeen?: string[]; firstTurnAt?: string };
   threadTitles?: { model?: { instanceId: string; model: string } | null; followUp?: boolean };
   teammateSkills?: unknown;

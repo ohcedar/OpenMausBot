@@ -33,6 +33,7 @@ import { RequestTooLargeError, resendsAllowed, sizeChange, smallerResend } from 
 import { requestTooLargeMessage } from "../../shared/request-too-large.ts";
 import { toolSchemaProfileFor } from "../tool-schema-profile.ts";
 import { classifyContinuable, writeTurnHandoff } from "../turn-continuation.ts";
+import { localServerTurn } from "./local-server-queue.ts";
 import { KEY_REJECTED_REASON, keyRejected } from "../key-rejections.ts";
 import { announcesAction } from "./chat-announcement.ts"; import { shellOff } from "./shell-off.ts"; import { liveMaxTurnToolCalls } from "../config-switches-live.ts";
 function finalResponseText(output: ResponseItem[]): string {
@@ -95,7 +96,11 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     signal?: AbortSignal, onDelta?: (delta: string, kind: "assistant_text" | "reasoning_text") => void,
     tools: ChatToolDefinition[] = [], variant?: string, threadId?: string,
     extras: Pick<TextGenerationOptions, "onUsage" | "maxOutputTokens"> & { headerContext?: RuntimeHeaderContext; checkpoint?: CheckpointGenerationOptions; onProtocolOutput?: () => void } = {}) =>
-    completeRaw(route, messages, model, stream, signal, onDelta, tools, extras.onUsage, extras.checkpoint, extras.onProtocolOutput, variant, threadId, extras);
+    (async () => {
+      const release = options.localModel ? await localServerTurn(options.apiUrl, signal) : undefined;
+      try { return await completeRaw(route, messages, model, stream, signal, onDelta, tools, extras.onUsage, extras.checkpoint, extras.onProtocolOutput, variant, threadId, extras); }
+      finally { release?.(); }
+    })();
 
   const complete = async (
     messages: OpenAIChatMessage[],

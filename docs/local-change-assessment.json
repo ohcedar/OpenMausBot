@@ -903,7 +903,7 @@
       "assessedUpstream": "3ed8c1b0c18e33153ac2a5141da239c0bbf3295b",
       "review20261124": "Boundedly fetch only2766 missing blobs reachable from fixed public upstream pin with noop negotiation. Verify types/hashes/closure/full fsck and unchanged refs/config/exclusions. Matching failed owner released through guard, then fresh verified recovery. New pre-attempt availability check passes31temporary-Git cases, including two red/green failure regressions.",
       "review20261125": "Use guarded begin/check/integrate/promote/release, pre-merge recovery branch and restore-verified bundle, fixed public upstream pin and bounded object preparation.1380 missing reachable blobs were verified by type/hash; no global fetch/config change or hydration of three non-main omissions. The initial symbolic fetch was rejected before execution; approved exact-SHA alternative succeeded.",
-      "review20261127": "Guarded begin created dated baseline recovery ref and independently restore-tested bundle before merge; fixed upstream pin prepared2858 exact missing blobs, with type/hash/closure and unchanged config/exclusions. Preserve new temporary-path absence as baseline, never prune/restore it. Frozen offline dependency gap completed only from public lockfile packages, no credentials/lifecycle scripts. Native browser updated0.37\u21920.39 via checksum-pinned preparation; no old cache accepted as current.",
+      "review20261127": "Guarded begin created dated baseline recovery ref and independently restore-tested bundle before merge; fixed upstream pin prepared2858 exact missing blobs, with type/hash/closure and unchanged config/exclusions. Preserve new temporary-path absence as baseline, never prune/restore it. Frozen offline dependency gap completed only from public lockfile packages, no credentials/lifecycle scripts. Native browser updated0.37→0.39 via checksum-pinned preparation; no old cache accepted as current.",
       "review20261128": "Use guarded recovery/merge/promotion, fixed public upstream pin and622 exact missing blobs verified by type/hash/closure. Preserve118 original worktree records and12 edit hashes, frozen refs and20 missing paths. Review completed user branch through supported task status, merge its exact commit only in candidate and preserve its ref/worktree. Reuse924 hash-matching native files only after all11 preparation/pin/lock inputs match.",
       "review20261129": "Use required guarded baseline recovery branch/independently restored bundle before merge; fixed public pin with774 exact missing blob types/hashes/closure verified. Preserve119 original records,12 edit hashes,20 missing paths, all frozen refs and installed output. Ten native preparation/build inputs unchanged; parsed lock differs only in Electron43.8.13 and Undici8.13.1, all other locked dependencies identical;924 native cached files hash-verified, current CUA SDK/speech rebuilt.",
       "review20261130": "Use guarded baseline19fdbc3d2 recovery branch and independently restored bundle before clean merge. Only15 exact missing pin blobs fetched, type/hash/closure verified, three non-main omissions preserved. Preserve121 original records,12 edits and20 missing paths. All11 native preparation/pin/lock inputs match and924 cached files hash-match; current CUA/speech prep and exact-source qualification remain mandatory.",
@@ -6444,7 +6444,7 @@
       "acp_quiet_timer": "Keep30-minute quiet default and only the reconciled current-prompt timer. Adopt upstream text-only-model/media/auth changes without restoring the obsolete duplicate timer or treating a refusal as trusted no-start evidence.",
       "supporting_refactors": "Adopt upstream equivalent Claude CLI-version and native-turn-result modules, preserving public exports; shared prompt constants replace exact duplicated bodies. Keep checkpoint/account/config/completion extractions; port gateway1M matching, authMeta, secret trimming, VPS idle and suggested-reply fields. Remove obsolete roomFeed/teamBoard feature fields as upstream makes those surfaces unconditional, rather than retaining dead switches.",
       "diagnostics": "Keep dated efficiency captures and redacted diagnostics. Current Antigravity/Gemini schema fitting, MCP cold-start behavior and error normalization complement local direct-model byte/count deferral; no unsupported efficiency, real latency, quota, billing or usage claims.",
-      "maintenance_policy": "Guarded begin created dated baseline recovery ref and independently restore-tested bundle before merge; fixed upstream pin prepared2858 exact missing blobs, with type/hash/closure and unchanged config/exclusions. Preserve new temporary-path absence as baseline, never prune/restore it. Frozen offline dependency gap completed only from public lockfile packages, no credentials/lifecycle scripts. Native browser updated0.37\u21920.39 via checksum-pinned preparation; no old cache accepted as current.",
+      "maintenance_policy": "Guarded begin created dated baseline recovery ref and independently restore-tested bundle before merge; fixed upstream pin prepared2858 exact missing blobs, with type/hash/closure and unchanged config/exclusions. Preserve new temporary-path absence as baseline, never prune/restore it. Frozen offline dependency gap completed only from public lockfile packages, no credentials/lifecycle scripts. Native browser updated0.37→0.39 via checksum-pinned preparation; no old cache accepted as current.",
       "integration_test_alignment": "Use compact retained-purpose manifest plus focused stream/history/stand-in/config/auth/session-refresh and canonical real-renderer composer checks. Preserve initial failures. Keep unchanged host budget assertion and repair production ordering without double counting. Adapt old immediate length-failure fixture to assert failure after all8 bounded continuations, adding successful exact-history continuation coverage. No assertion weakening or full-suite run.",
       "routine_model_selection": "Keep routine model/follow-default, permission confirmation and Undo snapshots. Adopt upstream room feeds, department ordering, main-thread changes and stopped handshake/room-skill claim timing. Preserve subtree Stop and no orphan continuation; new UI defaults are upstream behavior, not restoration of3291.",
       "startup_recovery_hold": "Keep no-start/replay, old interrupted-turn and full connection-sheet limitations distinct. Adopt upstream bounded MCP cold-start waiting, prompt-refresh/session rebuild, Cloud idle/sign-in and attachment-cleanup fixes. No live app/data migration. Real composer send/reply/tool chip is qualified separately from settings/device/native/cloud flows.",
@@ -6951,5 +6951,173 @@
       "Exact Moonshot original-description and warning assertions"
     ],
     "releaseCaveat": "Pinned main identifies0.1.191; latest reviewed published releasev0.1.190. Opt-in GLM/Composio/Cartesia require own accounts/keys and may incur provider charges; none enabled or called."
+  },
+  "dailyMaintenance20261204": {
+    "date": "2026-12-04",
+    "upstream": "705d9494719b0391fed9a84d2adb831ad58ca4db",
+    "previousIntegration": "534f9eb051891ec79b6dad257483217f5da3b959",
+    "previousIntegratedUpstream": "e00b8f7843b14442aa1a4f974f5cd412356aac8c",
+    "implementationReviewedAt": "2026-12-04T13:11:19.756383+00:00",
+    "initialOverlaps": 101,
+    "conflictsResolvedProvisionally": 39,
+    "areas": [
+      {
+        "purpose": "catalog_history",
+        "disposition": "retain pending combined review",
+        "evidence": "Upstream universal search and context-window-ranked catalog (#8596), configured-start parallelism and core built-ins overlap local deferral. Retain scope/schema enforcement, exact history and stable fingerprints unless proven equivalent. Compare the conflicting code and existing selected regressions; no retirement yet.",
+        "overlap": [
+          "server/drivers/chat-mcp-tools.test.ts",
+          "server/drivers/chat-mcp-tools.ts",
+          "server/drivers/openai-chat.ts"
+        ]
+      },
+      {
+        "purpose": "context_capacity",
+        "disposition": "retain pending combined review",
+        "evidence": "Upstream llama.cpp alias serving-window propagation now preserves single-model aliases; independent #3393 report still indicates nested metadata/input-cap gap. Retain manual endpoint/model override and actual served capacity; verify before claiming support.",
+        "overlap": [
+          "server/drivers/openai-compat.ts",
+          "server/drivers/openai-context-window.test.ts",
+          "server/index.ts"
+        ]
+      },
+      {
+        "purpose": "cumulative_checkpoints",
+        "disposition": "retain pending combined review",
+        "evidence": "Core validated checkpoint implementation paths unchanged; new local-model reply allowance/context recovery and fake Claude changes require combined focused checks. Do not replay completed work.",
+        "overlap": [
+          "server/context-compaction.e2e.test.ts",
+          "server/testing/fake-claude-cli.ts"
+        ]
+      },
+      {
+        "purpose": "delegation_ceiling",
+        "disposition": "retain pending combined review",
+        "evidence": "New shared team bridge and source audience authority restrictions in delegated-level require independent preservation. No grant expansion or safety-floor weakening.",
+        "overlap": [
+          "server/bot-link/link.ts",
+          "server/host/delegated-level.ts",
+          "server/runtime/runtime.ts"
+        ]
+      },
+      {
+        "purpose": "isolated_review",
+        "disposition": "retain pending combined review",
+        "evidence": "Local review implementation unchanged; Settings place routing changed. Preserve exact action identity, tool-denied isolation, uncertainty handling and current permission restrictions.",
+        "overlap": [
+          "src/components/settings/SettingsWindow.test.ts",
+          "src/components/settings/pages/PlacePages.tsx",
+          "src/components/settings/settings-index.ts"
+        ]
+      },
+      {
+        "purpose": "live_approval",
+        "disposition": "retain pending combined review",
+        "evidence": "Upstream bot-model return policy, engine mode changes and settings redesign overlap. Retain source/native ceilings, live revocation and required confirmation boundaries; protect safety-sensitive behavior.",
+        "overlap": [
+          "packages/phone-protocol/src/approval-mode.ts",
+          "server/approval-mode.test.ts",
+          "server/routes/bot-patch.test.ts",
+          "server/routes/bot-patch.ts",
+          "server/runtime/runtime.ts",
+          "src/components/ChatView.controls.test.ts",
+          "src/components/Composer.tsx",
+          "src/components/ComposerPlusMenu.tsx"
+        ]
+      },
+      {
+        "purpose": "model_agent_picker",
+        "disposition": "retired as previously directed",
+        "evidence": "Existing retirement remains; no restoration.",
+        "overlap": []
+      },
+      {
+        "purpose": "opencode_reviewer",
+        "disposition": "retain pending combined review",
+        "evidence": "Local exact-model isolated route unchanged; ACP background text changes must retain no-start hold and no tool access.",
+        "overlap": [
+          "server/drivers/acp/background-text.test.ts",
+          "server/drivers/acp/background-text.ts"
+        ]
+      },
+      {
+        "purpose": "acp_quiet_timer",
+        "disposition": "retain pending combined review",
+        "evidence": "Upstream quiet-status now adds provider error notices; preserve single timer and configured quiet policy without duplicate timers.",
+        "overlap": [
+          "server/drivers/acp/acp.test.ts",
+          "server/drivers/acp/core.ts",
+          "server/drivers/acp/quiet-status.ts",
+          "server/index.ts",
+          "server/runtime/types.ts"
+        ]
+      },
+      {
+        "purpose": "supporting_refactors",
+        "disposition": "retain pending combined review",
+        "evidence": "Upstream Devices/Settings/Cloud and runtime extraction changes overlap local typed boundaries. Preserve fields and compile; do not revive duplicate helpers.",
+        "overlap": [
+          "electron/cloud-home.mjs",
+          "scripts/testing/file-size-ratchet.test.ts",
+          "src/components/settings/settings-index.ts",
+          "src/state/store.test.ts"
+        ]
+      },
+      {
+        "purpose": "diagnostics",
+        "disposition": "retain pending combined review",
+        "evidence": "Historical evidence only. New Off the grid privacy and telemetry split are meaningful; no settings changes or live telemetry.",
+        "overlap": []
+      },
+      {
+        "purpose": "maintenance_policy",
+        "disposition": "retain pending combined review",
+        "evidence": "Guard and compact runner unchanged; recovery verified and exact object closure materialized. Preserve all original worktree and user edit records, installed app and frozen refs.",
+        "overlap": [
+          "scripts/check-module-scopes.mjs"
+        ]
+      },
+      {
+        "purpose": "integration_test_alignment",
+        "disposition": "retain pending combined review",
+        "evidence": "Select existing compact manifest plus focused conflict and relevant startup/security checks. No qualification claim before exact-source result.",
+        "overlap": [
+          "server/decision-log-wiring.test.ts"
+        ]
+      },
+      {
+        "purpose": "routine_model_selection",
+        "disposition": "retain pending combined review",
+        "evidence": "Local model selector and request helper unchanged; upstream preferred result conversation and queued task changes overlap routes; preserve authorization and model snapshot.",
+        "overlap": []
+      },
+      {
+        "purpose": "startup_recovery_hold",
+        "disposition": "retain pending combined review",
+        "evidence": "No supported local hold retirement; upstream CLI recovery does not prove no earlier work.",
+        "overlap": []
+      },
+      {
+        "purpose": "automation_instruction_integrity",
+        "disposition": "retain pending combined review",
+        "evidence": "Preferred result-thread handling now validates ownership; preserve complete instruction reads and serialized/redacted edit protections.",
+        "overlap": [
+          "server/app-triggers.test.ts",
+          "server/app-triggers.ts"
+        ]
+      }
+    ],
+    "deliberateExclusions": [
+      "Chat Completions upstream global discovery rewrite and new global-directory test expectations: keep stricter prior per-server byte/count, original schemas, scope checks, complete hidden catalog fingerprint and existing connector diagnostic behavior. Adopt upstream configured-start throttling with its unchanged focused test. Other engines retain their upstream code; no claim that universal discovery is equivalent on the local Chat Completions path.",
+      "Upstream local-model automatic context-room clipping/retry: keep existing validated checkpoint and no replay-after-work path; adopt same-server request serialization. Upstream replacement tests for different behavior remain in pinned Git history and are not claimed passed.",
+      "Do not adopt persisted inherited recipient grants; keep transient source-bound rechecks and new cross-department bridge refusal. Maintain isolated review and do not add writable mounts.",
+      "Retain deliberate startup migration/no-start holds."
+    ],
+    "preliminaryVerification": {
+      "types": "passed prior to final context metadata addition; rerun exact source",
+      "focused": "9 selected tests passed, including nested gateway capacity, bridge-only refusal and startup throttle",
+      "catalog": "64 passed, regenerate then verify with unchanged assertions"
+    },
+    "qualification": "pending"
   }
 }

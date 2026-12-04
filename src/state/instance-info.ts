@@ -15,6 +15,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
   icon?: import("../../shared/provider-icon").ProviderIcon;
   serverKind?: "ollama";
   readOnly?: boolean;
+  ownSignIn?: boolean;
   trialCredit?: "active" | "used_up" | "ended";
   managed?: { organizationId: string; organizationName: string };
   policy?: { organizationName: string; reason: string; team?: boolean };
@@ -26,7 +27,10 @@ export interface InstanceInfo extends InstanceEndpointInfo {
     unverified?: true;
     notEngineCli?: true;
     nativeCli?: true;
+    ownCli?: true;
     installing?: true;
+    missing?: true;
+    oldCli?: { path: string; version: string };
     chatgptPlan?: boolean;
     /** Available only through OpenCode's free no-login models: a backup rather than a tested primary AI. */
     freeFallback?: boolean;

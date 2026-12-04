@@ -2,6 +2,14 @@
 
 The intent below is extracted from the preserved snapshot diffs/history and current implementation, not PR titles. This is the behavior to assess on every upstream update; published snapshots are evidence, not a routine merge queue. Refresh existing PR branches only on explicit user direction. Exact snapshot/ref identities remain in [the manifest](local-integration-manifest.json).
 
+## 2026-12-04 provisional integration decisions
+
+Pinned `705d9494719b0391fed9a84d2adb831ad58ca4db` (0.1.194) against December 1. The candidate composes 39 conflicts and keeps the tested local boundary where upstream implementations are not proven equivalent. For Chat Completions, retain the strict original-schema, scope and fingerprint-based discovery/history implementation and its existing tests; adopt upstream bounded configured-server startup and model-server serialization independently. The newly rewritten upstream global catalog and automatic context-room clipping/retry are not qualified as replacements for this local path; their variant-specific expectations are not represented as passing. Other upstream driver changes remain in the merge, subject to qualification. Maintain validated checkpoint and no-repeat-after-work distinctions.
+
+Add the concrete gateway capacity fields reported independently in #3393: nested `metadata.context_window`/`metadata.context_length` and top-level `max_input_tokens`, using the minimum valid positive integral cap and excluding output budgets. Manual endpoint/model overrides retain precedence.
+
+Retain transient source-bound authority and add the department-only bridge refusal without persisting inherited recipient grants. Keep isolated review and no writable mount expansion. New privacy status and provider configuration types are carried through extracted settings. Keep picker retirement, migration/no-start and other existing holds. All new behavior is pending exact-source qualification; this section is not a delivery receipt.
+
 ## Purpose and current disposition
 
 Assessment date: **2026-11-30**. Baseline main19fdbc3d2 includes completed reviewer-reasoning fix. Pin `3ed8c1b0c18e33153ac2a5141da239c0bbf3295b` (still0.1.187),2 incoming commits/15 paths,16 purposes/310 local differences, no conflicts.

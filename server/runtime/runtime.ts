@@ -154,7 +154,7 @@ export class Runtime {
           this.touch(parent);
         }
       }
-      for (const n of this.store.all()) if (isTerminal(n) && n.reportedAt === undefined) this.reportDue.add(n.id);
+      for (const id of this.store.unreportedTerminalIds()) this.reportDue.add(id);
     });
   }
 
@@ -394,7 +394,10 @@ export class Runtime {
         continue;
       }
       const thread = n.assignee.destination.threadId;
-      if (n.restart === "rerun" && this.newerWorkIn(thread, n)) { this.cancelTree(n, RERUN_SUPERSEDED, "failed", "interrupted"); continue; }
+      if (n.restart === "rerun" && this.store.hasOtherRootInThreadSince(thread, this.bootAt, n.rootId)) {
+        this.cancelTree(n, RERUN_SUPERSEDED, "failed", "interrupted");
+        continue;
+      }
       // Same-conversation turns never overlap; same-room speakers take turns.
       if (busyThreads.has(thread)) { this.heldBehindTurn(n, "an earlier turn in its conversation is running"); continue; }
       const parent = n.parentId ? this.store.get(n.parentId) : undefined;
@@ -427,11 +430,6 @@ export class Runtime {
       busyThreads.add(thread);
       if (rerun && ++this.rerunsStarted >= RERUN_BURST) this.nextRerunAt = this.clock.monotonic() + this.rerunGapMs;
     }
-  }
-
-  /** Work in this conversation from another request, begun since this start. */
-  private newerWorkIn(threadId: string, n: Assignment): boolean {
-    return this.store.all({ assigneeThreadId: threadId }).some(other => other.rootId !== n.rootId && other.createdAt >= this.bootAt);
   }
 
   private dispatch(n: Assignment, parent: Assignment | undefined, resumed: boolean): boolean {
@@ -633,6 +631,8 @@ export class Runtime {
     const ownTurn = !n.parentId;
     const fault = result.kind === "failed" && result.failure ? hostFaultOf(result.failure.text, result.failure.stopReason) : null;
     if (fault && retryCannotFix(fault)) n.fault = fault;
+    if (result.kind === "failed" && result.failure?.usageLimit) n.usageLimit = result.failure.usageLimit;
+    else delete n.usageLimit;
     if (result.kind === "completed") this.settle(n, "completed", "done", undefined, ownTurn);
     else this.settle(n, "failed", result.outcome, undefined, ownTurn);
   }
