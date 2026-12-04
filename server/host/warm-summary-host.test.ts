@@ -379,15 +379,29 @@ describe("warm summaries for a Claude conversation", () => {
 });
 
 
-it.each(["checkpoint-capable engine", "protected prior checkpoint"])("uses the validated fold instead of a native fork for %s", async mode => {
-  const f = setup({}, { checkpoint: mode === "checkpoint-capable engine" });
-  if (mode !== "checkpoint-capable engine") f.messages.push(line("bot", "protected", { kind: "compaction", compaction: { summary: "protected", requirements: [], firstKeptId: "", foldedThroughId: "m1", tokensBefore: 150000, by: "harness" } }));
+it.each([false, true])("prefers a native warm fork with portable generation available (record=%s)", async record => {
+  const f = setup({}, { checkpoint: true });
+  if (record) {
+    const row = line("bot", "protected", { kind: "compaction", compaction: { summary: "protected", requirements: [], firstKeptId: "", foldedThroughId: "m1", tokensBefore: 150000, by: "harness" } });
+    f.messages.push(row);
+    Object.assign(f.task, { appliedCompactionId: row.id });
+  }
+  const before = JSON.stringify(f.messages);
+  f.finishTurn();
+  await f.advance(WARM_SUMMARY_IDLE_MS);
+  expect(f.fold).not.toHaveBeenCalled();
+  expect(f.compactCalls).toHaveLength(1);
+  expect(f.task.resumeCursors.claude).toBe("fork-session");
+  expect(JSON.stringify(f.messages)).toBe(before);
+  f.host.dispose();
+});
+it("keeps a pending portable record on the harness path", async () => {
+  const f = setup({}, { checkpoint: true });
+  f.messages.push(line("bot", "protected", { kind: "compaction", compaction: { summary: "protected", requirements: [], firstKeptId: "", foldedThroughId: "m1", tokensBefore: 150000, by: "harness" } }));
   f.finishTurn();
   await f.advance(WARM_SUMMARY_IDLE_MS);
   expect(f.fold).toHaveBeenCalledOnce();
   expect(f.compactCalls).toEqual([]);
-  expect(f.task.resumeCursors.claude).toBe("live-session");
-  expect(f.book).not.toHaveBeenCalled();
   f.host.dispose();
 });
 
@@ -498,8 +512,8 @@ describe("Compact now", () => {
     expect(f.task.resumeCursors.claude).toBe("fork-session");
     expect(f.task.handedMessages.claude).toMatchObject({ session: "fork-session" });
     expect(f.book).toHaveBeenCalledTimes(1);
-    expect(f.task.lastContextModel).toBe("claude:m");
-    expect(f.task.usage.context).toEqual({ tokens: 270_000, window: 272_000 });
+    expect(f.task.lastContextModel).toBeUndefined();
+    expect(f.task.usage.context).toBeUndefined();
     const same = setup();
     same.setCompactResult({ ok: true, session: "live-session", sessionBefore: "live-session", input: 1, cacheRead: 1, cacheWrite: 1, output: 1, costUsd: null, model: null });
     await expect(same.host.compactNow(target, new AbortController().signal, check())).resolves.toBe("done");
@@ -525,13 +539,19 @@ describe("Compact now", () => {
 });
 
 
-it.each(["checkpoint-capable engine", "protected prior checkpoint"])("leaves manual compaction to the validated fold for %s", async mode => {
-  const f = setup({}, { checkpoint: mode === "checkpoint-capable engine", inPlace: async () => ({ ok: true, usage: null, model: "m" }) });
-  if (mode !== "checkpoint-capable engine") f.messages.push(line("bot", "protected", { kind: "compaction", compaction: { summary: "protected", requirements: [], firstKeptId: "", foldedThroughId: "m1", tokensBefore: 150000, by: "harness" } }));
-  await expect(f.host.compactNow({ botId: "b1", threadId: "t1", instanceId: "claude" }, new AbortController().signal, { model: "m", compactAtSet: false, resumes: () => true, selectionNow: () => ({ instanceId: "claude", model: "m" }), current: () => true })).resolves.toBe("skipped");
-  expect(f.adapter.compactSession).not.toHaveBeenCalled();
+it.each([false, true])("manual native compaction leaves portable history untouched (record=%s)", async record => {
+  const f = setup({}, { checkpoint: true, inPlace: async () => ({ ok: true, usage: null, model: "m" }) });
+  if (record) {
+    const row = line("bot", "protected", { kind: "compaction", compaction: { summary: "protected", requirements: [], firstKeptId: "", foldedThroughId: "m1", tokensBefore: 150000, by: "harness" } });
+    f.messages.push(row);
+    Object.assign(f.task, { appliedCompactionId: row.id });
+  }
+  const before = JSON.stringify(f.messages);
+  await expect(f.host.compactNow({ botId: "b1", threadId: "t1", instanceId: "claude" }, new AbortController().signal, { model: "m", compactAtSet: false, resumes: () => true, selectionNow: () => ({ instanceId: "claude", model: "m" }), current: () => true })).resolves.toBe("done");
+  expect(f.adapter.compactSession).toHaveBeenCalledOnce();
   expect(f.compactCalls).toEqual([]);
   expect(f.task.resumeCursors.claude).toBe("live-session");
-  expect(f.bookEngineCompact).not.toHaveBeenCalled();
+  expect(f.bookEngineCompact).toHaveBeenCalledOnce();
+  expect(JSON.stringify(f.messages)).toBe(before);
   f.host.dispose();
 });

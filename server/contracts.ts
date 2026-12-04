@@ -616,6 +616,8 @@ export interface CheckpointGenerationOptions {
   prefillTimeoutMs: number | null;
   idleTimeoutMs: number;
   continuation?: { partial: string; instruction: string };
+  /** A complete checkpoint document, not an append-only continuation; opt in only for the compaction helper. */
+  structuredJson?: boolean;
   onProgress?: (progress: { textDelta?: string; reasoningDelta?: string }) => void;
   onUsage?: (usage: TextGenerationUsage) => void;
 }

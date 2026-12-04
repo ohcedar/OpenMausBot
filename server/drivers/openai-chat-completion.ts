@@ -75,7 +75,8 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
         ...(route === "chat-reasoning-off" ? (options.reasoningOffBody?.(served) ?? { reasoning_effort: "none" }) : {}),
         ...(tools.length ? { tools } : {}),
         ...(checkpoint ? { ...(options.completionTokenLimit?.(model, checkpoint.maxTokens) ?? { max_tokens: checkpoint.maxTokens }), stream_options: { include_usage: true },
-          ...(checkpoint.effort ? { reasoning_effort: checkpoint.effort } : {}) } : {}),
+          ...(checkpoint.effort ? { reasoning_effort: checkpoint.effort } : {}),
+          ...(checkpoint.structuredJson && options.driverKind === "openai-compat" && !checkpoint.continuation ? { response_format: { type: "json_object" } } : {}) } : {}),
       };
       const tokens = checkpoint?.maxTokens ?? extras.maxOutputTokens;
       if (tokens !== undefined) Object.assign(requestBody, route === "responses" ? { max_output_tokens: tokens } : options.completionTokenLimit?.(model, tokens) ?? { max_tokens: tokens });
@@ -90,11 +91,18 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
       const send = Math.max(options.timeoutMs, checkpoint?.prefillTimeoutMs === null ? Infinity : checkpoint?.prefillTimeoutMs ?? 0, checkpoint?.idleTimeoutMs ?? 0) > FETCH_LIMIT_MS ? fetchPastLimit : fetch;
       const url = `${options.apiUrl}/${route === "responses" ? "responses" : "chat/completions"}`;
       let response = await send(url, request);
-      if (options.driverKind === "openai-compat" && checkpoint?.effort && [400, 422].includes(response.status)) {
-        const detail = await response.clone().text();
-        if (/reasoning_effort/i.test(detail) && /unsupported|not supported|unknown parameter|unrecognized/i.test(detail)) {
+      // A compatible endpoint may decline optional JSON or reasoning knobs
+      // before any completion starts. Remove only an explicitly refused
+      // optional parameter and retry once for each; host validation remains on.
+      if (options.driverKind === "openai-compat" && checkpoint) {
+        for (let attempt = 0; attempt < 2 && [400, 422].includes(response.status); attempt++) {
+          const detail = await response.clone().text();
+          if (!/unsupported|not supported|unknown parameter|unrecognized/i.test(detail)) break;
+          const optional = (["reasoning_effort", "response_format"] as const).find(key =>
+            Object.hasOwn(requestBody, key) && detail.toLowerCase().includes(key));
+          if (!optional) break;
           await response.body?.cancel();
-          delete requestBody.reasoning_effort;
+          delete requestBody[optional];
           response = await send(url, { ...request, body: JSON.stringify(requestBody) });
         }
       }

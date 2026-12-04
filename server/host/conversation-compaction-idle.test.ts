@@ -100,3 +100,12 @@ it("rejects an idle result when Start fresh divides the conversation during gene
   await f.service.compactConversation({ ...f.input, idle: new AbortController().signal });
   expect(f.appended).toEqual([]);
 });
+
+it("allows 32K generation on a large compatible context while keeping the local history intact", async () => {
+  const f = setup();
+  const instance = { ...f.input.instance, models: { default: "fixture", options: [{ id: "fixture", label: "fixture", contextWindow: 1_010_000 }] } };
+  await f.service.compactConversation({ ...f.input, instance, idle: new AbortController().signal });
+  expect(f.generateCheckpoint).toHaveBeenCalledOnce();
+  expect(f.generateCheckpoint.mock.calls[0]![1]).toMatchObject({ maxTokens: 32_768, effort: "low" });
+  expect(f.appended).toHaveLength(1);
+});

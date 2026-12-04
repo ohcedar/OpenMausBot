@@ -246,11 +246,25 @@ describe("Codex generateMemoryText (fake CLI)", () => {
     await removeTempDir(scratch);
   });
 
-  it("is offered only as the background variant: no titles, compaction or permission review", async () => {
+  it("offers isolated background and portable checkpoint generation, not general titles or permission review", async () => {
     const codex = await create();
     expect(codex.generateMemoryText).toBeTypeOf("function");
     expect(codex.generateText).toBeUndefined();
+    expect(codex.generateCheckpoint).toBeTypeOf("function");
     expect(codex.reviewPermission).toBeUndefined();
+  });
+
+  it("runs cold portable checkpoint generation on the selected model, with the same isolation", async () => {
+    const codex = await create({ FAKE_CODEX_LUNA: "1", FAKE_CODEX_TEXT_REPLY: '{"complete":true}' });
+    const signal = new AbortController().signal;
+    const result = await codex.generateCheckpoint!("synthetic checkpoint", { model: "gpt-fake-default", signal, maxTokens: 4096, prefillTimeoutMs: null, idleTimeoutMs: 5000 });
+    expect(result).toEqual({ text: '{"complete":true}', stopReason: "stop" });
+    expect(modelsRun()).toEqual(["gpt-fake-default"]);
+    const [call] = calls();
+    expect(call!.argv).toContain("--ephemeral");
+    expect(call!.argv).toContain("--ignore-user-config");
+    expect(call!.argv[call!.argv.indexOf("--sandbox") + 1]).toBe("read-only");
+    expect(call!.prompt).toContain("synthetic checkpoint");
   });
 
   it("asks the cheapest listed model in an empty folder, with no MCP and the prompt only on stdin", async () => {

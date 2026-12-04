@@ -232,7 +232,7 @@ if (process.argv[2] === "exec") {
     event({ type: "item.completed", item: { id: "item_0", type: "error", message: "a non-fatal notice" } });
     event({ type: "item.completed", item: { id: "item_1", type: "reasoning", text: "thinking" } });
   }
-  let reply = process.env.FAKE_CODEX_TEXT_REPLY ?? "fake background answer";
+  let reply = process.env.FAKE_CODEX_TEXT_REPLY ?? (prompt.startsWith("Produce a checkpoint for continuing the same task.") ? JSON.stringify((await import("./checkpoint-fixture.ts")).fixtureCheckpoint(prompt)) : "fake background answer");
   if (process.env.FAKE_CODEX_TEXT_ROUTES && existsSync(process.env.FAKE_CODEX_TEXT_ROUTES)) {
     try {
       const routes = JSON.parse(readFileSync(process.env.FAKE_CODEX_TEXT_ROUTES, "utf8")) as Record<string, string>;

@@ -22,7 +22,7 @@ const terminal = (res: ServerResponse, reason = "stop") => {
 };
 const cleanups: Array<() => Promise<void> | void> = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
-async function openai(handler: (res: ServerResponse, body: any) => void, compatible = false) {
+async function openai(handler: (res: ServerResponse, body: any) => void, compatible = false, refuse?: (body: any) => string | undefined) {
   const requests: any[] = [];
   const server = createServer(async (req, res) => {
     if (req.url?.endsWith("/models")) { res.end('{"data":[]}'); return; }
@@ -31,6 +31,8 @@ async function openai(handler: (res: ServerResponse, body: any) => void, compati
     for await (const part of req) raw += part;
     const body = JSON.parse(raw);
     requests.push(body);
+    const error = refuse?.(body);
+    if (error) { res.writeHead(400, { "content-type": "application/json" }); res.end(JSON.stringify({ error: { message: error } })); return; }
     res.writeHead(200, { "content-type": "text/event-stream" });
     res.flushHeaders();
     handler(res, body);
@@ -66,6 +68,28 @@ describe("OpenAI checkpoint streaming", () => {
     expect(events).toEqual([]);
   });
 
+  it("requests JSON mode only for a complete compatible checkpoint document", async () => {
+    const { instance, requests } = await openai(res => { frame(res, delta({ content: "{}" })); terminal(res); }, true);
+    await instance.generateCheckpoint!("original", options({ structuredJson: true }));
+    expect(requests[0]).toHaveProperty("response_format", { type: "json_object" });
+    await instance.generateCheckpoint!("original", options({ structuredJson: false, continuation: { partial: "{", instruction: "finish" } }));
+    expect(requests[1]).not.toHaveProperty("response_format");
+    await instance.generateCheckpoint!("unstructured helper", options());
+    expect(requests[2]).not.toHaveProperty("response_format");
+  });
+
+  it("removes only explicitly unsupported optional checkpoint settings", async () => {
+    const { instance, requests } = await openai(res => { frame(res, delta({ content: "{}" })); terminal(res); }, true,
+      body => body.response_format ? "response_format is not supported" : body.reasoning_effort ? "unknown parameter reasoning_effort" : undefined);
+    await expect(instance.generateCheckpoint!("original", options({ structuredJson: true, effort: "low" }))).resolves.toMatchObject({ text: "{}" });
+    expect(requests).toHaveLength(3);
+    expect(requests[0]).toMatchObject({ response_format: { type: "json_object" }, reasoning_effort: "low" });
+    expect(requests[1]).not.toHaveProperty("response_format");
+    expect(requests[1]).toHaveProperty("reasoning_effort", "low");
+    expect(requests[2]).not.toHaveProperty("response_format");
+    expect(requests[2]).not.toHaveProperty("reasoning_effort");
+  });
+
   it("allows unbounded prefill and treats hidden reasoning as meaningful progress", async () => {
     const { instance } = await openai(res => {
       const first = setTimeout(() => {
@@ -92,7 +116,7 @@ describe("OpenAI checkpoint streaming", () => {
       res.once("close", () => clearInterval(timer));
     });
     await expect(instance.generateCheckpoint!("prompt", options({ prefillTimeoutMs: mode === "idle" ? null : 80, idleTimeoutMs: 80 })))
-      .rejects.toMatchObject({ name: "AbortError" });
+      .rejects.toMatchObject({ name: "TimeoutError", message: mode === "idle" ? "Streaming idle timeout elapsed" : "Streaming prefill timeout elapsed" });
   });
 
   it("obeys host Stop while prefill is unbounded", async () => {
@@ -220,12 +244,12 @@ describe("native Claude checkpoint streaming", () => {
   it("does not let native heartbeat events renew the output idle watchdog", async () => {
     const { instance } = await claude("idle");
     await expect(instance.generateCheckpoint!("prompt", options({ prefillTimeoutMs: null, idleTimeoutMs: 100 })))
-      .rejects.toMatchObject({ name: "AbortError" });
+      .rejects.toMatchObject({ name: "TimeoutError", message: "Claude checkpoint idle timeout elapsed" });
   });
 
   it("times out heartbeat-only prefill and obeys Stop during unbounded prefill", async () => {
     const { instance } = await claude("hang");
-    await expect(instance.generateCheckpoint!("prompt", options({ prefillTimeoutMs: 100 }))).rejects.toMatchObject({ name: "AbortError" });
+    await expect(instance.generateCheckpoint!("prompt", options({ prefillTimeoutMs: 100 }))).rejects.toMatchObject({ name: "TimeoutError", message: "Claude checkpoint prefill timeout elapsed" });
     const controller = new AbortController();
     const request = instance.generateCheckpoint!("prompt", options({ prefillTimeoutMs: null, signal: controller.signal }));
     const reason = new DOMException("host Stop", "AbortError"); controller.abort(reason);

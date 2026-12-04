@@ -5,7 +5,7 @@ import type { BotRecord, Message, Store } from "../store.ts";
 import { fixtureCheckpoint } from "../testing/checkpoint-fixture.ts";
 import { createConversationCompaction } from "./conversation-compaction.ts";
 
-function fixture(checkpoint = false, protectedRecord = false, hanging = false) {
+function fixture(checkpoint = false, protectedRecord = false, hanging = false, nativeResult: "done" | "skipped" | "stale" = "done") {
   const rows = Array.from({ length: 6 }, (_, i) => [
     { id: `u${i}`, role: "user", kind: "text", text: `Preserve user canary ${i}`, at: i * 2 },
     { id: `a${i}`, role: "bot", kind: "text", text: "Assistant claim", at: i * 2 + 1 },
@@ -20,7 +20,7 @@ function fixture(checkpoint = false, protectedRecord = false, hanging = false) {
   const engineCompact = vi.fn(async (_target: unknown, signal: AbortSignal) => {
     began();
     if (hanging) await new Promise<void>((_resolve, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true }));
-    return "done" as const;
+    return nativeResult;
   });
   const directContext = (_bot: BotRecord, _thread: string, messages: Message[]) => messages.map(m => ({ id: m.id, role: m.role === "user" ? "user" as const : "assistant" as const, text: m.text ?? "", sourceKind: m.role === "user" ? "user" as const : "assistant" as const }));
   const latestCompaction = (messages: readonly Message[]) => { const row = messages.findLast(m => m.compaction); return row?.compaction ? { ...row.compaction, id: row.id } : undefined; };
@@ -37,10 +37,10 @@ function fixture(checkpoint = false, protectedRecord = false, hanging = false) {
   return { service, input, rows, appended, engineCompact, generateCheckpoint, started };
 }
 
-it("prefers a validated checkpoint over a native summary when both are available", async () => {
-  const f = fixture(true);
+it("uses a validated portable checkpoint when native compaction cannot run", async () => {
+  const f = fixture(true, false, false, "skipped");
   await f.service.compactConversation(f.input);
-  expect(f.engineCompact).not.toHaveBeenCalled();
+  expect(f.engineCompact).toHaveBeenCalledOnce();
   expect(f.generateCheckpoint).toHaveBeenCalledOnce();
   expect(f.appended[0]?.compaction?.requirements).toEqual(expect.arrayContaining([expect.objectContaining({ sourceIds: ["u0"], text: "Preserve user canary 0" })]));
 });
@@ -53,9 +53,9 @@ it("uses the native session operation for an unsupported engine without a protec
 });
 
 it("never replaces a protected checkpoint with an unsupported native summary", async () => {
-  const f = fixture(false, true); const before = JSON.stringify(f.rows);
+  const f = fixture(false, true, false, "skipped"); const before = JSON.stringify(f.rows);
   await expect(f.service.compactConversation(f.input)).rejects.toThrow(/does not support.*checkpoints/);
-  expect(f.engineCompact).not.toHaveBeenCalled();
+  expect(f.engineCompact).toHaveBeenCalledOnce();
   expect(f.appended).toEqual([]);
   expect(JSON.stringify(f.rows)).toBe(before);
 });
@@ -66,5 +66,26 @@ it("aborts native compaction through the same live turn cancellation owner", asy
   await f.started;
   f.service.abort("t", "g", new Error("person stopped"));
   await expect(work).rejects.toThrow("person stopped");
+  expect(f.appended).toEqual([]);
+});
+
+it.each([false, true])("prefers native compaction and preserves portable history (record=%s)", async record => {
+  const f = fixture(true, record); const before = JSON.stringify(f.rows);
+  await f.service.compactConversation(f.input);
+  expect(f.engineCompact).toHaveBeenCalledOnce();
+  expect(f.generateCheckpoint).not.toHaveBeenCalled();
+  expect(f.appended).toEqual([]);
+  expect(JSON.stringify(f.rows)).toBe(before);
+});
+it("cold fallback carries previously protected requirements", async () => {
+  const f = fixture(true, true, false, "skipped");
+  await f.service.compactConversation(f.input);
+  expect(f.generateCheckpoint).toHaveBeenCalledOnce();
+  expect(f.appended[0]?.compaction?.requirements).toEqual(expect.arrayContaining([expect.objectContaining({ id: "rule", text: "Never deploy" })]));
+});
+it("does not fall back after a stale native result", async () => {
+  const f = fixture(true, true, false, "stale");
+  await f.service.compactConversation(f.input);
+  expect(f.generateCheckpoint).not.toHaveBeenCalled();
   expect(f.appended).toEqual([]);
 });

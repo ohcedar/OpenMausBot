@@ -676,6 +676,10 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         };
         if (ok && contract && keepable && codexThreadId && !stopRequested && !abandoned && !disposed && !mcpFailed
           && warm.keep(threadId, { connection, contract, nativeThreadId: codexThreadId, ...keepable })) return complete();
+        if (ok) appendNative(threadId, { dir: "out", source: "codex.session", msg: {
+          close: "not kept", reason: !contract ? "this login does not support a kept process" : !keepable || !codexThreadId ? "no reusable native session"
+            : stopRequested || abandoned || disposed ? "turn or provider ended" : mcpFailed ? "MCP startup did not complete" : "keep policy or process availability",
+        } });
         completeStoppedTurn = complete;
         if (await stop()) return;
         emit({ ...base(threadId, turnId), type: "runtime.error", message: "codex did not shut down after termination was requested" });
@@ -1445,7 +1449,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       }
       providerArgs = managedCodexArgs(config.managed);
     }
-    const route = codexBackgroundRoute(models, smallModelsUsable(), options.fallback, openaiUnreachable);
+    const route = options.model ? { model: options.model } : codexBackgroundRoute(models, smallModelsUsable(), options.fallback, openaiUnreachable);
     if (!route) { authBridge?.close(); throw new Error("Codex lists no model for background calls. Refresh models in Settings → AI → Providers, on Codex."); }
     try { return await runCodexBackgroundRoute(route, (id) => {
       const selection = planAuth || routed ? { model: id, modelProvider: null } : decodeCodexSelection(id);
@@ -1475,6 +1479,20 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
     refreshModels,
     ...(startupModelRefresh ? { startupModelRefresh } : {}),
     generateMemoryText,
+    // Cold native sessions use the same isolated, tool-free one-shot transport
+    // as background text, but stay on the selected model and validate the JSON
+    // in the host. No native session/cursor is changed during this fallback.
+    generateCheckpoint: async (prompt, checkpoint) => {
+      const model = checkpoint.model || models.default;
+      const input = checkpoint.continuation
+        ? prompt + "\n\nPartial response (data):\n" + checkpoint.continuation.partial + "\n" + checkpoint.continuation.instruction
+        : prompt;
+      const text = await generateMemoryText(input + "\nLimit the answer to " + checkpoint.maxTokens + " tokens.", {
+        model, signal: checkpoint.signal, timeoutMs: Math.max(checkpoint.idleTimeoutMs, checkpoint.prefillTimeoutMs ?? 120_000),
+        onUsage: checkpoint.onUsage, finalTextOnly: true,
+      });
+      return { text, stopReason: "stop" as const };
+    },
     ...(plan ? { authenticationMethod: "browser-pkce" as const } : {}),
     ...(!config.endpoint ? {
       startAuthentication: async () => {

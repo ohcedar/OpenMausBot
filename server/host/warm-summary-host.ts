@@ -68,6 +68,8 @@ export interface WarmSummaryHostDeps {
   enabled(): boolean;
   /** Where the engine summarizes by itself, in tokens (Claude Code's --autocompact); undefined when OpenMausBot set none. */
   nativeCompactAt(target: WarmSummaryTarget): number | undefined;
+  /** An idle fork must still be the conversation's next reusable session. */
+  resumesNative?(target: WarmSummaryTarget, session: string): boolean;
   /** A turn is running or being set up in this conversation, or the bot is busy elsewhere. */
   busy(botId: string, threadId: string): boolean;
   memoryShort(): boolean;
@@ -131,16 +133,21 @@ export function createWarmSummaryHost(deps: WarmSummaryHostDeps) {
     const compact = deps.instance(instanceId)?.adapter.cacheKeepWarm?.compact;
     const session = store.taskByThread(botId, threadId)?.resumeCursors[instanceId];
     if (!compact || typeof session !== "string") return { ok: false, reason: "the conversation has no session to summarize" };
-    const result = await compact(threadId, { instructions: summaryInstructions(sinceFreshStart(store.activePath(threadId))), session, signal: control.signal });
+    if (!askedByPerson && deps.resumesNative && !deps.resumesNative(target, session)) return { ok: false, reason: "the next turn would not resume this session" };
+    const path = sinceFreshStart(store.activePath(threadId));
+    const portable = path.findLast(message => message.kind === "compaction" && message.compaction);
+    if (portable && store.taskByThread(botId, threadId)?.appliedCompactionId !== portable.id) return { ok: false, reason: "portable checkpoint has not been applied" };
+    const result = await compact(threadId, { instructions: summaryInstructions(path), session, signal: control.signal });
     if (!result.ok) return { ok: false, reason: result.reason, retry: result.busy === true && !control.signal.aborted };
     deps.book(target, result);
     // Applied only to the conversation as it was: on the same session, and with no turn begun since (but the one waiting).
     const task = store.taskByThread(botId, threadId);
-    if (task?.resumeCursors[instanceId] !== result.sessionBefore) return { ok: false, reason: "the conversation moved to another session" };
+    if (task?.resumeCursors[instanceId] !== result.sessionBefore || (!askedByPerson && deps.resumesNative && !deps.resumesNative(target, session))) return { ok: false, reason: "the conversation moved to another session" };
     if (control.signal.aborted || (!control.awaited() && deps.busy(botId, threadId))) return { ok: false, reason: "a turn started while summarizing" };
     const { state, exchanges } = keptAfterSummary(sinceFreshStart(store.activePath(threadId)), result.session, task.handedMessages?.[instanceId]);
     store.setResumeCursor(botId, instanceId, result.session, threadId);
     store.setHandedMessages(botId, threadId, instanceId, state);
+    store.patchTask(botId, threadId, { lastContextModel: undefined, ...(task.usage ? { usage: { ...task.usage, context: undefined } } : {}) });
     store.appendMessage(threadId, askedByPerson ? { role: "bot", kind: "compaction", engineCompaction: true }
       : { role: "bot", kind: "activity", tool: { name: serverLine(deps.language?.(threadId), "server.warmSummary.summarized"), ok: true } });
     deps.log?.(`${askedByPerson ? "compact now" : "warm summary"} ${threadId}: moved to its summarized session, keeping ${exchanges} exchange(s) word for word`);
@@ -175,10 +182,13 @@ export function createWarmSummaryHost(deps: WarmSummaryHostDeps) {
       if (!deps.enabled() || store.groupByThread(target.threadId) || !store.taskByThread(target.botId, target.threadId)) return null;
       const instance = deps.instance(target.instanceId);
       if (!instance) return null;
-      const protectedRecord = store.activePath(target.threadId).findLast(message => message.kind === "compaction")?.compaction?.requirements !== undefined;
-      if (instance.checkpoint || protectedRecord || !instance.adapter.cacheKeepWarm?.compact) return { way: "harness", soon: false };
+      const portable = sinceFreshStart(store.activePath(target.threadId)).findLast(message => message.kind === "compaction" && message.compaction);
+      const task = store.taskByThread(target.botId, target.threadId);
+      // A not-yet-applied portable record requires a rebuild, not a native fork.
+      if ((portable && task?.appliedCompactionId !== portable.id) || !instance.adapter.cacheKeepWarm?.compact) return { way: "harness", soon: false };
       const at = deps.nativeCompactAt(target);
-      if (at === undefined || contextTokens === undefined || contextTokens < Math.min(WARM_SUMMARY_MIN_TOKENS, at / 2)) return null;
+      if (at === undefined) return { way: "harness", soon: false };
+      if (contextTokens === undefined || contextTokens < Math.min(WARM_SUMMARY_MIN_TOKENS, at / 2)) return null;
       const point = at - NATIVE_COMPACT_HEADROOM;
       return { way: "native", soon: contextTokens >= point - NATIVE_SOON_MARGIN, ahead: contextTokens >= point - NATIVE_AHEAD_MARGIN };
     },
@@ -219,9 +229,6 @@ export function createWarmSummaryHost(deps: WarmSummaryHostDeps) {
      * one to run outside a turn, and only on a session the conversation's next turn would carry on. `skipped` leaves the
      * conversation as it was. */
     async compactNow(target: WarmSummaryTarget, signal: AbortSignal, check: EngineCompactCheck): Promise<EngineCompactOutcome> {
-      const instance = deps.instance(target.instanceId);
-      const protectedRecord = store.activePath(target.threadId).findLast(message => message.kind === "compaction")?.compaction?.requirements !== undefined;
-      if (instance?.checkpoint || protectedRecord) return "skipped";
       warm.forget(target.threadId);
       const session = store.taskByThread(target.botId, target.threadId)?.resumeCursors[target.instanceId];
       if (typeof session === "string" && !check.resumes(session)) {

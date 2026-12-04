@@ -66,9 +66,12 @@ it.each(["assistant", "receipt", "checkpoint"] as const)("refuses %s material as
   await expect(draftSummary([source], { ...options(async () => result(doc({ requirements: [], retiredRequirements: [{ id: "protected", supersedingUserId: source.id }] }))), previous })).rejects.toThrow(/genuine new user/);
 });
 
-it("rejects silently weakening a prior requirement and fabricated verified outcomes", async () => {
+it("rejects silently weakening a prior requirement and downgrades fabricated verified outcomes", async () => {
   await expect(draftSummary(history, { ...options(async () => result(doc({ requirements: [{ id: "protected", text: "Deploy whenever", sourceIds: ["earlier-user"] }] }))), previous })).rejects.toThrow(/rewrote/);
-  await expect(draftSummary(history, options(async () => result(doc({ verifiedOutcomes: [{ text: "Deployed", sourceIds: ["a1"] }] }))))).rejects.toThrow(/receipt provenance/);
+  const checkpoint = await draftSummary(history, options(async () => result(doc({ verifiedOutcomes: [{ text: "Deployed", sourceIds: ["a1"] }] }))));
+  expect(checkpoint.summary).toContain("## Verified outcomes\nNone.");
+  expect(checkpoint.summary).toContain("Unverified checkpoint claim (no valid execution receipt): Deployed");
+  expect(checkpoint.summary).not.toContain("Deployed [receipts");
 });
 
 it("allows verified outcome citations only to actual receipt sources", async () => {
@@ -133,7 +136,11 @@ it("cannot cite a future-stage receipt as a verified outcome", async () => {
     { id: "first", role: "user", text: "x".repeat(5_000) },
     { id: "later", role: "assistant", sourceKind: "receipt", text: "y".repeat(5_000) },
   ];
-  await expect(draftSummary(source, { ...options(async () => result(doc({ requirements: [], verifiedOutcomes: [{ text: "Tests passed", sourceIds: ["later"] }] }))), window: 16_000 })).rejects.toThrow(/receipt provenance/);
+  const checkpoint = await draftSummary(source, { ...options(async prompt => {
+    if (prompt.includes('"id":"later"')) return result(doc({ requirements: [], verifiedOutcomes: [] }));
+    return result(doc({ requirements: [], verifiedOutcomes: [{ text: "Tests passed", sourceIds: ["later"] }] }));
+  }), window: 16_000 });
+  expect(checkpoint.summary).not.toContain("Tests passed [receipts later]");
 });
 
 it("allows carried checkpoint outcomes to cite receipts from the earlier folded prefix", async () => {
@@ -202,4 +209,37 @@ it("forwards threadId to generateText when compacting a conversation thread", as
   });
   expect(summary).toContain("Thread summary.");
   expect(received).toEqual([{ threadId: "thr-compact-1" }]);
+});
+
+it("repairs a normal-stop incomplete document once without relaxing validation", async () => {
+  const generate = vi.fn(async (prompt: string) => result(doc({ complete: prompt.includes("previous attempt failed validation") })));
+  const checkpoint = await draftSummary(history, options(generate));
+  expect(generate).toHaveBeenCalledTimes(2);
+  expect(generate.mock.calls[1]![0]).toContain(history[0]!.text);
+  expect(checkpoint.summary).toContain("Fix failing tests");
+});
+it("does not treat a second malformed response as an accepted checkpoint", async () => {
+  const generate = vi.fn(async () => result(doc({ complete: false })));
+  await expect(draftSummary(history, options(generate))).rejects.toThrow(/missing required sections/);
+  expect(generate).toHaveBeenCalledTimes(2);
+});
+
+it("limits new compatible source batches without clipping or dropping protected requirements", async () => {
+  const source = history.map(entry => ({ ...entry, text: entry.text + "z".repeat(3000) }));
+  const prompts: string[] = [];
+  const generate = async (prompt: string, settings: CheckpointGenerationOptions) => {
+    prompts.push(prompt); expect(settings.effort).toBe("low");
+    return result(doc({ requirements: [] }));
+  };
+  const checkpoint = await draftSummary(source, { ...options(generate), previous, sourceBatchBytes: 7000, effort: "low" });
+  expect(prompts.length).toBeGreaterThan(1);
+  for (const entry of source) expect(prompts.some(prompt => prompt.includes(entry.text))).toBe(true);
+  expect(checkpoint.requirements).toEqual(previous.requirements);
+});
+
+it("accepts exactly one JSON presentation fence but never unrelated surrounding prose", async () => {
+  const fenced = "```json\n" + doc() + "\n```";
+  const good = await draftSummary(history, options(async () => result(fenced)));
+  expect(good.requirements).toHaveLength(1);
+  await expect(draftSummary(history, options(async () => result("Here is your summary.\n" + fenced)))).rejects.toThrow(/invalid JSON/);
 });

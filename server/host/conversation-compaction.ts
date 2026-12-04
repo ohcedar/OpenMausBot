@@ -1,10 +1,10 @@
-import { createNativeConversationCompaction, type ConversationCompactionDeps } from "./native-conversation-compaction.ts";
+import { createNativeConversationCompaction, foldDue, type ConversationCompactionDeps } from "./native-conversation-compaction.ts";
 import { sinceFreshStart } from "../fresh-start.ts";
 import { randomUUID } from "node:crypto";
 import { selectReplay } from "../context-rebuild.ts";
 import type { ContextMessage } from "../delta-context.ts";
-import { draftSummary, foldPoint, type CheckpointSource } from "../compaction-summary.ts";
-import { compactBudget, compactionReading, compactionContextWindow, modelContextReading, shouldCompact } from "../context-budget.ts";
+import { COMPAT_CHECKPOINT_OUTPUT_TOKENS, COMPAT_CHECKPOINT_SOURCE_BATCH_BYTES, draftSummary, foldPoint, type CheckpointSource } from "../compaction-summary.ts";
+import { compactionReading, compactionContextWindow, modelContextReading } from "../context-budget.ts";
 import { autoCompactWindow } from "../drivers/claude-checkpoint.ts";
 import type { AppConfig } from "../config.ts";
 import type { BotRecord, Message, Store } from "../store.ts";
@@ -38,11 +38,32 @@ export function createConversationCompaction(deps: {
   const messages = sinceFreshStart(store.activePath(threadId));
   const context = deps.directContext(bot, threadId, messages);
   const record = deps.latestCompaction(messages);
-  // Protected checkpoints cannot be replaced by an unvalidated native summary.
-  if (deps.native && !instance.generateCheckpoint && !record) return createNativeConversationCompaction({ ...deps.native(), controllers: compactionControllers })(input);
+  const native = deps.native?.();
+  const nativeEnabled = instance.adapter.capabilities.nativeCompaction === true && (native?.engineCompactionOn(instance) ?? false);
+  const explicitFold = typeof cfg.context?.compactAt === "number" && cfg.context.compactAt > 0;
+  // Native summaries affect the engine session only, never the portable record.
+  // An engine must still be able to resume that exact session (checked by host).
+  if (manual && native && nativeEnabled && !explicitFold && !messages.at(-1)?.engineCompaction) {
+    const controller = new AbortController();
+    compactionControllers.set(threadId, { generation, controller });
+    try {
+      const outcome = await native.engineCompact({ botId: bot.id, threadId, instanceId: instance.instanceId }, controller.signal, {
+        model, compactAtSet: false, resumes: session => native.resumesSession(input, session),
+        selectionNow: () => native.currentSelection(bot.id, threadId), current: () => deps.isCurrent(bot.id, generation, threadId),
+      });
+      controller.signal.throwIfAborted();
+      if (outcome !== "skipped") return;
+    } finally {
+      if (compactionControllers.get(threadId)?.generation === generation) compactionControllers.delete(threadId);
+    }
+  }
+  // Unsupported engines retain the legacy fallback only without a protected
+  // checkpoint. It may not overwrite one. Native already had its opportunity.
+  if (native && !instance.generateCheckpoint && !record) return createNativeConversationCompaction({ ...native,
+    engineCompact: async () => "skipped", controllers: compactionControllers })(input);
   // A retry must apply the existing record before considering another fold.
   if (!manual && record && record.id !== task.appliedCompactionId) return;
-  if (manual && record?.id === messages.at(-1)?.id && !record?.firstKeptId) return;
+  if (manual && (messages.at(-1)?.engineCompaction || (record?.id === messages.at(-1)?.id && !record?.firstKeptId))) return;
   const selected = selectReplay(context, { excludedIds, compaction: record });
   const history = selected.transcript.filter(entry => entry.id);
   if (!history.length) return;
@@ -56,8 +77,14 @@ export function createConversationCompaction(deps: {
   }
   const nativeCompactAt = instance.driverKind === "claudeAgent"
     ? Number(autoCompactWindow({ ...process.env, ...cfg.instances?.[instance.instanceId]?.environment }, model)) : undefined;
-  if (!manual && !shouldCompact({ contextTokens: measurement?.tokens, estimatedBytes: bytes,
-    budget: compactBudget(window, cfg.context?.compactAt, nativeCompactAt) * (input.budgetFraction ?? 1), floor, window, nativeCompactAt })) return;
+  // A resumed native session uses its own thresholds. A new/moved session
+  // or stateless provider needs Maus's checkpoint before replay grows too large.
+  const cursor = task.resumeCursors?.[instance.instanceId];
+  const nativeResuming = nativeEnabled && task.lastInstanceId === instance.instanceId && typeof cursor === "string"
+    && native!.resumesSession(input, cursor);
+  if (!manual && !foldDue({ engineCompacts: nativeResuming, configuredCompactAt: cfg.context?.compactAt,
+    contextTokens: measurement?.tokens, estimatedBytes: bytes, idleFraction: input.budgetFraction,
+    floor, window, nativeCompactAt })) return;
   // Native engines without this helper retain their own compaction policy.
   // A manual request reports the unsupported operation rather than losing data.
   if (!manual && !instance.generateCheckpoint) return;
@@ -87,13 +114,16 @@ export function createConversationCompaction(deps: {
       return { ...entry, sourceKind: context.find(item => item.id === entry.id)?.sourceKind ?? "assistant" };
     });
     if (!idle) { deps.watchdog().setCheckpointOwnsDeadline(threadId, true); deps.summarizing?.(threadId, true); }
+    const compatible = instance.driverKind === "openai-compat";
+    const outputTokens = cfg.context?.checkpointOutputTokens ?? (compatible ? COMPAT_CHECKPOINT_OUTPUT_TOKENS : undefined);
     const checkpoint = await draftSummary(sources, {
       signal: controller.signal, generateCheckpoint: instance.generateCheckpoint ? (prompt, options) => {
         deps.assertBudget();
         return instance.generateCheckpoint!(prompt, options);
       } : undefined, model, window,
+      ...(compatible ? { sourceBatchBytes: Math.min(COMPAT_CHECKPOINT_SOURCE_BATCH_BYTES, Math.max(24_000, 4 * (outputTokens ?? 8192))), effort: "low" as const } : {}),
       previous: selected.compacted && record && !legacy ? { summary: record.summary, requirements: record.requirements ?? [] } : undefined,
-      outputTokens: cfg.context?.checkpointOutputTokens, prefillTimeoutMs: cfg.context?.checkpointPrefillTimeoutMs,
+      outputTokens, prefillTimeoutMs: cfg.context?.checkpointPrefillTimeoutMs,
       idleTimeoutMs: cfg.context?.checkpointIdleTimeoutMs,
       previousReceiptIds: new Set(selected.compacted && record && !legacy ? messages.slice(0, messages.findIndex(message => message.id === record.foldedThroughId) + 1).filter(message => message.digest).map(message => message.id) : []),
       onUsage: usage => deps.bookUsage({ botId: bot.id, botName: bot.name, threadId: `checkpoint-${threadId}-${randomUUID()}`,

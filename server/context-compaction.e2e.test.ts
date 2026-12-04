@@ -108,7 +108,8 @@ const claudeEnvironment = (f: Awaited<ReturnType<typeof setup>>, values: Record<
   writeFileSync(path, JSON.stringify(config));
 });
 
-it("Compact now uses a validated checkpoint on a capable native engine without deleting history", () => fixture(async f => {
+it("Compact now uses a validated checkpoint on a capable engine when native compaction is disabled without deleting history", () => fixture(async f => {
+  await claudeEnvironment(f, { DISABLE_COMPACT: "1" });
   await f.send("OLDER_REQUEST use port 9000");
   await f.send("CORRECTION use port 9001 instead");
   await f.send("LATEST and name the service ledger");
@@ -412,7 +413,7 @@ it("writes one validated checkpoint while idle, preserves the latest exchanges, 
 }, false, { OMB_WARM_SUMMARY_TIME_SCALE: "0.05", FAKE_CLAUDE_CONTEXT_TOKENS: "135000" }), 60000);
 it.each([
   { name: "keeps a session below the validated checkpoint threshold", tokens: 150_000, engineOff: false, compactions: 0 },
-  { name: "checkpoints before native compaction while preserving the recent tail", tokens: 165_000, engineOff: false, compactions: 1 },
+  { name: "lets the native engine manage context below the backstop", tokens: 165_000, engineOff: false, compactions: 0 },
   { name: "checkpoints a session near its limit", tokens: 191_000, engineOff: false, compactions: 1 },
   { name: "checkpoints at 80% when native compaction is switched off", tokens: 165_000, engineOff: true, compactions: 1 },
 ])("on a 200k model, $name", ({ tokens, engineOff, compactions }) => fixture(async f => {
@@ -576,6 +577,7 @@ const foldedToNewThread = async (f: Awaited<ReturnType<typeof codexSetup>>, oldS
   expect(f.calls("thread/compact/start")).toHaveLength(requests);
   const record = (await f.folds()).at(-1);
   expect(record.compaction.by).toBe("person");
+  expect(record.compaction.requirements).toEqual(expect.arrayContaining([expect.objectContaining({ text: "FIRST historical request" })]));
   await f.send("FOURTH after the fold");
   expect(f.calls("thread/start")).toHaveLength(2);
   const next = f.turnTexts().at(-1)!;
@@ -618,6 +620,29 @@ it("folds, as it always did, when the process the last turn left is gone", () =>
   }).toBe(true);
   await f.compact();
   await foldedToNewThread(f, session);
+}), 90_000);
+
+it("preserves a portable checkpoint when the rebuilt Codex session later compacts natively", () => codexFixture(async f => {
+  await f.longConversation();
+  const oldSession = f.cursor();
+  process.kill(f.turnTexts().at(-1)!.pid, "SIGKILL");
+  await expect.poll(() => {
+    const log = join(f.session.info.dataDir, "native", `${f.thread}.ndjson`);
+    return existsSync(log) && readFileSync(log, "utf8").includes("exited while idle");
+  }).toBe(true);
+  await f.compact();
+  await foldedToNewThread(f, oldSession);
+  const record = (await f.folds()).at(-1);
+  expect(f.task().appliedCompactionId).toBe(record.id);
+  const session = f.cursor();
+  await f.compact();
+  await f.idle();
+  expect(await f.engineRows()).toHaveLength(1);
+  expect(await f.folds()).toEqual([record]);
+  expect(f.cursor()).toBe(session);
+  await f.send("FIFTH keep the original requirement");
+  expect(f.cursor()).toBe(session);
+  expect((await f.folds()).at(-1)).toEqual(record);
 }), 90_000);
 
 it("folds the branch the person is on, and sends the other thread nothing, after switching to another branch", () => codexFixture(async f => {
