@@ -10,7 +10,8 @@ import { createSourceApprovalMode } from "./live-approval.ts";
 const fixture = (custom = false, outside = false, teamDefaultBot = false, recordedOutside = "", bridge = false) => {
   const chief = { id: "chief", name: "Chief", ...(teamDefaultBot ? { defaultBot: { person: "chief@acme.test" } } : { chiefOfStaff: true }), approvalMode: "full", modelSelection: { instanceId: "codex" } } as BotRecord;
   const member = { id: "member", name: "Member", approvalMode: custom ? "custom" : "ask", modelSelection: { instanceId: "codex" } } as BotRecord;
-  const bots = new Map([[chief.id, chief], [member.id, member]]);
+  const middle = { ...member, id: "middle-bot", name: "Intermediate" };
+  const bots = new Map([[chief.id, chief], [member.id, member], [middle.id, middle]]);
   const patchTask = vi.fn();
   const store = { bot: (id: string) => bots.get(id), projectBotForTask: (id: string) => bots.get(id), taskByThread: () => ({ approvalMode: "ask" }), patchTask, appendMessage: vi.fn() } as unknown as Store;
   const nodes = new Map<string, Partial<HandoffView>>([
