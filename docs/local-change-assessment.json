@@ -1264,6 +1264,7 @@
     "server/drivers/agents-catalog-goldens/profiles.json",
     "server/drivers/agents-catalog.ts",
     "server/drivers/agents-routine-model-schema.ts",
+    "server/drivers/agents-workflow-tool.ts",
     "server/drivers/antigravity.ts",
     "server/drivers/approval-review-deadline.test.ts",
     "server/drivers/approval-review-effort.test.ts",
@@ -1277,9 +1278,14 @@
     "server/drivers/checkpoint-generation.test.ts",
     "server/drivers/claude-account-env.ts",
     "server/drivers/claude-accounts.test.ts",
+    "server/drivers/claude-asks.test.ts",
+    "server/drivers/claude-asks.ts",
     "server/drivers/claude-checkpoint.ts",
     "server/drivers/claude.test.ts",
     "server/drivers/claude.ts",
+    "server/drivers/codex-background-text.test.ts",
+    "server/drivers/codex-background-text.ts",
+    "server/drivers/codex.ts",
     "server/drivers/groq.test.ts",
     "server/drivers/meta.test.ts",
     "server/drivers/openai-chat-catalog.test.ts",
@@ -1380,10 +1386,10 @@
     "server/store.ts",
     "server/task-wire.ts",
     "server/team-people.ts",
-    "server/testing/approval-clock-hooks.mjs",
     "server/testing/checkpoint-fixture.ts",
     "server/testing/fake-claude-cli.ts",
     "server/testing/fake-claude-stdin.test.ts",
+    "server/testing/fake-codex-app-server.ts",
     "server/testing/room-handoff-agent.test.ts",
     "server/token-efficiency.e2e.test.ts",
     "server/tool-stall.e2e.test.ts",
@@ -1435,6 +1441,7 @@
     "src/locales/ko.json",
     "src/locales/pl.json",
     "src/locales/pt-br.json",
+    "src/locales/ru.json",
     "src/locales/server-lines.test.ts",
     "src/locales/source-hashes.json",
     "src/locales/th.json",
@@ -1447,7 +1454,7 @@
     "src/state/store.test.ts",
     "src/state/store.tsx"
   ],
-  "coverageCount": 323,
+  "coverageCount": 330,
   "interpretation": "File membership records touched branches from actual snapshot diffs and semantic integration-only additions, not sole ownership of each hunk. Documentation/neutral changes are explicit supporting intents. Runtime readiness is recorded separately by final validation/build metadata.",
   "retirementDecision": "User explicitly retired local #3291 picker/ownership/billing feature in favor of upstream picker. Local arrangement card, grouping, special billing copy, opaque styling and feature-only tests were removed; frozen branch and evidence preserved. Other residual behavior retained where not demonstrably superseded. The duplicate ACP timer implementation remains superseded; the requested 30-minute ACP prompt-silence and server turn-inactivity defaults remain supported.",
   "compatibilityResolutions": [
@@ -7257,6 +7264,8 @@
       "startup_recovery_hold": "No relaxation of post-dispatch replay holds.",
       "automation_instruction_integrity": "Retain complete reads and serialized permission-checked updates; no change to actual schedules."
     },
-    "qualification": "pending exact-source checks; no delivery"
+    "qualification": "pending exact-source checks; no delivery",
+    "qualifiedSourceCandidate": "0aa3d6c29af4b11ed3b96c9cd6300f81c2488a71",
+    "localDifferencePathCount": 330
   }
 }
