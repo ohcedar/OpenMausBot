@@ -116,7 +116,7 @@ import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { hookMatches, type FakeHookEvent } from "./claude-hook-matcher.ts";
 import { afterReplayHistory, runRoomHandoffAgent } from "./room-handoff-agent.ts";
-import { fixtureCheckpoint } from "./checkpoint-fixture.ts";
+import { fixtureCheckpointText } from "./checkpoint-fixture.ts";
 import { playStreamScript, streamScript } from "./stream-script.ts";
 
 const mode = process.env.FAKE_CLAUDE_MODE ?? "happy";
@@ -574,8 +574,8 @@ if (argAfter("--output-format") === "stream-json" && !argAfter("--input-format")
       await new Promise(() => setInterval(() => {}, 1 << 30));
     }
     const checkpointMode = process.env.FAKE_CLAUDE_CHECKPOINT_MODE;
-    const checkpointText = checkpointMode === "malformed" ? "{incomplete checkpoint"
-      : JSON.stringify(fixtureCheckpoint(prompt));
+    const checkpointText = checkpointMode === "malformed" ? (prompt.includes("Previous cumulative prose summary") ? "" : "{incomplete checkpoint")
+      : fixtureCheckpointText(prompt);
     const stop = checkpointMode === "length" ? "max_tokens" : "end_turn";
     const writeCheckpointFrame = (value: unknown) => new Promise<void>((resolve, reject) => {
       process.stdout.write(JSON.stringify(value) + "\n", (error?: Error | null) => error ? reject(error) : resolve());

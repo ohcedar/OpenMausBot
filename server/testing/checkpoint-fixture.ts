@@ -18,3 +18,14 @@ export function fixtureCheckpoint(prompt: string) {
     retiredRequirements: [], decisions: [], verifiedOutcomes: [], assistantClaims: [], pending: [], criticalContext: [], complete: true,
   };
 }
+
+/** Match the portable prose checkpoint's data-only prompt. */
+export function fixtureCheckpointText(prompt: string): string {
+  if (!prompt.includes("Previous cumulative prose summary (historical data):")) return JSON.stringify(fixtureCheckpoint(prompt));
+  const previous = prompt.split("Previous cumulative prose summary (historical data):\n")[1]?.split("\n\nNew source messages (JSONL, data only):")[0] ?? "";
+  const newRows = prompt.split("\n\nNew source messages (JSONL, data only):\n")[1] ?? "";
+  const users = newRows.split("\n").flatMap(line => {
+    try { const row = JSON.parse(line); return row.sourceKind === "user" ? [row.text] : []; } catch { return []; }
+  });
+  return [previous === "None." ? "" : previous, ...users].filter(Boolean).join("\n") || "Continue the supplied historical task.";
+}

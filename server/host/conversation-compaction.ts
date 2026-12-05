@@ -3,7 +3,7 @@ import { sinceFreshStart } from "../fresh-start.ts";
 import { randomUUID } from "node:crypto";
 import { selectReplay } from "../context-rebuild.ts";
 import type { ContextMessage } from "../delta-context.ts";
-import { COMPAT_CHECKPOINT_OUTPUT_TOKENS, COMPAT_CHECKPOINT_SOURCE_BATCH_BYTES, draftSummary, foldPoint, type CheckpointSource } from "../compaction-summary.ts";
+import { COMPAT_CHECKPOINT_OUTPUT_TOKENS, COMPAT_CHECKPOINT_SOURCE_BATCH_BYTES, draftProseSummary, foldPoint, type CheckpointSource } from "../compaction-summary.ts";
 import { compactionReading, compactionContextWindow, modelContextReading } from "../context-budget.ts";
 import { autoCompactWindow } from "../drivers/claude-checkpoint.ts";
 import type { AppConfig } from "../config.ts";
@@ -63,7 +63,7 @@ export function createConversationCompaction(deps: {
     engineCompact: async () => "skipped", controllers: compactionControllers })(input);
   // A retry must apply the existing record before considering another fold.
   if (!manual && record && record.id !== task.appliedCompactionId) return;
-  if (manual && (messages.at(-1)?.engineCompaction || (record?.id === messages.at(-1)?.id && !record?.firstKeptId))) return;
+  if (manual && (messages.at(-1)?.engineCompaction || record?.id === messages.at(-1)?.id)) return;
   const selected = selectReplay(context, { excludedIds, compaction: record });
   const history = selected.transcript.filter(entry => entry.id);
   if (!history.length) return;
@@ -88,11 +88,11 @@ export function createConversationCompaction(deps: {
   // Native engines without this helper retain their own compaction policy.
   // A manual request reports the unsupported operation rather than losing data.
   if (!manual && !instance.generateCheckpoint) return;
-  const fold = manual ? { folded: history, firstKeptId: "" } : foldPoint(history, 2, cfg.context?.checkpointTailTokens);
+  // Even an explicit fold retains a literal tail; for a two-exchange
+  // session leave one complete exchange rather than folding everything.
+  const fold = foldPoint(history, 2, cfg.context?.checkpointTailTokens) ?? (manual && !record ? foldPoint(history, 1, cfg.context?.checkpointTailTokens) : null);
   if (!fold) return;
-  const foldedThroughId = manual
-    ? context.findLast(entry => !excludedIds.has(entry.id))?.id
-    : fold.folded.at(-1)?.id;
+  const foldedThroughId = fold.folded.at(-1)?.id;
   if (!foldedThroughId) return;
   const prefix = JSON.stringify(messages);
   const controller = new AbortController();
@@ -104,7 +104,7 @@ export function createConversationCompaction(deps: {
     const sourceById = new Map(messages.map(message => [message.id, message]));
     // Older records did not preserve instruction provenance. Re-read the
     // durable raw prefix once instead of inventing authority from their prose.
-    const legacy = selected.compacted > 0 && record?.requirements === undefined;
+    const legacy = selected.compacted > 0 && record?.format !== "prose" && record?.requirements === undefined;
     const sourceHistory = legacy ? context.slice(0, context.findIndex(entry => entry.id === foldedThroughId) + 1) : fold.folded;
     const sources: CheckpointSource[] = sourceHistory.filter(entry => entry.text && sourceById.get(entry.id)?.kind !== "compaction" && !(selected.compacted && entry.id === record?.id) && !excludedIds.has(entry.id)).map(entry => {
       const source = sourceById.get(entry.id);
@@ -116,16 +116,15 @@ export function createConversationCompaction(deps: {
     if (!idle) { deps.watchdog().setCheckpointOwnsDeadline(threadId, true); deps.summarizing?.(threadId, true); }
     const compatible = instance.driverKind === "openai-compat";
     const outputTokens = cfg.context?.checkpointOutputTokens ?? (compatible ? COMPAT_CHECKPOINT_OUTPUT_TOKENS : undefined);
-    const checkpoint = await draftSummary(sources, {
+    const checkpoint = await draftProseSummary(sources, {
       signal: controller.signal, generateCheckpoint: instance.generateCheckpoint ? (prompt, options) => {
         deps.assertBudget();
         return instance.generateCheckpoint!(prompt, options);
       } : undefined, model, window,
       ...(compatible ? { sourceBatchBytes: Math.min(COMPAT_CHECKPOINT_SOURCE_BATCH_BYTES, Math.max(24_000, 4 * (outputTokens ?? 8192))), effort: "low" as const } : {}),
-      previous: selected.compacted && record && !legacy ? { summary: record.summary, requirements: record.requirements ?? [] } : undefined,
+      previous: selected.compacted && record && !legacy ? record.summary : undefined,
       outputTokens, prefillTimeoutMs: cfg.context?.checkpointPrefillTimeoutMs,
       idleTimeoutMs: cfg.context?.checkpointIdleTimeoutMs,
-      previousReceiptIds: new Set(selected.compacted && record && !legacy ? messages.slice(0, messages.findIndex(message => message.id === record.foldedThroughId) + 1).filter(message => message.digest).map(message => message.id) : []),
       onUsage: usage => deps.bookUsage({ botId: bot.id, botName: bot.name, threadId: `checkpoint-${threadId}-${randomUUID()}`,
         instanceId: instance.instanceId, driverKind: instance.driverKind, model: usage.model,
         input: usage.input ?? 0, output: usage.output ?? 0,

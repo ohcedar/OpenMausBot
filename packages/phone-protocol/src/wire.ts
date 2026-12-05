@@ -408,6 +408,8 @@ export interface WireMessage extends ServerTextLine, HelperIntroField, SetupCard
   compaction?: {
     fresh?: true;
     requirements?: CheckpointRequirement[];
+    /** Prose checkpoints carry no model-selected authority ledger. */
+    format?: "prose";
     summary: string;
     firstKeptId: string;
     foldedThroughId: string;

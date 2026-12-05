@@ -1,6 +1,6 @@
 import { draftSummary as draftNativeSummary } from "./native-compaction-summary.ts";
 import { expect, it, vi } from "vitest";
-import { CHECKPOINT_INSTRUCTION, CHECKPOINT_OUTPUT_TOKENS, CHECKPOINT_WRAPUP, draftSummary, foldPoint, summaryPrompt, type Checkpoint, type CheckpointSource } from "./compaction-summary.ts";
+import { CHECKPOINT_INSTRUCTION, CHECKPOINT_OUTPUT_TOKENS, CHECKPOINT_WRAPUP, draftSummary, draftProseSummary, foldPoint, summaryPrompt, type Checkpoint, type CheckpointSource } from "./compaction-summary.ts";
 import type { CheckpointGenerationOptions, CheckpointGenerationResult } from "./contracts.ts";
 
 const history: CheckpointSource[] = [
@@ -242,4 +242,44 @@ it("accepts exactly one JSON presentation fence but never unrelated surrounding 
   const good = await draftSummary(history, options(async () => result(fenced)));
   expect(good.requirements).toHaveLength(1);
   await expect(draftSummary(history, options(async () => result("Here is your summary.\n" + fenced)))).rejects.toThrow(/invalid JSON/);
+});
+
+it("uses plain cumulative prose without JSON mode, retaining source classification and the previous narrative", async () => {
+  const generator = vi.fn(async (prompt: string, opts: CheckpointGenerationOptions) => {
+    expect(opts.structuredJson).toBe(false);
+    expect(prompt).toContain("Earlier narrative: do not deploy");
+    expect(prompt).toContain('"sourceKind":"user"');
+    expect(prompt).toContain('"sourceKind":"receipt"');
+    return result("Earlier narrative: do not deploy. Tests remain open.");
+  });
+  const actual = await draftProseSummary([...history, { id: "r", role: "assistant", sourceKind: "receipt", text: "Tool count only" }], {
+    ...options(generator), previous: "Earlier narrative: do not deploy",
+  });
+  expect(actual).toEqual({ summary: "Earlier narrative: do not deploy. Tests remain open.", format: "prose" });
+  expect(generator).toHaveBeenCalledTimes(1);
+});
+
+it("continues truncated prose once without JSON and rejects incomplete or empty results", async () => {
+  const gen = vi.fn(async (_: string, opts: CheckpointGenerationOptions) => {
+    if (!opts.continuation) return result("Prior decision. ", "length");
+    expect(opts.structuredJson).toBe(false);
+    expect(opts.continuation.partial).toBe("Prior decision. ");
+    return result("Pending work.");
+  });
+  expect(await draftProseSummary(history, options(gen))).toEqual({ summary: "Prior decision. Pending work.", format: "prose" });
+  await expect(draftProseSummary(history, options(async () => result("")))).rejects.toThrow(/empty/);
+  await expect(draftProseSummary(history, options(async () => result("partial", "length")))).rejects.toThrow(/final allowance/);
+});
+
+it("batches source rows while retaining prior prose and refusing oversized input", async () => {
+  const source = Array.from({length: 3}, (_, i) => ({ id: "u" + i, role: "user" as const, text: "z".repeat(4000) }));
+  let number = 0;
+  const actual = await draftProseSummary(source, { ...options(async prompt => {
+    if (number > 0) expect(prompt).toContain("narrative " + number);
+    number++;
+    return result("narrative " + number);
+  }), sourceBatchBytes: 5000 });
+  expect(number).toBe(3);
+  expect(actual.summary).toBe("narrative 3");
+  await expect(draftProseSummary(source, { ...options(async () => result("ok")), window: 4096 })).rejects.toThrow(/input capacity/);
 });
