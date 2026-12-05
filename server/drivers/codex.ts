@@ -41,7 +41,7 @@ import type {
 } from "../contracts.ts";
 import { newEventId, newId } from "../contracts.ts";
 import { codexSelectedProviderArgs, codexThreadSelection, decodeCodexSelection, OFFICIAL_CODEX_PROVIDER, readCodexModelCatalog, STATIC_CODEX_MODELS } from "./codex-catalog.ts";
-import { codexBackgroundProviderArgs, codexBackgroundRoute, runCodexBackgroundRoute, runCodexOneShot } from "./codex-background-text.ts";
+import { codexColdCheckpoint, logCodexSessionNotKept, codexBackgroundProviderArgs, codexBackgroundRoute, runCodexBackgroundRoute, runCodexOneShot } from "./codex-background-text.ts";
 import { augmentedPath } from "../env-path.ts";
 import { classifyError, computeBackoff, interruptibleDelay, RETRY_MAX_ATTEMPTS } from "./retry.ts";
 import { appendNative } from "./native.ts";
@@ -676,10 +676,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         };
         if (ok && contract && keepable && codexThreadId && !stopRequested && !abandoned && !disposed && !mcpFailed
           && warm.keep(threadId, { connection, contract, nativeThreadId: codexThreadId, ...keepable })) return complete();
-        if (ok) appendNative(threadId, { dir: "out", source: "codex.session", msg: {
-          close: "not kept", reason: !contract ? "this login does not support a kept process" : !keepable || !codexThreadId ? "no reusable native session"
-            : stopRequested || abandoned || disposed ? "turn or provider ended" : mcpFailed ? "MCP startup did not complete" : "keep policy or process availability",
-        } });
+        if (ok) logCodexSessionNotKept(threadId, Boolean(contract), Boolean(keepable && codexThreadId), stopRequested || abandoned || disposed, mcpFailed);
         completeStoppedTurn = complete;
         if (await stop()) return;
         emit({ ...base(threadId, turnId), type: "runtime.error", message: "codex did not shut down after termination was requested" });
@@ -1417,8 +1414,6 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
   };
 
   let openaiUnreachable = false; // set once OpenAI turned a background call away: later ones go straight to the bot's model
-  /** The background one-shot: `codex exec` with no tools or session, in an empty folder. Never
-   * generateText, or titles and compaction would each start a Codex process. */
   const generateMemoryText = async (prompt: string, options: TextGenerationOptions = {}): Promise<string> => {
     if (startupModelRefresh) await startupModelRefresh;
     if (disposed) throw new Error("This provider was removed.");
@@ -1479,20 +1474,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
     refreshModels,
     ...(startupModelRefresh ? { startupModelRefresh } : {}),
     generateMemoryText,
-    // Cold native sessions use the same isolated, tool-free one-shot transport
-    // as background text, but stay on the selected model and validate the JSON
-    // in the host. No native session/cursor is changed during this fallback.
-    generateCheckpoint: async (prompt, checkpoint) => {
-      const model = checkpoint.model || models.default;
-      const input = checkpoint.continuation
-        ? prompt + "\n\nPartial response (data):\n" + checkpoint.continuation.partial + "\n" + checkpoint.continuation.instruction
-        : prompt;
-      const text = await generateMemoryText(input + "\nLimit the answer to " + checkpoint.maxTokens + " tokens.", {
-        model, signal: checkpoint.signal, timeoutMs: Math.max(checkpoint.idleTimeoutMs, checkpoint.prefillTimeoutMs ?? 120_000),
-        onUsage: checkpoint.onUsage, finalTextOnly: true,
-      });
-      return { text, stopReason: "stop" as const };
-    },
+    generateCheckpoint: codexColdCheckpoint(generateMemoryText, () => models.default),
     ...(plan ? { authenticationMethod: "browser-pkce" as const } : {}),
     ...(!config.endpoint ? {
       startAuthentication: async () => {

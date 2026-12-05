@@ -7,12 +7,13 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import type { ModelCatalog, SmallModelFallback, TextGenerationOptions, TextGenerationUsage } from "../contracts.ts";
+import type { ModelCatalog, SmallModelFallback, TextGenerationOptions, TextGenerationUsage, ProviderInstance } from "../contracts.ts";
 import type { killCliTree, spawnCli } from "../procs.ts";
 import { refusesModel } from "../quick-model-fallback.ts";
 import { decodeCodexSelection, OFFICIAL_CODEX_PROVIDER } from "./codex-catalog.ts";
 import { codexConfigProviderArgs } from "./codex-config-provider.ts";
 import { codexToolSurfaceArgs } from "./codex-tool-surface.ts";
+import { appendNative } from "./native.ts";
 import { codexLocalProviderArgs } from "./local-inject.ts";
 
 export const CODEX_BACKGROUND_TIMEOUT_MS = 120_000;
@@ -262,4 +263,16 @@ export async function runCodexOneShot(input: CodexOneShotInput): Promise<string>
     // On Windows the process can hold the folder a moment after it exits.
     try { rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch {}
   }
+}
+
+export function logCodexSessionNotKept(threadId: string, contract: boolean, reusable: boolean, ended: boolean, mcpFailed: boolean) {
+  appendNative(threadId, { dir: "out", source: "codex.session", msg: { close: "not kept", reason: !contract ? "this login does not support a kept process" : !reusable ? "no reusable native session" : ended ? "turn or provider ended" : mcpFailed ? "MCP startup did not complete" : "keep policy or process availability" } });
+}
+export function codexColdCheckpoint(generateMemoryText: NonNullable<ProviderInstance["generateMemoryText"]>, defaultModel: () => string): NonNullable<ProviderInstance["generateCheckpoint"]> {
+  return async (prompt, checkpoint) => {
+    const model = checkpoint.model || defaultModel();
+    const input = checkpoint.continuation ? prompt + "\n\nPartial response (data):\n" + checkpoint.continuation.partial + "\n" + checkpoint.continuation.instruction : prompt;
+    const text = await generateMemoryText(input + "\nLimit the answer to " + checkpoint.maxTokens + " tokens.", { model, signal: checkpoint.signal, timeoutMs: Math.max(checkpoint.idleTimeoutMs, checkpoint.prefillTimeoutMs ?? 120_000), onUsage: checkpoint.onUsage, finalTextOnly: true });
+    return { text, stopReason: "stop" as const };
+  };
 }

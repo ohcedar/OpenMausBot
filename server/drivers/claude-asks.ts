@@ -6,9 +6,13 @@ import { z } from "zod";
 
 import type { CanUseTool, McpSdkServerConfigWithInstance, PermissionResult, PermissionUpdate } from "@anthropic-ai/claude-agent-sdk";
 
-import { ASK_USER_QUESTION_TOOL, parseAskQuestions, questionAnswersByQuestion, type AskQuestion } from "../../shared/ask-question.ts";
+import { ASK_USER_QUESTION_TOOL, ASK_USER_TOOL, askQuestionSummary, parseAskQuestions, parseChoices, questionChoices, questionAnswersByQuestion, type AskQuestion } from "../../shared/ask-question.ts";
 import { allowsTool } from "../../shared/tool-scope.ts";
 import { REFUSED_NEXT_STEP } from "../reply-habits.ts";
+import type { SendTurnInput } from "../contracts.ts";
+import { askInputSummary } from "../tool-summary.ts";
+import { readToolPaths } from "../own-file-reads.ts";
+import { shellRequest } from "./permission-command.ts";
 import type { ClaudeSdkModule } from "./claude-sdk.ts";
 
 export interface Ask {
@@ -168,4 +172,35 @@ export function claudeAskServer(sdk: Pick<ClaudeSdkModule, "createSdkMcpServer" 
     return reply(text, answer.behavior === "deny");
   });
   return sdk.createSdkMcpServer({ name: ASK_SERVER, version: "1", alwaysLoad: true, tools: allowed ? [askUser] : [] });
+}
+
+function explicitApproval(ask: Ask): boolean { return ask.kind === "permission" && ask.tool === "Bash" && ask.input.dangerouslyDisableSandbox === true; }
+export function claudeRequestFields(ask: Ask, nativeReview: "active" | "inactive" | undefined, controlsHost: boolean, commandCwd: string | undefined, reason?: string) {
+  const questions = ask.tool === ASK_USER_QUESTION_TOOL || ask.tool === ASK_USER_TOOL ? parseAskQuestions(ask.input) : null;
+  const summary = questions ? askQuestionSummary(questions) : askInputSummary(ask.input) ?? ask.tool ?? "tool";
+  return { type: "request.opened" as const, requestId: ask.id, requestType: ask.kind, tool: ask.tool,
+    summary: reason ? `${reason}\n\n${summary}` : summary,
+    ...shellRequest(ask.kind === "permission" && ask.tool === "Bash" ? ask.input.command : undefined, commandCwd),
+    ...(ask.kind === "permission" && readToolPaths(ask.tool, ask.input) ? { reads: readToolPaths(ask.tool, ask.input) } : {}),
+    requiresExplicitApproval: explicitApproval(ask) || undefined, nativeReview,
+    allowSession: ask.kind === "permission" && !(controlsHost && ask.tool.startsWith("mcp__computer")) ? true : undefined,
+    approvalScope: controlsHost && ask.tool.startsWith("mcp__computer") ? "local-computer" as const : undefined,
+    questions: questions ?? undefined, choices: questions ? questionChoices(questions) : parseChoices(ask.input?.choices) };
+}
+export function claudeReviewFallback(deps: { ask: Ask; asks: ClaudeAsks; requestSignal: AbortSignal;
+  liveTurn?: { input: SendTurnInput; retryAbort: AbortController } | null; nativeReview?: "active" | "inactive";
+  current: () => boolean; openCard: (reason?: string) => void }) {
+  const { ask, asks, requestSignal, liveTurn, nativeReview, current, openCard } = deps;
+  const reviewTool = liveTurn?.input.reviewTool;
+  if (nativeReview !== "inactive" || liveTurn?.input.approvalMode !== "auto" || ask.kind !== "permission" || ask.tool === ASK_USER_QUESTION_TOOL || explicitApproval(ask) || !reviewTool) { openCard(); return; }
+  const signal = AbortSignal.any([requestSignal, liveTurn.retryAbort.signal]);
+  void (async () => {
+    let review: Awaited<ReturnType<NonNullable<SendTurnInput["reviewTool"]>>>;
+    try { review = await reviewTool({ tool: ask.tool, arguments: ask.input }, signal); }
+    catch { if (!signal.aborted) openCard(); return; }
+    if (signal.aborted || !current()) return;
+    if (review?.decision === "allow") asks.resolveReview(ask, "allow", review.reason);
+    else if (review?.decision === "deny") asks.resolveReview(ask, "deny", `OpenMausBot approval reviewer denied this action: ${review.reason || "The action is not authorized."} Do not repeat it unchanged. Choose a safer action that follows the person's instructions, or ask the person.`);
+    else openCard(review?.reason);
+  })();
 }

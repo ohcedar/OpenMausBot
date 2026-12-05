@@ -17,7 +17,7 @@ import { boxAudienceKey, describeSpawnFailure, killCliTree } from "../procs.ts";
 import { execCliProbe } from "../cli-probe-cache.ts"; import { cliToLaunch, cliVersionProbe } from "../cli-version-probe.ts";
 import { claudeSignIn, readClaudeAccount, type ClaudeAccountRead } from "./claude-sign-in.ts";
 import { ClaudeInput, claudeSpawner, loadClaudeSdk, runClaudeOnce, withoutCanUseToolShadowedWarning, type ClaudeChild, type ClaudeQuery, type ClaudeQueryOptions, type SDKUserMessage } from "./claude-sdk.ts";
-import { ASK_SERVER, ASK_TOOL, claudeAskServer, claudeAsks, claudeCanUseTool, type Ask, type ClaudeAsks } from "./claude-asks.ts";
+import { ASK_SERVER, ASK_TOOL, claudeAskServer, claudeAsks, claudeCanUseTool, claudeRequestFields, claudeReviewFallback, type ClaudeAsks } from "./claude-asks.ts";
 import { projectMcpServers } from "./claude-project-mcp.ts";
 import { botSettingsFor, folderSettingsEnv, withBotSettings } from "./claude-bot-settings.ts"; import { claudeHookSettings, resolveClaudeConfigDir, withUserClaudeHooks } from "./claude-hooks.ts";
 import { claudeBilling, claudeCallUsage } from "./claude-billing.ts";
@@ -43,8 +43,8 @@ import type {
 import { appMountFor, customServerGate, gateQueryTools, gateServer, limitUngatedOutput } from "../mcp-gate-config.ts";
 import { allowsTool, canUseMcpServer } from "../../shared/tool-scope.ts";
 import { assertToolScopeSupported } from "../../shared/tool-scope-support.ts";
-import { newEventId, newId, PERMISSION_REVIEW_MAX_TOKENS, PERMISSION_REVIEW_IDLE_TIMEOUT_MS, PERMISSION_REVIEW_SYSTEM_PROMPT } from "../contracts.ts";
-import { askInputSummary, commandSummary, toolDetailPreview } from "../tool-summary.ts"; import { todoChecklist } from "./plan-checklist.ts";
+import { newEventId, newId } from "../contracts.ts";
+import { commandSummary, toolDetailPreview } from "../tool-summary.ts"; import { todoChecklist } from "./plan-checklist.ts";
 import { classifyError, computeBackoff, interruptibleDelay, mayResendTurn, USAGE_LIMIT } from "./retry.ts";
 import { claudeApiError, claudeApiErrorMessage, claudeLimitError, claudeLimitFacts, claudeLimitRefusal, claudeUsageLimit, claudeVersionTooOld, type ClaudeLimit } from "./claude-limits.ts";
 import { createOrgModelBlocks, modelSwapNotice, withOrgBlocks } from "./claude-model-access.ts";
@@ -63,18 +63,9 @@ import {
 import { appendNative } from "./native.ts";
 import type { KeepWarmContract } from "./claude-keepwarm.ts"; import { claudeForks } from "./claude-warm-summary.ts";
 import { BACKGROUND_CALL_TIMEOUT_MS, backgroundCallOptions, backgroundIsolated } from "./claude-background.ts"; import { botBox } from "../bot-box/box.ts"; import { withEndpointFolder } from "./claude-endpoint-folder.ts";
-import { permissionLaunchCwd, shellRequest } from "./permission-command.ts"; import { readToolPaths } from "../own-file-reads.ts";
+import { permissionLaunchCwd } from "./permission-command.ts";
 import { SPAWNED_PROXIES } from "../proxy-paths.ts"; import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
 import { extractMcpImages, isOwnScreenToolName, ownScreenMounts } from "../mcp-tool-images.ts"; import { claudeToolDraft } from "./tool-progress.ts"; import { redactSecretsInText } from "../../shared/redact.ts"; import { foldTranscriptImages, imageFoldTarget, transcriptImagesOver } from "./claude-transcript-images.ts";
-import {
-  ASK_USER_QUESTION_TOOL,
-  ASK_USER_TOOL,
-  askQuestionSummary,
-  parseAskQuestions,
-  parseChoices,
-  questionChoices,
-  type AskQuestion,
-} from "../../shared/ask-question.ts";
 
 /** Parent-session credentials/routing a named account must not inherit. */
 export const CLAUDE_ACCOUNT_ENV_KEYS = [
@@ -273,16 +264,6 @@ function removePrivateTempDir(filePath: string | null | undefined): boolean {
   } catch {
     return false;
   }
-}
-
-function askQuestions(ask: Ask): AskQuestion[] | null {
-  return ask.tool === ASK_USER_QUESTION_TOOL || ask.tool === ASK_USER_TOOL ? parseAskQuestions(ask.input) : null;
-}
-
-function askSummary(ask: Ask): string {
-  const questions = askQuestions(ask);
-  if (questions) return askQuestionSummary(questions);
-  return askInputSummary(ask.input) ?? ask.tool ?? "tool";
 }
 
 /** How long after a `result` the CLI may announce, with `init`, the native turn for a steer sent
@@ -973,44 +954,9 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
             permissionMode === "auto" && nativeMode !== null
               ? nativeMode === "auto" ? "active" : "inactive"
               : undefined;
-          const questions = askQuestions(ask);
-          const requiresExplicitApproval = ask.kind === "permission" && ask.tool === "Bash" && ask.input.dangerouslyDisableSandbox === true;
-          const openCard = (reason?: string) => {
-            if (!liveTurn || liveTurn.settled || liveTurn.stopRequested || liveSession?.turn !== liveTurn || !asks.isPending(ask)) return;
-            emit({
-              ...base(threadId, eventTurnId),
-              type: "request.opened",
-              requestId: ask.id,
-              requestType: ask.kind,
-              tool: ask.tool,
-              summary: reason ? `${reason}\n\n${askSummary(ask)}` : askSummary(ask),
-              // The Bash command, for exact-command grants and for the safety floor.
-              ...shellRequest(ask.kind === "permission" && ask.tool === "Bash" ? ask.input.command : undefined, commandCwd), ...(ask.kind === "permission" && readToolPaths(ask.tool, ask.input) ? { reads: readToolPaths(ask.tool, ask.input) } : {}),
-              requiresExplicitApproval: requiresExplicitApproval || undefined,
-              nativeReview,
-              allowSession: ask.kind === "permission" && !(controlsHost && typeof ask.tool === "string" && ask.tool.startsWith("mcp__computer")) ? true : undefined,
-              approvalScope:
-                typeof ask.tool === "string" && controlsHost && ask.tool.startsWith("mcp__computer")
-                  ? "local-computer"
-                  : undefined,
-              questions: questions ?? undefined,
-              choices: questions ? questionChoices(questions) : parseChoices(ask.input?.choices),
-            });
-          };
-          const reviewTool = liveTurn?.input.reviewTool;
-          if (nativeReview !== "inactive" || liveTurn?.input.approvalMode !== "auto" || ask.kind !== "permission" || ask.tool === ASK_USER_QUESTION_TOOL || requiresExplicitApproval || !reviewTool) {
-            openCard(); return;
-          }
-          const signal = AbortSignal.any([requestSignal, liveTurn.retryAbort.signal]);
-          void (async () => {
-            let review: Awaited<ReturnType<NonNullable<SendTurnInput["reviewTool"]>>>;
-            try { review = await reviewTool({ tool: ask.tool, arguments: ask.input }, signal); }
-            catch { if (!signal.aborted) openCard(); return; }
-            if (signal.aborted || liveTurn.settled || liveTurn.stopRequested || liveSession?.turn !== liveTurn || !asks.isPending(ask)) return;
-            if (review?.decision === "allow") asks.resolveReview(ask, "allow", review.reason);
-            else if (review?.decision === "deny") asks.resolveReview(ask, "deny", `OpenMausBot approval reviewer denied this action: ${review.reason || "The action is not authorized."} Do not repeat it unchanged. Choose a safer action that follows the person's instructions, or ask the person.`);
-            else openCard(review?.reason);
-          })();
+          const current = () => !!liveTurn && !liveTurn.settled && !liveTurn.stopRequested && liveSession?.turn === liveTurn && asks.isPending(ask);
+          const openCard = (reason?: string) => { if (current()) emit({ ...base(threadId, eventTurnId), ...claudeRequestFields(ask, nativeReview, controlsHost, commandCwd, reason) }); };
+          claudeReviewFallback({ ask, asks, requestSignal, liveTurn, nativeReview, current, openCard });
         },
         onResolve: (resolved) => {
           const eventTurnId = sessions.get(threadId)?.turn?.turnId ?? turnId;
@@ -1787,12 +1733,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
       },
       generateText: (prompt, options) => generateReview(prompt, options?.signal, options?.onUsage, options?.timeoutMs, options?.model, options?.maxOutputTokens),
       generateCheckpoint,
-      reviewPermission: async (prompt, review) => {
-        if (typeof review?.model !== "string" || !review.model.trim()) throw new Error("Permission review requires an explicit model.");
-        const result = await generateCheckpoint(prompt, { ...review, signal: review.signal ?? new AbortController().signal, maxTokens: PERMISSION_REVIEW_MAX_TOKENS, prefillTimeoutMs: PERMISSION_REVIEW_IDLE_TIMEOUT_MS, idleTimeoutMs: PERMISSION_REVIEW_IDLE_TIMEOUT_MS }, PERMISSION_REVIEW_SYSTEM_PROMPT);
-        if (result.stopReason === "length") throw new Error("Permission review exceeded its output limit.");
-        return result.text;
-      },
+      reviewPermission: checkpointHelper.reviewPermission,
       dispose: async () => {
         checkpointHelper.close();
         try {
