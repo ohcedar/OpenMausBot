@@ -35,7 +35,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
     /** Available only through OpenCode's free no-login models: a backup rather than a tested primary AI. */
     freeFallback?: boolean;
     authenticationUnavailableReason?: string;
-    account?: { email?: string; organization?: string; method?: "login" | "api-key" };
+    account?: { email?: string; organization?: string; method?: "login" | "api-key" | "token"; plan?: string; signInEndsAt?: string };
     version?: string | null;
     update?: {
       title: string;
@@ -67,7 +67,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
     approvalReviewEffortLevels?: readonly EffortLevel[];
     modelVariants?: boolean;
     queueing?: boolean;
-    localComputerMcp?: boolean;
+    localComputerMcp?: boolean | "full-access";
     approvalReview?: boolean;
     backgroundText?: boolean;
   };

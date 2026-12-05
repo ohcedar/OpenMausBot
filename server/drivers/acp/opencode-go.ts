@@ -794,6 +794,13 @@ const support = (
     classifyError: classifyOpenCodeError,
     limitFacts: (text, model) => openCodeLimitFacts(text, model, priceCatalog),
     describeAccountError: describeOpenCodeAccountError,
+    modelConfigMtimeMs: (env) => {
+      try {
+        return statSync(join(opencodeConfigDir(env), "opencode.json")).mtimeMs;
+      } catch {
+        return undefined;
+      }
+    },
     resolveModels: async (environment, config, instanceId, fresh, allowEnv) => {
       priceCatalog = undefined;
       generation++;
