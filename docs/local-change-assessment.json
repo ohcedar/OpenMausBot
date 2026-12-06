@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-05",
-  "upstream": "e504dafb802f02a17151791ddc4ad3d211a5137e",
-  "previousIntegration": "e4740f6399694d0d6ca98fc36dcd9db3624e03c4",
-  "previousIntegratedUpstream": "705d9494719b0391fed9a84d2adb831ad58ca4db",
-  "implementationReviewedAt": "2026-12-04T13:21:23.615872+00:00",
+  "date": "2026-12-06",
+  "upstream": "8da3d5f4e1294a5d3f43c5ffb67c8b3452eb7d15",
+  "previousIntegration": "e6d4144e59d2f2a6a3924682fdc3351f38124d67",
+  "previousIntegratedUpstream": "e504dafb802f02a17151791ddc4ad3d211a5137e",
+  "implementationReviewedAt": "2026-12-06T20:15:00Z",
   "workflow": "main-first; merge upstream/main; frozen PRs refreshed only on explicit user direction",
   "areas": [
     {
@@ -171,7 +171,7 @@
     {
       "id": "cumulative_checkpoints",
       "pr": 2992,
-      "intent": "Compact long conversations into cumulative validated checkpoints while retaining exact user requirements, corrections and provenance. Use provider/model capacity and real helper deadlines; preserve original history and report protected-capacity exhaustion rather than silently dropping instructions.",
+      "intent": "Cumulative plain prose with a generous literal tail, native-first selection, stable replay and durable original user history. Do not infer approval from generated prose. Preserve failure/abort controls and allow later folds after measured shrinkage.",
       "disposition": "still_valuable",
       "code": [
         "packages/phone-protocol/src/checkpoint.ts",

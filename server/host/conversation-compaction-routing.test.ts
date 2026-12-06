@@ -2,7 +2,6 @@ import { expect, it, vi } from "vitest";
 import type { AppConfig } from "../config.ts";
 import type { ProviderInstance } from "../contracts.ts";
 import type { BotRecord, Message, Store } from "../store.ts";
-import { fixtureCheckpoint } from "../testing/checkpoint-fixture.ts";
 import { createConversationCompaction } from "./conversation-compaction.ts";
 
 function fixture(checkpoint = false, protectedRecord = false, hanging = false, nativeResult: "done" | "skipped" | "stale" = "done") {
@@ -10,8 +9,10 @@ function fixture(checkpoint = false, protectedRecord = false, hanging = false, n
     { id: `u${i}`, role: "user", kind: "text", text: `Preserve user canary ${i}`, at: i * 2 },
     { id: `a${i}`, role: "bot", kind: "text", text: "Assistant claim", at: i * 2 + 1 },
   ]).flat() as Message[];
-  if (protectedRecord) rows.push({ id: "protected", role: "bot", kind: "compaction", at: 20,
-    compaction: { summary: "Protected standing requirements", requirements: [{ id: "rule", text: "Never deploy", sourceIds: ["u0"] }], firstKeptId: "u2", foldedThroughId: "a1", tokensBefore: 1000, by: "harness" } });
+  if (protectedRecord) { rows[0]!.text = "Never deploy"; rows.push({ id: "protected", role: "bot", kind: "compaction", at: 20,
+    compaction: { summary: "User instruction: Never deploy.", requirements: [{ id: "rule", text: "Never deploy", sourceIds: ["u0"] }], firstKeptId: "u2", foldedThroughId: "a1", tokensBefore: 1000, by: "harness" } });
+    rows.push({ id: "u6", role: "user", kind: "text", text: "Continue reviewing", at: 21 } as Message, { id: "a6", role: "bot", kind: "text", text: "Review ongoing", at: 22 } as Message);
+  }
   const appended: Message[] = [];
   const store = { taskByThread: () => ({ resumeCursors: {}, appliedCompactionId: protectedRecord ? "protected" : undefined }), activePath: () => rows,
     patchTask: vi.fn(), appendMessage: (_thread: string, row: Message) => { appended.push(row); return row; } } as unknown as Store;
@@ -24,7 +25,7 @@ function fixture(checkpoint = false, protectedRecord = false, hanging = false, n
   });
   const directContext = (_bot: BotRecord, _thread: string, messages: Message[]) => messages.map(m => ({ id: m.id, role: m.role === "user" ? "user" as const : "assistant" as const, text: m.text ?? "", sourceKind: m.role === "user" ? "user" as const : "assistant" as const }));
   const latestCompaction = (messages: readonly Message[]) => { const row = messages.findLast(m => m.compaction); return row?.compaction ? { ...row.compaction, id: row.id } : undefined; };
-  const generateCheckpoint = vi.fn(async (prompt: string) => ({ text: JSON.stringify(fixtureCheckpoint(prompt)), stopReason: "stop" as const }));
+  const generateCheckpoint = vi.fn(async (prompt: string) => ({ text: prompt.includes("Never deploy") ? "User instruction: Never deploy." : "Preserve user canary 0", stopReason: "stop" as const }));
   const instance = { instanceId: "fixture", driverKind: "claudeAgent", models: { default: "fixture", options: [{ id: "fixture", contextWindow: 128000 }] },
     adapter: { capabilities: { nativeCompaction: true } }, ...(checkpoint ? { generateCheckpoint } : {}) } as unknown as ProviderInstance;
   const service = createConversationCompaction({ store: () => store, config: () => ({ context: { checkpointTailTokens: 256 } }) as AppConfig,
@@ -42,7 +43,9 @@ it("uses a validated portable checkpoint when native compaction cannot run", asy
   await f.service.compactConversation(f.input);
   expect(f.engineCompact).toHaveBeenCalledOnce();
   expect(f.generateCheckpoint).toHaveBeenCalledOnce();
-  expect(f.appended[0]?.compaction?.requirements).toEqual(expect.arrayContaining([expect.objectContaining({ sourceIds: ["u0"], text: "Preserve user canary 0" })]));
+  expect(f.generateCheckpoint.mock.calls[0]?.[0]).toContain("Preserve user canary 0");
+  expect(f.appended[0]?.compaction).toMatchObject({ format: "prose", summary: "Preserve user canary 0", firstKeptId: "u1" });
+  expect(f.appended[0]?.compaction).not.toHaveProperty("requirements");
 });
 
 it("uses the native session operation for an unsupported engine without a protected record", async () => {
@@ -77,11 +80,13 @@ it.each([false, true])("prefers native compaction and preserves portable history
   expect(f.appended).toEqual([]);
   expect(JSON.stringify(f.rows)).toBe(before);
 });
-it("cold fallback carries previously protected requirements", async () => {
+it("cold fallback carries the legacy checkpoint into cumulative prose", async () => {
   const f = fixture(true, true, false, "skipped");
   await f.service.compactConversation(f.input);
   expect(f.generateCheckpoint).toHaveBeenCalledOnce();
-  expect(f.appended[0]?.compaction?.requirements).toEqual(expect.arrayContaining([expect.objectContaining({ id: "rule", text: "Never deploy" })]));
+  expect(f.generateCheckpoint.mock.calls[0]?.[0]).toContain("Never deploy");
+  expect(f.appended[0]?.compaction).toMatchObject({ format: "prose", summary: "User instruction: Never deploy." });
+  expect(f.appended[0]?.compaction?.firstKeptId).toBeTruthy();
 });
 it("does not fall back after a stale native result", async () => {
   const f = fixture(true, true, false, "stale");

@@ -3,6 +3,7 @@ import { findCliCandidates } from "../env-path.ts";
 import { installNpmEngine, npmAvailable, serverInstallFor, standaloneLookupPath } from "../engine-install.ts";
 import { installStandaloneEngine, isAppStandaloneCopy, type StandaloneInstalled } from "../engine-standalone.ts";
 import { pinnedNpmVersion } from "../engine-versions.ts";
+import { holdUntilStartupRead } from "../first-engine-read.ts";
 import { withBotMemoryCap } from "../bot-memory-cap.ts";
 import { engineMemory as memoryGate, withEngineMemory } from "../engine-memory.ts";
 import { withEngineHomes } from "../engine-homes/engine-homes.ts";
@@ -16,6 +17,7 @@ import {
 import { noteProbeUnsettled } from "../cli-program.ts";
 import { withUnaskedStops } from "./unasked-stop.ts";
 import { withTurnScope } from "../crash-guard.ts";
+import { withEngineGate } from "../engine-gate.ts";
 import { withWslNotice } from "./wsl-launch.ts";
 import { modelManifest, startModelManifestRefresh } from "../model-manifest/manifest.ts";
 import { machinePressure } from "../machine-pressure.ts";
@@ -254,13 +256,13 @@ export class ProviderRegistry {
       const config = entry.config === undefined ? driver.defaultConfig() : driver.decodeConfig(entry.config);
       const rawCli = cliOfRaw(entry.config);
       if (rawCli) this.cliByInstance.set(instanceId, rawCli);
-      const live = withLocalContext(withUnaskedStops(withOwnSignIns(withEngineHomes(withBotMemoryCap(withEngineMemory(withTurnScope(await driver.create({
+      const live = withLocalContext(withUnaskedStops(withOwnSignIns(withEngineHomes(withBotMemoryCap(withEngineMemory(withEngineGate(withTurnScope(await driver.create({
         instanceId,
         displayName: entry.displayName ?? driver.metadata.displayName,
         environment: entry.environment ?? {},
         enabled: entry.enabled ?? true,
         config,
-      }))))), { entry, config })));
+      })))))), { entry, config })));
       this.shareSnapshot(live);
       this.watchTurns(instanceId, live);
       return { instanceId, live: decorate ? decorate(live) : live };
@@ -370,6 +372,11 @@ export class ProviderRegistry {
    * (`engineRead`) and `describe({ known: true })` answers it from the last run's status.
    */
   async readAtStart(first: readonly InstanceId[] = [], afterFirst: () => void = () => {}) {
+    const startupReadDone = holdUntilStartupRead();
+    try { return await this.readEveryEngineAtStart(first, afterFirst); } finally { startupReadDone(); }
+  }
+
+  private async readEveryEngineAtStart(first: readonly InstanceId[], afterFirst: () => void) {
     const live = this.instances().map((instance) => instance.instanceId);
     for (const [instanceId, snapshot] of this.status?.read((id) => this.byId.get(id)?.live ? this.cliTarget(id) : null) ?? []) {
       this.seeds.set(instanceId, snapshot);
@@ -719,6 +726,7 @@ export class ProviderRegistry {
             emailMcp: inst.adapter.capabilities.emailMcp === true,
             browserMcp: inst.adapter.capabilities.browserMcp === true,
             images: inst.adapter.capabilities.images === true,
+            nativeImageInput: inst.adapter.capabilities.nativeImageInput === true,
             effortLevels: inst.adapter.capabilities.effortLevels,
             approvalReviewEffortLevels: inst.adapter.capabilities.approvalReviewEffortLevels,
             modelVariants: inst.adapter.capabilities.modelVariants === true,

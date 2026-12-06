@@ -4,6 +4,7 @@ import { checkpointReplayBytes, fallbackCheckpointReplayBudget, MAX_SUMMARY_BYTE
 import type { ModelCatalog, ProviderInstance } from "../contracts.ts";
 import type { EngineCompactCheck, EngineCompactOutcome } from "./warm-summary-host.ts";
 import type { ContextMessage } from "../delta-context.ts";
+import { conversationLanguage, serverLine } from "../server-lines.ts";
 import { sinceFreshStart } from "../fresh-start.ts";
 import type { BotRecord, Message, Store } from "../store.ts";
 
@@ -34,6 +35,11 @@ export function foldDue(input: {
   }
   return shouldCompact({ contextTokens: input.contextTokens, estimatedBytes: input.estimatedBytes,
     budget: compactBudget(window, input.configuredCompactAt, nativeCompactAt) * (input.idleFraction ?? 1), floor: input.floor, window, nativeCompactAt });
+}
+
+/** Avoid repeatedly auto-folding a context that refills to its pre-fold size. */
+export function foldThrashing(tokensBefore: number | undefined, tokensNow: number | undefined): boolean {
+  return positive(tokensBefore) && positive(tokensNow) && tokensNow >= tokensBefore * 0.9;
 }
 
 interface CompactionInstance {
@@ -82,7 +88,7 @@ export function createNativeConversationCompaction(deps: ConversationCompactionD
     if (!task || (!manual && settings?.autoCompact === false)) return;
     const messages = sinceFreshStart(store.activePath(threadId));
     const context = deps.directContext(bot, threadId, messages);
-    const record = deps.latestCompaction(messages) as ({ id: string; firstKeptId?: string; summary: string; foldedThroughId?: string } | undefined);
+    const record = deps.latestCompaction(messages) as ({ id: string; firstKeptId?: string; summary: string; foldedThroughId?: string; by?: string; tokensBefore?: number } | undefined);
     // A retry must apply the existing record before considering another fold.
     if (!manual && record && record.id !== task.appliedCompactionId) return;
     if (manual && record?.id === messages.at(-1)?.id && !record?.firstKeptId) return;
@@ -106,6 +112,13 @@ export function createNativeConversationCompaction(deps: ConversationCompactionD
     const engineCompacts = instance.adapter.capabilities.nativeCompaction === true && deps.engineCompactionOn(instance);
     if (!manual && !foldDue({ engineCompacts, configuredCompactAt: settings?.compactAt, contextTokens: measurement?.tokens, estimatedBytes: bytes,
       window, nativeCompactAt: deps.nativeCompactTokens(instance, model), floor, idleFraction: idle ? deps.idleFraction : 1 })) return;
+    if (!manual && record?.by === "harness" && foldThrashing(record.tokensBefore, floor) && foldThrashing(record.tokensBefore, measurement?.tokens)) {
+      const note = serverLine(conversationLanguage(threadId), "server.compaction.thrashing");
+      if (!messages.some(m => m.kind === "activity" && m.tool?.name === note)) {
+        store.appendMessage(threadId, { role: "bot", kind: "activity", tool: { name: note, ok: false } });
+      }
+      return;
+    }
     const fold = manual ? { folded: history, firstKeptId: "" } : foldPoint(history);
     if (!fold) return;
     const foldedThroughId = manual

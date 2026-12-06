@@ -62,7 +62,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
     /** the engine can mount the native Email tools (a connected app without Composio) */
     emailMcp?: boolean; deviceMcp?: boolean; dataMcp?: boolean;
     browserMcp?: boolean;
-    images?: boolean;
+    images?: boolean; nativeImageInput?: boolean;
     effortLevels?: readonly EffortLevel[];
     approvalReviewEffortLevels?: readonly EffortLevel[];
     modelVariants?: boolean;

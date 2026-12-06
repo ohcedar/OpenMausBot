@@ -20,7 +20,7 @@ import {
   type RoutineToolScheduleInput,
 } from "./routine-request-schemas.ts";
 import { runsOnce } from "../shared/limit-reset.ts";
-import { limitResetOccurrence, noFutureResumeMessage } from "./routine-schedules.ts";
+import { limitResetOccurrence, noFutureResumeMessage } from "./routine-schedules.ts"; import { heldRoutineOf, routineOf, routineWhereOf } from "./routine-list.ts";
 import {
   intervalHasRestrictions,
   nextOccurrence,
@@ -403,7 +403,7 @@ function routineId(value: string): string {
 }
 
 function ownedRoutine(manager: RoutineManager, id: string, botId: string): Routine | null {
-  return manager.listRoutines().find((routine) => routine.id === id && routine.botId === botId) ?? null;
+  return routineWhereOf(manager, (routine) => routine.id === id && routine.botId === botId) ?? null;
 }
 
 function normalizedOperation(
@@ -532,7 +532,7 @@ function nextForOperation(operation: RoutineRequestOperation, manager: RoutineMa
     if (operation.routine.schedule.type === "interval" && operation.routine.schedule.anchorAt === undefined) return null;
     return nextOccurrence(asSchedule(operation.routine.schedule, now), now);
   }
-  const current = manager.listRoutines().find((routine) => routine.id === operation.routineId);
+  const current = routineOf(manager, operation.routineId);
   if (!current) return null;
   if (operation.action === "pause" || operation.action === "delete") return null;
   if (operation.action === "run_now") return now;
@@ -597,7 +597,7 @@ export function consequenceLine(schedule: RoutineRequestSchedule, continuity = f
 
 function effectiveDefinition(operation: RoutineRequestOperation, manager: RoutineManager): RoutineRequestDefinition | null {
   if (operation.action === "create") return operation.routine;
-  const existing = manager.listRoutines().find((routine) => routine.id === operation.routineId);
+  const existing = routineOf(manager, operation.routineId);
   if (!existing) return null;
   const base: RoutineRequestDefinition = {
     name: existing.name,
@@ -656,7 +656,7 @@ function cardCopy(
   const destination = definition.modelSelection ? (definition.runOn === "cloud" ? serverLine(language, "server.localReview.routineCloud") : serverLine(language, "server.localReview.routineUsual")) : definition.runOn === "cloud" ? "Bot’s current model on its cloud desktop" : "Bot’s current model, where it usually works";
   const current = operation.action === "create"
     ? null
-    : manager.listRoutines().find((routine) => routine.id === operation.routineId) ?? null;
+    : routineOf(manager, operation.routineId) ?? null;
   const remainsPaused = operation.action === "update" && current?.enabled === false;
   const deferredInterval = definition.schedule.type === "interval" && definition.schedule.anchorAt === undefined;
   const deferredRestrictedInterval = deferredInterval &&
@@ -1044,7 +1044,7 @@ export class RoutineRequestService {
       if (!message || !card || !payload) return;
       const action = payload.operation.action;
       const routineId = payload.operation.action === "create" ? payload.resultId : payload.operation.routineId;
-      const after = routineId ? this.routines.listRoutines().find((routine) => routine.id === routineId) : undefined;
+      const after = routineId ? routineOf(this.routines, routineId) : undefined;
       const undo: RoutineRequestUndo = {
         name: redactSecretsInText(after?.name ?? definition?.name ?? before?.name ?? "routine"),
         ...(action === "create" || action === "update" || action === "resume"
@@ -1173,7 +1173,7 @@ export class RoutineRequestService {
     try {
       const targetBotId = operation.action === "create"
         ? operation.forBot?.botId ?? proposerBotId
-        : this.routines.listRoutines().find(routine => routine.id === operation.routineId)?.botId ?? proposerBotId;
+        : heldRoutineOf(this.routines, operation.routineId)?.botId ?? proposerBotId;
       readiness = await this.cloudReady(targetBotId, definition.modelSelection);
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);

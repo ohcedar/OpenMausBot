@@ -1,4 +1,5 @@
-import { createNativeConversationCompaction, foldDue, type ConversationCompactionDeps } from "./native-conversation-compaction.ts";
+import { createNativeConversationCompaction, foldDue, foldThrashing, type ConversationCompactionDeps } from "./native-conversation-compaction.ts";
+import { conversationLanguage, serverLine } from "../server-lines.ts";
 import { sinceFreshStart } from "../fresh-start.ts";
 import { randomUUID } from "node:crypto";
 import { selectReplay } from "../context-rebuild.ts";
@@ -85,6 +86,13 @@ export function createConversationCompaction(deps: {
   if (!manual && !foldDue({ engineCompacts: nativeResuming, configuredCompactAt: cfg.context?.compactAt,
     contextTokens: measurement?.tokens, estimatedBytes: bytes, idleFraction: input.budgetFraction,
     floor, window, nativeCompactAt })) return;
+  if (!manual && record?.by === "harness" && foldThrashing(record.tokensBefore, floor) && foldThrashing(record.tokensBefore, measurement?.tokens)) {
+    const note = serverLine(conversationLanguage(threadId), "server.compaction.thrashing");
+    if (!messages.some(m => m.kind === "activity" && m.tool?.name === note)) {
+      store.appendMessage(threadId, { role: "bot", kind: "activity", tool: { name: note, ok: false } });
+    }
+    return;
+  }
   // Native engines without this helper retain their own compaction policy.
   // A manual request reports the unsupported operation rather than losing data.
   if (!manual && !instance.generateCheckpoint) return;

@@ -2,7 +2,6 @@ import { expect, it, vi } from "vitest";
 import type { AppConfig } from "../config.ts";
 import type { ProviderInstance, CheckpointGenerationOptions } from "../contracts.ts";
 import type { BotRecord, Message, Store } from "../store.ts";
-import { fixtureCheckpoint } from "../testing/checkpoint-fixture.ts";
 import { createConversationCompaction } from "./conversation-compaction.ts";
 
 function setup(hang = false) {
@@ -29,7 +28,7 @@ function setup(hang = false) {
       options.signal.addEventListener("abort", stop, { once: true });
       if (options.signal.aborted) stop();
     });
-    return { text: JSON.stringify(fixtureCheckpoint(prompt)), finishReason: "stop" as const };
+    return { text: prompt.includes("canary-0") ? "Preserve exact canary-0." : "Continue the current task.", stopReason: "stop" as const };
   });
   const instance = { instanceId: "fixture", driverKind: "openai-compat", models: { default: "fixture", options: [{ id: "fixture", contextWindow: 128000 }] }, adapter: { capabilities: {} }, generateCheckpoint } as unknown as ProviderInstance;
   const deadline = vi.fn();
@@ -44,11 +43,14 @@ function setup(hang = false) {
   return { service, input, began, messages, appended, generateCheckpoint, deadline };
 }
 
-it("writes one validated cumulative checkpoint while idle and keeps user provenance", async () => {
+it("writes one cumulative prose checkpoint while idle from the genuine user history", async () => {
   const f = setup(); const idle = new AbortController();
   await f.service.compactConversation({ ...f.input, idle: idle.signal });
   expect(f.appended).toHaveLength(1);
-  expect(f.appended[0]!.compaction?.requirements).toEqual(expect.arrayContaining([expect.objectContaining({ text: expect.stringContaining("canary-0"), sourceIds: ["u0"] })]));
+  expect(f.generateCheckpoint.mock.calls[0]![0]).toContain('"id":"u0"');
+  expect(f.generateCheckpoint.mock.calls[0]![0]).toContain("canary-0");
+  expect(f.appended[0]!.compaction).toMatchObject({ format: "prose", summary: "Preserve exact canary-0.", firstKeptId: "u6" });
+  expect(f.appended[0]!.compaction).not.toHaveProperty("requirements");
   await f.service.compactConversation({ ...f.input, idle: idle.signal });
   expect(f.generateCheckpoint).toHaveBeenCalledOnce();
   expect(f.deadline).not.toHaveBeenCalled();
@@ -68,13 +70,13 @@ it("rejects an idle result if conversation ancestry changes meanwhile", async ()
   const f = setup();
   f.generateCheckpoint.mockImplementationOnce(async prompt => {
     f.messages[0] = { ...f.messages[0]!, text: "corrected requirement" };
-    return { text: JSON.stringify(fixtureCheckpoint(prompt)), finishReason: "stop" };
+    return { text: prompt.includes("canary-0") ? "Preserve exact canary-0." : "Continue the current task.", stopReason: "stop" };
   });
   await f.service.compactConversation({ ...f.input, idle: new AbortController().signal });
   expect(f.appended).toEqual([]);
 });
 
-it("writes one validated cumulative checkpoint while idle after Start fresh without earlier requirements", async () => {
+it("writes one cumulative prose checkpoint while idle after Start fresh without earlier requirements", async () => {
   const f = setup();
   f.messages.unshift(
     { id: "old", role: "user", kind: "text", text: "retired-requirement-canary", at: -2 },
@@ -85,9 +87,9 @@ it("writes one validated cumulative checkpoint while idle after Start fresh with
   expect(f.appended).toHaveLength(1);
   expect(f.generateCheckpoint).toHaveBeenCalledOnce();
   expect(f.generateCheckpoint.mock.calls[0]![0]).not.toContain("retired-requirement-canary");
-  expect(f.appended[0]!.compaction?.requirements).toEqual(expect.arrayContaining([
-    expect.objectContaining({ sourceIds: ["u0"] }),
-  ]));
+  expect(f.generateCheckpoint.mock.calls[0]![0]).toContain('"id":"u0"');
+  expect(f.appended[0]!.compaction).toMatchObject({ format: "prose", summary: "Preserve exact canary-0.", firstKeptId: "u6" });
+  expect(f.appended[0]!.compaction).not.toHaveProperty("requirements");
 });
 
 it("rejects an idle result when Start fresh divides the conversation during generation", async () => {
@@ -95,7 +97,7 @@ it("rejects an idle result when Start fresh divides the conversation during gene
   f.generateCheckpoint.mockImplementationOnce(async prompt => {
     f.messages.push({ id: "fresh", role: "bot", kind: "compaction", at: 20,
       compaction: { fresh: true, summary: "", firstKeptId: "", foldedThroughId: "a7", tokensBefore: 0, by: "person" } });
-    return { text: JSON.stringify(fixtureCheckpoint(prompt)), finishReason: "stop" };
+    return { text: prompt.includes("canary-0") ? "Preserve exact canary-0." : "Continue the current task.", stopReason: "stop" };
   });
   await f.service.compactConversation({ ...f.input, idle: new AbortController().signal });
   expect(f.appended).toEqual([]);
