@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { api, useStore, type ConfigStatus } from "@/state/store";
+import { api, type ConfigStatus } from "@/state/store";
+import { sameFields, useStoreActions, useStoreSelector } from "@/state/store-select";
 import { t } from "@/lib/i18n";
 
 export function OpenAiCompatContextWindow() {
-  const { state, dispatch, refreshModels, refreshInstances } = useStore();
+  const state = useStoreSelector(s => ({ config: s.config, instances: s.instances }), sameFields);
+  const { dispatch, refreshModels, refreshInstances } = useStoreActions();
   const instance = state.instances.find(item => item.instanceId === "openaiCompat");
   const endpoint = (state.config?.openaiCompat?.resolvedUrl || state.config?.openaiCompat?.url || "https://openrouter.ai/api/v1").replace(/\/+$/, "");
   const overrides = state.config?.openaiCompat?.contextWindows ?? {};

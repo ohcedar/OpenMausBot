@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { api, useStore, type ConfigStatus, type ModelSelection } from "@/state/store";
+import { api, type ConfigStatus, type ModelSelection } from "@/state/store";
+import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { t } from "@/lib/i18n";
 import { approvalReviewEffortLevels, defaultApprovalReviewEffort, DEFAULT_APPROVAL_REVIEW_SETTINGS, MAX_APPROVAL_REVIEW_INSTRUCTIONS_LENGTH, type ApprovalReviewSettings as ReviewSettings } from "../../shared/approval-review";
 import { APPROVAL_REVIEW_RUBRIC } from "../../shared/approval-review-policy";
@@ -8,7 +9,8 @@ import { effortLabel } from "./ModelPicker";
 import { Select } from "./Select";
 
 export function ApprovalReviewSettings() {
-  const { state, dispatch } = useStore();
+  const state = useStoreSelector(s => ({ config: s.config, instances: s.instances }), sameFields);
+  const dispatch = useStoreDispatch();
   const [draft, setDraft] = useState<ReviewSettings | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
