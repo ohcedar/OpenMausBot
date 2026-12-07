@@ -625,7 +625,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "trigger",
     description:
-      "Create/change requested recurring/event automations now, without confirmation; never for one-off work now. Later in this chat: check_back. schedule: time/cron (trigger_info current time); app_event: connected-app event (trigger_info action=events first; prefer over polling); webhook: private address, paste only in caller setup; limit_reset: AI usage reset. update/pause/resume/run_now need trigger_info IDs. Pause temporary monitors after success and read back; delete only on request. Call them automations; name/instructions use the person's words.",
+      "Create/change requested recurring/event automations (routines) now, without confirmation; never for one-off work now. Later in this chat: check_back. schedule: time/cron (trigger_info current time); app_event: connected-app event (trigger_info action=events first; prefer over polling); webhook: private address, paste only in caller setup; limit_reset: AI usage reset. update/pause/resume/run_now need trigger_info IDs. Pause temporary monitors after success and read back; delete only on request. Call them automations; write name and instructions as they would say them.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
