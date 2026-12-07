@@ -32,6 +32,7 @@ type ChatRequest = {
   model: string;
   stream?: boolean;
   reasoning_effort?: string;
+  max_tokens?: number;
   messages: Array<{ role: string; content?: string; tool_calls?: unknown }>;
   tools?: Array<{ function: { name: string; description?: string } }>;
 };
@@ -90,9 +91,10 @@ it("reviews exact Auto actions through real HTTP, persists settings, and leaves 
     if (review) {
       reviewerEntered = true;
       if (verdict === "held") await new Promise<void>(resolve => { releaseReview = resolve; });
-      const content = verdict === "malformed" ? "This is not a verdict" : JSON.stringify({ decision: verdict === "held" ? "allow" : verdict, reason: `Fixture ${verdict} decision` });
+      const content = verdict === "malformed" ? "This is not a verdict" : JSON.stringify({ decision: ["held", "output-limit"].includes(verdict) ? "allow" : verdict, reason: `Fixture ${verdict} decision` });
       res.setHeader("content-type", supplied.stream ? "text/event-stream" : "application/json");
-      res.end(supplied.stream ? frame({ content }, "stop") + "data: [DONE]\n\n" : JSON.stringify({ choices: [{ message: { content } }] }));
+      const finishReason = verdict === "output-limit" ? "length" : "stop";
+      res.end(supplied.stream ? frame({ content }, finishReason) + "data: [DONE]\n\n" : JSON.stringify({ choices: [{ message: { content }, finish_reason: finishReason }] }));
       return;
     }
     res.writeHead(200, { "content-type": "text/event-stream" });
@@ -190,11 +192,12 @@ it("reviews exact Auto actions through real HTTP, persists settings, and leaves 
       let state = await cli("wait", "--bot", bot.id, "--task", thread, "--timeout", "20");
       const rows = (await messages(thread)).filter(row => !beforeMessages.has(row.id));
       const cards = rows.filter(row => row.card?.requestId);
-      const shouldAsk = mode === "ask" || ["ask", "malformed"].includes(decision) && mode === "auto";
+      const shouldAsk = mode === "ask" || ["ask", "malformed", "output-limit"].includes(decision) && mode === "auto";
       if (shouldAsk) {
         expect(state.status).toBe("needs-user");
         expect(cards).toHaveLength(1);
         expect(cards[0].card.answered).toBeFalsy();
+        if (decision === "output-limit") expect(JSON.stringify(rows)).toContain("10000-token output limit");
         expect(existsSync(artifact) ? readFileSync(artifact, "utf8") : "").not.toContain(name + "\n");
         await api("POST", `/api/bots/${bot.id}/respond`, { threadId: thread, requestId: cards[0].card.requestId, behavior: "allow" });
         state = await cli("wait", "--bot", bot.id, "--task", thread, "--timeout", "20");
@@ -213,6 +216,7 @@ it("reviews exact Auto actions through real HTTP, persists settings, and leaves 
 
     const selected = (await run("selected-allow", "allow"))[0]!;
     expect(selected.model).toBe(reviewerModel);
+    expect(selected.max_tokens).toBe(10_000);
     expect(selected.reasoning_effort).toBeUndefined();
     expect(selected.messages.filter(message => message.role === "system"))
       .toEqual([{ role: "system", content: APPROVAL_REVIEW_RUBRIC }]);
@@ -233,6 +237,7 @@ it("reviews exact Auto actions through real HTTP, persists settings, and leaves 
     await run("automatic-denial", "deny");
     await run("review-asks-human", "ask");
     await run("malformed-falls-back", "malformed");
+    await run("truncated-verdict-falls-back", "output-limit");
     await run("ask-mode", "deny", "ask");
     await run("full-mode", "deny", "full", full.threadId);
     await api("PUT", "/api/config", { approvalReview: { model: null } });

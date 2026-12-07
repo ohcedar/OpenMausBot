@@ -6,7 +6,7 @@ reports inactive. A native active or unknown reviewer remains authoritative.
 Run the unit and isolated HTTP checks:
 
 ```sh
-node_modules/.bin/vitest run server/approval-review.test.ts server/approval-review.e2e.test.ts server/drivers/openai-chat.test.ts server/drivers/meta.test.ts server/drivers/claude.test.ts server/drivers/claude-accounts.test.ts src/components/ApprovalReviewSettings.test.ts
+node_modules/.bin/vitest run server/approval-review.test.ts server/approval-review.e2e.test.ts server/drivers/openai-chat.test.ts server/drivers/approval-review-effort.test.ts server/drivers/checkpoint-generation.test.ts server/drivers/meta.test.ts server/drivers/claude.test.ts server/drivers/claude-accounts.test.ts src/components/ApprovalReviewSettings.test.ts
 node_modules/.bin/tsc -b
 node_modules/.bin/tsc -p tsconfig.server.json
 ```
@@ -31,6 +31,11 @@ terminal access, and denied native tools. The selected model and variant must
 be acknowledged before the prompt; otherwise the action goes to the person.
 The stable rubric and authorization evidence precede each exact
 action, and oversized or incomplete evidence falls back to a human card.
+OpenAI-compatible and Claude isolated reviewers request up to 10,000 output
+tokens, bounded by the context remaining after complete review evidence. If fewer
+than 2,048 tokens remain, the request goes to the person. A length-limited
+completion, even one containing a valid-looking verdict, requires human
+approval and reports the exhausted output budget.
 
 On 2026-10-21, OpenCode v2.0.32 reviewed a synthetic read through the local
 Splash model in a temporary profile and returned `allow`. No proposed tool ran.

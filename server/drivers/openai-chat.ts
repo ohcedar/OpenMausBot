@@ -5,7 +5,7 @@ export type { OpenAIChatMessage, Completion } from "./openai-chat-support.ts";
 import { RuntimeNoticeError, runtimeErrorText } from "./runtime-notice-error.ts";
 import { createChatReplay, keepRecent, type DeliveredUserMessage } from "./openai-chat-replay.ts";
 import type { CheckpointGenerationOptions, CheckpointGenerationResult, ProviderInstance, RuntimeEvent, RuntimeEventListener, SendTurnInput, TextGenerationOptions } from "../contracts.ts";
-import { newEventId, newId, PERMISSION_REVIEW_MAX_TOKENS, PERMISSION_REVIEW_IDLE_TIMEOUT_MS, PERMISSION_REVIEW_SYSTEM_PROMPT } from "../contracts.ts";
+import { newEventId, newId, PermissionReviewOutputLimitError, PERMISSION_REVIEW_MAX_TOKENS, PERMISSION_REVIEW_IDLE_TIMEOUT_MS, PERMISSION_REVIEW_SYSTEM_PROMPT } from "../contracts.ts";
 import { CustomHeaderError, customHeaderSecrets, maskCustomSecrets, scrubErrorSecrets, type RuntimeHeaderContext } from "./openai-compat-headers.ts";
 import { ASK_USER_TOOL, ASK_USER_TOOL_DEFINITION, askQuestionSummary, parseAskQuestions, questionChoices } from "../../shared/ask-question.ts";
 import { allowsTool, parseToolScope } from "../../shared/tool-scope.ts";
@@ -787,8 +787,8 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     reviewPermission: async (prompt, review) => {
       if (typeof review?.model !== "string" || !review.model.trim()) throw new Error("Permission review requires an explicit model.");
       const result = await generateCheckpoint(prompt, { ...review, signal: review.signal ?? new AbortController().signal,
-        maxTokens: PERMISSION_REVIEW_MAX_TOKENS, prefillTimeoutMs: PERMISSION_REVIEW_IDLE_TIMEOUT_MS, idleTimeoutMs: PERMISSION_REVIEW_IDLE_TIMEOUT_MS }, PERMISSION_REVIEW_SYSTEM_PROMPT);
-      if (result.stopReason === "length") throw new Error("Permission review exceeded its output limit.");
+        maxTokens: review.maxTokens ?? PERMISSION_REVIEW_MAX_TOKENS, prefillTimeoutMs: PERMISSION_REVIEW_IDLE_TIMEOUT_MS, idleTimeoutMs: PERMISSION_REVIEW_IDLE_TIMEOUT_MS }, PERMISSION_REVIEW_SYSTEM_PROMPT);
+      if (result.stopReason === "length") throw new PermissionReviewOutputLimitError(review.maxTokens ?? PERMISSION_REVIEW_MAX_TOKENS);
       return result.text;
     },
     dispose: async () => {

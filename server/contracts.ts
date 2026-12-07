@@ -644,13 +644,25 @@ export interface CheckpointGenerationResult {
 
 export interface PermissionReviewOptions {
   model: string;
+  maxTokens?: number;
   effort?: EffortLevel;
   variant?: string;
   signal?: AbortSignal;
   onUsage?: (usage: TextGenerationUsage) => void;
 }
 
-export const PERMISSION_REVIEW_MAX_TOKENS = 2048;
+export const PERMISSION_REVIEW_MAX_TOKENS = 10_000;
+export const PERMISSION_REVIEW_MIN_TOKENS = 2_048;
+
+export class PermissionReviewOutputLimitError extends Error {
+  readonly maxTokens: number;
+
+  constructor(maxTokens: number) {
+    super("Permission review exceeded its output limit.");
+    this.maxTokens = maxTokens;
+    this.name = "PermissionReviewOutputLimitError";
+  }
+}
 export const PERMISSION_REVIEW_IDLE_TIMEOUT_MS = 5 * 60_000;
 export const PERMISSION_REVIEW_SYSTEM_PROMPT = APPROVAL_REVIEW_RUBRIC;
 

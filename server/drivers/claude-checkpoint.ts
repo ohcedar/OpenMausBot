@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnCli, killCliTree } from "../procs.ts";
 import { applyClaudeInject } from "./local-inject.ts";
-import { PERMISSION_REVIEW_MAX_TOKENS, PERMISSION_REVIEW_IDLE_TIMEOUT_MS, PERMISSION_REVIEW_SYSTEM_PROMPT, type PermissionReviewOptions, type CheckpointGenerationOptions, type CheckpointGenerationResult } from "../contracts.ts";
+import { PermissionReviewOutputLimitError, PERMISSION_REVIEW_MAX_TOKENS, PERMISSION_REVIEW_IDLE_TIMEOUT_MS, PERMISSION_REVIEW_SYSTEM_PROMPT, type PermissionReviewOptions, type CheckpointGenerationOptions, type CheckpointGenerationResult } from "../contracts.ts";
 import type { ClaudeConfig } from "./claude.ts";
 
 export const CLAUDE_ISOLATED_EFFORT_LEVELS = ["low", "medium", "high", "xhigh", "max"] as const;
@@ -188,8 +188,8 @@ export function createClaudeCheckpointHelper(deps: {
 
   const reviewPermission = async (prompt: string, review: PermissionReviewOptions) => {
     if (typeof review?.model !== "string" || !review.model.trim()) throw new Error("Permission review requires an explicit model.");
-    const result = await generateCheckpoint(prompt, { ...review, signal: review.signal ?? new AbortController().signal, maxTokens: PERMISSION_REVIEW_MAX_TOKENS, prefillTimeoutMs: PERMISSION_REVIEW_IDLE_TIMEOUT_MS, idleTimeoutMs: PERMISSION_REVIEW_IDLE_TIMEOUT_MS }, PERMISSION_REVIEW_SYSTEM_PROMPT);
-    if (result.stopReason === "length") throw new Error("Permission review exceeded its output limit.");
+    const result = await generateCheckpoint(prompt, { ...review, signal: review.signal ?? new AbortController().signal, maxTokens: review.maxTokens ?? PERMISSION_REVIEW_MAX_TOKENS, prefillTimeoutMs: PERMISSION_REVIEW_IDLE_TIMEOUT_MS, idleTimeoutMs: PERMISSION_REVIEW_IDLE_TIMEOUT_MS }, PERMISSION_REVIEW_SYSTEM_PROMPT);
+    if (result.stopReason === "length") throw new PermissionReviewOutputLimitError(review.maxTokens ?? PERMISSION_REVIEW_MAX_TOKENS);
     return result.text;
   };
   return { generateCheckpoint, reviewPermission, close() { for (const stop of checkpointStops) stop(); } };

@@ -3,7 +3,7 @@ import { serverLine } from "./server-lines.ts";
 import { describe, expect, it, vi } from "vitest";
 import type { PermissionReviewOptions, ProviderInstance } from "./contracts.ts";
 import { EFFORT_LEVELS, type WireMessage } from "../shared/wire.ts";
-import { approvalEvidence, parseReviewVerdict, reviewApproval } from "./approval-review.ts";
+import { APPROVAL_REVIEW_RUBRIC, approvalEvidence, parseReviewVerdict, reviewApproval } from "./approval-review.ts";
 
 const user = (id: string, text: string, extra: Partial<WireMessage> = {}): WireMessage => ({ id, role: "user", kind: "text", text, at: 1, ...extra });
 const session = { instanceId: "local", model: "actual-session-model", effort: "high" as const };
@@ -111,6 +111,16 @@ describe("isolated approval routing", () => {
     Object.assign(f.provider, { models: { default: session.model, options: [{ id: session.model, contextWindow: 4096 }] } });
     expect(await reviewApproval({ ...f.input, action: { tool: "execute", arguments: { code: "x".repeat(4096) } } })).toMatchObject({ decision: "ask" });
     expect(f.call).not.toHaveBeenCalled();
+  });
+  it("fits the output budget around complete evidence on smaller contexts", async () => {
+    const f = setup();
+    Object.assign(f.provider, { models: { default: session.model, options: [{ id: session.model, contextWindow: 20_000 }] } });
+    const result = await reviewApproval(f.input);
+    expect(result.decision).toBe("allow");
+    const [prompt, options] = f.call.mock.calls[0]!;
+    expect(options.maxTokens).toBe(20_000 - Buffer.byteLength(APPROVAL_REVIEW_RUBRIC) - Buffer.byteLength(prompt));
+    expect(options.maxTokens).toBeGreaterThanOrEqual(2_048);
+    expect(options.maxTokens).toBeLessThan(10_000);
   });
   it("accounts for actual usage including cache hits", async () => {
     const f = setup();

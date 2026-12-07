@@ -2,7 +2,7 @@ import { serverLine } from "./server-lines.ts";
 import { approvalReviewEffortLevels, defaultApprovalReviewEffort, type ApprovalReviewSettings } from "../shared/approval-review.ts";
 import type { CheckpointRequirement } from "../shared/checkpoint.ts";
 import { EFFORT_LEVELS, type ModelSelection, type WireMessage } from "../shared/wire.ts";
-import type { ProviderInstance, TextGenerationUsage } from "./contracts.ts";
+import { PermissionReviewOutputLimitError, PERMISSION_REVIEW_MAX_TOKENS, PERMISSION_REVIEW_MIN_TOKENS, type ProviderInstance, type TextGenerationUsage } from "./contracts.ts";
 import { contextWindowFor } from "./context-budget.ts";
 import { APPROVAL_REVIEW_RUBRIC } from "../shared/approval-review-policy.ts";
 
@@ -103,16 +103,18 @@ export async function reviewApproval(input: {
   // Byte count is a conservative token bound. Oversized input goes to the
   // person, rather than truncating code or dropping an early exception.
   const capacity = contextWindowFor(reviewer.model, provider.models);
-  if (Buffer.byteLength(APPROVAL_REVIEW_RUBRIC) + Buffer.byteLength(prompt) + 2_048 > Math.min(capacity, 64_000)) return ask(serverLine(input.language, "server.localReview.contextBudget"));
+  const maxTokens = Math.min(PERMISSION_REVIEW_MAX_TOKENS, Math.floor(Math.min(capacity, 64_000) - Buffer.byteLength(APPROVAL_REVIEW_RUBRIC) - Buffer.byteLength(prompt)));
+  if (maxTokens < PERMISSION_REVIEW_MIN_TOKENS) return ask(serverLine(input.language, "server.localReview.contextBudget"));
   const settingsChanged = () => input.signal?.aborted || !input.isCurrent() || input.getProvider(reviewer.instanceId) !== provider || !provider.enabled || input.providerRefusal?.(provider);
   let text: string;
   try {
     text = await provider.reviewPermission(prompt, {
       model: reviewer.model, effort: reviewer.effort, variant: reviewer.variant,
-      signal: input.signal, onUsage: usage => input.onUsage?.(provider, usage),
+      maxTokens, signal: input.signal, onUsage: usage => input.onUsage?.(provider, usage),
     });
   } catch (error) {
     if (settingsChanged()) return ask(serverLine(input.language, "server.localReview.settingsChanged"));
+    if (error instanceof PermissionReviewOutputLimitError) return ask(serverLine(input.language, "server.localReview.outputLimit", { limit: error.maxTokens }));
     return ask(serverLine(input.language, error instanceof Error && error.name === "TimeoutError"
       ? "server.localReview.timedOut" : "server.localReview.providerError"));
   }

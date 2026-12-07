@@ -13570,6 +13570,7 @@
   "server.localReview.delegatedDirect": "{level} — handed on by {from}, a Chief of Staff on {level}",
   "settings.approvalReview.defaultEffort": "Default ({effort})",
   "routines.model.default": "Bot’s current default",
+  "server.localReview.outputLimit": "The review model reached its {limit}-token output limit before completing its decision. The action still needs your approval. Consider a lower reasoning effort or a different model in Settings → AI → Approval review.",
   "server.localReview.providerError": "The review provider could not complete automatic review. The action still needs your approval.",
   "settings.approvalReview.manageModels": "Manage model providers",
   "settings.approvalReview.providerDefault": "Use provider default",

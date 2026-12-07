@@ -68,3 +68,26 @@ it.each([
     expect(bodies.every(body => !("tools" in body))).toBe(true);
   } finally { await provider.dispose(); }
 });
+
+
+it.each(["length", "stop"])("uses the larger output budget and refuses a truncated verdict (%s)", async finishReason => {
+  const bodies: Record<string, unknown>[] = [];
+  const verdict = JSON.stringify({ decision: "allow", reason: "Synthetic read authorized." });
+  vi.stubGlobal("fetch", vi.fn(async (url: string | URL, init?: RequestInit) => {
+    if (!String(url).endsWith("/chat/completions")) return new Response("", { status: 404 });
+    bodies.push(JSON.parse(String(init?.body)));
+    return Response.json({ choices: [{ message: { content: verdict }, finish_reason: finishReason }] });
+  }));
+  const provider = await OpenAICompatDriver.create({ instanceId: "fixture", displayName: "Fixture", enabled: true,
+    config: OpenAICompatDriver.decodeConfig({ url: "http://127.0.0.1:9/v1", apiKeyEnv: "FIXTURE_KEY", model: "fixture-model" }), environment: { FIXTURE_KEY: "synthetic" } });
+  try {
+    const result = await reviewApproval({ action: { tool: "read_status", arguments: {} },
+      session: { instanceId: "fixture", model: "fixture-model" }, settings: {}, messages: [],
+      getProvider: () => provider, isCurrent: () => true });
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]).toMatchObject({ max_tokens: 10_000 });
+    if (finishReason === "length") {
+      expect(result).toEqual({ decision: "ask", reason: serverLine("en", "server.localReview.outputLimit", { limit: 10_000 }) });
+    } else expect(result).toMatchObject({ decision: "allow" });
+  } finally { await provider.dispose(); }
+});

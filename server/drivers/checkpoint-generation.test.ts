@@ -3,7 +3,7 @@ import { createServer, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { CheckpointGenerationOptions, ProviderInstance, RuntimeEvent } from "../contracts.ts";
+import { PermissionReviewOutputLimitError, type CheckpointGenerationOptions, type ProviderInstance, type RuntimeEvent } from "../contracts.ts";
 import { CLAUDE_CHECKPOINT_SYSTEM_PROMPT, ClaudeDriver } from "./claude.ts";
 import { OpenAICompatDriver } from "./openai-compat.ts";
 import { createClaudeCheckpointHelper } from "./claude-checkpoint.ts";
@@ -181,6 +181,15 @@ else {
 }
 
 describe("native Claude checkpoint streaming", () => {
+  it.each([undefined, 6_000])("uses the bounded review budget and rejects a truncated review (%s)", async maxTokens => {
+    const { instance, dump } = await claude("length");
+    const cap = maxTokens ?? 10_000;
+    const review = instance.reviewPermission!("review fixture", { model: "chosen-native-model", maxTokens });
+    await expect(review).rejects.toBeInstanceOf(PermissionReviewOutputLimitError);
+    await expect(review).rejects.toMatchObject({ maxTokens: cap });
+    expect(JSON.parse(readFileSync(dump, "utf8")).cap).toBe(String(cap));
+  });
+
   it("streams without duplicate assistant snapshots, caps the isolated request, and retains length-limited text", async () => {
     const { instance, dump } = await claude("length");
     const onProgress = vi.fn(); const onUsage = vi.fn(); const events: RuntimeEvent[] = [];
