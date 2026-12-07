@@ -50,6 +50,7 @@ permissions:
 
 jobs:
   prepare:
+    if: github.repository == 'milind-soni/OpenMausBot'
     name: Pin the release commit
     runs-on: ubuntu-24.04
     timeout-minutes: 5

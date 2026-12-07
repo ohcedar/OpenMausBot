@@ -95,6 +95,7 @@ export const VITEST_SUBSETS = {
       "scripts/testing/team-reach-ui.e2e.test.ts",
       "scripts/testing/team-side-switch-ui.e2e.test.ts",
       "scripts/testing/work-status-ui.e2e.test.ts",
+      "server/approval-review.test.ts",
       "server/body-thread-guards.e2e.test.ts",
       "server/bot-link-servers.e2e.test.ts",
       "server/bot-move-places.e2e.test.ts",

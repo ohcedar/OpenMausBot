@@ -171,6 +171,11 @@ describe("CI concurrency", () => {
     expect(sparse.sort()).toEqual(imports.sort());
   });
 
+  it("does not attempt canonical releases from a fork", () => {
+    const release = parse(readFileSync(new URL("../.github/workflows/release.yml", import.meta.url), "utf8"));
+    expect(release.jobs.prepare.if).toBe("github.repository == 'milind-soni/OpenMausBot'");
+  });
+
   it("builds the Windows Defender check's installer exactly as the release's Windows job does", () => {
     const release = parse(readFileSync(new URL("../.github/workflows/release.yml", import.meta.url), "utf8"));
     const check = parse(readFileSync(new URL("../.github/workflows/windows-defender-check.yml", import.meta.url), "utf8"));
