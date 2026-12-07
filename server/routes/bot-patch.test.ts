@@ -400,7 +400,7 @@ it("rechecks unpaired Auto elevation after interruption yields to another turn",
     cfg: {}, registry: { get: () => undefined }, sessions: { isLive: () => false },
     browserRuntime: { heldBy: () => false },
     routines: () => ({ activeBotRunForBot: () => undefined }), activeVpsThreads: { has: () => false },
-    requestedTaskBot: () => null, supportsApprovalMode: () => true, activeGroupTurnForBot: () => undefined,
+    requestedTaskBot: () => null, supportsApprovalMode: () => true, activeGroupTurnForBot: () => undefined, groupTurnsForBot: () => [],
     interruptAllDirectThreads: interrupt, desktopManaged: false, hostedWorkspace: false,
   } as unknown as BotPatchRouteDeps;
   const route = createBotPatchRoutes(deps);
@@ -423,7 +423,7 @@ it.each(["before", "after"])("refuses unpaired Auto elevation of a busy Ask thre
     store: { bot: () => bot, bots: [bot], groups: [], tasks: () => [task], projectBotForTask: () => ({ ...bot, ...task }), patchBot, setAllThreadApprovalMode, clearAutoSurfacePins: () => {}, taskByThread: () => undefined },
     cfg: {}, registry: { get: () => undefined }, sessions: { isLive: () => false }, browserRuntime: { heldBy: () => false },
     routines: () => ({ activeBotRunForBot: () => undefined }), activeVpsThreads: { has: () => false },
-    requestedTaskBot: () => null, supportsApprovalMode: () => true, activeGroupTurnForBot: () => undefined,
+    requestedTaskBot: () => null, supportsApprovalMode: () => true, activeGroupTurnForBot: () => undefined, groupTurnsForBot: () => [],
     interruptAllDirectThreads: interrupt, desktopManaged: false, hostedWorkspace: false,
     assertTeamComputerChangeIdle: () => {}, wireBot: (record: unknown) => record, broadcast: () => {}, audienceChanged: () => {},
   } as unknown as BotPatchRouteDeps);
