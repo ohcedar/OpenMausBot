@@ -54,8 +54,8 @@ export function OpenAiCompatContextWindow() {
         onKeyDown={event => { if (event.key === "Enter") void save(); }}
         className="mt-1.5 w-full rounded-lg border border-hairline/40 bg-inset px-3 py-2 font-mono text-[12px] text-ink" />
     </label>
-    <p className="text-[11.5px] leading-relaxed text-ink-secondary">{t("keys.openaiCompat.contextHint")}</p>
-    {window !== undefined ? <p className="text-[11.5px] text-ink-secondary">{t("keys.openaiCompat.contextCurrent", { tokens: window.toLocaleString() })}</p> : null}
+    <p className="text-[12px] leading-relaxed text-ink-secondary">{t("keys.openaiCompat.contextHint")}</p>
+    {window !== undefined ? <p className="text-[12px] text-ink-secondary">{t("keys.openaiCompat.contextCurrent", { tokens: window.toLocaleString() })}</p> : null}
     {!valid ? <p role="alert" className="text-[12px] text-danger">{t("keys.openaiCompat.contextInvalid")}</p> : null}
     {error ? <p role="alert" className="text-[12px] text-danger">{error}</p> : null}
     {done ? <p role="status" className="text-[12px] text-success">{t("keys.openaiCompat.contextSaved")}</p> : null}
