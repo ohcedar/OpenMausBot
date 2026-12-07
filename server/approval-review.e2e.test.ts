@@ -7,6 +7,7 @@ import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
 import { APPROVAL_REVIEW_RUBRIC } from "../shared/approval-review-policy.ts";
 import { waitForExit } from "./testing/cleanup.ts";
+import { readRegistry, writeRegistry } from "./testing/registry.ts";
 
 // The model can choose content, but the tool can only append to one fixed
 // artifact inside the disposable fixture. No model-supplied path is executed.
@@ -168,9 +169,9 @@ it("reviews exact Auto actions through real HTTP, persists settings, and leaves 
 
     // Restart only the owned fixture to check persisted review settings and connector setup.
     await waitForExit(fixture.child, { signal: "SIGTERM" });
-    const saved = JSON.parse(readFileSync(join(fixture.info.dataDir, "bots.json"), "utf8"));
+    const saved = readRegistry(fixture.info.dataDir).bots;
     saved.find((entry: any) => entry.id === bot.id).tasks.find((task: any) => task.threadId === full.threadId).approvalMode = "full";
-    writeFileSync(join(fixture.info.dataDir, "bots.json"), JSON.stringify(saved));
+    writeRegistry(fixture.info.dataDir, { bots: saved });
     const configFile = join(fixture.info.dataDir, "config.json");
     const savedConfig = JSON.parse(readFileSync(configFile, "utf8"));
     savedConfig.composio = { apiKey: "ak_synthetic_fixture", userId: "fixture-user", sessionId: "fixture-session" };

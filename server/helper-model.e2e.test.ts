@@ -10,6 +10,7 @@ import { CAPTURE_MARKER } from "./memory-capture.ts";
 import { NO_TEXT_ENGINE } from "./memory-upkeep.ts";
 import { SKILL_REVIEW_MARKER } from "./skill-review.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
+import { readRegistry, storedThread } from "./testing/registry.ts";
 import { workerPort } from "./testing/worker-port.ts";
 
 const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
@@ -128,8 +129,7 @@ async function unsupportedCheckpoint(server: Awaited<ReturnType<typeof boot>>, b
     .map(({ id, role, kind, text }) => ({ id, role, kind, text }));
   const before = content((await server.getBot(bot.id)).messages);
   expect(before.length).toBeGreaterThan(0);
-  const cursor = () => (JSON.parse(readFileSync(join(server.dataDir, "bots.json"), "utf8")) as any[])
-    .find(record => record.id === bot.id)?.tasks.find((task: any) => task.threadId === bot.threadId)?.resumeCursors;
+  const cursor = () => storedThread(server.dataDir, bot.id, bot.threadId)?.resumeCursors;
   const priorCursor = cursor();
   expect((await server.api("POST", `/api/bots/${bot.id}/compact`, { threadId: bot.threadId })).status).toBe(202);
   await server.waitFor(async () => {
@@ -204,7 +204,7 @@ posixOnly("the helper model, through the real server", () => {
     expect(saved.status).toBe(200);
     expect(saved.body.bot).toMatchObject({ id: bot.id, helperModel: false });
     expect(await getBot(bot.id)).toMatchObject({ helperModel: false });
-    const onDisk = () => (JSON.parse(readFileSync(join(dataDir, "bots.json"), "utf8")) as Array<{ id: string; helperModel?: boolean }>).find((record) => record.id === bot.id);
+    const onDisk = () => readRegistry(dataDir).bots.find((record) => record.id === bot.id);
     expect(onDisk()).toMatchObject({ helperModel: false });
 
     // memory upkeep: the panel's answer is the one a server with no helper gives, and the capture that comes due is refused
@@ -233,7 +233,7 @@ posixOnly("the helper model, through the real server", () => {
     const id = created.body.bot.id as string;
     // before any later request: on the wire and in the saved record
     expect(await getBot(id)).toMatchObject({ helperModel: false });
-    expect((JSON.parse(readFileSync(join(dataDir, "bots.json"), "utf8")) as Array<{ id: string }>).find((record) => record.id === id)).toMatchObject({ helperModel: false });
+    expect(readRegistry(dataDir).bots.find((record) => record.id === id)).toMatchObject({ helperModel: false });
     // the copy then takes its source's engine, and still has no model steps from the helper
     expect((await api("PATCH", `/api/bots/${id}`, { name: "Private copy", modelSelection: { instanceId: "pi", model: "fake-model" } })).status).toBe(200);
     expect((await api("GET", `/api/bots/${id}/memory/upkeep`)).body).toMatchObject({ modelSteps: false });
