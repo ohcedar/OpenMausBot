@@ -1,4 +1,4 @@
-import { createNativeConversationCompaction, foldDue, foldThrashing, type ConversationCompactionDeps } from "./native-conversation-compaction.ts";
+import { foldDue, foldThrashing, type ConversationCompactionDeps } from "./native-conversation-compaction.ts";
 import { conversationLanguage, serverLine } from "../server-lines.ts";
 import { sinceFreshStart } from "../fresh-start.ts";
 import { randomUUID } from "node:crypto";
@@ -58,10 +58,6 @@ export function createConversationCompaction(deps: {
       if (compactionControllers.get(threadId)?.generation === generation) compactionControllers.delete(threadId);
     }
   }
-  // Unsupported engines retain the legacy fallback only without a protected
-  // checkpoint. It may not overwrite one. Native already had its opportunity.
-  if (native && !instance.generateCheckpoint && !record) return createNativeConversationCompaction({ ...native,
-    engineCompact: async () => "skipped", controllers: compactionControllers })(input);
   // A retry must apply the existing record before considering another fold.
   if (!manual && record && record.id !== task.appliedCompactionId) return;
   if (manual && (messages.at(-1)?.engineCompaction || record?.id === messages.at(-1)?.id)) return;
@@ -95,7 +91,10 @@ export function createConversationCompaction(deps: {
   }
   // Native engines without this helper retain their own compaction policy.
   // A manual request reports the unsupported operation rather than losing data.
-  if (!manual && !instance.generateCheckpoint) return;
+  if (!instance.generateCheckpoint) {
+    if (manual) throw new Error("This engine does not support tool-free streaming checkpoints; original history retained");
+    return;
+  }
   // Even an explicit fold retains a literal tail; for a two-exchange
   // session leave one complete exchange rather than folding everything.
   const fold = foldPoint(history, 2, cfg.context?.checkpointTailTokens) ?? (manual && !record ? foldPoint(history, 1, cfg.context?.checkpointTailTokens) : null);

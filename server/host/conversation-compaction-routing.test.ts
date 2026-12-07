@@ -55,6 +55,15 @@ it("uses the native session operation for an unsupported engine without a protec
   expect(f.appended).toEqual([]);
 });
 
+it("retains the complete transcript when neither native nor tool-free portable compaction is available", async () => {
+  const f = fixture(false, false, false, "skipped");
+  const before = JSON.stringify(f.rows);
+  await expect(f.service.compactConversation(f.input)).rejects.toThrow(/does not support.*checkpoints; original history retained/);
+  expect(f.engineCompact).toHaveBeenCalledOnce();
+  expect(f.appended).toEqual([]);
+  expect(JSON.stringify(f.rows)).toBe(before);
+});
+
 it("never replaces a protected checkpoint with an unsupported native summary", async () => {
   const f = fixture(false, true, false, "skipped"); const before = JSON.stringify(f.rows);
   await expect(f.service.compactConversation(f.input)).rejects.toThrow(/does not support.*checkpoints/);
