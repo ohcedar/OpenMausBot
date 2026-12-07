@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { expect, it } from "vitest";
 
 it("isolates checkpoint capture and drains complete large frames before exit", () => {
@@ -24,7 +24,7 @@ it("isolates checkpoint capture and drains complete large frames before exit", (
       "})(), { objectMode: false, highWaterMark: 1 });",
       "Object.defineProperty(process, 'stdin', { value: input });",
     ].join("\n"));
-    const result = spawnSync(process.execPath, ["--experimental-strip-types", "--import", preload,
+    const result = spawnSync(process.execPath, ["--experimental-strip-types", "--import", pathToFileURL(preload).href,
       fileURLToPath(new URL("./fake-claude-cli.ts", import.meta.url)), "--output-format", "stream-json", "--no-session-persistence", "--settings", settings], {
       env: { PATH: process.env.PATH, HOME: dir, USERPROFILE: dir, FAKE_CLAUDE_DUMP: dump, FAKE_CLAUDE_CHECKPOINT_EVIDENCE: checkpointEvidence },
       encoding: "utf8", timeout: 10_000, maxBuffer: 2_000_000,
