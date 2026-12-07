@@ -13549,5 +13549,6 @@
   "places.health.offline": "Offline",
   "places.health.offlineSeen": "Offline · visto por último {when}",
   "places.health.signedOut": "Sessão encerrada. Abra {name} para entrar novamente.",
-  "places.health.outdated": "Precisa de uma atualização para mostrar seus bots aqui. Abra Dispositivos para atualizar {name}."
+  "places.health.outdated": "Precisa de uma atualização para mostrar seus bots aqui. Abra Dispositivos para atualizar {name}.",
+  "settings.section.approvalReview": "Revisão de aprovações"
 }

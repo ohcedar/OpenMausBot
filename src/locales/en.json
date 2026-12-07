@@ -13592,7 +13592,7 @@
   "settings.approvalReview.required": "Choose an available review model or use the conversation’s model.",
   "routines.model.follows": "Follows the bot’s default, including future changes.",
   "server.localReview.routineCloud": "Selected model on the bot’s cloud desktop",
-  "server.localReview.workspacePolicy": "The selected approval model is unavailable under the workspace policy.",
+  "server.localReview.workspacePolicy": "The selected approval model is unavailable under the organization policy.",
   "settings.approvalReview.instructions": "Additional review instructions",
   "server.localReview.contextBudget": "The complete action and active instructions exceed the review context budget.",
   "settings.approvalReview.variant": "Reasoning variant",

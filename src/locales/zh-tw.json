@@ -13542,5 +13542,6 @@
   "teamFiles.scopeAll": "整個組織",
   "teamFiles.departmentEmpty.title": "{department} 還沒有檔案",
   "automations.departmentEmpty": "{department} 還沒有自動化。",
-  "automations.filterEmpty": "沒有符合這個篩選條件的自動化。"
+  "automations.filterEmpty": "沒有符合這個篩選條件的自動化。",
+  "settings.section.approvalReview": "核准審查"
 }

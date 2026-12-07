@@ -4472,7 +4472,7 @@
   "server.localReview.needed": "Genehmigung erforderlich {tool}: {reason}",
   "server.localReview.forModel": " für {model}",
   "server.localReview.delegatedDirect": "{level} — weitergegeben von {from}, einem Stabschef mit {level}",
-  "server.localReview.workspacePolicy": "Das gewählte Prüfmodell ist aufgrund der Arbeitsbereichsrichtlinie nicht verfügbar.",
+  "server.localReview.workspacePolicy": "Das gewählte Prüfmodell ist aufgrund der Organisationsrichtlinie nicht verfügbar.",
   "server.localReview.routineCloud": "Gewähltes Modell auf dem Cloud-Desktop des Bots",
   "server.localReview.settingsChanged": "Die Ausführung oder die Genehmigungseinstellungen haben sich während der Prüfung geändert.",
   "server.localReview.routineDefault": "Aktuelle Standardeinstellung des Bots",
@@ -5194,5 +5194,9 @@
   "places.health.offline": "Offline",
   "places.health.offlineSeen": "Offline · zuletzt gesehen {when}",
   "places.health.signedOut": "Abgemeldet. Öffne {name}, um dich wieder anzumelden.",
-  "places.health.outdated": "Braucht ein Update, um seine Bots hier zu zeigen. Öffne Geräte, um {name} zu aktualisieren."
+  "places.health.outdated": "Braucht ein Update, um seine Bots hier zu zeigen. Öffne Geräte, um {name} zu aktualisieren.",
+  "settings.section.approvalReview": "Genehmigungsprüfung",
+  "server.localReview.variantUnsupported": "Die ausgewählte Denkvariante ist für das Prüfmodell nicht verfügbar. Die Aktion bedarf weiterhin deiner Genehmigung.",
+  "server.localReview.timedOut": "Die automatische Prüfung hat das Zeitlimit überschritten. Die Aktion bedarf weiterhin deiner Genehmigung.",
+  "server.localReview.providerError": "Der Anbieter des Prüfmodells konnte die automatische Prüfung nicht abschließen. Die Aktion bedarf weiterhin deiner Genehmigung."
 }

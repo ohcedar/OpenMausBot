@@ -6994,5 +6994,6 @@
   "places.health.offline": "Ngoại tuyến",
   "places.health.offlineSeen": "Ngoại tuyến · hoạt động lần cuối {when}",
   "places.health.signedOut": "Đã đăng xuất. Mở {name} để đăng nhập lại.",
-  "places.health.outdated": "Cần cập nhật để hiển thị các bot của nó ở đây. Mở Thiết bị để cập nhật {name}."
+  "places.health.outdated": "Cần cập nhật để hiển thị các bot của nó ở đây. Mở Thiết bị để cập nhật {name}.",
+  "settings.section.approvalReview": "Xem xét phê duyệt"
 }
