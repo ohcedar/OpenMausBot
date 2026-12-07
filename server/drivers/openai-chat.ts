@@ -97,7 +97,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     tools: ChatToolDefinition[] = [], variant?: string, threadId?: string,
     extras: Pick<TextGenerationOptions, "onUsage" | "maxOutputTokens"> & { headerContext?: RuntimeHeaderContext; checkpoint?: CheckpointGenerationOptions; onProtocolOutput?: () => void } = {}) =>
     (async () => {
-      const release = options.localModel ? await localServerTurn(options.apiUrl, signal) : undefined;
+      const release = options.localModel ? await localServerTurn(options.apiUrl, signal, options.localConcurrency) : undefined;
       try { return await completeRaw(route, messages, model, stream, signal, onDelta, tools, extras.onUsage, extras.checkpoint, extras.onProtocolOutput, variant, threadId, extras); }
       finally { release?.(); }
     })();
@@ -241,7 +241,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
       let stopReason: string | null = null;
       let failure: string | undefined;
       let failureText: ReturnType<typeof runtimeErrorText>;
-      let toolFailed = false, spoke = false, unfloored = 0, blockedAfterReply = false; // unfloored: failed calls the safety floor did not block after the bot spoke
+      let toolFailed = false, repliedBeforeFailure = false, refusedAfterReply = false, unrefused = 0;
       let correctiveRounds = 0;
       const cutReplies = { count: 0 };
       const answer = new ContinuedReply((text) => { replies.push(text); emit({ ...base(turn.threadId, turnId), type: "item.completed", itemType: "assistant_text", text }); });
@@ -443,7 +443,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
           // Reasoning on a tool-call round belongs to the protocol, not a final reply.
           const reply = completion.text.trim() ? completion.text : completion.toolCalls.length || unreadable ? "" : completion.reasoning;
           const shownReply = prefix || willContinue || completion.text.trim() ? maskSecrets(prefix + completion.text, !willContinue).visible : safeText(reply);
-          if (reply.trim() || prefix) { spoke = true; answer.add(shownReply); }
+          const replied = Boolean(reply.trim() || prefix); if (replied) answer.add(shownReply);
           if (!willContinue) answer.end();
           abort.signal.throwIfAborted();
           if (unreadable) {
@@ -467,8 +467,8 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 messages.push(assistantReply(model, completion, completion.text), { role: "user", content: CORRECTIVE_ROUND });
                 continue;
               }
-              stopReason = "tool_error"; blockedAfterReply = failedCalls.length > 0 && unfloored === 0;
-              throw new ChatProtocolError(toolFailureMessage(failedCalls, denials.filter((name) => name !== ASK_USER_TOOL)));
+              stopReason = "tool_error";
+              throw new ChatProtocolError(toolFailureMessage(failedCalls, denials.filter((name) => name !== ASK_USER_TOOL), repliedBeforeFailure));
             }
             if (options.nudgeAnnouncedAction && tools.definitions.length && announcesAction(completion.text)) {
               if (nudges >= MAX_ANNOUNCEMENT_NUDGES) {
@@ -503,13 +503,15 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
           // A failure stays pending only until the bot runs tools again: one that went on to use more tools has read the error
           // and reacted (a wrong guess, a bad query, then the right call), so its turn is not failed for it, on any model. The
           // failed step still shows as failed; a failure in the last calls before the answer, or a person's no, still ends it.
-          if (!denials.length) { toolFailed = false; failedCalls.length = 0; unfloored = 0; }
+          if (!denials.length) { toolFailed = false; failedCalls.length = 0; repliedBeforeFailure = false; refusedAfterReply = false; unrefused = 0; }
+          // A word after a refusal is the bot's later answer, not the one that stood beside the refused step.
+          if (replied && toolFailed) refusedAfterReply = false;
           const screenshotParts: ChatContentPart[] = [];
           for (const call of completion.toolCalls) {
             abort.signal.throwIfAborted();
             let result: ChatToolResult;
             let started = false;
-            let fatal: Error | undefined, title = call.function.name, skipRepeatCount = false, flooredAfterReply = false;
+            let fatal: Error | undefined, title = call.function.name, skipRepeatCount = false, gateRefused = false;
             try {
               const args = toolArguments(call.function.arguments, safeText);
               const inputPreview = preview(args);
@@ -547,6 +549,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 let reviewDenial: string | undefined;
                 let reviewAskReason: string | undefined;
                 let cardAllowed = false;
+                let userDenied = false;
                 let allowed = !floored && (covered || currentApprovalMode === "full" || !shown.ask);
                 if (!allowed && !floored && currentApprovalMode === "auto" && turn.reviewTool) {
                   const review = await turn.reviewTool({ tool: shown.title, arguments: shown.input }, abort.signal);
@@ -557,8 +560,10 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 }
                 if (!allowed && !floored && reviewDenial === undefined) {
                   const summary = shownPreview ?? "This tool has no arguments.";
-                  allowed = await approval.ask(shown.permissionTool ?? shown.title, reviewAskReason ? `${reviewAskReason}\n\n${summary}` : summary, shown.grant);
+                  const answer = await approval.askWithSource(shown.permissionTool ?? shown.title, reviewAskReason ? `${reviewAskReason}\n\n${summary}` : summary, shown.grant);
+                  allowed = answer.allowed;
                   cardAllowed = allowed;
+                  userDenied = !allowed && answer.source === "user";
                 }
                 abort.signal.throwIfAborted();
                 if (cardAllowed && turn.toolApproved) {
@@ -584,7 +589,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                     }
                   }
                 } else {
-                  denials.push(shown.title); flooredAfterReply = Boolean(floored) && spoke;
+                  denials.push(shown.title); gateRefused = Boolean(floored) || userDenied || reviewDenial !== undefined;
                   result = { ok: false, text: floored ? refusal(floored, (message) => emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message })) : reviewDenial === undefined ? "Permission denied or expired; the tool was not executed."
                     : `Approval reviewer denied this tool: ${reviewDenial} The tool was not executed. Do not repeat it unchanged. Choose a safer action that follows the person's instructions, or ask the person if you cannot proceed.` };
                 }
@@ -600,7 +605,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
             const text = safeText(result.text);
             const output = preview({ ok: result.ok, result: text });
             emit({ ...base(turn.threadId, turnId), type: "item.completed", itemType: "tool", itemId: call.id, ok: result.ok, output });
-            if (!result.ok) { toolFailed = true; failedCalls.push(title); if (!flooredAfterReply) unfloored += 1; }
+            if (!result.ok) { toolFailed = true; failedCalls.push(title); repliedBeforeFailure ||= replied; if (gateRefused) refusedAfterReply ||= replied; else unrefused += 1; }
             messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify({ ok: result.ok, result: repeatNote ? `${text}\n\n${repeatNote}` : text }) });
             screenshotParts.push(...chatToolImages(call.id, result.images));
             abort.signal.throwIfAborted();
@@ -651,8 +656,9 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
         if (failure && (!abort.signal.aborted || cleanupFailed)) {
           // "upstream" (an OpenAI-compatible URL) names no provider, and the Cloud trial credit reads its raw line.
           const words = options.httpErrorLabel === "upstream" ? { message: failure } : plainFailure(options.httpErrorLabel, failure);
-          const replyShownFirst = stopReason === "tool_error";
-          emit({ ...base(turn.threadId, turnId), type: "runtime.error", ...words, ...(!cleanupFailed && failureText ? { text: failureText } : {}), terminal: !abort.signal.aborted, ...(replyShownFirst ? { partial: true, ...(blockedAfterReply ? { blockedAfterReply: true } : {}) } : {}) });
+          const toolError = stopReason === "tool_error";
+          const refusedFirst = toolError && refusedAfterReply && unrefused === 0;
+          emit({ ...base(turn.threadId, turnId), type: "runtime.error", ...words, ...(!cleanupFailed && failureText ? { text: failureText } : {}), terminal: !abort.signal.aborted, ...(toolError ? { partial: true } : {}), ...(refusedFirst ? { refusedAfterReply: true } : {}) });
         }
         if (!ok && !abort.signal.aborted) {
           const continuable = classifyContinuable(stopReason, failure);

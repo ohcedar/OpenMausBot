@@ -21,7 +21,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
   policy?: { organizationName: string; reason: string; team?: boolean };
   snapshot: {
     state: "available" | "unavailable";
-    reason?: string;
+    reason?: string; reasonCode?: import("../../shared/engine-cli-reason").EngineCliReason;
     authenticated?: boolean;
     busy?: true;
     unverified?: true;
@@ -34,7 +34,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
     chatgptPlan?: boolean;
     /** Available only through OpenCode's free no-login models: a backup rather than a tested primary AI. */
     freeFallback?: boolean;
-    authenticationUnavailableReason?: string;
+    authenticationUnavailableReason?: string; paidPlanRequired?: "login" | "api-key";
     account?: { email?: string; organization?: string; method?: "login" | "api-key" | "token"; plan?: string; signInEndsAt?: string };
     version?: string | null;
     update?: {

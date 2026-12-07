@@ -32,7 +32,8 @@ import { migrateLegacyFeatureFlags } from "./legacy-feature-flags.ts";
 import { settledFileCache, settledFileStamp } from "./settled-file.ts";
 import { isRemoteMcpServer, mcpServerServes, parseStoredMcpServer } from "./mcp-registry.ts"; import { postizKeyHeaders } from "./postiz/connection.ts";
 import { parseJson, schemaIssue, type JsonObject, type JsonValue } from "./schema.ts";
-import { deciderConfigSchema } from "./decider/config.ts";
+import { forgetRecoveredConfigWarning, parseStoredConfigWith, readStoredConfig } from "./stored-config.ts";
+import { deciderConfigSchema, deciderPatchSchema } from "./decider/config.ts";
 import { applyOpenAiCompatHeaderDefaults } from "./drivers/openai-compat-headers.ts";
 import { fishKeyFromLiveKey, liveConfigSchema, liveConfigWithEnv, liveSettingEnv } from "./live-config.ts";
 import { ttsConfigSchema } from "./tts/config.ts";
@@ -371,7 +372,7 @@ const storedAppConfigSchema = appConfigSchema.extend(helperStoredShape).extend({
   }).optional(),
 });
 const appConfigPatchSchema = appConfigSchema.omit({ instances: true, mcpServers: true, cliStartup: true, customDomain: true })
-  .extend({ threads: threadsPatchSchema.optional(), newBots: newBotsPatchSchema.optional(), approvalReview: approvalReviewPatchSchema.optional(), imageGen: imageGenPatchSchema.optional(), videoGen: videoGenPatchSchema, browserEngine: browserEnginePatchSchema.optional(), ...configSwitchesPatchShape }); export const CONFIG_PATCH_FIELDS = appConfigPatchSchema.shape;
+  .extend({ threads: threadsPatchSchema.optional(), newBots: newBotsPatchSchema.optional(), approvalReview: approvalReviewPatchSchema.optional(), imageGen: imageGenPatchSchema.optional(), videoGen: videoGenPatchSchema, browserEngine: browserEnginePatchSchema.optional(), decider: deciderPatchSchema.optional(), ...configSwitchesPatchShape }); export const CONFIG_PATCH_FIELDS = appConfigPatchSchema.shape;
 const jsonObjectSchema = z.record(z.string(), z.json());
 
 export type ConfigPatch = z.output<typeof appConfigPatchSchema>;
@@ -436,9 +437,7 @@ export function browserProfilePartitionTarget(
 }
 
 export function parseStoredConfig(value: JsonValue): AppConfig {
-  const parsed = storedAppConfigSchema.safeParse(value);
-  if (!parsed.success) throw new Error(schemaIssue(parsed.error, "Invalid stored configuration"));
-  return parsed.data;
+  return parseStoredConfigWith(storedAppConfigSchema, value);
 }
 
  export function loadBrowserProfileIdAliases(): ReadonlyMap<string, string> {
@@ -588,7 +587,7 @@ export function ensureDirs() {
 }
 
 let lastIgnoredConfigWarning = "";
-const storedConfig = settledFileCache(() => join(DATA_DIR, "config.json"), () => parseStoredConfig(parseJson(readFileSync(join(DATA_DIR, "config.json"), "utf8"))));
+const storedConfig = settledFileCache(() => join(DATA_DIR, "config.json"), () => readStoredConfig(storedAppConfigSchema, join(DATA_DIR, "config.json")));
 
 export function loadConfig(): AppConfig {
   let cfg: AppConfig = {};
@@ -596,6 +595,7 @@ export function loadConfig(): AppConfig {
     cfg = structuredClone(storedConfig.read());
     lastIgnoredConfigWarning = "";
   } catch (error) {
+    forgetRecoveredConfigWarning();
     if ((error as NodeJS.ErrnoException | undefined)?.code !== "ENOENT") {
       const reason = error instanceof SyntaxError ? "invalid JSON"
         : error instanceof Error ? error.message : "unable to read configuration";

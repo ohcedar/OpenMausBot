@@ -109,6 +109,7 @@ export function selectedTranscript(actual: SendTurnInput["transcript"]): { entri
 }
 
 export interface RuntimeOptions<Config> {
+  localConcurrency?: number;
   input: DriverCreateInput<Config>;
   driverKind: string;
   apiKey: string;

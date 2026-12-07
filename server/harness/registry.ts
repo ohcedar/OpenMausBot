@@ -731,9 +731,11 @@ export class ProviderRegistry {
             approvalReviewEffortLevels: inst.adapter.capabilities.approvalReviewEffortLevels,
             modelVariants: inst.adapter.capabilities.modelVariants === true,
             queueing: inst.adapter.capabilities.queueing === true,
-            localComputerMcp: inst.adapter.capabilities.localComputerMcp === true,
+            localComputerMcp: inst.adapter.capabilities.localComputerMcp === true
+              || inst.adapter.capabilities.localComputerMcp === "full-access"
+              ? inst.adapter.capabilities.localComputerMcp
+              : false,
             approvalReview: typeof inst.reviewPermission === "function",
-            // Background maintenance can use either supported text call.
             backgroundText: inst.generateText !== undefined || inst.generateMemoryText !== undefined,
           },
           access: driver?.metadata.access ?? "subscription",

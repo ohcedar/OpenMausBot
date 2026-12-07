@@ -15,7 +15,7 @@ import { DATA_DIR, EVENTS_DIR, NATIVE_DIR, loadBrowserProfileIdAliases } from ".
 import * as mdb from "./message-db.ts";
 import { forgetBotMemoryJournal, journalFile } from "./memory-journal.ts";
 import { runCommand, type Command } from "./commands.ts";
-import { workspaceDir } from "./workspace.ts"; import { taskIn } from "./thread-lookup.ts"; import { ownerChanged, recordChanged, saveThreadChange, threadAdded, threadChanged, threadsChanged, threadsGone, type ThreadChange } from "./registry-threads.ts";
+import { workspaceDir } from "./workspace.ts"; import { createThreadOwnerIndex, taskIn } from "./thread-lookup.ts"; import { ownerChanged, recordChanged, saveThreadChange, threadAdded, threadChanged, threadsChanged, threadsGone, type ThreadChange } from "./registry-threads.ts";
 import type { Destination } from "./surface.ts";
 import { newId, type ModelSelection } from "./contracts.ts";
 import { pickBotName } from "./names.ts";
@@ -28,7 +28,7 @@ import { REMOVED_COMPUTER_DRIVER, type ComputerEngineMove } from "./computer-eng
 import type { TeamSetupRequest, TeamSetupResult } from "../shared/team-setup.ts";
 import type { GroupGoalRunCardData } from "../shared/group-goal-run.ts";
 import { tagsEveryone } from "../shared/everyone-mention.ts"; import { resolveMentions } from "../shared/room-mentions.ts"; import { departmentMentions, taggableDepartments } from "../shared/department-mention.ts";
-import type { HandedState } from "./delta-context.ts";
+import type { HandedState } from "./delta-context.ts"; import { archivedOnResult } from "./host/finished-work.ts";
 import type { AgentPart, PartPair, RoomPart } from "./package-parts.ts";
 import type {
   BotActivity, GroupDefaultResponder, GroupTask as GroupTaskRecord,
@@ -253,7 +253,7 @@ export class Store {
   /** How a new bot is shared; a Team Cloud sets its own rule. */
   newBotSharing: NewBotSharingRule = sharedUnlessRestricted;
   private listeners = new Set<(change: StoreChange) => void>();
-  readonly taskTitleChanges = new WeakMap<TaskRecord, symbol>();
+  readonly taskTitleChanges = new WeakMap<TaskRecord, symbol>(); private readonly threadOwners = createThreadOwnerIndex<{ threadId: string; updatedAt?: number; lastThreadOrderAt?: number }>();
   private registeringInitialSections = true;
   /** Where bots, rooms and their threads are saved (server/registry-store.ts). */
   private readonly registry: RegistryStore = createRegistry(() => this);
@@ -336,7 +336,7 @@ export class Store {
       if (b.approvalGrant !== undefined) {
         const threadOnly = b.approvalGrant.threadOnly === true;
         if (threadOnly) {
-          const target = b.tasks?.find(task => task.threadId === b.approvalGrant?.threadId);
+          const target = b.approvalGrant?.threadId !== undefined ? taskIn(b.tasks, b.approvalGrant.threadId) : undefined;
           if (target) { target.approvalMode = "ask"; target.autoApprove = false; }
         }
         if (!threadOnly) {
@@ -529,11 +529,11 @@ export class Store {
   /** In memory only: message writes must not rewrite bots.json. */
   private noteThreadActivity(threadId: string, at: number, forOrder = false, orderAt = at): void {
     if (!Number.isFinite(at)) return;
-    for (const [kind, owner] of [...this.bots.map((bot) => ["bot", bot] as const), ...this.groups.map((group) => ["group", group] as const)]) {
-      const task = taskIn<{ threadId: string; updatedAt?: number; lastThreadOrderAt?: number }>(owner.tasks, threadId); if (!task) continue; this.registry.changedInPlace({ kind, id: owner.id }, threadId);
+    this.threadOwners.visit(this.bots, this.groups, threadId, (kind, id, task) => {
+      this.registry.changedInPlace({ kind, id }, threadId);
       task.updatedAt = Math.max(task.updatedAt ?? 0, at);
       if (forOrder) task.lastThreadOrderAt = Math.max(task.lastThreadOrderAt ?? 0, orderAt);
-    }
+    });
   }
 
   private repairThreadUpdatedAts(): void {
@@ -945,7 +945,7 @@ export class Store {
 
   switchGroupTask(groupId: string, threadId: string): GroupRecord | null {
     const group = this.group(groupId);
-    const task = group?.tasks?.find((candidate) => candidate.threadId === threadId);
+    const task = taskIn(group?.tasks, threadId);
     if (!group || group.dm || !task) return null;
     this.commitGroupChange(group, "the thread switch", threadChanged(task), () => mirrorActiveGroupTask(group, task));
     this.emit({ type: "group", groupId });
@@ -1937,7 +1937,7 @@ export class Store {
 
   activeTask(botId: string): TaskRecord | undefined {
     const bot = this.own(botId);
-    return bot?.tasks?.find((t) => t.threadId === bot.threadId);
+    return bot ? taskIn(bot.tasks, bot.threadId) : undefined;
   }
 
   taskByThread(botId: string, threadId: string): TaskRecord | undefined {
@@ -1946,7 +1946,7 @@ export class Store {
 
   workThread(botId: string, fromBotId: string, fromThreadId: string, roomLane = false, also: (task: TaskRecord) => boolean = () => true): TaskRecord | undefined {
     return this.tasks(botId).find((t) => t.openedBy?.kind === "work" && t.openedBy.botId === fromBotId &&
-      t.openedBy.threadId === fromThreadId && Boolean(t.openedBy.roomLane) === roomLane && t.archivedAt === undefined && also(t));
+      t.openedBy.threadId === fromThreadId && Boolean(t.openedBy.roomLane) === roomLane && (t.archivedAt === undefined || archivedOnResult(t)) && also(t));
   }
 
   projectBotForTask(botId: string, threadId: string): BotRecord | null {
@@ -2151,7 +2151,7 @@ export class Store {
 
   switchTask(botId: string, threadId: string): BotRecord | null {
     const bot = this.own(botId);
-    const task = bot?.tasks?.find((t) => t.threadId === threadId);
+    const task = taskIn(bot?.tasks, threadId);
     if (!bot || !task) return null;
     this.commitBotChange(bot, "the thread switch", threadChanged(task), () => this.mirrorActiveTask(bot, task));
     this.emit({ type: "bot", botId });
