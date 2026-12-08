@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
-import { checkpointReplayBytes, CONVERSATION_CHECKPOINT_PREFIX, DEFAULT_REBUILD_BYTES } from "./context-rebuild.ts";
+import { CONVERSATION_CHECKPOINT_PREFIX, DEFAULT_REBUILD_BYTES } from "./context-rebuild.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 const MODEL = "fixture/context";
@@ -96,7 +96,7 @@ async function withAcpServer(run: () => Promise<void>): Promise<void> {
   }
 }
 
-it("reports ACP context and replays bounded fallback compaction without checkpoint generation", () => withAcpServer(async () => {
+it("reports ACP context without fabricating a checkpoint on an engine that cannot generate one", () => withAcpServer(async () => {
   // Default 80% threshold; a few hundred tokens of transcript never folds, whatever the agent reports.
   const quiet = await conversation("Quiet agent");
   const full = await conversation("Nearly full agent", 190_000);
@@ -105,27 +105,24 @@ it("reports ACP context and replays bounded fallback compaction without checkpoi
   expect(quiet.context).toBeUndefined();
   expect(full.context).toEqual({ tokens: 190_000, window: REPORTED_WINDOW });
 
-  // An agent-reported meter does not drive compaction. The fallback can fold the estimated
-  // transcript at an explicit low threshold, and must replay its complete saved checkpoint.
+  // A low threshold cannot force this engine to create an unsupported checkpoint.
   expect((await api("PATCH", "/api/config", { context: { compactAt: 100 } })).status).toBe(200);
   const folded = await conversation("Quiet agent, low threshold");
   const empty = await conversation("Nearly empty agent, low threshold", 10);
-  expect(folded.compactions).toEqual([0, 0, 0, 1]);
+  expect(folded.compactions).toEqual([0, 0, 0, 0]);
   expect(empty.compactions).toEqual(folded.compactions);
   expect(folded.context).toBeUndefined();
   expect(empty.context).toEqual({ tokens: 10, window: REPORTED_WINDOW });
   for (const result of [folded, empty]) {
     expect(result.originalHistoryPreserved).toBe(true);
     expect(result.userTexts).toEqual(ASKS);
-    expect(result.checkpoint).toMatchObject({ kind: "compaction", compaction: { by: "harness", summary: expect.any(String), firstKeptId: expect.any(String), foldedThroughId: expect.any(String) } });
-    const summary = result.checkpoint.compaction.summary as string;
-    expect(summary.length).toBeGreaterThan(0);
-    expect(checkpointReplayBytes(summary)).toBeLessThanOrEqual(DEFAULT_REBUILD_BYTES);
-    expect(result.prompt).toContain(`${CONVERSATION_CHECKPOINT_PREFIX}\n${JSON.stringify(summary)}`);
+    expect(result.checkpoint).toBeUndefined();
+    expect(result.prompt).not.toContain(CONVERSATION_CHECKPOINT_PREFIX);
+    expect(result.prompt).toContain(ASKS.at(-1));
   }
 }), 180_000);
 
-it("replays a complete fallback checkpoint larger than the default byte cap on OpenCode", () => withAcpServer(async () => {
+it("preserves a long OpenCode transcript and continues after an unsupported manual checkpoint", () => withAcpServer(async () => {
   reports(REPORTED_WINDOW / 2);
   const bot = await acpBot("Checkpoint replay");
   const threadId = bot.activeTaskId;
@@ -143,16 +140,16 @@ it("replays a complete fallback checkpoint larger than the default byte cap on O
   expect((await taskOf(bot)).usage?.context.window).toBe(REPORTED_WINDOW);
   expect((await api("POST", `/api/bots/${bot.id}/compact`, { threadId })).status).toBe(202);
   await wait();
-  const checkpoint = (await messages()).at(-1);
-  expect(checkpoint).toMatchObject({ kind: "compaction", compaction: { by: "person" } });
-  const summary = checkpoint.compaction.summary as string;
-  expect(checkpointReplayBytes(summary)).toBeGreaterThan(DEFAULT_REBUILD_BYTES);
-
-  const followUp = "Confirm the checkpoint reached the model.";
+  const attempted = await messages();
+  expect(attempted.filter(message => message.kind === "compaction")).toEqual([]);
+  expect(attempted.at(-1)).toMatchObject({ kind: "activity", tool: { ok: false, name: expect.stringContaining("does not support tool-free streaming checkpoints; original history retained") } });
+  const content = (rows: any[]) => rows.map(({ id, parentId, kind, role, text }) => ({ id, parentId, kind, role, text }));
+  expect(content(attempted.slice(0, before.length))).toEqual(content(before));
+  const followUp = "Continue after the unsupported checkpoint.";
   await send(followUp);
   const blocks = JSON.parse(readFileSync(promptFile, "utf8")) as Array<{ text?: string }>;
   const prompt = blocks.map(block => block.text).join("\n");
-  expect(prompt).toContain(`${CONVERSATION_CHECKPOINT_PREFIX}\n${JSON.stringify(summary)}`);
+  expect(prompt).not.toContain(CONVERSATION_CHECKPOINT_PREFIX);
   expect(prompt).toContain(followUp);
   const after = await messages();
   expect(after.slice(0, before.length).map(message => message.id)).toEqual(before.map(message => message.id));

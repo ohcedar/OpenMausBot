@@ -124,7 +124,7 @@ async function boot(extraConfig: Record<string, unknown>) {
   return { api, waitFor, getBot, newBot, turn, ledger, memory, close, log: () => stdout, dataDir: join(home, ".openmausbot") };
 }
 
-async function unsupportedCheckpoint(server: Awaited<ReturnType<typeof boot>>, bot: { id: string; threadId: string }) {
+async function unsupportedCheckpoint(server: Awaited<ReturnType<typeof boot>>, bot: { id: string; threadId: string }, singleExchangeNoop = false) {
   const content = (messages: Msg[]) => messages.filter(message => message.kind === "text")
     .map(({ id, role, kind, text }) => ({ id, role, kind, text }));
   const before = content((await server.getBot(bot.id)).messages);
@@ -134,7 +134,7 @@ async function unsupportedCheckpoint(server: Awaited<ReturnType<typeof boot>>, b
   expect((await server.api("POST", `/api/bots/${bot.id}/compact`, { threadId: bot.threadId })).status).toBe(202);
   await server.waitFor(async () => {
     const current = await server.getBot(bot.id);
-    return !current.busy && current.messages.some(message => message.tool?.name.includes("does not support tool-free streaming checkpoints; original history retained"));
+    return !current.busy && (singleExchangeNoop || current.messages.some(message => message.tool?.name.includes("does not support tool-free streaming checkpoints; original history retained")));
   }, "the unsupported checkpoint response");
   const after = (await server.getBot(bot.id)).messages;
   expect(content(after)).toEqual(before);
@@ -248,7 +248,7 @@ posixOnly("the helper model, through the real server", () => {
     await waitFor(() => ledger(bot.id).some((row) => row.threadId.startsWith("memory-")), "Codex's own capture call to be booked");
     expect(ledger(bot.id).filter((row) => row.threadId.startsWith("memory-")).every((row) => row.driverKind === "codex" && row.trigger.kind === "bot")).toBe(true);
 
-    await unsupported(bot);
+    await unsupportedCheckpoint(server, bot, true);
     expect(ledger(bot.id).filter((row) => row.trigger.kind === "helper")).toEqual([]);
   }, 240_000);
 
