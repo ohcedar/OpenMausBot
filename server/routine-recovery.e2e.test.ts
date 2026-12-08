@@ -1,5 +1,5 @@
 // Unattended routine runs that recover by themselves: the real server and Claude driver, with the fake engine's mode
-// read from a file at each launch, and the stall watchdog's twenty minutes brought forward by a marker file.
+// read from a file at each launch, and the stall watchdog's thirty minutes brought forward by a marker file.
 import { type ChildProcess, spawn } from "node:child_process";
 import { closeSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -12,7 +12,7 @@ import { readHandoffs } from "./testing/handoff-rows.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 import { openSse, type SseRecorder } from "./testing/sse.ts";
 
-const STALLED = "No activity for 20 minutes — the routine was stopped";
+const STALLED = "No activity for 30 minutes — the routine was stopped";
 const SIGN_IN = "This bot's AI is signed out. Sign in again in Settings → AI.";
 const ROUTINE_HEADER = '[Routine "Inbox brief" — do this now:]';
 const DEAD_TOOL_SERVER = "MCP server could not start; check its command and installation";

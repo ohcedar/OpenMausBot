@@ -1006,7 +1006,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
     expect(existsSync(dumpFile)).toBe(false);
     const root = await until(() => readHandoffs(join(fixtureHome, "data")).findLast(node => node.groupId === group.id), node => node?.outcome !== undefined);
     expect(root).toMatchObject({ outcome: "stalled", restarts: 1 });
-    expect(root?.result).toContain("No activity for 20 minutes — the turn was stopped");
+    expect(root?.result).toContain("No activity for 30 minutes — the turn was stopped");
   });
   it("says which limit stopped a room turn that stalled during VM readiness, though setup ends before the turn has an outcome", async () => {
     const { bots, group } = await room();
@@ -1022,7 +1022,7 @@ describe("Group Local VM ownership on the real isolated server", () => {
     expect(existsSync(dumpFile)).toBe(false);
     const root = await until(() => readHandoffs(join(fixtureHome, "data")).findLast(node => node.groupId === group.id), node => node?.outcome !== undefined);
     expect(root).toMatchObject({ outcome: "stalled" });
-    expect(root?.result).toContain("No activity for 20 minutes — the turn was stopped");
+    expect(root?.result).toContain("No activity for 30 minutes — the turn was stopped");
   });
   it("revokes the previous member and rejects cross-bot control after a shared desktop handoff", async () => {
     const { bots, group } = await room();
