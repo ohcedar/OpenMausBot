@@ -11,7 +11,9 @@ import { ASK_USER_TOOL, ASK_USER_TOOL_DEFINITION, askQuestionSummary, parseAskQu
 import { allowsTool, parseToolScope } from "../../shared/tool-scope.ts";
 import { redactSecretsInText } from "../redact.ts";
 import { toolDetailPreview } from "../tool-summary.ts";
-import { CHAT_TOOL_DISCOVERY_PROMPT, CHAT_TOOL_SEARCH, ChatToolSessionError, chatToolNotices, joinLateChatTools, mountChatTools, refitChatTools, withHostFileTools, type ChatToolDefinition, type ChatToolSession, type ChatToolResult } from "./chat-mcp-tools.ts";
+import { ChatToolSessionError, FIRST_TURN_START_GRACE_MS, UnlistedToolError, chatToolNotices, joinLateChatTools, mountChatTools, refitChatTools, toolLimitNotices, withHostFileTools, type ChatToolDefinition, type ChatToolSession, type ChatToolResult } from "./chat-mcp-tools.ts";
+import { conversationServerRank } from "../tool-usage.ts";
+import { modelContextWindow } from "../model-context-window.ts";
 import { noteToolBudget } from "../tool-budgets.ts";
 import { chatToolLimitFor, chatToolLimitKey } from "../tool-count-limit.ts";
 import { assertImageTransport, chatImageBudget, chatToolImages, chatUserContent, type ChatContentPart } from "./chat-images.ts";
@@ -33,9 +35,8 @@ import { RequestTooLargeError, resendsAllowed, sizeChange, smallerResend } from 
 import { requestTooLargeMessage } from "../../shared/request-too-large.ts";
 import { toolSchemaProfileFor } from "../tool-schema-profile.ts";
 import { classifyContinuable, writeTurnHandoff } from "../turn-continuation.ts";
-import { localServerTurn } from "./local-server-queue.ts";
-import { createContextRoom } from "./chat-context-room.ts";
 import { KEY_REJECTED_REASON, keyRejected } from "../key-rejections.ts";
+import { createContextRoom } from "./chat-context-room.ts"; import { localServerTurn } from "./local-server-queue.ts";
 import { announcesAction } from "./chat-announcement.ts"; import { shellOff } from "./shell-off.ts"; import { liveMaxTurnToolCalls } from "../config-switches-live.ts";
 function finalResponseText(output: ResponseItem[]): string {
   return output.filter(({ type, role, phase }) => type === "message" && role === "assistant" && (phase == null || phase === "final_answer"))
@@ -74,8 +75,8 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
   };
   const conversations = createChatReplay();
   const wireHistory = new Map<string, WireHistory>();
-  /** Per bot (or conversation): the MCP servers its last turn listed tools from, started before the next turn's first request. */
-  const listedServers = new Map<string, Set<string>>();
+  /** Per bot (or conversation): the MCP servers its last turn listed tools from, in pinned order for prefix-cache stability. */
+  const listedServers = new Map<string, string[]>();
   /** The window a local server refused an oversized request with (llama.cpp's n_ctx), for compaction to time folds by. */
   const refusedWindows = new Map<string, number>();
   const windowOf = (model: string) => refusedWindows.get(model) ?? options.models().options.find((entry) => entry.id === model)?.contextWindow;
@@ -133,11 +134,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
   const systemFor = (turn: SendTurnInput) => {
     const halves = promptHalves(turn);
     const system = halves.stable ?? turn.system ?? "";
-    const integrations = turn.integrations;
-    const hasMcp = Boolean(integrations?.agents || integrations?.composio || integrations?.composioOwn || integrations?.data || integrations?.email || integrations?.device ||
-      (options.computerUse && (integrations?.localComputer || integrations?.browser)) ||
-      Object.keys(integrations?.custom ?? {}).length);
-    return system + (options.tools === false || !hasMcp || system.endsWith(CHAT_TOOL_DISCOVERY_PROMPT) ? "" : CHAT_TOOL_DISCOVERY_PROMPT);
+    return system;
   };
   const policyFor = (turn: SendTurnInput) => JSON.stringify([
     turn.toolScope, turn.guestConfined, turn.confinedWhy,
@@ -267,18 +264,21 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
         const scope = parsed.scope;
         const toolsOff = options.tools === false || options.toolUse?.(model) === false;
         // The tool list leads the prompt: a server joining mid-turn makes a local hybrid model (Qwen3.6) read all of it again,
-        // minutes per step, so a local model waits for every server and others wait for the ones this bot used last turn.
+        // minutes per step, so a local model waits for every server and others wait for the ones this bot used last turn
+        // (on its first turn, for whatever starts within a short grace).
+        const pinnedServers = listedServers.get(serversKey);
         tools = await mountChatTools(toolsOff ? undefined : withHostFileTools(turn.integrations), abort.signal, options.computerUse, scope, turn.mcpCallTimeoutMs,
-          toolSchemaProfileFor({ url: options.apiUrl, model }), turn.cwd ?? turn.toolResultFolder, safeText, chatToolLimitFor(options.apiUrl, model), { background: !options.localModel, unifiedDiscovery: true, waitFor: listedServers.get(serversKey), conversation: turn.threadId, notice: ({ message, text }) => emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: safeText(message), text }) });
+          toolSchemaProfileFor({ url: options.apiUrl, model }), turn.cwd ?? turn.toolResultFolder, safeText, chatToolLimitFor(options.apiUrl, model), { background: !options.localModel, waitFor: pinnedServers ? new Set(pinnedServers) : undefined, graceMs: pinnedServers ? undefined : FIRST_TURN_START_GRACE_MS, pinned: pinnedServers, conversation: turn.threadId, contextWindow: windowOf(model) ?? modelContextWindow(model), rank: conversationServerRank(turn.botId, turn.threadId), notice: ({ message, text }) => emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: safeText(message), text }) });
         noteToolBudget(turn.botId, tools.budget);
         for (const message of chatToolNotices(tools)) emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: safeText(message) });
         let reportedSkipped = tools.skipped.length;
+        let limitNoticeShown = false;
         const questionAllowed = !toolsOff && allowsTool(scope, { kind: "native", name: ASK_USER_TOOL });
           // An MCP server squatting ask_user cannot shadow it (dispatch intercepts the name); skip its definition.
         if (questionAllowed && !tools.definitions.some((definition) => definition.function.name === ASK_USER_TOOL)) {
           tools.definitions.push(ASK_USER_TOOL_DEFINITION);
         }
-        ({ messages, record, reused } = messagesFor(turn, model, tools.catalogFingerprint ?? JSON.stringify(tools.definitions)));
+        ({ messages, record, reused } = messagesFor(turn, model, JSON.stringify(tools.definitions)));
         request = messages.at(-1)!;
         let room = options.localModel ? createContextRoom(() => windowOf(model), request) : undefined;
         for (const message of messages) retainImages(message.content);
@@ -298,7 +298,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
             replayInvalidated = true;
             if (round === 0 && reused) {
               conversations.forget(conversationKey(turn)); wireHistory.delete(conversationKey(turn));
-              ({ messages, record, reused } = messagesFor(turn, model, tools.catalogFingerprint ?? JSON.stringify(tools.definitions)));
+              ({ messages, record, reused } = messagesFor(turn, model, JSON.stringify(tools.definitions)));
               if (unread.length) messages.push({ role: "user", content: unread.join("\n\n") });
               request = messages.at(-1)!;
               room = options.localModel ? createContextRoom(() => windowOf(model), request) : undefined;
@@ -315,11 +315,11 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
             const prior = availability ? messages.indexOf(availability) : -1;
             if (prior !== -1) messages.splice(prior, 1);
             const added = tools.definitions.map((tool) => tool.function.name).filter((name) => !beforeJoin.includes(name));
-            const search = tools.definitions.some((tool) => tool.function.name === CHAT_TOOL_SEARCH) ? ` Use ${CHAT_TOOL_SEARCH} to find the tool you need.` : "";
+
             const shown = added.slice(0, 12).join(", ") + (added.length > 12 ? ` and ${added.length - 12} more` : "");
             const update = [
-              ...(added.length ? [`New tools available: ${shown}.${search}`] : []),
-              ...(failedCatalogs.length ? [`Tool catalogs failed to start: ${failedCatalogs.join(", ")}.${search}`] : []),
+              ...(added.length ? [`New tools available: ${shown}.`] : []),
+              ...(failedCatalogs.length ? [`Tool catalogs failed to start: ${failedCatalogs.join(", ")}.`] : []),
             ];
             if (!update.length) return;
             availability = { role: "user", content: safeText(`[OpenMausBot tool availability update]\n${update.join("\n")}`) };
@@ -391,7 +391,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 && !responseOutput && !seenCalls.size && !deliveredAsides.length && !turnEntry.asides.length && !abort.signal.aborted) {
                 contextRebuilt = true; replayInvalidated = true;
                 wireHistory.delete(conversationKey(turn));
-                ({ messages, record, reused } = messagesFor(turn, model, tools.catalogFingerprint ?? JSON.stringify(tools.definitions), true));
+                ({ messages, record, reused } = messagesFor(turn, model, JSON.stringify(tools.definitions), true));
                 request = messages.at(-1)!;
                 room = options.localModel ? createContextRoom(() => windowOf(model), request) : undefined;
                 retainImages = chatImageBudget();
@@ -518,6 +518,23 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
           // A word after a refusal is the bot's later answer, not the one that stood beside the refused step.
           if (replied && toolFailed) refusedAfterReply = false;
           const screenshotParts: ChatContentPart[] = [];
+          const normalizeImages = (raw: ChatToolResult): ChatToolResult => {
+            if (raw.images?.length && !seesImages(turn)) { const { images: _dropped, ...rest } = raw; return { ...rest, text: `${rest.text}\n${TEXT_ONLY_SCREENSHOT_NOTE}` }; }
+            if (raw.images?.length) { try { assertImageTransport(options.apiUrl); retainImages(raw.images); } catch (error) { throw new ChatToolSessionError(asError(error).message); } }
+            return raw;
+          };
+          const recordOutcome = (call: ChatToolCall, title: string, result: ChatToolResult, skipRepeatCount: boolean, gateRefused: boolean, fatal?: Error) => {
+            const repeatNote = skipRepeatCount ? undefined : repeats?.noteAfter(call.function.name, call.function.arguments, result);
+            const text = safeText(result.text), output = preview({ ok: result.ok, result: text });
+            emit({ ...base(turn.threadId, turnId), type: "item.completed", itemType: "tool", itemId: call.id, ok: result.ok, output });
+            if (!result.ok) { toolFailed = true; failedCalls.push(title); repliedBeforeFailure ||= replied; if (gateRefused) refusedAfterReply ||= replied; else unrefused += 1; }
+            messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify({ ok: result.ok, result: repeatNote ? `${text}\n\n${repeatNote}` : text }) });
+            screenshotParts.push(...chatToolImages(call.id, result.images));
+            abort.signal.throwIfAborted();
+            if (fatal) throw fatal;
+            if (repeats?.stopped) { stopReason = "incomplete_action"; throw new ChatProtocolError(repeats.stopped); }
+          };
+          const activeTools = tools;
           for (const call of completion.toolCalls) {
             abort.signal.throwIfAborted();
             let result: ChatToolResult;
@@ -528,12 +545,9 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               const inputPreview = preview(args);
               if (call.function.name === ASK_USER_TOOL) {
                 if (!questionAllowed || !allowsTool(scope, { kind: "native", name: ASK_USER_TOOL })) throw new Error("Tool selection excludes this tool");
-                // A question goes before the gate: Full would auto-run an unanswered ask, Ask would show Allow/Deny.
                 const questions = parseAskQuestions(args);
                 abort.signal.throwIfAborted();
-                emit({ ...base(turn.threadId, turnId), type: "item.started", itemType: "tool", itemId: call.id,
-                  title: call.function.name, ...(inputPreview ? { input: inputPreview } : {}),
-                });
+                emit({ ...base(turn.threadId, turnId), type: "item.started", itemType: "tool", itemId: call.id, title: call.function.name, ...(inputPreview ? { input: inputPreview } : {}) });
                 started = true;
                 if (!questions) {
                   denials.push(ASK_USER_TOOL);
@@ -542,17 +556,13 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                   const safeQuestions = redactAskQuestions(questions, safeText);
                   const answer = await approval.question(ASK_USER_TOOL, askQuestionSummary(safeQuestions), safeQuestions);
                   abort.signal.throwIfAborted();
-                  if (answer === null) {
-                    result = { ok: true, text: "The person did not answer this question. Do not guess an answer; ask again later or proceed without it." };
-                  } else {
-                    result = { ok: true, text: answer };
-                  }
+                  result = answer === null ? { ok: true, text: "The person did not answer this question. Do not guess an answer; ask again later or proceed without it." } : { ok: true, text: answer };
                 }
               } else {
                 const refused = repeats?.refuses(call.function.name, call.function.arguments);
                 if (refused) { skipRepeatCount = true; throw new Error(refused); }
-                tools.validate(call.function.name, args);
-                const shown = tools.view(call.function.name, args); title = shown.title;
+                activeTools.validate(call.function.name, args);
+                const shown = activeTools.view(call.function.name, args); title = shown.title;
                 const shownPreview = shown.input === args ? inputPreview : preview(shown.input);
                 const covered = approval.covered(shown.grant);
                 const currentApprovalMode = turn.currentApprovalMode?.() ?? turn.approvalMode;
@@ -586,19 +596,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 });
                 started = true;
                 if (allowed) {
-                  result = await tools.execute(call.function.name, args, abort.signal);
-                  if (result.images?.length && !seesImages(turn)) {
-                    const { images: _dropped, ...rest } = result;
-                    result = { ...rest, text: `${rest.text}\n${TEXT_ONLY_SCREENSHOT_NOTE}` };
-                  }
-                  if (result.images?.length) {
-                    try {
-                      assertImageTransport(options.apiUrl);
-                      retainImages(result.images);
-                    } catch (error) {
-                      throw new ChatToolSessionError(asError(error).message);
-                    }
-                  }
+                  result = normalizeImages(await activeTools.execute(call.function.name, args, abort.signal));
                 } else {
                   denials.push(shown.title); gateRefused = Boolean(floored) || userDenied || reviewDenial !== undefined;
                   result = { ok: false, text: floored ? refusal(floored, (message) => emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message })) : reviewDenial === undefined ? "Permission denied or expired; the tool was not executed."
@@ -607,21 +605,16 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               }
             } catch (error) {
               if (error instanceof ChatToolSessionError) fatal = error;
+              const unlisted = error instanceof UnlistedToolError || !activeTools.definitions.some((definition) => definition.function.name === call.function.name);
+              const limitNotices = unlisted && !limitNoticeShown ? toolLimitNotices(activeTools) : [];
+              if (limitNotices.length) limitNoticeShown = true;
+              for (const message of limitNotices) emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: safeText(message) });
               result = { ok: false, text: abort.signal.aborted
                 ? "Tool interrupted; an operation already dispatched may have taken effect. Verify its state before retrying."
                 : safeText(asError(error).message).slice(0, 2_000) };
             }
             if (!started) emit({ ...base(turn.threadId, turnId), type: "item.started", itemType: "tool", itemId: call.id, title: call.function.name });
-            const repeatNote = skipRepeatCount || result.initializing ? undefined : repeats?.noteAfter(call.function.name, call.function.arguments, result);
-            const text = safeText(result.text);
-            const output = preview({ ok: result.ok, result: text });
-            emit({ ...base(turn.threadId, turnId), type: "item.completed", itemType: "tool", itemId: call.id, ok: result.ok, output });
-            if (!result.ok) { toolFailed = true; failedCalls.push(title); repliedBeforeFailure ||= replied; if (gateRefused) refusedAfterReply ||= replied; else unrefused += 1; }
-            messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify({ ok: result.ok, result: repeatNote ? `${text}\n\n${repeatNote}` : text }) });
-            screenshotParts.push(...chatToolImages(call.id, result.images));
-            abort.signal.throwIfAborted();
-            if (fatal) throw fatal;
-            if (repeats?.stopped) { stopReason = "incomplete_action"; throw new ChatProtocolError(repeats.stopped); }
+            recordOutcome(call, title, result, skipRepeatCount, gateRefused, fatal);
           }
           if (screenshotParts.length) messages.push({ role: "user", content: screenshotParts });
         }
@@ -633,7 +626,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
         turnEntry.ending = true;
         approval.close();
         answer.end();
-        if (tools) keepRecent(listedServers, serversKey, new Set(tools.listedServers()));
+        if (tools) keepRecent(listedServers, serversKey, tools.listedServers());
         let cleanupFailed = false;
         try { await tools?.close(); }
         catch {
@@ -656,7 +649,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               ...replies.map(text => ({ role: "assistant" as const, text }))];
             if (messages.length <= WIRE_HISTORY_MAX_MESSAGES && Buffer.byteLength(JSON.stringify(messages)) <= WIRE_HISTORY_MAX_BYTES) {
               keepRecent(wireHistory, key, { model, system: systemFor(turn), volatile: promptHalves(turn).volatile, policy: policyFor(turn),
-                catalogFingerprint: tools?.catalogFingerprint ?? JSON.stringify(tools?.definitions ?? []), transcript,
+                catalogFingerprint: JSON.stringify(tools?.definitions ?? []), transcript,
                 transcriptOmitted: reused && previous ? previous.transcriptOmitted : selected.omitted, messages: [...messages] });
               while (wireHistory.size > WIRE_HISTORY_MAX_THREADS) wireHistory.delete(wireHistory.keys().next().value!);
             } else wireHistory.delete(key);
@@ -738,7 +731,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     },
     adapter: {
       provider: options.driverKind,
-      systemPromptSuffix: options.tools === false ? "" : CHAT_TOOL_DISCOVERY_PROMPT,
+
       capabilities: { ...(options.computerUse ? { computerMcp: options.tools !== false, localComputerMcp: options.tools !== false,
         browserMcp: options.tools !== false, nativeImageInput: true, images: true, ...(options.videoBytes ? { nativeVideoBytes: options.videoBytes } : {}) } : {}),
         ...(options.modelVariants ? { modelVariants: true } : {}), sessionModelSwitch: "in-session", customMcp: options.tools !== false, agentsMcp: options.tools !== false, composioMcp: options.tools !== false,

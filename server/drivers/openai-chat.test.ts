@@ -12,7 +12,6 @@ import { MinimaxDriver } from "./minimax.ts";
 import { OpenAICompatDriver } from "./openai-compat.ts";
 import { MistralDriver } from "./mistral.ts";
 import { selectReplay } from "../context-rebuild.ts";
-import { CHAT_TOOL_DISCOVERY_PROMPT, CHAT_TOOL_SEARCH } from "./chat-mcp-tools.ts";
 import { ModelgoDriver } from "./modelgo.ts";
 import { startFakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
 import { whopLikeCatalog } from "../testing/whop-like-catalog.ts";
@@ -426,7 +425,7 @@ describe("createOpenAIChatRuntime tool approvals", () => {
         sourceMessage: { id: "u1", role: "user", text: "first" }, transcript: [], approvalMode: "full", integrations: integration });
       await vi.waitFor(() => expect(completed).toHaveLength(1), { timeout: 10_000 });
       expect(completed[0]).toMatchObject({ ok: true });
-      expect(bodies[0].messages[0]).toMatchObject({ role: "system", content: "Stable rules." + CHAT_TOOL_DISCOVERY_PROMPT });
+      expect(bodies[0].messages[0]).toMatchObject({ role: "system", content: "Stable rules." });
       expect(contextUsage.at(-1)).toMatchObject({ input: 3_000, output: 20, contextTokens: 2_010 });
       expect(bodies[1].messages.find((message: any) => message.role === "tool").content).toContain("done");
       await instance.adapter.sendTurn({ threadId: "tools", text: "second", systemStable: "Stable rules.", systemVolatile: "Memory.",
@@ -474,7 +473,7 @@ describe("createOpenAIChatRuntime tool approvals", () => {
     try {
       await instance.adapter.sendTurn({ threadId: "scoped-api", text: "Use only the selected tool.", approvalMode: "full", toolScope: { allow: ["mcp:fx:write"] }, integrations: { custom: { fx: toolServer(receipt) } } });
       await vi.waitFor(() => expect(bodies.length).toBeGreaterThan(0), { timeout: 10_000 });
-      expect(bodies[0].tools.map((tool: any) => tool.function.name)).toEqual(["fx_write", CHAT_TOOL_SEARCH]);
+      expect(bodies[0].tools.map((tool: any) => tool.function.name)).toEqual(["fx_write"]);
       await vi.waitFor(() => expect(events.some((event) => event.type === "turn.completed")).toBe(true), { timeout: 10_000 });
       expect(events.filter((event) => event.type === "request.opened")).toEqual([]);
       expect(events.filter(event => event.type === "thread.token-usage.updated")).toMatchObject([

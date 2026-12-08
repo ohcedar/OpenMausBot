@@ -1,13 +1,9 @@
-import { skippedServerNotice, toolLimitNotices } from "./chat-tool-notices.ts";
-export { trimmedToolsNotice, mergedServersNotice, searchedServersNotice, toolLimitNotices, refitChatTools, joinLateChatTools, chatToolNotices } from "./chat-tool-notices.ts";
-import { CHAT_TOOL_LIMIT, type ToolBudget } from "../../shared/tool-budget.ts";
-// Per-turn MCP transport for the Chat Completions runtime: approval is the caller's, and only
-// registered, schema-validated calls arrive here.
+// Per-turn MCP transport for the Chat Completions runtime: approval is the caller's, and only registered, schema-validated calls arrive here.
 import { createHash, randomBytes } from "node:crypto";
 import { lstat, mkdir, readdir, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ValidateFunction } from "ajv";
-import { stripControlPlaneEnv } from "../config.ts";
+import { stripProviderCredentialEnv, stripWorkspaceCredentialEnv } from "../credential-env.ts";
 import type { SendTurnInput } from "../contracts.ts";
 import { cloudRole } from "../bot-box/detect.ts";
 import { redactSecretsInText } from "../redact.ts";
@@ -16,75 +12,86 @@ import { augmentedPath } from "../env-path.ts";
 import { mcpCommandEnvironment } from "../mcp-environment.ts";
 import { cloudHomeConfigured } from "../cloud-home.ts";
 import { killCliTree, spawnCli } from "../procs.ts";
+import { AGENTS_TOOL_ALIASES } from "../../shared/agents-tool-names.ts";
 import { bridgedCallTarget, unbridgedServer } from "./agents-bridge.ts";
+import { tryCreateDirectMcpClient, type ChatMcpTransport } from "./chat-direct-mcp.ts";
+import { builtInLazyCatalog, lazyCatalogKey, LazyMcpTransport } from "./mcp-lazy-catalog.ts";
 import { chatImage, type ChatImagePart } from "./chat-images.ts";
-import { CALL_TOOL, DESCRIBE_TOOL, LISTED_TOOLS_MAX, SEARCH_TOOL, ToolDirectory, directoryCallTarget, isDirectoryTool, type CatalogTool } from "../mcp-directory.ts";
-import { appMountFor, mcpStdioServer } from "../mcp-gate-config.ts";
+import { CALL_TOOL, DESCRIBE_TOOL, SEARCH_TOOL, ToolDirectory, directoryCallTarget, isDirectoryTool, type CatalogTool, type DirectoryResult } from "../mcp-directory.ts";
 import { AppObserver, modelVisible, withUiExtension } from "../mcp-app-observer.ts";
-import { REMOTE_MCP_STARTUP_MS, remoteMcpSpec } from "../mcp-http.ts";
+import { appMountFor, mcpStdioServer } from "../mcp-gate-config.ts";
+import { REMOTE_MCP_STARTUP_MS, remoteMcpSpec, sameRemoteServerKey } from "../mcp-http.ts";
+import { MAX_MCP_SERVERS_TOTAL } from "../mcp-registry.ts";
 import { startSlots } from "../start-slots.ts";
 import { startCheckTimeout } from "../mcp-start-time.ts";
-import { compileServerToolSchema, schemaProblems } from "../mcp-schema-validator.ts";
-import { fitToolList } from "../mcp-tool-schema.ts";
+import { compileToolSchema, compileServerToolSchema, schemaProblems, type ServerToolCheck } from "../mcp-schema-validator.ts";
+import { fitToolList, withoutDanglingReferences } from "../mcp-tool-schema.ts";
 import { listsComputerTool } from "../computer-tool-list.ts";
 import { HOST_COMPUTER_QUICK_MS, HOST_COMPUTER_READY, hostComputerDidNotStart, hostComputerFailure, hostComputerKey, hostComputerNotice, hostComputerStandIn, hostComputerStarted,
   hostComputerStartupMs, startHostComputer, watchHostComputerStart, type HostComputerStart } from "./chat-host-computer.ts";
 import { withHostFiles } from "../local-computer.ts";
 import { READ_OPEN_PAGE_ONLY, readsAroundBrowser } from "../browser-tool-shape.ts";
+import { planToolMenu } from "../mcp-tool-menu.ts";
+import { skippedServerNotice } from "./chat-mcp-notices.ts";
 import type { ToolSchemaProfile } from "../tool-schema-profile.ts";
-import { CATALOG_FINGERPRINT_META, fingerprintCatalog } from "../mcp-catalog-fingerprint.ts";
 import type { ServerText } from "../../shared/server-text.ts";
 import { allowsTool, canUseMcpServer, parseToolScope, type ToolScope } from "../../shared/tool-scope.ts";
 import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
-import { CHAT_TOOL_SEARCH, CHAT_TOOL_SEARCH_DEFINITION, createChatToolSearch, type DiscoverySource } from "./chat-tool-search.ts";
-import { CONNECTOR_CATALOG_STATUS_META } from "../connector-discovery-fallback.ts";
+import { CHAT_TOOL_LIMIT, type ToolBudget } from "../../shared/tool-budget.ts";
 
-export { CHAT_TOOL_DISCOVERY_PROMPT, CHAT_TOOL_SEARCH } from "./chat-tool-search.ts";
+export { chatToolNotices, joinLateChatTools, mergedServersNotice, refitChatTools, searchedServersNotice, toolLimitNotices, trimmedToolsNotice } from "./chat-mcp-notices.ts";
 
 export interface ChatToolDefinition {
   type: "function";
   function: { name: string; description: string; parameters: Record<string, unknown> };
 }
-export interface ChatToolResult { text: string; ok: boolean; images?: ChatImagePart[]; initializing?: true }
+export interface ChatToolResult { text: string; ok: boolean; images?: ChatImagePart[] }
 /** How a call is shown and granted. A grant names the exact tool on the server as launched; the
  * person's own computer never gets a session-wide one. */
 export interface ChatToolCallView { title: string; /** mcp__<server>__<tool>: the name a saved grant knows it by. */ permissionTool?: string; input: Record<string, unknown>; ask: boolean; grant?: string }
 /** A dispatched operation may already have taken effect: never retry it through a new round. */
 export class ChatToolSessionError extends Error {}
-class ChatToolCapacityError extends Error {}
+/** The model called a tool this turn did not list, such as one the tool limit left out. */
+export class UnlistedToolError extends Error { constructor() { super("The requested tool was not advertised for this turn"); } }
 export interface SkippedChatMcpServer { server: string; reason: string }
 /** Configured servers at the same address with the same sign-in as `server`, mounted once under its name. */
 export interface MergedChatMcpServers { server: string; same: string[] }
 /** A built-in server that listed only its first `listed` of `of` tools, so the turn fits the model's tool limit. */
 export interface TrimmedChatMcpServer { server: string; listed: number; of: number }
 export interface ChatToolSession {
-  merged: MergedChatMcpServers[];
-  refit(limit: number): Promise<void>;
-  join(): Promise<string[] | undefined>;
-  budget: ToolBudget;
   definitions: ChatToolDefinition[];
   skipped: SkippedChatMcpServer[];
-  /** Host-only identity of the authorized original catalogs, including hidden definitions. */
-  readonly catalogFingerprint?: string;
   trimmed: TrimmedChatMcpServer[];
+  merged: MergedChatMcpServers[];
+  budget: ToolBudget;
+  /** Lists the turn's tools again within `limit`, after a provider refused that many; started servers keep running. */
+  refit(limit: number): Promise<void>;
+  /** With `background`: lists the tools of servers that finished starting since the last call. The lines say which were
+   * skipped and what the tool limit did; undefined when none finished. */
+  join(): Promise<string[] | undefined>;
+  /** The servers with a tool listed now. */
   listedServers(): string[];
   validate(name: string, args: unknown): void;
+  /** Directory reads and OpenMausBot's own agents server need no card; call_tool shows the tool it runs. */
   view(name: string, args: Record<string, unknown>): ChatToolCallView;
+  /** True when the tool is read-only (directory search/describe, or MCP readOnlyHint:true) and safe to run in parallel. */
+  isReadOnly(name: string, args: Record<string, unknown>): boolean;
   execute(name: string, args: Record<string, unknown>, signal: AbortSignal): Promise<ChatToolResult>;
   close(): Promise<void>;
 }
 
 type Server = { command: string; args: string[]; env: Record<string, string> };
 /** `required`: a server the turn must not run without (see `mustHave` in mountChatTools). */
-export type RegisteredTool = { client: ChatMcpClient; server: string; launch: string; builtInBrowser: boolean; agents: boolean; hostComputer: boolean; required: boolean; name: string; schema: ValidateFunction; searched: boolean;
+type RegisteredTool = { client: ChatMcpTransport; server: string; launch: string; builtInBrowser: boolean; agents: boolean; hostComputer: boolean; required: boolean; name: string; schema: ValidateFunction; searched: boolean;
+  /** The server marks the call as changing nothing (MCP `annotations.readOnlyHint`), so ending it early has no effect. */ readOnly?: boolean;
   /** Listed from this computer's last start while this one finishes: a call waits for it. */ ready?: Promise<void> };
-type DirectoryRoute = { directory: ToolDirectory; operation: string; server: string; byOriginal: Map<string, string> };
-type HostStandIn = { definition: ChatToolDefinition; mountIndex: number; ready?: Promise<unknown[]>; reason?: string };
 function chatToolName(server: string, tool: string): string {
   return `${server}_${tool}`.toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 64) || "mcp_tool";
 }
 const STARTUP_MS = 8_000;
 export const CONFIGURED_STARTS_AT_ONCE = 8;
+/** On a conversation's first turn in the background, how long the first request waits for servers still starting. */
+export const FIRST_TURN_START_GRACE_MS = 3_000;
 /** A small Cloud home that is busy can take this long to load Node and a server's own imports. */
 const CLOUD_STARTUP_MS = 30_000;
 /** Windows starts each of the app's built-ins as its own Electron process, all at once, and scans each new executable first. */
@@ -98,6 +105,17 @@ const STDERR_TAIL_CHARS = 4_000, STDERR_LINE_CHARS = 300;
 /** Built-ins a turn can go on without, saying so. A turn can't run without the agents server, nor without a Local VM it
  * was given (mountChatTools `mustHave`). */
 const OPTIONAL_BUILT_INS: ReadonlySet<string> = new Set(["computer", "browser", "composio", OWN_APPS_SERVER, "data", "email", "device"]);
+/** Built-ins always listed up front: what a computer-use turn acts through, and the connected apps' own search and run tools. */
+const CORE_BUILT_INS: ReadonlySet<string> = new Set(["computer", "browser", "composio", OWN_APPS_SERVER]);
+/** Optional built-in stdio proxies eligible for cached lazy spawn (spawned only on first tools/call). */
+const LAZY_BUILT_INS: ReadonlySet<string> = new Set(["composio", OWN_APPS_SERVER]);
+
+/** Resolves once `work` settles, `ms` pass or `signal` aborts, whichever comes first. */
+async function settledWithin(work: Promise<unknown>, ms: number, signal: AbortSignal): Promise<void> {
+  let timer: NodeJS.Timeout | undefined, stop: (() => void) | undefined;
+  const bound = new Promise<void>((resolve) => { timer = setTimeout(resolve, ms); stop = () => resolve(); signal.addEventListener("abort", stop, { once: true }); });
+  try { await Promise.race([work, bound]); } finally { clearTimeout(timer); if (stop) signal.removeEventListener("abort", stop); }
+}
 
 /** How long a server that runs a command gets to start here: one of the app's own (`builtIn`) or one the person configured. */
 export function mcpStartupMs(env: Record<string, string | undefined> = process.env, platform: NodeJS.Platform = process.platform, builtIn = true): number {
@@ -114,7 +132,6 @@ export function agentsStartupMs(env: Record<string, string | undefined> = proces
  * waits only for the built-ins a turn acts through (agents, a computer, the browser); the rest are listed by `join` once
  * started. `onSettled` hears each server's name once it has listed its tools or failed. */
 export interface ChatToolMountOptions {
-  unifiedDiscovery?: boolean;
   startupMs?: number;
   hostComputerMs?: number;
   conversation?: string;
@@ -123,17 +140,25 @@ export interface ChatToolMountOptions {
   /** Started before the first request even with `background`: servers the conversation listed before, since a tool list
    * that changes mid-conversation makes the model read the whole prompt again. */
   waitFor?: ReadonlySet<string>;
+  /** With `background`: how long setup also gives every other server to start, on a conversation's first turn, so what
+   * starts quickly is in the first request; one still starting after it joins later, with its own startup budget. */
+  graceMs?: number;
+  /** Ordered non-core servers listed on an earlier turn, kept in pinned order ahead of `rank` for prefix-cache stability. */
+  pinned?: readonly string[];
   onSettled?: (server: string) => void;
+  /** The model's context window in tokens, for the share of it the tool list may take before the tool search takes over. */
+  contextWindow?: number;
+  /** The servers the bot used recently, most used first: listed up front ahead of the rest. */
+  rank?: readonly string[];
 }
 const DEFAULT_CALL_MS = 10 * 60_000;
 const FRAME_BYTES = 2 * 1024 * 1024;
 const OUTPUT_BYTES = 50 * 1024;
-export const CHAT_DISCOVERED_TOOL_COUNT = 4096;
-/** Large local catalogs stay in the host, just like searched remote MCP.
- * A small selected catalog still supports direct calls without discovery. */
-export const CHAT_LISTED_CATALOG_BYTES = 8_000;
 /** ask_user, which the runtime lists after the MCP tools. */
 const RUNTIME_TOOLS = 1;
+/** Past the limit a server is searched, not listed, so this only bounds what one server may offer. */
+const SERVER_TOOLS_MAX = 2_000;
+const DIRECTORY_SERVER = "mcp";
 const MAX_PAGES = 100;
 const SCHEMA_BYTES = 64 * 1024;
 const CATALOG_BYTES = 1024 * 1024;
@@ -152,17 +177,14 @@ function mcpRefusalText(method: string | undefined, error: unknown): string {
   return `MCP request failed; inspect the configured integration (method ${method ?? "?"}, JSON-RPC code ${code})`;
 }
 
-/** A chat-runtime bot's tools never get the operator's control-plane secrets; the entry's own env is applied last. */
+/** A chat-runtime bot's tools never get the operator's workspace, provider or control-plane credentials; the entry's own env is applied last. */
 export function chatMcpEnvironment(serverEnv: Record<string, string>, source: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...source, PATH: augmentedPath() };
-  stripControlPlaneEnv(env);
+  stripWorkspaceCredentialEnv(env); stripProviderCredentialEnv(env);
   return mcpCommandEnvironment(env, serverEnv);
 }
 
 export class ChatMcpClient {
-  catalogFingerprint?: string;
-  connectorCatalogStatus?: "refused" | "temporarily_unavailable";
-  get available(): boolean { return !this.closed; }
   private readonly frameBytes: number;
   private child: ReturnType<typeof spawnCli>;
   private buffer = "";
@@ -178,10 +200,12 @@ export class ChatMcpClient {
   startupPhase?: string;
   private pending = new Map<number, { method: string; cancel(): void; resolve(value: unknown): void; reject(error: Error, matched?: boolean): void }>();
 
+  /** `configured`: a server the person set up, whose own environment passes the bot box as theirs. */
   constructor(server: Server, computerUse = false, configured = false) {
     this.frameBytes = computerUse ? 32 * 1024 * 1024 : FRAME_BYTES;
     this.configured = Object.values(server.env).filter((value) => value.length >= 6);
     try {
+      // The desktop shell inherits Finder's bare PATH, where `npx`-style servers cannot find `node`.
       this.child = spawnCli(server.command, server.args, {
         stdio: ["pipe", "pipe", "pipe"], env: chatMcpEnvironment(server.env),
         ...(configured ? { box: { allowEnv: Object.keys(server.env), configured: true } } : {}),
@@ -282,7 +306,7 @@ export class ChatMcpClient {
     if (Buffer.byteLength(this.buffer) > this.frameBytes) this.fail(new Error("MCP response exceeds the frame limit"));
   }
 
-  async call(method: string, params: unknown, signal: AbortSignal, timeout: number, keepOnRefusal = false, startupMs?: number): Promise<unknown> {
+  async call(method: string, params: unknown, signal: AbortSignal, timeout: number, keepOnRefusal = false, startupMs?: number, keepOnTimeout = false): Promise<unknown> {
     const id = this.nextId++;
     const started = performance.now();
     const timedOut = startupMs === undefined ? REQUEST_TIMED_OUT : STARTUP_TIMED_OUT;
@@ -325,7 +349,8 @@ export class ChatMcpClient {
       if (keepOnRefusal && error instanceof McpRequestRefused) throw error;
       const elapsed = Math.round(performance.now() - started);
       const atFailure = writeState;
-      await this.close().catch(() => {});
+      // A read-only call that timed out may leave the server usable: the id is forgotten, so a late answer is dropped.
+      if (!(keepOnTimeout && error instanceof Error && error.message === REQUEST_TIMED_OUT)) await this.close().catch(() => {});
       if (startupMs === undefined || !(error instanceof Error)) throw error;
       // Where startup stopped is for the server log; the person and the model keep the short reason.
       const { elapsed: cleanupMs, stopped } = this.cleanup!;
@@ -360,12 +385,8 @@ export class ChatMcpClient {
       const result = await this.call("tools/list", cursor ? { cursor } : {}, signal, remaining(), false, startupMs);
       if (!object(result) || !Array.isArray(result.tools)) throw new Error("MCP tools/list returned an invalid result");
       observer?.listed(result);
-      const metadata = object(result._meta) ? result._meta[CATALOG_FINGERPRINT_META] : undefined;
-      if (typeof metadata === "string" && /^[a-f0-9]{64}$/.test(metadata)) this.catalogFingerprint = metadata;
-      const connectorStatus = object(result._meta) ? result._meta[CONNECTOR_CATALOG_STATUS_META] : undefined;
-      if (connectorStatus === "refused" || connectorStatus === "temporarily_unavailable") this.connectorCatalogStatus = connectorStatus;
       tools.push(...result.tools.filter((tool) => modelVisible(tool) && include(tool)));
-      if (tools.length > CHAT_DISCOVERED_TOOL_COUNT) throw new Error("MCP tool count exceeds the discovery limit");
+      if (tools.length > SERVER_TOOLS_MAX) throw new Error(`MCP server offers more than ${SERVER_TOOLS_MAX} tools`);
       if (result.nextCursor === undefined) return tools;
       if (typeof result.nextCursor !== "string" || !result.nextCursor || cursors.has(result.nextCursor)) throw new Error("MCP tools/list returned an invalid pagination cursor");
       cursors.add(result.nextCursor);
@@ -425,7 +446,8 @@ async function savedOrBounded(value: string, tool: string, folder: string | unde
   }
 }
 
- const BUILT_IN_BROWSER_BLANK_MEANS_OMITTED: Record<string, readonly string[]> = {
+/** Smaller models fill optional fields with "" instead of omitting them; for these a blank means omitted. */
+const BUILT_IN_BROWSER_BLANK_MEANS_OMITTED: Record<string, readonly string[]> = {
   agent_browser_read: ["url"],
   agent_browser_screenshot: ["ref", "selector"],
 };
@@ -472,32 +494,34 @@ function omitBlankDefaults(builtInBrowser: boolean, tool: string, args: unknown)
   normalizeBuiltInBrowserArgs(tool, args);
 }
 
-const DIRECTORY_TOOL_COUNT = 3;
+type CheckedTool = { tool: Record<string, unknown> & { name: string; inputSchema: Record<string, unknown> }; schema: ValidateFunction; check: ServerToolCheck };
+type ToolOrigin = Omit<RegisteredTool, "name" | "schema">;
 const ARGUMENTS_MISFIT = (tool: string, problems: readonly string[]): string =>
   `Tool arguments do not match the advertised input schema: ${tool}: ${problems.join("; ") || "use its required fields and types"}.`;
 const ARGUMENTS_NOT_OBJECT = "arguments must be an object";
+
+function checkedTools(tools: readonly unknown[], _server: string): CheckedTool[] {
+  const names = new Set<string>();
+  return tools.map((tool) => {
+    if (!object(tool) || typeof tool.name !== "string" || !tool.name.trim() || names.has(tool.name)) throw new Error("MCP server advertised an invalid or duplicate tool name");
+    names.add(tool.name);
+    if (!object(tool.inputSchema) || tool.inputSchema.type !== "object") throw new Error("MCP tools require an object input schema");
+    if (Buffer.byteLength(JSON.stringify(tool.inputSchema)) > SCHEMA_BYTES) throw new Error("MCP tool schema exceeds the 64KB limit");
+    const validate = compileServerToolSchema(tool.inputSchema);
+    const check = "full" as const;
+    return { tool: tool as CheckedTool["tool"], schema: validate, check };
+  });
+}
+
+function uniqueName(base: string, taken: (name: string) => boolean): string {
+  let name = base;
+  for (let index = 2; taken(name); index += 1) { const suffix = `_${index}`; name = base.slice(0, 64 - suffix.length) + suffix; }
+  return name;
+}
+
 /** Under `schemaProfile` the model reads each tool's schema fitted to its provider; calls are still checked against the full one.
- * A tool result over 50KB is saved whole in `resultFolder`, the bot's working folder, after `scrub` masks secrets (see savedOrBounded). */
-export function directServers(servers: ReadonlyArray<{ name: string; tools: number }>, room: number): Set<string> {
-  if (servers.reduce((sum, server) => sum + server.tools, 0) <= room) return new Set(servers.map((server) => server.name));
-  let left = room - DIRECTORY_TOOL_COUNT;
-  const direct = new Set<string>();
-  for (const server of [...servers].sort((a, b) => a.tools - b.tools)) {
-    if (server.tools > left) continue;
-    direct.add(server.name);
-    left -= server.tools;
-  }
-  return direct;
-}
-
-/** Two configured URL servers are the same when they share the address and every header, the sign-in among them. */
-function sameServerKey(server: unknown): string | undefined {
-  const remote = remoteMcpSpec(server);
-  if (!remote) return undefined;
-  const headers = Object.entries(remote.headers).map(([name, value]) => [name.toLowerCase(), value]).sort(([a], [b]) => a! < b! ? -1 : a! > b! ? 1 : 0);
-  return JSON.stringify([new URL(remote.url).href, headers]);
-}
-
+ * A tool result over 50KB is saved whole in `resultFolder`, the bot's working folder, after `scrub` masks secrets (see savedOrBounded).
+ * `toolLimit` is the most tools the provider takes in one request, ask_user included; null when it takes any number. */
 export async function mountChatTools(integrations: SendTurnInput["integrations"], signal: AbortSignal, computerUse = false, toolScope?: ToolScope, callTimeoutMs: number = DEFAULT_CALL_MS,
   schemaProfile?: ToolSchemaProfile, resultFolder?: string, scrub: (text: string) => string = redactSecretsInText, toolLimit: number | null = CHAT_TOOL_LIMIT,
   options: ChatToolMountOptions = {}): Promise<ChatToolSession> {
@@ -528,23 +552,18 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   const configuredStartupMs = options.startupMs ?? mcpStartupMs(process.env, process.platform, false);
   const agentsMs = options.startupMs ?? agentsStartupMs();
   const hostComputerMs = Math.max(startupMs, options.hostComputerMs ?? hostComputerStartupMs());
-  let standIn: HostStandIn | undefined;
+  let standIn: { definition: ChatToolDefinition; origin: ToolOrigin; ready?: Promise<unknown[]>; reason?: string } | undefined;
   const builtIns = servers.length;
   const besideBrowser = servers.some(([, descriptor]) => descriptor === integrations?.browser);
   const merged: MergedChatMcpServers[] = [];
-  const equivalent = new Map<string, string>();
+  const firstOf = new Map<string, MergedChatMcpServers>();
   for (const [name, server] of Object.entries(integrations?.custom ?? {})) {
     if (!eligible(name)) continue;
-    const key = scope === undefined ? sameServerKey(server) : undefined;
-    if (key) {
-      const first = equivalent.get(key);
-      if (first) {
-        const row = merged.find(row => row.server === first);
-        if (row) row.same.push(name); else merged.push({ server: first, same: [name] });
-        continue;
-      }
-      equivalent.set(key, name);
-    }
+    // A selection names each server's tools, so with one every server keeps its own name.
+    const key = scope === undefined ? sameRemoteServerKey(server) : undefined;
+    const first = key === undefined ? undefined : firstOf.get(key);
+    if (first) { first.same.push(name); continue; }
+    if (key !== undefined) firstOf.set(key, { server: name, same: [] });
     const remote = remoteMcpSpec(server) !== undefined;
     const apps = appMountFor(name, { integrations });
     if (apps && !remote) observers.set(name, new AppObserver(apps));
@@ -553,13 +572,14 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     if (remote) searchable.add(name);
     servers.push([name, { command: stdio.command, args: stdio.args ?? [], env: stdio.env ?? {} }]);
   }
-  if (servers.length > 32) throw new Error("MCP server count exceeds the 32-server limit");
-  const clients: ChatMcpClient[] = [];
+  for (const group of firstOf.values()) if (group.same.length) merged.push(group);
+  if (servers.length - builtIns > MAX_MCP_SERVERS_TOTAL) throw new Error(`MCP server count exceeds the ${MAX_MCP_SERVERS_TOTAL}-server limit`);
+  const clients: ChatMcpTransport[] = [];
   const skipped: SkippedChatMcpServer[] = [];
   const trimmed: TrimmedChatMcpServer[] = [];
-  const started = new Map<string, ChatMcpClient>();
+  const started = new Map<string, ChatMcpTransport>();
   // By mount index too: a configured server may share a built-in's name, and a failed mount closes only its own client.
-  const startedAt: Array<ChatMcpClient | undefined> = [];
+  const startedAt: Array<ChatMcpTransport | undefined> = [];
   let closed = false;
   let closing: Promise<void> | undefined;
   const close = (): Promise<void> => {
@@ -574,27 +594,162 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   const cancel = () => { void close().catch(() => {}); };
   signal.addEventListener("abort", cancel, { once: true });
   const definitions: ChatToolDefinition[] = [];
-  let registered = new Map<string, RegisteredTool>();
-  let directories = new Map<string, DirectoryRoute>();
+  const registered = new Map<string, RegisteredTool>();
+  const catalog = new Map<string, RegisteredTool>();
+  const directoryNames = new Map<string, string>();
+  let directory: ToolDirectory | undefined;
   const budget: ToolBudget = { limit: toolLimit, listed: 0, servers: [] };
-  const skippedMounts = new Set<number>();
-  let catalogDigest = "";
-  let advertised = new Set<string>();
-  let refit: (limit: number | null) => Promise<void>;
-  const mounted: Array<PromiseSettledResult<{ name: string; client: ChatMcpClient; launch: string; builtInBrowser: boolean; agents: boolean; required: boolean; hostComputer: boolean; tools: unknown[]; host: HostComputerStart | undefined; ready?: Promise<void> }> | undefined> = Array(servers.length).fill(undefined);
-  const unified = options.unifiedDiscovery && servers.length > 0;
-  const names = new Map<ChatMcpClient, Map<string, string>>();
-  const reserved = new Set(unified ? [CHAT_TOOL_SEARCH] : []);
-  const stableName = (client: ChatMcpClient, key: string, base: string): string => {
-    const known = names.get(client)?.get(key);
-    if (known) return known;
-    let name = base;
-    for (let index = 2; reserved.has(name); index += 1) { const suffix = `_${index}`; name = base.slice(0, 64 - suffix.length) + suffix; }
-    names.set(client, (names.get(client) ?? new Map<string, string>()).set(key, name));
-    reserved.add(name);
-    return name;
+  // A tool keeps the name it was first listed under, so a server that joins later never takes it over; the same for the
+  // tool search's own tools and the tools it searches.
+  const listedAs = new Map<ChatMcpTransport, Map<string, string>>(), searchedAs = new Map<ChatMcpTransport, Map<string, string>>();
+  const reserved = new Set<string>(), catalogReserved = new Set<string>(), directoryAs = new Map<string, string>();
+  const keepName = (names: Map<ChatMcpTransport, Map<string, string>>, client: ChatMcpTransport, tool: string, name: string) =>
+    names.set(client, (names.get(client) ?? new Map<string, string>()).set(tool, name));
+  const register = (origin: ToolOrigin, tools: readonly CheckedTool[]) => {
+    const staged: Array<{ tool: RegisteredTool; definition: ChatToolDefinition }> = [];
+    for (const { tool, schema, check } of tools) {
+      const [listed] = schemaProfile ? fitToolList([tool], schemaProfile, (line) => console.warn(`chat-mcp: ${origin.server}: ${line}`)) : [tool];
+      if (!object(listed) || !object(listed.inputSchema)) continue;
+      const parameters = { ...(check === "full" ? listed.inputSchema : withoutDanglingReferences(listed.inputSchema)) };
+      const constraints: Record<string, unknown> = {};
+      if (computerUse) {
+        for (const key of ["anyOf", "oneOf", "allOf", "not"]) {
+          if (key in parameters) { constraints[key] = parameters[key]; delete parameters[key]; }
+        }
+      }
+      const description = (typeof listed.description === "string" ? listed.description : "Configured MCP tool") +
+        (Object.keys(constraints).length ? " Additional argument constraints (validated before execution): " + JSON.stringify(constraints) : "");
+      const name = listedAs.get(origin.client)?.get(tool.name) ?? uniqueName(chatToolName(origin.server, tool.name), (candidate) => reserved.has(candidate)
+        || registered.has(candidate) || candidate === standIn?.definition.function.name || staged.some((entry) => entry.definition.function.name === candidate));
+      staged.push({ tool: { ...origin, name: tool.name, schema, readOnly: object(tool.annotations) && tool.annotations.readOnlyHint === true }, definition: { type: "function", function: { name, description, parameters } } });
+    }
+    if (Buffer.byteLength(JSON.stringify([...definitions, ...staged.map((entry) => entry.definition)])) > CATALOG_BYTES) throw new Error("MCP tool catalog exceeds the 1MB limit");
+    for (const { tool, definition } of staged) {
+      registered.set(definition.function.name, tool);
+      definitions.push(definition);
+      keepName(listedAs, tool.client, tool.name, definition.function.name);
+      reserved.add(definition.function.name);
+    }
+    // Unlisted, so a call by an alias in an earlier tool call reaches the agents server, which runs it as its action
+    // tool; the server holds it to that tool's full schema.
+    if (origin.agents) {
+      for (const [alias, { tools: targets }] of Object.entries(AGENTS_TOOL_ALIASES)) {
+        const listed = staged.find((entry) => targets.includes(entry.tool.name));
+        const name = chatToolName(origin.server, alias);
+        if (listed && !registered.has(name)) registered.set(name, { ...listed.tool, name: alias, schema: compileToolSchema({ type: "object" }) });
+      }
+    }
   };
-  const start = async () => {
+  const skip = async (server: string, error: unknown, client = started.get(server)) => {
+    const reason = error instanceof Error ? error.message : "MCP server failed to start";
+    skipped.push({ server, reason });
+    console.warn(`chat-mcp: skipping MCP server "${server}" for this turn: ${reason}${client?.startupPhase ? ` (${client.startupPhase})` : ""}`);
+    await client?.close();
+  };
+  const offeredTools: Array<{ origin: ToolOrigin; tools: CheckedTool[] }> = [];
+  let configured: Array<{ origin: ToolOrigin; tools: CheckedTool[] }> = [];
+  const coreRank = (origin: ToolOrigin, builtIn: boolean) => origin.agents ? 0 : origin.required ? 1 : builtIn && CORE_BUILT_INS.has(origin.server) ? 2 : undefined;
+  /** Every server's tools in the model's list, or behind the tool search once they would pass the limit or the context
+   * share (planToolMenu): core built-ins first, then what the bot uses. */
+  const layout = async (limit: number | null) => {
+    definitions.length = 0;
+    registered.clear();
+    catalog.clear();
+    directoryNames.clear();
+    directory = undefined;
+    trimmed.length = 0;
+    Object.assign(budget, { limit, listed: 0, servers: [] });
+    const menu = planToolMenu([...offeredTools.map((server) => ({ server, builtIn: true })), ...configured.map((server) => ({ server, builtIn: false }))]
+      .map(({ server: { origin, tools }, builtIn }) => ({ name: origin.server, tools: tools.map(({ tool }) => JSON.stringify(tool).length), core: coreRank(origin, builtIn) })),
+    { limit: limit === null ? null : Math.max(0, limit - RUNTIME_TOOLS - (standIn ? 1 : 0)), contextWindow: options.contextWindow, pinned: options.pinned, rank: options.rank });
+    const searched: Array<{ origin: ToolOrigin; tools: CheckedTool[] }> = [];
+    for (const [index, { origin, tools: offered }] of offeredTools.entries()) {
+      const tools = offered.slice(0, menu.listed[index]);
+      if (!tools.length && offered.length && limit !== null && origin.required && scope === undefined) {
+        throw new Error(`The model's ${limit}-tool limit leaves no tools for the ${origin.server === "agents" ? "agents server" : "Local VM"}`);
+      }
+      if (tools.length < offered.length) {
+        trimmed.push({ server: origin.server, listed: tools.length, of: offered.length });
+        searched.push({ origin, tools: offered.slice(tools.length) });
+      }
+      register(origin, tools);
+    }
+    if (standIn) definitions.push(standIn.definition);
+    for (const [index, server] of [...configured].entries()) {
+      if (signal.aborted || closed) throw aborted();
+      const direct = menu.listed[offeredTools.length + index] === server.tools.length;
+      if (!direct) searched.push(server);
+      else {
+        try { register(server.origin, server.tools); }
+        catch (error) { configured = configured.filter((entry) => entry !== server); await skip(server.origin.server, error, server.origin.client); continue; }
+      }
+      budget.servers.push({ name: server.origin.server, tools: server.tools.length, direct });
+    }
+    if (searched.length) {
+      const entries: CatalogTool[] = [];
+      for (const { origin, tools } of searched) {
+        for (const { tool, schema } of tools) {
+          const name = searchedAs.get(origin.client)?.get(tool.name) ?? uniqueName(chatToolName(origin.server, tool.name), (candidate) => catalogReserved.has(candidate) || catalog.has(candidate));
+          keepName(searchedAs, origin.client, tool.name, name);
+          catalogReserved.add(name);
+          catalog.set(name, { ...origin, name: tool.name, schema });
+          entries.push({ ...tool, name });
+        }
+      }
+      directory = new ToolDirectory(entries, { check: (tool, args) => {
+        const validate = catalog.get(tool.name)!.schema;
+        return validate(args) ? undefined : schemaProblems(validate.errors);
+      } });
+      for (const tool of directory.listed({ server: DIRECTORY_SERVER, servers: [...new Set(searched.map(({ origin }) => origin.server))] })) {
+        const name = directoryAs.get(tool.name as string) ?? uniqueName(chatToolName(DIRECTORY_SERVER, tool.name as string), (candidate) => reserved.has(candidate) || registered.has(candidate) || directoryNames.has(candidate));
+        directoryAs.set(tool.name as string, name);
+        reserved.add(name);
+        directoryNames.set(name, tool.name as string);
+        definitions.push({ type: "function", function: { name, description: tool.description as string, parameters: tool.inputSchema as Record<string, unknown> } });
+      }
+    }
+    budget.listed = definitions.length;
+  };
+  type Mounted = { origin: ToolOrigin; tools: unknown[]; host: HostComputerStart | undefined };
+  const outcomes: Array<PromiseSettledResult<Mounted> | undefined> = [];
+  const consumed = new Set<number>();
+  /** Takes in, in config order, the servers that finished starting since the last call; true when any did. */
+  const absorb = async (): Promise<boolean> => {
+    let any = false;
+    for (const [index, mount] of outcomes.entries()) {
+      if (!mount || consumed.has(index)) continue;
+      if (signal.aborted || closed) throw aborted();
+      consumed.add(index);
+      any = true;
+      const name = servers[index]![0];
+      if (mount.status === "rejected") {
+        if (index >= builtIns || (OPTIONAL_BUILT_INS.has(name) && !mustHave(servers[index]![1]))) { await skip(name, mount.reason, startedAt[index]); continue; }
+        throw new Error(`MCP server "${name}" didn't start: ${mount.reason instanceof Error ? mount.reason.message : "no reason given"}`);
+      }
+      const host = mount.value.host;
+      if (host?.state === "listed") hostComputerStarted(options.conversation);
+      if (host?.state === "pending" || host?.state === "starting") watchHostComputerStart(host.ready, options.conversation, options.notice, () => !closed && !signal.aborted);
+      if (host?.state === "starting" || host?.state === "failed") {
+        const reason = host.state === "failed" ? host.reason : undefined;
+        if (reason !== undefined) {
+          const phase = mount.value.origin.client.startupPhase;
+          console.warn(`chat-mcp: this computer's tools did not start for this turn: ${reason}${phase ? ` (${phase})` : ""}`);
+          options.notice?.(hostComputerNotice(options.conversation, reason));
+          await mount.value.origin.client.close().catch(() => {});
+        }
+        standIn = { definition: hostComputerStandIn(reason), origin: mount.value.origin, ...(host.state === "starting" ? { ready: host.ready } : { reason }) };
+        continue;
+      }
+      if (index < builtIns) {
+        offeredTools.push({ origin: mount.value.origin, tools: checkedTools(mount.value.tools, mount.value.origin.server) });
+        continue;
+      }
+      try { configured.push({ origin: mount.value.origin, tools: checkedTools(mount.value.tools, mount.value.origin.server) }); }
+      catch (error) { await skip(mount.value.origin.server, error, mount.value.origin.client); }
+    }
+    return any;
+  };
+  try {
     if (signal.aborted) throw aborted();
     // Waited for in the background too: what the turn can't run without, the computer and browser a computer-use turn acts
     // through from its first step, and a server sharing its name with another, whose tools' names depend on the order.
@@ -604,11 +759,28 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         || servers.filter(([other]) => other === name).length > 1 || options.waitFor?.has(name) === true;
     };
     const waitAll = !options.background || !servers.some(([, descriptor]) => descriptor === agentsServer);
-    // Concurrent starts, consumed in config order so names and collision suffixes stay stable.
-    const slot = startSlots(CONFIGURED_STARTS_AT_ONCE);
-    const startOne = async ([name, descriptor]: (typeof servers)[number], index: number) => {
+    // Configured servers start CONFIGURED_STARTS_AT_ONCE at a time, those the turn waits for first; all are consumed in
+    // config order so names and collision suffixes stay stable.
+    const slot = startSlots(CONFIGURED_STARTS_AT_ONCE), mounts: Array<Promise<Mounted>> = [];
+    const start = async (index: number): Promise<Mounted> => {
+      const [name, descriptor] = servers[index]!;
       if (signal.aborted || closed) throw aborted();
-      const client = new ChatMcpClient(descriptor, computerUse, index >= builtIns);
+      const joinsLater = !waitAll && !waited(index);
+      const budgetMs = searchable.has(name) ? REMOTE_MCP_STARTUP_MS : index < builtIns ? (descriptor === agentsServer ? agentsMs : startupMs)
+        : Math.max(configuredStartupMs, (joinsLater && startCheckTimeout(descriptor.command)) || 0);
+      const direct = index < builtIns ? tryCreateDirectMcpClient(descriptor, chatMcpEnvironment(descriptor.env)) : null;
+      const lazyKey = !direct && index < builtIns && LAZY_BUILT_INS.has(name) ? lazyCatalogKey(name, descriptor) : undefined;
+      const cachedLazy = lazyKey ? builtInLazyCatalog.get(lazyKey) : undefined;
+      const client: ChatMcpTransport = direct
+        ?? (cachedLazy && lazyKey
+          ? new LazyMcpTransport({
+              cachedTools: cachedLazy,
+              spawn: () => new ChatMcpClient(descriptor, computerUse, false),
+              startupMs: budgetMs,
+              observer: observers.get(name),
+              onInvalidate: () => builtInLazyCatalog.invalidate(lazyKey),
+            })
+          : new ChatMcpClient(descriptor, computerUse, index >= builtIns));
       clients.push(client);
       started.set(name, client);
       startedAt[index] = client;
@@ -620,230 +792,95 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       const host: HostComputerStart | undefined = hostComputer
         ? await startHostComputer(hostComputerKey(descriptor), (record) => client.tools(signal, record, hostComputerMs), include, { quickMs: Math.min(startupMs, HOST_COMPUTER_QUICK_MS), firstMs: startupMs }, signal)
         : undefined;
-      // A configured server joining in the background through a package runner gets as long as its start check gave it.
-      const joinsLater = !waitAll && !waited(index);
-      const budgetMs = searchable.has(name) ? REMOTE_MCP_STARTUP_MS : index < builtIns ? (descriptor === agentsServer ? agentsMs : startupMs)
-        : Math.max(configuredStartupMs, (joinsLater && startCheckTimeout(descriptor.command)) || 0);
-      const tools = host ? (host.state === "listed" || host.state === "pending" ? host.tools : []) : await client.tools(signal, include, budgetMs, observers.get(name));
+      const seenForCache: unknown[] | undefined = lazyKey && !cachedLazy ? [] : undefined;
+      const recordInclude = seenForCache ? (tool: unknown) => { seenForCache.push(tool); return include(tool); } : include;
+      const tools = host ? (host.state === "listed" || host.state === "pending" ? host.tools : []) : await client.tools(signal, recordInclude, budgetMs, observers.get(name));
+      if (lazyKey && seenForCache && seenForCache.length) builtInLazyCatalog.set(lazyKey, seenForCache);
       if (!tools.length && scope === undefined && descriptor === integrations?.localComputer && (!host || host.state === "listed")) throw new Error("The Local VM listed no tools");
       // Harness mounts are known by descriptor, never by a name a configured server could claim. A grant
       // hashes the descriptor (no credential kept); machine bridges mint a bearer per turn, so theirs last a turn.
       const launch = createHash("sha256").update(JSON.stringify(descriptor)).digest("hex");
-      return { name, client, launch, builtInBrowser: descriptor === integrations?.browser, agents: descriptor === agentsServer,
-        required: index < builtIns && mustHave(descriptor), hostComputer: descriptor === integrations?.localComputer && integrations?.localComputer?.scope === "local-computer", tools, host, ...(host?.state === "pending" ? { ready: host.ready } : {}) };
+      const origin: ToolOrigin = { client, server: name, launch, builtInBrowser: descriptor === integrations?.browser, agents: descriptor === agentsServer,
+        hostComputer, required: index < builtIns && mustHave(descriptor), searched: searchable.has(name), ...(host?.state === "pending" ? { ready: host.ready } : {}) };
+      return { origin, tools, host };
     };
-    const mounts = servers.map((row, index) => index < builtIns ? startOne(row, index) : slot(() => startOne(row, index)));
-    const settled = mounts.map((mount, index) => mount.then((value) => { mounted[index] = { status: "fulfilled", value }; },
-      (reason: unknown) => { mounted[index] = { status: "rejected", reason }; }).then(() => options.onSettled?.(servers[index]![0])));
+    for (const first of [true, false]) for (const index of servers.keys()) {
+      if (mounts[index] === undefined && (index < builtIns || waitAll || waited(index)) === first) mounts[index] = index < builtIns ? start(index) : slot(() => start(index));
+    }
+    const settled = mounts.map((mount, index) => mount.then((value) => { outcomes[index] = { status: "fulfilled", value }; },
+      (reason: unknown) => { outcomes[index] = { status: "rejected", reason }; }).then(() => options.onSettled?.(servers[index]![0])));
     await Promise.all(settled.filter((_, index) => waitAll || waited(index)));
-    const layout = async (limit: number | null, search: boolean) => {
-      let standIn: HostStandIn | undefined;
-      const definitions: ChatToolDefinition[] = [];
-      const registered = new Map<string, RegisteredTool>();
-      const directories = new Map<string, DirectoryRoute>();
-      const catalogSources: DiscoverySource[] = [];
-      const budgetServers: ToolBudget["servers"] = [];
-      let hash = createHash("sha256");
-      let catalogBytes = 0;
-      const snapshot = mounted.slice();
-      const reservedSlots = RUNTIME_TOOLS + Number(search);
-    for (const [index, mount] of snapshot.entries()) {
-      if (!mount) continue;
-      const configured = servers[index]![0];
-      if (skippedMounts.has(index)) continue;
-      if (signal.aborted || closed) throw aborted();
-      const skip = async (error: unknown) => {
-        const reason = error instanceof Error ? error.message : "MCP server failed to start";
-        skipped.push({ server: configured, reason });
-        skippedMounts.add(index);
-        console.warn(`chat-mcp: skipping MCP server "${configured}" for this turn: ${reason}${startedAt[index]?.startupPhase ? ` (${startedAt[index]!.startupPhase})` : ""}`);
-        await startedAt[index]?.close();
-      };
-      if (mount.status === "rejected") {
-        if (index < builtIns && (!OPTIONAL_BUILT_INS.has(configured) || mustHave(servers[index]![1]))) throw new Error(`MCP server "${configured}" didn't start: ${mount.reason instanceof Error ? mount.reason.message : "no reason given"}`);
-        await skip(mount.reason);
-        continue;
-      }
-      const host = mount.value.host;
-      if (host?.state === "listed") hostComputerStarted(options.conversation);
-      if (host?.state === "pending" || host?.state === "starting") watchHostComputerStart(host.ready, options.conversation, options.notice, () => !closed && !signal.aborted);
-      if (host?.state === "starting" || host?.state === "failed") {
-        const reason = host.state === "failed" ? host.reason : undefined;
-        if (reason !== undefined) {
-          const phase = mount.value.client.startupPhase;
-          console.warn(`chat-mcp: this computer's tools did not start for this turn: ${reason}${phase ? ` (${phase})` : ""}`);
-          options.notice?.(hostComputerNotice(options.conversation, reason));
-          await mount.value.client.close().catch(() => {});
-        }
-        standIn = { definition: hostComputerStandIn(reason), mountIndex: index, ...(host.state === "starting" ? { ready: host.ready } : { reason }) };
-        continue;
-      }
-      const { name: server, client, launch, builtInBrowser, agents, hostComputer, required, tools, ready } = mount.value;
-      const registeredBefore = new Set(registered.keys());
-      const directoriesBefore = new Set(directories.keys());
-      const definitionsBefore = definitions.length;
-      const budgetBefore = budgetServers.length;
-      const bytesBefore = catalogBytes;
-      const hashBefore = hash.copy();
-      try {
-      const originalNames = new Set<string>();
-      const direct: ChatToolDefinition[] = [];
-      const catalog: CatalogTool[] = [];
-      const byOriginal = new Map<string, string>();
-      for (const tool of tools) {
-        if (!object(tool) || typeof tool.name !== "string" || !tool.name.trim() || originalNames.has(tool.name)) throw new Error("MCP server advertised an invalid or duplicate tool name");
-        originalNames.add(tool.name);
-        catalogBytes += Buffer.byteLength(JSON.stringify(tool));
-        if (catalogBytes > CATALOG_BYTES) throw new Error("MCP tool catalog exceeds the 1MB limit");
-        if (!object(tool.inputSchema) || tool.inputSchema.type !== "object") throw new Error("MCP tools require an object input schema");
-        if (Buffer.byteLength(JSON.stringify(tool.inputSchema)) > SCHEMA_BYTES) throw new Error("MCP tool schema exceeds the 64KB limit");
-        const schema = compileServerToolSchema(tool.inputSchema);
-        const [listed] = schemaProfile ? fitToolList([tool], schemaProfile, (line) => console.warn(`chat-mcp: ${server}: ${line}`)) : [tool];
-        if (!object(listed) || !object(listed.inputSchema)) continue;
-        const parameters = { ...listed.inputSchema };
-        const constraints: Record<string, unknown> = {};
-        if (computerUse) {
-          for (const key of ["anyOf", "oneOf", "allOf", "not"]) {
-            if (key in parameters) { constraints[key] = parameters[key]; delete parameters[key]; }
-          }
-        }
-        const description = (typeof listed.description === "string" ? listed.description : "Configured MCP tool") +
-          (Object.keys(constraints).length ? " Additional argument constraints (validated before execution): " + JSON.stringify(constraints) : "");
-        const name = stableName(client, `tool:${tool.name}`, chatToolName(server, tool.name));
-        registered.set(name, { client, server, launch, builtInBrowser, agents, hostComputer, required, name: tool.name, schema, searched: searchable.has(server), ...(ready ? { ready } : {}) });
-        byOriginal.set(tool.name, name);
-        catalog.push(tool as CatalogTool);
-        direct.push({ type: "function", function: { name, description, parameters } });
-      }
-      hash.update(JSON.stringify([server, fingerprintCatalog(server, catalog),
-        searchable.has(server) ? client.catalogFingerprint : undefined]));
-      const alreadySearched = searchable.has(server) && catalog.every((tool) => isDirectoryTool(tool.name));
-      const room = limit === null ? Infinity : Math.max(0, limit - reservedSlots - (standIn ? 1 : 0));
-      const deferred = !alreadySearched && (direct.length > Math.min(LISTED_TOOLS_MAX, room - definitions.length - (mounts.length - index - 1) * 3) || Buffer.byteLength(JSON.stringify(direct)) > CHAT_LISTED_CATALOG_BYTES);
-      if (index >= builtIns) budgetServers.push({ name: server, tools: catalog.length, direct: !deferred });
-      const routes = deferred ? new Map<string, string>() : byOriginal;
-      if (deferred) {
-        const directory = new ToolDirectory(catalog, { check: (tool, args) => {
-          const entry = registered.get(byOriginal.get(tool.name)!)!;
-          omitBlankDefaults(entry.builtInBrowser, entry.name, args);
-          return entry.schema(args) ? undefined : schemaProblems(entry.schema.errors);
-        } });
-        for (const tool of directory.listed({ server })) {
-          const original = tool.name as string;
-          const name = stableName(client, `directory:${original}`, chatToolName(server, original));
-          routes.set(original, name);
-          directories.set(name, { directory, operation: original, server, byOriginal });
-          definitions.push({ type: "function", function: { name, description: tool.description as string, parameters: tool.inputSchema as Record<string, unknown> } });
-        }
-      } else {
-        definitions.push(...direct);
-      }
-      if (limit !== null && definitions.length > limit - reservedSlots) throw new ChatToolCapacityError(`MCP discovery needs more than the model's ${limit}-tool limit`);
-      if (unified) catalogSources.push({ index, catalog, originals: byOriginal, routes, deferred });
-      } catch (error) {
-        for (const key of registered.keys()) if (!registeredBefore.has(key)) registered.delete(key);
-        for (const key of directories.keys()) if (!directoriesBefore.has(key)) directories.delete(key);
-        definitions.length = definitionsBefore;
-        budgetServers.length = budgetBefore;
-        catalogBytes = bytesBefore;
-        hash = hashBefore;
-        if (error instanceof ChatToolCapacityError || (index < builtIns && (!OPTIONAL_BUILT_INS.has(server) || mustHave(servers[index]![1])))) throw error;
-        await skip(error);
-      }
-
-    }
-      if (standIn) definitions.unshift(standIn.definition);
-      if (limit !== null && definitions.length > limit - reservedSlots) throw new ChatToolCapacityError(`MCP discovery needs more than the model's ${limit}-tool limit`);
-      if (search) definitions.push(CHAT_TOOL_SEARCH_DEFINITION);
-      return { snapshot, definitions, registered, directories, catalogSources, budgetServers, catalogDigest: hash.digest("hex"), standIn, search, limit };
-    };
-    return { settled, layout };
-  };
-  const { settled, layout } = await start().catch(async (error) => { await close(); throw error; });
-  type ChatToolLayout = Awaited<ReturnType<typeof layout>>;
-  let active: ChatToolLayout, staged: ChatToolLayout | undefined;
-  const build = async (limit: number | null) => {
-    try { return await layout(limit, Boolean(unified)); }
-    catch (error) {
-      if (!unified || !(error instanceof ChatToolCapacityError)) throw error;
-      return layout(limit, false);
-    }
-  };
-  const publish = (next: ChatToolLayout) => {
-    active = next;
-    staged = undefined;
-    definitions.splice(0, definitions.length, ...next.definitions);
-    registered = next.registered;
-    directories = next.directories;
-    standIn = next.standIn;
-    budget.limit = next.limit;
-    budget.listed = definitions.length;
-    budget.servers = next.budgetServers;
-    catalogDigest = next.catalogDigest;
-    advertised = new Set(definitions.map(tool => tool.function.name));
-  };
-  refit = async (limit) => publish(await build(limit));
-  try {
-    await refit(toolLimit);
+    const rest = settled.filter((_, index) => !(waitAll || waited(index)));
+    if (rest.length && options.graceMs) await settledWithin(Promise.all(rest), options.graceMs, signal);
+    await absorb();
+    await layout(toolLimit);
     if (signal.aborted || closed) throw aborted();
   } catch (error) { await close(); throw error; }
-  let reportedSkipped = skipped.length;
-  const includesArrivals = (state: ChatToolLayout) => mounted.every((mount, index) => mount === state.snapshot[index]);
-  const pendingLayout = async () => {
-    if (includesArrivals(active)) return active;
-    if (!staged || !includesArrivals(staged)) staged = await build(budget.limit);
-    return staged;
-  };
   const target = (tool: { name: string; searched: boolean }, args: unknown) => tool.searched ? directoryCallTarget(tool.name, args) : tool.name;
+  const excludes = (server: string, runs: string | undefined, runArgs: unknown) => scope !== undefined && runs !== undefined
+    && !allowsTool(scope, { kind: "mcp", server, name: runs }, runArgs);
+  const selectionExcludes = (tool: RegisteredTool, args: unknown) => {
+    const inner = object(args) ? args.arguments ?? {} : {};
+    // A directory mistake ran nothing and must not end the turn as a failed call.
+    const directoryTool = tool.searched && isDirectoryTool(tool.name);
+    // Security: should a bridged agents server answer here, use_tool is also judged by the tool it names.
+    if (!directoryTool && (excludes(tool.server, tool.name, args ?? {}) || (tool.agents && excludes(tool.server, bridgedCallTarget(tool.name, args), inner)))) return true;
+    return tool.searched && excludes(tool.server, target(tool, args), inner);
+  };
+  const searchedCall = (args: unknown) => {
+    const call = directory && object(args) ? directory.call(args) : undefined;
+    return call && !("answer" in call) ? { tool: catalog.get(call.name)!, args: call.arguments } : undefined;
+  };
   const validate = (name: string, args: unknown) => {
     if (closed || signal.aborted) throw new ChatToolSessionError("MCP session closed");
-    if (name === standIn?.definition.function.name || (active.search && name === CHAT_TOOL_SEARCH)) return;
-    const deferred = directories.get(name);
-    if (deferred) {
-      if (!object(args)) throw new Error("Tool arguments must be an object");
-      if (deferred.operation === CALL_TOOL && scope !== undefined && typeof args.name === "string"
-        && !allowsTool(scope, { kind: "mcp", server: deferred.server, name: args.name }, args.arguments ?? {})) throw new Error("Tool selection excludes this tool");
+    if (name === standIn?.definition.function.name) return;
+    const listedAs = directoryNames.get(name);
+    if (listedAs) {
+      const call = listedAs === CALL_TOOL ? searchedCall(args) : undefined;
+      if (call && selectionExcludes(call.tool, call.args)) throw new Error("Tool selection excludes this tool");
+      if (!object(args)) throw new Error(ARGUMENTS_MISFIT(name, [ARGUMENTS_NOT_OBJECT]));
       return;
     }
     const tool = registered.get(name);
-    if (!tool || !advertised.has(name)) throw new Error("The requested tool was not advertised for this turn");
-    const inner = object(args) ? args.arguments ?? {} : {};
-    const excluded = (runs: string | undefined, runArgs: unknown = args ?? {}) => scope !== undefined && runs !== undefined
-      && !allowsTool(scope, { kind: "mcp", server: tool.server, name: runs }, runArgs);
-      // A directory mistake ran nothing and must not end the turn as a failed call.
-    const directory = tool.searched && isDirectoryTool(tool.name);
-    // Security: should a bridged agents server answer here, use_tool is also judged by the tool it names.
-    if (!directory && (excluded(tool.name) || (tool.agents && excluded(bridgedCallTarget(tool.name, args), inner)))) throw new Error("Tool selection excludes this tool");
+    if (!tool) throw new UnlistedToolError();
+    if (selectionExcludes(tool, args)) throw new Error("Tool selection excludes this tool");
     omitBlankDefaults(tool.builtInBrowser, tool.name, args);
-    if (!object(args) || (!directory && !tool.schema(args))) {
+    if (!object(args) || (!(tool.searched && isDirectoryTool(tool.name)) && !tool.schema(args))) {
       const problems = object(args) ? schemaProblems(tool.schema.errors) : [ARGUMENTS_NOT_OBJECT];
       throw new Error(readsAddressOnly(tool, args) ? readOpenPageOnly(tool.server) : ARGUMENTS_MISFIT(name, problems));
     }
-    if (tool.searched && excluded(target(tool, args), inner)) throw new Error("Tool selection excludes this tool");
+  };
+  const viewOf = (tool: RegisteredTool, args: Record<string, unknown>, title: string): ChatToolCallView => {
+    const runs = target(tool, args);
+    if (runs === undefined || tool.agents) return { title, input: args, ask: false };
+    const grant = !tool.hostComputer ? JSON.stringify([tool.server, tool.launch, runs]) : undefined, permissionTool = `mcp__${tool.server}__${runs}`;
+    if (!tool.searched || tool.name !== CALL_TOOL) return { title, permissionTool, input: args, ask: true, ...(grant ? { grant } : {}) };
+    return { title: chatToolName(tool.server, runs), permissionTool, input: object(args.arguments) ? args.arguments : {}, ask: true, ...(grant ? { grant } : {}) };
   };
   const view = (name: string, args: Record<string, unknown>): ChatToolCallView => {
-    if (name === standIn?.definition.function.name || (active.search && name === CHAT_TOOL_SEARCH)) return { title: name, input: args, ask: false };
-    const deferred = directories.get(name);
-    if (deferred) {
-      const call = deferred.operation === CALL_TOOL ? deferred.directory.call(args) : undefined;
-      if (!call || "answer" in call) return { title: name, input: args, ask: false };
-      const original = deferred.byOriginal.get(call.name)!;
-      const tool = registered.get(original)!;
-      const grant = !tool.hostComputer ? JSON.stringify([tool.server, tool.launch, call.name]) : undefined;
-      return { title: original, ...(!tool.agents ? { permissionTool: `mcp__${deferred.server}__${call.name}` } : {}), input: call.arguments, ask: !tool.agents, ...(grant && !tool.agents ? { grant } : {}) };
+    if (name === standIn?.definition.function.name) return { title: name, input: args, ask: false };
+    if (directoryNames.has(name)) {
+      const call = directoryNames.get(name) === CALL_TOOL ? searchedCall(args) : undefined;
+      return call ? viewOf(call.tool, call.args, chatToolName(call.tool.server, call.tool.name)) : { title: name, input: args, ask: false };
     }
     const tool = registered.get(name);
-    const runs = tool ? target(tool, args) : name;
-    if (runs === undefined || tool?.agents) return { title: name, input: args, ask: false };
-    const grant = tool && !tool.hostComputer ? JSON.stringify([tool.server, tool.launch, runs]) : undefined;
-    if (!tool?.searched || tool.name !== CALL_TOOL) return { title: name, ...(tool ? { permissionTool: `mcp__${tool.server}__${runs}` } : {}), input: args, ask: true, ...(grant ? { grant } : {}) };
-    return { title: chatToolName(tool.server, runs), permissionTool: `mcp__${tool.server}__${runs}`, input: object(args.arguments) ? args.arguments : {}, ask: true, ...(grant ? { grant } : {}) };
+    return tool ? viewOf(tool, args, name) : { title: name, input: args, ask: true };
+  };
+  const isReadOnly = (name: string, args: Record<string, unknown>): boolean => {
+    if (name === standIn?.definition.function.name) return false;
+    const listed = directoryNames.get(name);
+    if (listed) {
+      if (listed === SEARCH_TOOL || listed === DESCRIBE_TOOL) return true;
+      const call = searchedCall(args);
+      return call?.tool.readOnly === true;
+    }
+    return registered.get(name)?.readOnly === true;
   };
   const run = async (tool: RegisteredTool, args: Record<string, unknown>, callSignal: AbortSignal): Promise<ChatToolResult> => {
     try {
       const failure = tool.ready && await hostComputerFailure(tool.ready, AbortSignal.any([signal, callSignal]));
       if (failure !== undefined) return { ok: false, text: hostComputerDidNotStart(failure) };
-      const result = await tool.client.call("tools/call", { name: tool.name, arguments: args }, AbortSignal.any([signal, callSignal]), callTimeoutMs, true);
+      const result = await tool.client.call("tools/call", { name: tool.name, arguments: args }, AbortSignal.any([signal, callSignal]), callTimeoutMs, true, undefined, tool.readOnly === true);
       if (signal.aborted || callSignal.aborted) throw aborted();
       if (!object(result) || !Array.isArray(result.content) || (result.isError !== undefined && typeof result.isError !== "boolean")) throw new Error("MCP tool returned an invalid result; execution outcome may be uncertain");
       observers.get(tool.server)?.returned({ name: tool.name, arguments: args }, result);
@@ -864,6 +901,10 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         ...(images.length ? { images } : {}) };
     } catch (error) {
       const reason = error instanceof Error ? error.message : "MCP transport failed; execution outcome may be uncertain";
+      if (tool.readOnly === true && !tool.required && reason === REQUEST_TIMED_OUT && !signal.aborted && !callSignal.aborted) {
+        console.warn(`chat-mcp: read-only call on MCP server "${tool.server}" timed out; the server stays for this turn`);
+        return { ok: false, text: `${reason} The MCP server "${tool.server}" advertises that tool as read-only, but the call's outcome was not confirmed: check the state it would have changed before trying again.` };
+      }
       if (signal.aborted || callSignal.aborted || tool.required) {
         await close();
         throw new ChatToolSessionError(reason);
@@ -876,6 +917,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       return { ok: false, text: `${reason} That was the MCP server "${tool.server}". It is stopped for the rest of this turn; your other tools still work.` };
     }
   };
+  const answer = (result: DirectoryResult): ChatToolResult => ({ text: boundedText(result.content.map((part) => part.text).join("\n")), ok: result.isError !== true });
   /** Waits for this computer's start, then lists its tools in the stand-in's place, keeping the runtime's own tools. */
   const awaitHostComputer = async (callSignal: AbortSignal): Promise<ChatToolResult> => {
     const waiting = standIn!;
@@ -893,57 +935,38 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       return { ok: false, text: hostComputerDidNotStart(failure) };
     }
     if (standIn !== waiting) return { ok: true, text: HOST_COMPUTER_READY };
-    const runtime = definitions.filter((definition) => !active.definitions.includes(definition));
-    const mount = mounted[waiting.mountIndex];
-    if (mount?.status !== "fulfilled") throw new ChatToolSessionError("Computer mount disappeared");
-    mount.value.tools = tools;
-    mount.value.host = { state: "listed", tools };
+    const runtime = definitions.filter((definition) => !registered.has(definition.function.name) && !directoryNames.has(definition.function.name)
+      && definition !== waiting.definition);
     standIn = undefined;
-    await refit(budget.limit);
+    offeredTools.push({ origin: waiting.origin, tools: checkedTools(tools, waiting.origin.server) });
+    await layout(budget.limit);
     definitions.push(...runtime);
     return { ok: true, text: HOST_COMPUTER_READY };
   };
-  const discover = createChatToolSearch({
-    signal, settled, pendingLayout, skipped, startedAt, run, servers: servers.map(([name]) => name),
-    isConnector: (index) => servers[index]?.[1] === integrations?.composio || servers[index]?.[1] === integrations?.composioOwn,
-    settledMount: (index) => mounted[index] !== undefined,
-    cancelled: () => new ChatToolSessionError("MCP operation cancelled"),
-  });
   return {
-    definitions, skipped, trimmed, merged, budget, validate, view, close,
-    get catalogFingerprint() { return createHash("sha256").update(catalogDigest).update(JSON.stringify(definitions)).digest("hex"); },
-    async join() {
-      const next = staged ?? await pendingLayout();
-      if (next === active) return undefined;
-      publish(next);
-      const notices = skipped.slice(reportedSkipped).map(skippedServerNotice);
-      reportedSkipped = skipped.length;
-      return [...notices, ...toolLimitNotices({ trimmed, budget })];
-    },
+    definitions, skipped, trimmed, merged, budget, validate, view, isReadOnly, close,
     listedServers: () => [...new Set([...registered.values()].map((tool) => tool.server))],
     async refit(limit) {
       if (closed || signal.aborted) throw new ChatToolSessionError("MCP session closed");
-      await refit(limit);
+      await layout(limit);
+    },
+    async join() {
+      if (closed || signal.aborted) return undefined;
+      const skippedBefore = skipped.length;
+      if (!await absorb()) return undefined;
+      await layout(budget.limit);
+      return skipped.slice(skippedBefore).map(skippedServerNotice);
     },
     async execute(name, args, callSignal) {
       validate(name, args);
       if (callSignal.aborted) { await close(); throw aborted(); }
-      if (active.search && name === CHAT_TOOL_SEARCH) return discover(args, callSignal);
       if (name === standIn?.definition.function.name) return awaitHostComputer(callSignal);
-      const deferred = directories.get(name);
-      let originalName = name;
-      let originalArgs = args;
-      if (deferred) {
-        const answer = deferred.operation === SEARCH_TOOL ? await deferred.directory.search(args)
-          : deferred.operation === DESCRIBE_TOOL ? deferred.directory.describe(args) : undefined;
-        if (answer) return { text: answer.content.map((part) => part.text).join("\n"), ok: answer.isError !== true };
-        const call = deferred.directory.call(args);
-        if ("answer" in call) return { text: call.answer.content.map((part) => part.text).join("\n"), ok: call.answer.isError !== true };
-        originalName = deferred.byOriginal.get(call.name)!;
-        originalArgs = call.arguments;
-      }
-      const tool = registered.get(originalName)!;
-      return run(tool, originalArgs, callSignal);
+      const listedAs = directoryNames.get(name);
+      if (!listedAs) return run(registered.get(name)!, args, callSignal);
+      if (listedAs === SEARCH_TOOL) return answer(await directory!.search(args));
+      if (listedAs === DESCRIBE_TOOL) return answer(directory!.describe(args));
+      const call = directory!.call(args);
+      return "answer" in call ? answer(call.answer) : run(catalog.get(call.name)!, call.arguments, callSignal);
     },
   };
 }
