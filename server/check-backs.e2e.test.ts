@@ -59,15 +59,19 @@ it("wakes the same bot in the same conversation at its time with no human action
 
     writeFileSync(gate, "finish");
     await expect.poll(busy, { timeout: 15_000 }).toBe(false);
+    // A portable prose checkpoint needs at least two complete exchanges to retain a literal tail.
+    const recent = "Keep the original follow-up on the schedule.";
+    await runControlOmb(["send", "--bot", bot.id, "--task", bot.threadId, "--text", recent, "--url", fixture.info.url]);
+    await expect.poll(busy, { timeout: 15_000 }).toBe(false);
     await api("POST", `/api/bots/${bot.id}/compact`, { threadId: bot.threadId }, 202);
     await expect.poll(busy, { timeout: 15_000 }).toBe(false);
-    expect((await transcript()).at(-1)).toMatchObject({ kind: "compaction", compaction: { by: "person" } });
+    expect((await transcript()).at(-1)).toMatchObject({ kind: "compaction", compaction: { by: "person", format: "prose", summary: expect.stringContaining("Merge it, then check CI in a minute"), firstKeptId: expect.any(String) } });
     unlinkSync(gate);
 
     await expect.poll(turnPrompt, { timeout: 90_000, interval: 500 }).toContain("What to check: see if CI passed");
     const prompt = turnPrompt();
     expect(prompt).toContain("[Conversation checkpoint — continue the active task from this summary.");
-    expect(prompt).toContain("## User requirements and later corrections");
+    expect(prompt).toContain(recent);
     expect(prompt).toContain("Merge it, then check CI in a minute");
     expect(prompt).toContain("[Check back:");
     expect(prompt).not.toContain("Now reply to the user's latest message");
@@ -75,7 +79,7 @@ it("wakes the same bot in the same conversation at its time with no human action
     const woken = await turnToken();
     expect(await lines()).toMatchObject([{ status: "started" }, { status: "cancelled" }]);
     const rows = await transcript();
-    expect(rows.filter((m) => m.role === "user").map((m) => m.text)).toEqual(["Merge it, then check CI in a minute"]);
+    expect(rows.filter((m) => m.role === "user").map((m) => m.text)).toEqual(["Merge it, then check CI in a minute", recent]);
     expect(rows.filter((m) => m.card && !m.card.answered && !m.card.dismissed)).toEqual([]);
     expect(rows.filter((m) => m.role === "user" && String(m.text ?? "").includes("[Check back:"))).toEqual([]);
     const mira = (await api("POST", "/api/bots", { name: "Mira" }, 201)).bot;
