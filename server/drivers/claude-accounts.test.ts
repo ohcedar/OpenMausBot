@@ -25,6 +25,13 @@ const out = value => process.stdout.write(JSON.stringify(value) + "\\n");
 if (args[0] === "--version") { console.log("fixture-claude"); process.exit(0); }
 if (args[0] === "--help") { console.log("Usage: claude [options]\\n  --model <model>  Model"); process.exit(0); }
 if (args[0] === "auth") { out(auth); process.exit(auth.loggedIn ? 0 : 1); }
+if (args[0] === "-p" && args.includes("--no-session-persistence") && !args.includes("--input-format")) {
+  process.stdin.resume();
+  process.stdin.on("end", () => {
+    out({ type: "assistant", message: { content: [{ type: "text", text: auth.email }], stop_reason: "end_turn" } });
+    out({ type: "result", subtype: "success", is_error: false, result: auth.email, stop_reason: "end_turn", usage: {} });
+  });
+} else {
 // The official Claude Agent SDK speaks stream-json: control requests get an answer, each user line is one turn.
 createInterface({ input: process.stdin }).on("line", line => {
   const message = JSON.parse(line);
@@ -38,6 +45,7 @@ createInterface({ input: process.stdin }).on("line", line => {
   out({ type: "assistant", message: { content: [{ type: "text", text: auth.email }] } });
   out({ type: "result", subtype: "success", is_error: false, result: auth.email, session_id: auth.email, usage: {}, permission_denials: [], duration_ms: 0, duration_api_ms: 0, num_turns: 1, total_cost_usd: 0 });
 });
+}
 `;
 
 let scratch: string;
