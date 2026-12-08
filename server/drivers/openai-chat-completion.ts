@@ -1,7 +1,7 @@
 import { resolveCustomHeaders, type RuntimeHeaderContext } from "./openai-compat-headers.ts";
 import { ChatHttpError } from "./openai-chat-refusals.ts";
 import { sseData, StreamTruncatedError } from "./openai-chat-refusals.ts";
-import { ModelRouteRefused, readResponsesStream, responsesRequest, routeRefusal, selectedReasoningEffort, type ModelRoute, type ResponseItem } from "./openai-responses.ts";
+import { isOpenAIAddress, ModelRouteRefused, readResponsesStream, responsesRequest, routeRefusal, selectedReasoningEffort, type ModelRoute, type ResponseItem } from "./openai-responses.ts";
 import { RuntimeNoticeError } from "./runtime-notice-error.ts";
 import { FETCH_LIMIT_MS, fetchPastLimit, prepareChatModel } from "./openai-chat-fetch.ts";
 import { refusesRequestSize, shareThatFits, refusedWindow, RequestTooLargeError } from "./chat-size-limit.ts";
@@ -79,7 +79,9 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
           ...(checkpoint.structuredJson && options.driverKind === "openai-compat" && !checkpoint.continuation ? { response_format: { type: "json_object" } } : {}) } : {}),
       };
       const tokens = checkpoint?.maxTokens ?? extras.maxOutputTokens;
-      if (tokens !== undefined) Object.assign(requestBody, route === "responses" ? { max_output_tokens: tokens } : options.completionTokenLimit?.(model, tokens) ?? { max_tokens: tokens });
+      if (tokens !== undefined) Object.assign(requestBody, route === "responses" ? { max_output_tokens: tokens }
+        : checkpoint ? options.completionTokenLimit?.(model, tokens) ?? { max_tokens: tokens }
+          : { [isOpenAIAddress(options.apiUrl) ? "max_completion_tokens" : "max_tokens"]: tokens });
       const customHeaders = options.customHeaders ? resolveCustomHeaders(options.customHeaders, extras.headerContext ?? { threadId, providerInstanceId: options.input.instanceId }) : undefined;
       const request = {
         method: "POST",
