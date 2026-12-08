@@ -34,6 +34,7 @@ import { requestTooLargeMessage } from "../../shared/request-too-large.ts";
 import { toolSchemaProfileFor } from "../tool-schema-profile.ts";
 import { classifyContinuable, writeTurnHandoff } from "../turn-continuation.ts";
 import { localServerTurn } from "./local-server-queue.ts";
+import { createContextRoom } from "./chat-context-room.ts";
 import { KEY_REJECTED_REASON, keyRejected } from "../key-rejections.ts";
 import { announcesAction } from "./chat-announcement.ts"; import { shellOff } from "./shell-off.ts"; import { liveMaxTurnToolCalls } from "../config-switches-live.ts";
 function finalResponseText(output: ResponseItem[]): string {
@@ -77,6 +78,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
   const listedServers = new Map<string, Set<string>>();
   /** The window a local server refused an oversized request with (llama.cpp's n_ctx), for compaction to time folds by. */
   const refusedWindows = new Map<string, number>();
+  const windowOf = (model: string) => refusedWindows.get(model) ?? options.models().options.find((entry) => entry.id === model)?.contextWindow;
   /** Not cleared on `sessionReset`: with no cursor the harness sends it on nearly every turn. */
   const sessionGrants = new Map<string, Set<string>>();
 
@@ -278,6 +280,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
         }
         ({ messages, record, reused } = messagesFor(turn, model, tools.catalogFingerprint ?? JSON.stringify(tools.definitions)));
         request = messages.at(-1)!;
+        let room = options.localModel ? createContextRoom(() => windowOf(model), request) : undefined;
         for (const message of messages) retainImages(message.content);
         for (let round = 0; ; round++) {
           abort.signal.throwIfAborted();
@@ -298,6 +301,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               ({ messages, record, reused } = messagesFor(turn, model, tools.catalogFingerprint ?? JSON.stringify(tools.definitions)));
               if (unread.length) messages.push({ role: "user", content: unread.join("\n\n") });
               request = messages.at(-1)!;
+              room = options.localModel ? createContextRoom(() => windowOf(model), request) : undefined;
               retainImages = chatImageBudget();
               for (const message of messages) retainImages(message.content);
             }
@@ -328,6 +332,11 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
           let resends = 0;
           let completion: Completion, prefix = "", willContinue = false;
           for (;;) {
+            const trimmed = resends ? null : room?.fit(messages, tools.definitions);
+            if (trimmed) {
+              replayInvalidated = true;
+              native("out", { trimmed: "reply_room", tokensBefore: trimmed.before, tokensAfter: trimmed.after });
+            }
             let streamed = false;
             let answerStreamed = false;
             const holdback = options.localModel && tools.definitions.length ? new TextCallHoldback() : undefined;
@@ -384,6 +393,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 wireHistory.delete(conversationKey(turn));
                 ({ messages, record, reused } = messagesFor(turn, model, tools.catalogFingerprint ?? JSON.stringify(tools.definitions), true));
                 request = messages.at(-1)!;
+                room = options.localModel ? createContextRoom(() => windowOf(model), request) : undefined;
                 retainImages = chatImageBudget();
                 for (const message of messages) retainImages(message.content);
                 continue;
@@ -433,9 +443,10 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
             usage.output += completion.usage.output;
             if (completion.usage.cachedInput !== undefined) usage.cachedInput = (usage.cachedInput ?? 0) + completion.usage.cachedInput;
             hasUsage = true;
+            room?.measured(messages, tools.definitions, completion.usage.input);
             // A request bigger than the refused window went through: the server was given more context since.
             if ((refusedWindows.get(model) ?? Infinity) < completion.usage.input + completion.usage.output) refusedWindows.delete(model);
-            const contextWindow = refusedWindows.get(model) ?? options.models().options.find((entry) => entry.id === model)?.contextWindow;
+            const contextWindow = windowOf(model);
             // Accounting sums the turn; context occupancy is the latest round only.
             emit({ ...base(turn.threadId, turnId), type: "thread.token-usage.updated", ...usage,
               contextTokens: completion.usage.input + completion.usage.output, ...(contextWindow ? { contextWindow } : {}) });

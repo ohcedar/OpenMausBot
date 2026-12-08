@@ -72,7 +72,7 @@ export function createContextRoom(window: () => number | undefined, request: Ope
     last.tools === tools && messages.length >= last.sent.length && last.sent.every((message, index) => messages[index] === message);
   const estimate = (messages: readonly OpenAIChatMessage[], tools: readonly ChatToolDefinition[]): number => {
     const listed = JSON.stringify(tools);
-    if (measured && addsTo(measured, messages, listed)) return measured.tokens + estimateTokens(messages.slice(measured.sent.length));
+    if (measured && addsTo(measured, messages, listed)) return measured.tokens + Math.ceil(estimateTokens(messages.slice(measured.sent.length)) * density);
     return Math.ceil((estimateTokens(messages) + textTokens(listed)) * density);
   };
   const budget = (size: number) => size - replyRoom(size);
@@ -102,7 +102,7 @@ export function createContextRoom(window: () => number | undefined, request: Ope
     /** Shrinks the prompt in place when it leaves the reply less than its room. */
     fit(messages: OpenAIChatMessage[], tools: readonly ChatToolDefinition[]) {
       const size = window();
-      if (!size || estimate(messages, tools) <= budget(size)) return null;
+      if (!size || estimate(messages, tools) <= budget(size) * 0.98) return null;
       return shrinkTo(messages, tools, budget(size) * KEPT_AFTER_TRIM);
     },
     fitsWindow: (messages: readonly OpenAIChatMessage[], tools: readonly ChatToolDefinition[]) => {

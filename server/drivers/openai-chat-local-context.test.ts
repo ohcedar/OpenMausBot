@@ -159,7 +159,7 @@ describe("the room a local model's prompt leaves for its reply", () => {
     });
     expect(await f.run()).toMatchObject({ ok: true });
     expect(f.effects().map((effect) => effect.part)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-    expect(f.requests.every((request) => !request.refused && request.tokens <= WINDOW - replyRoom(WINDOW))).toBe(true);
+    expect(f.requests.every((request) => !request.refused && request.tokens <= WINDOW - replyRoom(WINDOW)), JSON.stringify(f.requests.map(({ tokens, refused }) => ({ tokens, refused })))).toBe(true);
     expect(f.requests.some((request, index) => index > 0 && request.tokens < f.requests[index - 1]!.tokens)).toBe(true);
     expect(f.errors()).toEqual([]);
   });
