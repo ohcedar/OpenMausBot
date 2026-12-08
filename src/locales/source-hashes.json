@@ -5201,7 +5201,8 @@
       "settings.section.approvalReview": "7f08dfba658bff54c644a7dc9ae52728d473f258b9c57144cc108762ab43a945",
       "server.localReview.variantUnsupported": "3ba10ccfaadf2f96707da77b21f5e9f58e04486981bd51205fbd31520e27b9c2",
       "server.localReview.timedOut": "03e05abd3277fe8ce66ff9c425c2a88a0aca859cf7671f959e16f60d97a4938d",
-      "server.localReview.providerError": "7084017e1729ecbbaffcdcbad45d2f644f74a9649b1ef3de0fecef152d9d2afc"
+      "server.localReview.providerError": "7084017e1729ecbbaffcdcbad45d2f644f74a9649b1ef3de0fecef152d9d2afc",
+      "server.localReview.outputLimit": "1ccf7585999591dbc7b2f19584a318ecdfd28b035378322511b023fec17260fb"
     },
     "es": {
       "grokMove.connector.title": "af5ed108322636c217826664e1240a8e3d05c32a6be19d3ca7206493f6412217",
@@ -48807,7 +48808,8 @@
       "keys.openaiCompat.contextCurrent": "62b0817ffdff3397dfd1c70993a5001f9814f956706668939fb46343af3428a7",
       "server.localReview.routineUsual": "7b39cfef0eae2afbdf3370fefa1f4ab72c16c30a21061c2ef95d7062ef574de0",
       "routines.model.control": "d7b1c9a7994263986b0ecd9f2b5744b8edb846d59f0453ee360274bc85439d7e",
-      "server.localReview.delegatedVia": "819f39822abaf9b5d8e8e84f2ef5d0bc19fdbd1c6ae3ea365d050e7ea2a0b6e4"
+      "server.localReview.delegatedVia": "819f39822abaf9b5d8e8e84f2ef5d0bc19fdbd1c6ae3ea365d050e7ea2a0b6e4",
+      "server.localReview.outputLimit": "1ccf7585999591dbc7b2f19584a318ecdfd28b035378322511b023fec17260fb"
     },
     "zh": {
       "chat.draftBlock.title": "ebf12ef47cf575b3ba9a3cc019c5310146fdac88f6d1be6618d6e91158c2f174",

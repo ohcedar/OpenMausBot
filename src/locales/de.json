@@ -5198,5 +5198,6 @@
   "settings.section.approvalReview": "Genehmigungsprüfung",
   "server.localReview.variantUnsupported": "Die ausgewählte Denkvariante ist für das Prüfmodell nicht verfügbar. Die Aktion bedarf weiterhin deiner Genehmigung.",
   "server.localReview.timedOut": "Die automatische Prüfung hat das Zeitlimit überschritten. Die Aktion bedarf weiterhin deiner Genehmigung.",
-  "server.localReview.providerError": "Der Anbieter des Prüfmodells konnte die automatische Prüfung nicht abschließen. Die Aktion bedarf weiterhin deiner Genehmigung."
+  "server.localReview.providerError": "Der Anbieter des Prüfmodells konnte die automatische Prüfung nicht abschließen. Die Aktion bedarf weiterhin deiner Genehmigung.",
+  "server.localReview.outputLimit": "Das Prüfmodell hat sein Ausgabelimit von {limit} Token erreicht, bevor es seine Entscheidung abschließen konnte. Die Aktion benötigt weiterhin deine Genehmigung. Erwäge eine geringere Denktiefe oder ein anderes Modell unter Einstellungen → KI → Genehmigungsprüfung."
 }

@@ -82,7 +82,7 @@ const sendButton = () => container.querySelector<HTMLButtonElement>('button[aria
 
 function openPlus() {
   click(plus());
-  expect(menu()).not.toBeNull();
+  expect(menu() ?? popover()).not.toBeNull();
 }
 
 beforeEach(() => {
@@ -111,7 +111,7 @@ afterEach(() => {
 });
 
 describe("the Simple composer in a bot chat", () => {
-  it("is one pill: a round + with three rows, the field, and one round button in the bot's tone", () => {
+  it("is one pill: a round + with the bot menu, the field, and one round button in the bot's tone", () => {
     render({ bot });
     expect(plus()?.getAttribute("aria-label")).toBe("Add");
     const pill = container.querySelector('[data-tour="composer"]')!.className.split(" ");
@@ -128,11 +128,13 @@ describe("the Simple composer in a bot chat", () => {
     const tone = userBubbleTone("purple");
     expect(fixture.call).toMatchObject({ bot: { id: "atlas" }, placement: "composer", fill: tone.background, ink: tone.ink });
     openPlus();
-    expect([...menu()!.querySelectorAll("[data-menu-key]")].map((row) => row.getAttribute("data-menu-key"))).toEqual(["attach", "goal", "teach"]);
-    expect([...menu()!.querySelectorAll("[data-menu-key]")].map((row) => row.textContent)).toEqual(["Attach files", "Work until done", "Teach a task"]);
-    const row = menu()!.querySelector("[data-menu-key='attach']")!.className.split(" ");
-    expect(row).toEqual(expect.arrayContaining(["h-8", "gap-2", "px-2", "rounded-md", "text-[14px]", "leading-5"]));
-    expect(menu()!.className.split(" ")).toEqual(expect.arrayContaining(["popover-surface", "rounded-[12px]", "w-max", "min-w-[200px]", "max-w-[280px]"]));
+    const botMenu = popover()!;
+    expect([...botMenu.querySelectorAll("[data-menu-key]")].map((row) => row.getAttribute("data-menu-key"))).toEqual(["attach", "goal", "teach", "approval"]);
+    expect(["attach", "goal", "teach"].map((key) => item(key)!.textContent)).toEqual(["Attach files", "Work until done", "Teach a task"]);
+    expect(item("approval")!.textContent).toContain("Before Atlas acts");
+    expect(item("approval")!.getAttribute("aria-haspopup")).toBe("menu");
+    expect(item("attach")!.className.split(" ")).toEqual(expect.arrayContaining(["min-h-8", "gap-2", "px-2", "rounded-lg", "text-[14px]", "leading-5"]));
+    expect(botMenu.className).toContain("popover-surface");
   });
 
   it("has no place picker, and only marks a conversation an Advanced choice put somewhere other than its bot", () => {
@@ -142,7 +144,7 @@ describe("the Simple composer in a bot chat", () => {
     expect(container.querySelector('[data-testid="place-chip"]')).toBeNull();
     expect(container.querySelector('[data-testid="place-mark"]')).toBeNull();
     openPlus();
-    expect([...menu()!.querySelectorAll("[data-menu-key]")].map((row) => row.getAttribute("data-menu-key"))).toEqual(["attach", "goal", "teach"]);
+    expect([...popover()!.querySelectorAll("[data-menu-key]")].map((row) => row.getAttribute("data-menu-key"))).toEqual(["attach", "goal", "teach", "approval"]);
     expect(document.body.textContent).not.toContain("Works on");
 
     for (const [shown, marked] of [[chat("cloud"), true], [chat("vm"), false], [chat("cloud", true), false]] as const) {
@@ -301,6 +303,8 @@ describe("the Simple composer in a group chat", () => {
     render({ group: room, members: [bot, peer] });
     openPlus();
     expect([...menu()!.querySelectorAll("[data-menu-key]")].map((row) => row.getAttribute("data-menu-key"))).toEqual(["attach", "goal", "teach"]);
+    expect(item("attach")!.className.split(" ")).toEqual(expect.arrayContaining(["h-8", "gap-2", "px-2", "rounded-md", "text-[14px]", "leading-5"]));
+    expect(menu()!.className.split(" ")).toEqual(expect.arrayContaining(["popover-surface", "rounded-[12px]", "w-max", "min-w-[200px]", "max-w-[280px]"]));
     click(item("goal"));
     const chip = container.querySelector("[data-goal-chip]");
     expect(chip?.getAttribute("aria-label")).toBe("Turn off Finish together");

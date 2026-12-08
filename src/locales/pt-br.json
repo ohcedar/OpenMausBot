@@ -13612,5 +13612,6 @@
   "keys.openaiCompat.contextCurrent": "Limite atual: {tokens} tokens",
   "server.localReview.routineUsual": "Modelo selecionado, onde o bot costuma trabalhar",
   "routines.model.control": "Modelo da rotina",
-  "server.localReview.delegatedVia": "{level} — delegado por {from}, de {chief}, um Chefe de gabinete no nível {level}"
+  "server.localReview.delegatedVia": "{level} — delegado por {from}, de {chief}, um Chefe de gabinete no nível {level}",
+  "server.localReview.outputLimit": "O modelo de revisão atingiu o limite de saída de {limit} tokens antes de concluir sua decisão. A ação ainda precisa da sua aprovação. Considere um esforço de raciocínio menor ou outro modelo em Configurações → IA → Revisão de aprovação."
 }
