@@ -643,6 +643,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
           failure = "Tool processes could not be stopped; their execution state is uncertain.";
         }
         if (abort.signal.aborted) { ok = false; stopReason = "interrupted"; }
+        for (const message of messages) responseOutputs.delete(message);
         const asked = request ? messages.indexOf(request) : -1;
         const key = conversationKey(turn);
         if (!ok || cleanupFailed || replayInvalidated || !turn.sourceMessage?.id || deliveredAsides.length || turnEntry.asides.length) {

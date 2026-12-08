@@ -479,7 +479,8 @@ describe("tool rounds over Responses", () => {
     writeFileSync(png, bytes);
     const botId = `bot-${randomUUID()}`;
     await f.turn({ botId, images: [{ path: png, mime: "image/png", bytes: bytes.length }] });
-    expect(toolBudgetOf(botId)).toMatchObject({ limit: 128, listed: 1 });
+    expect(toolBudgetOf(botId)).toMatchObject({ limit: 128, listed: 2 });
+    expect(f.calls[1]!.body.tools.map((tool: { name: string }) => tool.name)).toEqual(expect.arrayContaining(["audit_write", "search_available_tools"]));
     expect(f.calls[1]!.body.input[0].content).toEqual([
       { type: "input_text", text: "Store the receipt." },
       { type: "input_image", image_url: `data:image/png;base64,${PNG}`, detail: "auto" },
