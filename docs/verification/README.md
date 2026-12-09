@@ -49,6 +49,7 @@ Use only mapped, tested commands:
 - [Browser WebSocket delivery and the SSE fallback](websocket-browser.md)
 - [OpenAI reply readout](openai-readout.md)
 - [Conversation context compaction](context-compaction.md)
+- [Live context, replay, and native-runner audit](context-audit-2026-12-09.md)
 - [Work summaries and engine hooks](digests.md)
 - [OpenAI-compatible structured tools](openai-tools.md)
 - [Complete chat tool history](chat-tool-history.md)

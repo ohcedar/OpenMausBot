@@ -33,6 +33,12 @@ Keep the cold fallback. It covers restarted processes, expired/missing wire cach
 
 Estimates/observations are distinct event types from accounting. Projected readings cannot trigger spending, automatic folding or extra model requests. The composer listens only to its own active thread/model and rejects stale turn events. This is a direct-conversation feature; a room’s per-member summary remains based on its separate measurements. Reconnecting clients may wait for a new live event. Ground truth is always the next provider request, not how confidently an agent describes its own history.
 
+## Automatic folding: recommendation, not a behavior change
+
+Keep the existing trigger policy for this release. ACP’s generic usage meter is display-only today; portable auto-folding on this route primarily sees the durable history estimate, so a short-looking conversation that accumulated a large native tool history can be missed. But a high total alone is also not a reason to fold: a fixed system/tool prefix will immediately reappear, and a summary may not remove the literal tail.
+
+Before changing policy, run a read-only shadow evaluation using qualified same-model native input occupancy, source coverage, estimated reducible tokens (older exchanges plus eligible native results, excluding fixed overhead and the protected tail), and actual next-request occupancy after manual folds. Test both tool-heavy sessions and high-overhead sessions with little reducible history. Promote only if it detects real impending limits and measured post-fold savings consistently distinguish those two classes. Retain generation/branch checks, headroom, post-fold floors and a cooldown; no automatic retries on unchanged inputs. Never use the live UI estimate or cumulative billing counter as an automatic trigger.
+
 ## Local verification
 
 Synthetic direct API traffic, Codex app-server and OpenCode ACP fixtures are used instead of sending private conversations to models. Tests cover the same unfinished turn crossing multiple occupancies, cumulative vs last-call counters, cache hits counted once, invalid cursor/version/model, rewinds, late events, duplicate tool completions, and a portable checkpoint’s fresh-cursor replay. A size-only read of a real long-running local OpenCode session confirmed native per-step occupancy rose substantially while ACP withheld the public end-of-turn total. This does not validate all provider versions, pricing, actual cache residency or exact future prompt sizes.
