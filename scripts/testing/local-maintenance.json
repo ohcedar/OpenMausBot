@@ -47,12 +47,15 @@
       "minimumTests": 206
     },
     {
-      "id": "discovery-and-idle-checkpoints",
+      "id": "discovery-checkpoints-and-live-regressions",
       "purposes": [
         "catalog_history",
         "cumulative_checkpoints",
         "routine_model_selection",
-        "delegation_ceiling"
+        "delegation_ceiling",
+        "live_approval",
+        "context_capacity",
+        "startup_recovery_hold"
       ],
       "files": [
         "server/drivers/chat-mcp-tools.test.ts",
@@ -64,25 +67,19 @@
         "server/bot-link/far-side.test.ts",
         "server/drivers/chat-host-computer.test.ts",
         "server/drivers/openai-chat.test.ts",
-        "server/host/conversation-compaction.test.ts"
+        "server/host/conversation-compaction.test.ts",
+        "server/live-approval.e2e.test.ts",
+        "server/acp-context-reports.e2e.test.ts"
       ],
-      "testNamePattern": "searches a 300-tool|neither finds nor runs|defers the real agent|fingerprints hidden|searches a large stdio|reports executed original|never exposes or executes excluded|writes one cumulative prose checkpoint while idle|cancels idle generation|rejects an idle result|uses OpenMausBot.s own fold for an engine without its own compaction|refits a learned provider limit|mounts identical authenticated remote entries|fails closed rather than silently losing a server|rebuilds a rejected reused prefix once|rebuilds a rejected full prefix|refuses a rebuild while mid-turn|does not rebuild after handling a tool operation|rebuilds an HTTP400 type context refusal|rechecks model permissions on confirmation and rejects limit-reset overrides|preserves the model in reviewed changes and Undo, including returning to the default|leaves the conversation to the fold when the person set where it folds|forwards local delegation origin and mode|caps the source-bound live approval callback|takes the stand-in's place out of the tool budget once|retains a completed output-limit continuation in exact wire history|rebuilds after output-limit continuations are exhausted|undoes each kind of change once, and refuses a run or a stale change|searches the scoped remote proxy catalog|reports a still-starting Gmail catalog|returns a late catalog.s startup error|offers the normal Connected Apps lookup|rejects an idle result when Start fresh divides|allows 32K generation on a large compatible context|still folds when a previously shrunken conversation grows back to its old size",
-      "minimumTests": 37,
+      "testNamePattern": "searches a 300-tool|neither finds nor runs|writes one cumulative prose checkpoint while idle|cancels idle generation|rejects an idle result|uses OpenMausBot.s own fold for an engine without its own compaction|rebuilds a rejected reused prefix once|rebuilds a rejected full prefix|refuses a rebuild while mid-turn|does not rebuild after handling a tool operation|rebuilds an HTTP400 type context refusal|rechecks model permissions on confirmation and rejects limit-reset overrides|preserves the model in reviewed changes and Undo, including returning to the default|leaves the conversation to the fold when the person set where it folds|forwards local delegation origin and mode|caps the source-bound live approval callback|takes the stand-in's place out of the tool budget once|retains a completed output-limit continuation in exact wire history|rebuilds after output-limit continuations are exhausted|undoes each kind of change once, and refuses a run or a stale change|rejects an idle result when Start fresh divides|allows 32K generation on a large compatible context|still folds when a previously shrunken conversation grows back to its old size|filters original identities before catalog limits|discovers without executing, preserves schemas|reaches a tool too big to list|reaches built-ins that overflow|reaches a configured server that does not fit|keeps room for the tool search|lists the smallest servers whole|finds and runs only tools in the bot.s selection|retains native unsigned/composition constraints|retains composition and draft 2020-12 constraints|keeps entries with the same address but different sign-ins apart|lists the turn.s tools again within a limit|applies a level picked while the bot is working|preserves a long OpenCode transcript and continues after an unsupported manual checkpoint",
+      "minimumTests": 39,
       "requiredNamePatterns": [
         "searches a 300-tool",
         "neither finds nor runs",
-        "defers the real agent",
-        "fingerprints hidden",
-        "searches a large stdio",
-        "reports executed original",
-        "never exposes or executes excluded",
         "writes one cumulative prose checkpoint while idle",
         "cancels idle generation",
         "rejects an idle result",
         "uses OpenMausBot.s own fold for an engine without its own compaction",
-        "refits a learned provider limit",
-        "mounts identical authenticated remote entries",
-        "fails closed rather than silently losing a server",
         "rebuilds a rejected reused prefix once",
         "rebuilds a rejected full prefix",
         "refuses a rebuild while mid-turn",
@@ -97,44 +94,24 @@
         "retains a completed output-limit continuation in exact wire history",
         "rebuilds after output-limit continuations are exhausted",
         "undoes each kind of change once, and refuses a run or a stale change",
-        "searches the scoped remote proxy catalog",
-        "reports a still-starting Gmail catalog",
-        "returns a late catalog.s startup error",
-        "offers the normal Connected Apps lookup",
         "rejects an idle result when Start fresh divides",
         "allows 32K generation on a large compatible context",
-        "still folds when a previously shrunken conversation grows back to its old size"
+        "still folds when a previously shrunken conversation grows back to its old size",
+        "filters original identities before catalog limits",
+        "discovers without executing, preserves schemas",
+        "reaches a tool too big to list",
+        "reaches built-ins that overflow",
+        "reaches a configured server that does not fit",
+        "keeps room for the tool search",
+        "lists the smallest servers whole",
+        "finds and runs only tools in the bot.s selection",
+        "retains native unsigned/composition constraints",
+        "retains composition and draft 2020-12 constraints",
+        "keeps entries with the same address but different sign-ins apart",
+        "lists the turn.s tools again within a limit",
+        "applies a level picked while the bot is working",
+        "preserves a long OpenCode transcript and continues after an unsupported manual checkpoint"
       ]
-    },
-    {
-      "id": "live-downgrade-workflow",
-      "purposes": [
-        "live_approval"
-      ],
-      "files": [
-        "server/live-approval.e2e.test.ts"
-      ],
-      "testNamePattern": "saves full to ask",
-      "minimumTests": 1,
-      "requiredNamePatterns": [
-        "saves full to ask"
-      ]
-    },
-    {
-      "id": "selected-window-checkpoint-replay",
-      "purposes": [
-        "context_capacity",
-        "cumulative_checkpoints",
-        "startup_recovery_hold"
-      ],
-      "files": [
-        "server/acp-context-reports.e2e.test.ts"
-      ],
-      "testNamePattern": "replays a complete fallback checkpoint larger than the default byte cap on OpenCode",
-      "requiredNamePatterns": [
-        "replays a complete fallback checkpoint larger than the default byte cap on OpenCode"
-      ],
-      "minimumTests": 1
     },
     {
       "id": "review-reasoning",

@@ -18,6 +18,15 @@ let usageFile = "";
 let updatesFile = "";
 let promptFile = "";
 
+// Memory capture uses the same fake engine asynchronously; inspect the latest conversation prompt, not a later background job.
+function conversationPrompt(): string {
+  const prompts = readFileSync(promptFile, "utf8").trim().split("\n").map(line =>
+    (JSON.parse(line) as Array<{ text?: string }>).map(block => block.text).join("\n"));
+  const prompt = prompts.findLast(text => !/^You are the (?:CAPTURE|ORGANIZE|TIDY|DREAM) step of a memory system/.test(text));
+  if (!prompt) throw new Error("No conversation prompt recorded");
+  return prompt;
+}
+
 const control = (...args: string[]) => runControlOmb([...args, "--url", url]) as Promise<any>;
 const api = async (method: string, path: string, body?: unknown) => {
   const response = await fetch(url + path, {
@@ -54,7 +63,7 @@ async function conversation(name: string, ...used: number[]) {
   return { compactions, context: (await taskOf(bot)).usage?.context, checkpoint: messages.findLast((message) => message.kind === "compaction"),
     originalHistoryPreserved: original.every((before) => messages.some((after) => after.id === before.id && after.text === before.text)),
     userTexts: messages.filter((message) => message.role === "user" && !originalIds.has(message.id)).map((message) => message.text),
-    prompt: (JSON.parse(readFileSync(promptFile, "utf8")) as Array<{ text?: string }>).map(block => block.text).join("\n") };
+    prompt: conversationPrompt() };
 }
 
 async function withAcpServer(run: () => Promise<void>): Promise<void> {
@@ -66,7 +75,7 @@ async function withAcpServer(run: () => Promise<void>): Promise<void> {
     usageFile = join(dataDir, "acp-usage.json");
     updatesFile = join(dataDir, "acp-updates.json");
     const acpDump = join(dataDir, "acp");
-    promptFile = `${acpDump}.prompt.json`;
+    promptFile = `${acpDump}.prompt-history.jsonl`;
     reports();
     writeFileSync(updatesFile, "[]");
     // Never discover the person's own CLI or home.
@@ -147,8 +156,7 @@ it("preserves a long OpenCode transcript and continues after an unsupported manu
   expect(content(attempted.slice(0, before.length))).toEqual(content(before));
   const followUp = "Continue after the unsupported checkpoint.";
   await send(followUp);
-  const blocks = JSON.parse(readFileSync(promptFile, "utf8")) as Array<{ text?: string }>;
-  const prompt = blocks.map(block => block.text).join("\n");
+  const prompt = conversationPrompt();
   expect(prompt).not.toContain(CONVERSATION_CHECKPOINT_PREFIX);
   expect(prompt).toContain(followUp);
   const after = await messages();

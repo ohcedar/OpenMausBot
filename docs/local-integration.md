@@ -29,6 +29,8 @@ Record the upstream revision, retained behavior, verification and blockers.
 Never push or publish without an explicit user request, and do not update the
 retired integration branch or frozen PR branches.
 
+The December 9 compact selection follows the current upstream test-file split; retain the December 8 discovery retirement and exact protocol-history intent. Keep all testing local. Dated guard receipts identify the exact candidate/package and any gaps.
+
 ## Updating upstream with the safety entry point
 
 Deployment requires integrating the verified safety-tool commit into maintained

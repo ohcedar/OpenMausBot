@@ -3,6 +3,8 @@ import { routineSnapshot, restorePatch, requestSchedule } from "./routine-reques
 import type { ModelSelection } from "../shared/wire.ts";
 import { sanitizeInput } from "./routine-input.ts";
 import { sameModelSelection } from "../shared/thread-model.ts";
+import { requestScript, scriptCadenceLine, scriptCardSection, scriptNeedsApproval } from "./routine-request-script.ts";
+import { asSchedule } from "./routine-request-restore.ts";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { routineRunLimits } from "./routine-run-limits.ts";
@@ -379,6 +381,7 @@ function normalizeDefinition(input: RoutineToolDefinitionInput, now: number, own
     ...(input.continuity === true ? { continuity: true } : {}), ...(input.sameConversation === true ? { sameConversation: true } : {}),
     ...(input.overlap === "queue" ? { overlap: "queue" as const } : {}),
     ...(input.runOnStartup === true ? { runOnStartup: true } : {}),
+    ...(input.script ? { script: requestScript(input.script) } : {}),
   };
 }
 
@@ -394,6 +397,7 @@ function normalizeChanges(input: RoutineToolChangesInput, now: number, ownEngine
   if (input.continuity !== undefined) changes.continuity = input.continuity === true; if (input.sameConversation !== undefined) changes.sameConversation = input.sameConversation === true;
   if (input.overlap !== undefined) changes.overlap = input.overlap;
   if (input.runOnStartup !== undefined) changes.runOnStartup = input.runOnStartup === true;
+  if (input.script !== undefined) changes.script = input.script === null ? null : requestScript(input.script);
   return changes;
 }
 
@@ -448,23 +452,6 @@ function normalizedOperation(
     expectedUpdatedAt: current.updatedAt,
     ...(validated.forBot ? { forBot: validated.forBot } : {}),
   };
-}
-
-export function asSchedule(schedule: RoutineRequestSchedule, now: number): RoutineSchedule {
-  if (schedule.type === "cron") return { ...schedule };
-  if (schedule.type === "limit_reset") return { type: "limit_reset", engine: schedule.engine, repeat: schedule.repeat, at: null };
-  if (schedule.type === "once") return { type: "once", at: schedule.at };
-  if (schedule.type === "interval") {
-    return {
-      type: "interval",
-      everyMinutes: schedule.everyMinutes,
-      anchorAt: schedule.anchorAt ?? now,
-      ...(schedule.weekdays === undefined ? {} : { weekdays: [...schedule.weekdays] }),
-      ...(schedule.window === undefined ? {} : { window: { ...schedule.window } }),
-      ...(schedule.endsAt === undefined ? {} : { endsAt: schedule.endsAt }),
-    };
-  }
-  return { type: "daily", time: schedule.time, weekdays: [...schedule.weekdays] };
 }
 
 function schedulePatch(
@@ -612,11 +599,12 @@ function effectiveDefinition(operation: RoutineRequestOperation, manager: Routin
     ...(existing.runOnStartup ? { runOnStartup: true } : {}),
   };
   if (operation.action !== "update") return base;
-  const { schedule, timeoutMinutes, modelSelection, ...changes } = operation.changes;
+  const { schedule, timeoutMinutes, modelSelection, script, ...changes } = operation.changes;
   const merged: RoutineRequestDefinition = {
     ...base,
     ...changes,
     ...(schedule === undefined ? {} : { schedule: effectiveSchedule(base.schedule, schedule) }),
+    ...(script ? { script } : {}),
   };
   if (modelSelection === null) delete merged.modelSelection;
   else if (modelSelection !== undefined) merged.modelSelection = modelSelection;
@@ -702,11 +690,12 @@ function cardCopy(
         ? [`On startup: ${definition.runOnStartup ? "Also runs once each time OpenMausBot starts" : "Runs only on its schedule"}`]
         : []),
       ...(operation.action === "create" || operation.action === "update"
-        ? [consequenceLine(definition.schedule, Boolean(definition.continuity), Boolean(definition.sameConversation), language)]
+        ? [definition.script ? scriptCadenceLine(definition.schedule, language) : consequenceLine(definition.schedule, Boolean(definition.continuity), Boolean(definition.sameConversation), language)]
         : []),
       "",
       "Instructions:",
       visibleInstructions,
+      ...scriptCardSection(operation, definition, language),
     ].join("\n"),
     nextRunAt,
     tool: operation.action === "create" ? "schedule_routine" : "manage_routine",
@@ -727,6 +716,7 @@ function inputFromDefinition(definition: RoutineRequestDefinition, botId: string
     ...(definition.continuity ? { continuity: true } : {}), ...(definition.sameConversation ? { sameConversation: true } : {}),
     ...(definition.overlap === "queue" ? { overlap: "queue" as const } : {}),
     ...(definition.runOnStartup ? { runOnStartup: true } : {}),
+    ...(definition.script ? { script: definition.script } : {}),
   };
 }
 
@@ -746,6 +736,7 @@ function updateFromChanges(
   if (changes.continuity !== undefined) patch.continuity = changes.continuity; if (changes.sameConversation !== undefined) patch.sameConversation = changes.sameConversation;
   if (changes.overlap !== undefined) patch.overlap = changes.overlap;
   if (changes.runOnStartup !== undefined) patch.runOnStartup = changes.runOnStartup;
+  if (changes.script !== undefined) patch.script = changes.script;
   return patch;
 }
 
@@ -893,6 +884,7 @@ function revalidateOperation(operation: RoutineRequestOperation, manager: Routin
   }
 }
 
+export { asSchedule } from "./routine-request-restore.ts";
 export class RoutineRequestService {
   private readonly modelRefusal: RoutineRequestServiceOptions["modelRefusal"];
   private readonly store: RoutineRequestStore;
@@ -926,7 +918,7 @@ export class RoutineRequestService {
   /** Applies the change at once and records it on a card with Undo; it throws rather than leave anything pending. */
   async submit(args: ProposeRoutineRequestArgs) {
     const proposal = await this.prepare(args, true);
-    return { ...proposal, state: "applied" as const };
+    return { ...proposal, state: proposal.result ? "applied" as const : "pending" as const };
   }
 
   private async prepare(args: ProposeRoutineRequestArgs, submitted = false): Promise<RoutineProposalResult & {
@@ -978,7 +970,8 @@ export class RoutineRequestService {
     const owner = operation.forBot?.botId ?? botId;
     // A submitted change always applies: OpenMausBot shows no confirmation card of its own. The grant only names why.
     const grant = submitted ? this.autoApply?.(botId, threadId, owner) ?? null : null;
-    const automatic = submitted;
+    // A script's tools run with nobody watching: the person approves them once, on the card, unless at Full access.
+    const automatic = submitted && (grant === "full-access" || !scriptNeedsApproval(operation, this.routines));
     // Check and append stay adjacent and synchronous, so no other proposal can interleave.
     const persistence = this.canPersist?.(botId, threadId, !automatic);
     if (persistence && !persistence.ok) {

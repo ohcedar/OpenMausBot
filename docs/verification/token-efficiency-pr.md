@@ -47,10 +47,12 @@ Full methods, source revisions, actual cache usage, pricing assumptions and limi
 Mac arm64, Node 24. Focused suite: **284 passed**. App and server TypeScript checks and warning-free lint passed on this reconstruction branch.
 
 ```sh
-pnpm exec vitest run server/drivers/chat-mcp-tools.test.ts server/drivers/openai-chat.test.ts server/drivers/openai-chat-context.test.ts server/drivers/openai-chat-catalog.test.ts server/drivers/openai-chat-tools.test.ts server/mcp-directory.test.ts server/token-efficiency.e2e.test.ts server/cache-continuity.e2e.test.ts scripts/measure-chat-tokens.test.ts
+pnpm exec vitest run server/drivers/chat-mcp-tools.test.ts server/drivers/openai-chat.test.ts server/drivers/openai-chat-context.test.ts server/drivers/openai-chat-catalog.test.ts server/drivers/openai-chat-tools.test.ts server/mcp-directory.test.ts server/cache-continuity.e2e.test.ts scripts/measure-chat-tokens.test.ts
 pnpm typecheck
 pnpm lint
 ```
+
+This reconstruction also ran the dedicated token-efficiency end-to-end fixture, retired from the supported checkout by December 8; the historical fixture remains in preserved Git history. The command above lists surviving fixtures, not a claim to reproduce the original exact suite.
 
 Benchmark helper tests: **10 passed**. Saved local inference is described above; no inference was rerun during reconstruction.
 

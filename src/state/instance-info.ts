@@ -66,7 +66,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
     effortLevels?: readonly EffortLevel[];
     approvalReviewEffortLevels?: readonly EffortLevel[];
     modelVariants?: boolean;
-    queueing?: boolean;
+    queueing?: boolean; steerImages?: boolean;
     localComputerMcp?: boolean | "full-access";
     approvalReview?: boolean;
     backgroundText?: boolean;
