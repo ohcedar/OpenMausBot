@@ -53,6 +53,9 @@ it("uses a compatible endpoint's refreshed capacity instead of a stale usage win
   instance.models.options[0].contextWindow = 32768;
   expect(compactionContextWindow("fixture", instance, 262144)).toBe(32768);
   expect(compactionContextWindow("fixture", { ...instance, driverKind: "claudeAgent" }, 262144)).toBe(262144);
+  const unknown = { ...instance, models: { default: "fixture", options: [{ id: "fixture", label: "Fixture" }] } };
+  expect(compactionContextWindow("fixture", unknown, 24_000)).toBe(24_000);
+  expect(compactionContextWindow("fixture", unknown)).toBe(DEFAULT_CONTEXT_WINDOW);
 });
 
 

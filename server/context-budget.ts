@@ -32,9 +32,11 @@ export function modelContextReading(task: Pick<TaskRecord, "lastContextModel" | 
 }
 
 /** Compatible usage snapshots can outlive a changed endpoint override;
- * compaction must consult that endpoint's current serving catalog. */
+ * an explicit current serving capacity wins. If none was discovered, keep a
+ * matched provider report instead of inventing a model-name/default window. */
 export function compactionContextWindow(model: string, instance: Pick<ProviderInstance, "driverKind" | "models">, reported?: number): number {
-  return contextWindowFor(model, instance.models, instance.driverKind === "openai-compat" ? undefined : reported);
+  return (instance.driverKind === "openai-compat" ? catalogContextWindowFor(model, instance.models) : undefined)
+    ?? contextWindowFor(model, instance.models, reported);
 }
 
 /** A "meter" reading (an ACP agent's own usage_update) is shown only; it never times OpenMausBot's compaction. */
