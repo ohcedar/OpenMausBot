@@ -151,6 +151,7 @@ function withToolLines(
 }
 
 export interface CompactionRecord {
+  nativeSupplement?: true;
   requirements?: CheckpointRequirement[];
   /** Empty means keep everything after foldedThroughId (manual full fold). */
   firstKeptId: string;
@@ -258,7 +259,8 @@ export function selectReplay(
   const foldedThrough = record ? history.findIndex((entry) => entry.id === record.foldedThroughId) : -1;
   const cut = record ? (record.firstKeptId ? history.findIndex((entry) => entry.id === record.firstKeptId) : foldedThrough + 1) : -1;
   const recordAt = record ? history.findIndex((entry) => entry.id === record.id) : -1;
-  const applies = Boolean(record && cut > foldedThrough && foldedThrough >= 0 && recordAt >= cut);
+  const supplement = Boolean(record?.nativeSupplement && record.foldedThroughId === "" && cut === 0 && (recordAt > 0 || !record.firstKeptId && recordAt === 0));
+  const applies = Boolean(record && (supplement || cut > foldedThrough && foldedThrough >= 0 && recordAt >= cut));
   const representedIds = applies ? history.slice(0, cut).map((entry) => entry.id) : [];
   const entries = history.slice(applies ? cut : 0).filter((entry) =>
     entry.text && (!applies || entry.id !== record?.id) && !options.excludedIds?.has(entry.id));
@@ -301,7 +303,7 @@ export function selectReplay(
   const lines = withToolLines(history, kept, options.tools, available);
   const inline = lines === kept ? transcript : [...transcript.slice(0, lead), ...lines];
   const represented = new Set(representedIds);
-  return { transcript, inline, representedIds: history.filter(entry => represented.has(entry.id)).map(entry => entry.id), dropped, compacted: applies ? cut : 0, shortened };
+  return { transcript, inline, representedIds: history.filter(entry => represented.has(entry.id)).map(entry => entry.id), dropped, compacted: applies ? (supplement ? 1 : cut) : 0, shortened };
 }
 
        export const EXTERNAL_CONTEXT_MARKER_PREFIX = "__openmaus_external_context__:";

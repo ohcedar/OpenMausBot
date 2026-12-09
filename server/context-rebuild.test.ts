@@ -689,3 +689,17 @@ describe("a voice note in a rebuilt session", () => {
     ]);
   });
 });
+
+it("applies a native supplemental checkpoint with no folded saved message, preserving literal history and requiring a reset", () => {
+  const record = { id: "supplement", summary: "Native evidence.", firstKeptId: "old", foldedThroughId: "", nativeSupplement: true as const, tokensBefore: 80_000, by: "person" as const };
+  const old = { id: "old", role: "assistant" as const, text: "Previously visible reply." };
+  const next = { id: "new", role: "user" as const, text: "Continue." };
+  const selected = selectReplay([old, { id: record.id, role: "assistant", text: record.summary }, next], { compaction: record });
+  expect(selected.compacted).toBeGreaterThan(0);
+  expect(selected.transcript.map(entry => entry.id)).toEqual([record.id, old.id, next.id]);
+  expect(selected.transcript.slice(1)).toEqual([old, next]);
+  const empty = { ...record, firstKeptId: "" };
+  const only = selectReplay([{ id: empty.id, role: "assistant", text: empty.summary }, next], { compaction: empty });
+  expect(only.compacted).toBeGreaterThan(0);
+  expect(only.transcript.map(entry => entry.id)).toEqual([empty.id, next.id]);
+});

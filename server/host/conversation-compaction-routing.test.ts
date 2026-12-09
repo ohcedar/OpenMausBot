@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import type { AppConfig } from "../config.ts";
 import type { ProviderInstance } from "../contracts.ts";
-import type { BotRecord, Message, Store } from "../store.ts";
+import type { BotRecord, Message, Store, TaskRecord } from "../store.ts";
 import { createConversationCompaction } from "./conversation-compaction.ts";
 
 function fixture(checkpoint = false, protectedRecord = false, hanging = false, nativeResult: "done" | "skipped" | "stale" = "done") {
@@ -14,7 +14,8 @@ function fixture(checkpoint = false, protectedRecord = false, hanging = false, n
     rows.push({ id: "u6", role: "user", kind: "text", text: "Continue reviewing", at: 21 } as Message, { id: "a6", role: "bot", kind: "text", text: "Review ongoing", at: 22 } as Message);
   }
   const appended: Message[] = [];
-  const store = { taskByThread: () => ({ resumeCursors: {}, appliedCompactionId: protectedRecord ? "protected" : undefined }), activePath: () => rows,
+  const task = { resumeCursors: {}, appliedCompactionId: protectedRecord ? "protected" : undefined } as TaskRecord;
+  const store = { taskByThread: () => task, activePath: () => rows,
     patchTask: vi.fn(), appendMessage: (_thread: string, row: Message) => { appended.push(row); return row; } } as unknown as Store;
   let began!: () => void;
   const started = new Promise<void>((resolve) => { began = resolve; });
@@ -35,7 +36,7 @@ function fixture(checkpoint = false, protectedRecord = false, hanging = false, n
       engineCompact, generateText: () => undefined, claimIsCurrent: () => true, cancelled: reason => new Error(reason), idleFraction: 1 }),
   });
   const input = { bot: { id: "b", name: "Fixture", modelSelection: { instanceId: "fixture", model: "fixture" } } as BotRecord, threadId: "t", generation: "g", instance, model: "fixture", excludedIds: new Set<string>(), manual: true };
-  return { service, input, rows, appended, engineCompact, generateCheckpoint, started };
+  return { service, input, rows, appended, engineCompact, generateCheckpoint, started, task };
 }
 
 it("uses a validated portable checkpoint when native compaction cannot run", async () => {
@@ -101,5 +102,57 @@ it("does not fall back after a stale native result", async () => {
   const f = fixture(true, true, false, "stale");
   await f.service.compactConversation(f.input);
   expect(f.generateCheckpoint).not.toHaveBeenCalled();
+  expect(f.appended).toEqual([]);
+});
+
+it("reports a bot-only manual no-op without claiming a checkpoint or losing the original native context", async () => {
+  const f = fixture(true, false, false, "skipped");
+  for (const row of f.rows) row.role = "bot";
+  f.input.instance = { ...f.input.instance, driverKind: "opencodeGo" };
+  const before = JSON.stringify(f.rows);
+  await f.service.compactConversation(f.input);
+  expect(f.engineCompact).not.toHaveBeenCalled();
+  expect(f.generateCheckpoint).not.toHaveBeenCalled();
+  expect(f.appended).toEqual([expect.objectContaining({ kind: "activity", tool: {
+    name: expect.stringContaining("Nothing older can be compacted"), ok: true,
+  } })]);
+  expect(JSON.stringify(f.rows)).toBe(before);
+});
+
+function nativeFixture() {
+  const f = fixture(true, false, false, "skipped");
+  for (const row of f.rows) row.role = "bot";
+  f.task.lastInstanceId = "fixture";
+  f.task.lastContextModel = "fixture:source-model";
+  f.task.resumeCursors = { fixture: "ses_fixture" };
+  const read = vi.fn(() => ({ fingerprint: "same", entries: [
+    { id: "native:1", role: "assistant" as const, sourceKind: "receipt" as const, text: "Native fixture evidence" },
+  ] }));
+  f.input.instance = { ...f.input.instance, driverKind: "opencodeGo", readNativeCheckpointHistory: read };
+  return { ...f, read };
+}
+
+it("cancels native supplemental compaction without changing either history", async () => {
+  const f = nativeFixture();
+  const before = JSON.stringify(f.rows);
+  let enter!: () => void;
+  const began = new Promise<void>(resolve => { enter = resolve; });
+  f.generateCheckpoint.mockImplementationOnce(async () => {
+    enter();
+    return new Promise(() => undefined);
+  });
+  const pending = f.service.compactConversation(f.input);
+  await began;
+  f.service.abort("t", "g", new Error("stopped by person"));
+  await expect(pending).rejects.toThrow("stopped by person");
+  expect(f.read).toHaveBeenCalledOnce();
+  expect(f.appended).toEqual([]);
+  expect(JSON.stringify(f.rows)).toBe(before);
+});
+
+it("refuses to publish a native supplement if its source changes during summarization", async () => {
+  const f = nativeFixture();
+  f.read.mockImplementationOnce(() => ({ fingerprint: "old", entries: [{ id: "native:1", role: "assistant", sourceKind: "receipt", text: "Native fixture evidence" }] }));
+  await expect(f.service.compactConversation(f.input)).rejects.toThrow(/native exchange changed/);
   expect(f.appended).toEqual([]);
 });

@@ -1189,7 +1189,8 @@ function handle(msg: any) {
       const mdls = sessionModels();
       const sm = sessionModesPayload();
       sessionsOpened += 1;
-      const firstSession = process.env.FAKE_ACP_SESSION_ID ?? "fake-acp-session";
+      const baseSession = process.env.FAKE_ACP_SESSION_ID ?? "fake-acp-session";
+      const firstSession = process.env.FAKE_ACP_DISTINCT_PROCESS_SESSIONS === "1" ? `${baseSession}-${process.pid}` : baseSession;
       liveSession = sessionsOpened === 1 ? firstSession : `${firstSession}-${sessionsOpened}`;
       openCopies.set(liveSession, 1);
       resultAndConfigUpdates(msg.id, {

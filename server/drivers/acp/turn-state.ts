@@ -32,6 +32,7 @@ export interface AcpTurn {
     thoughtSinceTool: boolean;
     usagePeak: number | null;
     usageLast: number | null;
+    contextModel?: string;
     usageCompacted: boolean;
     /** A chunk the driver read as a failed model call, kept out of `text` while it is the agent's last words. */
     failedChunk: { chunk: string; failure: string } | null;

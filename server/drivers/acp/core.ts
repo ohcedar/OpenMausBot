@@ -50,6 +50,7 @@ import type {
   ProviderErrorCode,
   PermissionReviewOptions,
   CheckpointGenerationOptions,
+  NativeCheckpointHistory,
   RequestOutcome,
   TurnImageInput,
 } from "../../contracts.ts";
@@ -119,6 +120,7 @@ export interface AcpSupport extends AcpDriverHooks, QuietHints {
   checkpointText?: boolean;
   configureCheckpointEnv?(env: Record<string, string | undefined>, cwd: string, model: string): void;
   checkpointModelSupported?(env: Record<string, string | undefined>, model: string): boolean;
+  readNativeCheckpointHistory?(env: Record<string, string | undefined>, session: string, sourceModel: string, botId: string, signal: AbortSignal): NativeCheckpointHistory;
   /** Restrict native tools in the separate approval-review process. */
   configureApprovalReviewEnv?(env: Record<string, string | undefined>): void;
   /** Default CLI binary name if the instance config doesn't override it. */
@@ -779,7 +781,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
             case "session_info_update":
             case "plan": {
               const report = readSessionReport(u, p._meta, current.state, session);
-              if (report.context) emit({ ...base(threadId, current.turnId), type: "thread.token-usage.updated", input: 0, output: 0, ...report.context });
+              if (report.context) emit({ ...base(threadId, current.turnId), type: "thread.token-usage.updated", input: 0, output: 0, ...report.context, ...(current.state.contextModel ? { contextModel: current.state.contextModel } : {}) });
               if (!report.step) break;
               current.flushAssistantText();
               const itemId = `plan-${newId()}`;
@@ -1294,6 +1296,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
             } const promptOutcome = await support.promptOutcome?.(instanceId, sessionId), promptTokens = await support.promptTokens?.(session.env, sessionId);
             if (state.settled || state.stopped || session.closing) throw new Error("turn stopped");
             if (expectedModeId !== undefined && readSessionModes(session.sessionConfigResult)?.currentModeId !== expectedModeId) throw new Error(`${support.displayName} changed mode before the prompt`);
+            state.contextModel = selectedModel ?? undefined;
             state.promptSent = true; clock.promptSent(Date.now());
             if (!support.promptUnreachedModel) acknowledge();
             const promptIdleMs = promptIdleTimeoutMs();
@@ -1423,6 +1426,9 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
         ...(support.backgroundText === false ? {} : { generateMemoryText }),
         ...(support.checkpointText && support.configureApprovalReviewEnv && support.configureCheckpointEnv && support.selectModel ? {
           checkpointModelSupported: (model: string) => support.checkpointModelSupported?.(childEnv(), model) ?? false,
+          ...(support.readNativeCheckpointHistory ? { readNativeCheckpointHistory: (session: string, sourceModel: string, botId: string, signal: AbortSignal) =>
+            support.readNativeCheckpointHistory!(childEnv(), session, sourceModel, botId, signal) } : {}),
+
           generateCheckpoint: async (prompt: string, checkpoint: CheckpointGenerationOptions) => {
             const model = checkpoint.model ?? catalog.models.default;
             if (!model) throw new Error("Select an exact checkpoint model");

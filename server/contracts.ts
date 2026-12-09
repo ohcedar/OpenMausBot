@@ -620,6 +620,11 @@ export interface SmallModelFallback {
   onRefused: (model: string) => void;
 }
 
+export interface NativeCheckpointHistory {
+  fingerprint: string;
+  entries: Array<{ id: string; role: "assistant"; sourceKind: "assistant" | "receipt"; text: string }>;
+}
+
 export interface CheckpointGenerationOptions {
   model?: string;
   effort?: EffortLevel;
@@ -708,6 +713,7 @@ export interface ProviderInstance {
   generateCheckpoint?(prompt: string, options: CheckpointGenerationOptions): Promise<CheckpointGenerationResult>;
   /** Some drivers can only isolate specific model routes; an unsupported model keeps bounded replay. */
   checkpointModelSupported?(model: string): boolean;
+  readNativeCheckpointHistory?(session: string, sourceModel: string, botId: string, signal: AbortSignal): NativeCheckpointHistory;
   generateText?(prompt: string, options?: TextGenerationOptions): Promise<string>;
   generateMemoryText?(prompt: string, options?: TextGenerationOptions): Promise<string>;
   /** Reasoning variants known to this driver, advertised by the endpoint, or configured for this model. */

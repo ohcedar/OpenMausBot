@@ -413,6 +413,8 @@ export interface WireMessage extends ServerTextLine, HelperIntroField, SetupCard
     requirements?: CheckpointRequirement[];
     /** Prose checkpoints carry no model-selected authority ledger. */
     format?: "prose";
+    /** Supplements the saved transcript with an independently summarized native exchange; no saved message is folded. */
+    nativeSupplement?: true;
     summary: string;
     firstKeptId: string;
     foldedThroughId: string;

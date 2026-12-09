@@ -1,13 +1,16 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
+import { DatabaseSync } from "node:sqlite";
+import { readRegistry } from "./testing/registry.ts";
 import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
 import { CONVERSATION_CHECKPOINT_PREFIX, DEFAULT_REBUILD_BYTES } from "./context-rebuild.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 const MODEL = "fixture/context";
+const CURRENT_MODEL = "fixture/new-context";
 const REPORTED_WINDOW = 200_000;
 const FIXTURE_PROSE = "Keep the quarterly report in the shared folder and name charts after their source tables.";
 // Long enough that three exchanges are a few hundred tokens of transcript.
@@ -18,6 +21,7 @@ let url = "";
 let usageFile = "";
 let updatesFile = "";
 let promptFile = "";
+let fixtureDataDir = "";
 
 // Memory capture uses the same fake engine asynchronously; inspect the latest conversation prompt, not a later background job.
 function conversationPrompt(): string {
@@ -73,6 +77,7 @@ async function withAcpServer(run: () => Promise<void>): Promise<void> {
   let server: ChildProcess | undefined;
   try {
     url = fixture.info.url;
+    fixtureDataDir = dataDir;
     usageFile = join(dataDir, "acp-usage.json");
     updatesFile = join(dataDir, "acp-updates.json");
     const acpDump = join(dataDir, "acp");
@@ -86,7 +91,7 @@ async function withAcpServer(run: () => Promise<void>): Promise<void> {
     config.instances.opencodeGo = {
       driver: "opencodeGo", displayName: "Context fixture",
       config: { cli: fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url)) },
-      environment: { OPENCODE_CONFIG_CONTENT: JSON.stringify({ provider: { fixture: { npm: "@ai-sdk/openai-compatible", options: { baseURL: "http://127.0.0.1:9/v1" }, models: { context: { name: "Context fixture", limit: { context: REPORTED_WINDOW } } } } } }), FAKE_ACP_MODELS: MODEL, FAKE_ACP_USAGE_UPDATES_FILE: usageFile, FAKE_ACP_UPDATES_FILE: updatesFile,
+      environment: { OPENCODE_CONFIG_CONTENT: JSON.stringify({ provider: { fixture: { npm: "@ai-sdk/openai-compatible", options: { baseURL: "http://127.0.0.1:9/v1" }, models: { context: { name: "Context fixture", limit: { context: REPORTED_WINDOW } }, "new-context": { name: "New context fixture", limit: { context: 1_048_576 } } } } } }), FAKE_ACP_SESSION_ID: "ses_fixture_native", FAKE_ACP_DISTINCT_PROCESS_SESSIONS: "1", FAKE_ACP_MODELS: MODEL + "," + CURRENT_MODEL, FAKE_ACP_USAGE_UPDATES_FILE: usageFile, FAKE_ACP_UPDATES_FILE: updatesFile,
         FAKE_ACP_DUMP: acpDump, FAKE_ACP_DUMP_PROMPT: "1", FAKE_ACP_TEXT_REPLY: FIXTURE_PROSE },
     };
     writeFileSync(configPath, JSON.stringify(config));
@@ -130,6 +135,89 @@ it("reports ACP context but times a portable checkpoint from actual transcript a
     expect(result.prompt).toContain(ASKS.at(-1));
   }
 }), 180_000);
+
+it("shows a manual compact no-op notice for a single routine turn without rewriting its history", () => withAcpServer(async () => {
+  reports();
+  const bot = await acpBot("Routine checkpoint fixture");
+  const created = await api("POST", "/api/routines", { name: "Fixture chart check", botId: bot.id, prompt: "Check the synthetic chart.", enabled: false,
+    schedule: { type: "interval", everyMinutes: 60, anchorAt: Date.now() + 86_400_000 } });
+  expect(created.status).toBe(201);
+  const started = await api("POST", `/api/routines/${created.body.routine.id}/run`);
+  expect(started.status).toBe(201);
+  const run = async () => (await api("GET", "/api/routines")).body.runs.find((row: any) => row.id === started.body.run.id);
+  await expect.poll(async () => (await run())?.status, { timeout: 20_000 }).toBe("completed");
+  const threadId = (await run()).threadId;
+  const messages = async () => (await api("GET", `/api/threads/${threadId}/messages?limit=100`)).body.messages as any[];
+  const before = await messages();
+  expect(before.some(message => message.role === "bot" && message.kind === "text")).toBe(true);
+  const original = before.map(({ id, role, kind, text }) => ({ id, role, kind, text }));
+  expect((await api("POST", `/api/bots/${bot.id}/compact`, { threadId })).status).toBe(202);
+  await expect.poll(async () => (await messages()).some(message => message.kind === "activity" && message.tool?.name?.includes("Nothing older can be compacted")), { timeout: 15_000 }).toBe(true);
+  const after = await messages();
+  expect(after.filter(message => message.kind === "compaction")).toEqual([]);
+  expect(after.slice(0, before.length).map(({ id, role, kind, text }) => ({ id, role, kind, text }))).toEqual(original);
+}), 120_000);
+
+it("compacts an entire settled native routine exchange without dropping its visible history, and rebuilds on the next turn", () => withAcpServer(async () => {
+  reports(81_891);
+  const bot = await acpBot("Native routine fixture");
+  const created = await api("POST", "/api/routines", { name: "Fixture native chart check", botId: bot.id, prompt: "Check the synthetic chart.", enabled: false,
+    schedule: { type: "interval", everyMinutes: 60, anchorAt: Date.now() + 86_400_000 } });
+  expect(created.status).toBe(201);
+  const started = await api("POST", `/api/routines/${created.body.routine.id}/run`);
+  expect(started.status).toBe(201);
+  const run = async () => (await api("GET", "/api/routines")).body.runs.find((row: any) => row.id === started.body.run.id);
+  await expect.poll(async () => (await run())?.status, { timeout: 20_000 }).toBe("completed");
+  const threadId = (await run()).threadId;
+  const storedTask = () => readRegistry(fixtureDataDir).bots.find((b: any) => b.id === bot.id)?.tasks?.find((t: any) => t.threadId === threadId);
+  const messages = async () => (await api("GET", `/api/threads/${threadId}/messages?limit=100`)).body.messages as any[];
+  const before = await messages();
+  expect(before.some(message => message.role === "bot" && message.kind === "text")).toBe(true);
+  expect(before.filter(message => message.role === "user").length).toBeLessThan(2);
+  const cursor = storedTask()?.resumeCursors?.opencodeGo;
+  expect(cursor).toMatch(/^ses_fixture_native/);
+  expect(storedTask()?.lastContextModel).toBe(`opencodeGo:${MODEL}`);
+  expect((await api("PATCH", `/api/bots/${bot.id}/tasks/${threadId}`, { modelSelection: { instanceId: "opencodeGo", model: CURRENT_MODEL }, requireAvailableModel: true })).status).toBe(200);
+  const wireTask = async () => (await api("GET", "/api/bots")).body.bots.find((b:any) => b.id === bot.id).tasks.find((t:any) => t.threadId === threadId);
+  expect((await wireTask())?.modelSelection?.model).toBe(CURRENT_MODEL);
+  expect((await wireTask())?.usage?.context).toBeUndefined();
+  expect(storedTask()?.resumeCursors?.opencodeGo).toBe(cursor);
+  const dir = join(fixtureDataDir, ".local", "share", "opencode"); mkdirSync(dir, { recursive: true });
+  const dbPath = join(dir, "opencode.db");
+  const db = new DatabaseSync(dbPath);
+  db.exec(`CREATE TABLE session_v2(id TEXT PRIMARY KEY,version TEXT,model TEXT,time_updated INTEGER,time_idle INTEGER,time_busy INTEGER,time_compacting INTEGER,revert TEXT);
+    CREATE TABLE session_message(id TEXT PRIMARY KEY,session_id TEXT,seq INTEGER,type TEXT,data TEXT);`);
+  db.prepare("INSERT INTO session_v2 VALUES(?, ?, ?, 1, 1, NULL, NULL, NULL)").run(String(cursor), "2.0.32", JSON.stringify({ providerID: "fixture", id: "context" }));
+  for (const [seq, type, data] of [
+    [1, "user", { text: "Native chart canary from routine; preserve the source table.", files: [] }],
+    [2, "assistant", { content: [{ type: "tool", name: "fixture_read", state: { status: "completed", input: { file: "chart.txt" }, content: [{ type: "text", text: "Native tool result canary: chart is blue." }] } }, { type: "text", text: FIXTURE_PROSE }] }],
+    [3, "idle", { outcome: "succeeded" }],
+  ] as const) db.prepare("INSERT INTO session_message VALUES(?, ?, ?, ?, ?)").run("msg-" + seq, String(cursor), seq, type, JSON.stringify(data));
+  db.close();
+  const nativeBefore = readFileSync(dbPath);
+  expect((await api("POST", `/api/bots/${bot.id}/compact`, { threadId })).status).toBe(202);
+  await expect.poll(async () => (await messages()).find(message => message.compaction?.nativeSupplement), { timeout: 15_000 }).toBeTruthy();
+  const result = (await messages()).find(message => message.compaction?.nativeSupplement);
+  expect(result.compaction).toMatchObject({ format: "prose", summary: FIXTURE_PROSE, nativeSupplement: true, foldedThroughId: "", by: "person", tokensBefore: 81_891 });
+  const compactPrompt = readFileSync(promptFile, "utf8").split("\n").filter(Boolean).map(line => (JSON.parse(line) as Array<{text?: string}>).map(part => part.text).join("\n")).find(text => text.startsWith("Produce a checkpoint") && text.includes("Native chart canary"));
+  expect(compactPrompt).toContain("Native tool result canary");
+  expect(readFileSync(dbPath)).toEqual(nativeBefore);
+  await expect.poll(() => storedTask()?.usage?.context).toBeUndefined();
+  const visible = (rows: any[]) => rows.map(({ id, role, kind, text }) => ({ id, role, kind, text }));
+  expect(visible((await messages()).slice(0, before.length))).toEqual(visible(before));
+  await expect.poll(async () => (await api("GET", "/api/bots")).body.bots.find((b:any) => b.id === bot.id).tasks.find((t:any) => t.threadId === threadId)?.busy).toBe(false);
+  reports(1_234);
+  const followUp = "Continue after the native routine checkpoint.";
+  expect((await api("POST", `/api/bots/${bot.id}/messages`, { threadId, text: followUp })).status).toBe(202);
+  await expect.poll(async () => (await api("GET", "/api/bots")).body.bots.find((b:any) => b.id === bot.id).tasks.find((t:any) => t.threadId === threadId)?.busy, {timeout: 15_000}).toBe(false);
+  expect(conversationPrompt()).toContain(CONVERSATION_CHECKPOINT_PREFIX);
+  expect(conversationPrompt()).toContain(followUp);
+  expect(storedTask()?.appliedCompactionId).toBe(result.id);
+  expect(storedTask()?.resumeCursors?.opencodeGo).not.toBe(cursor);
+  expect(storedTask()?.lastContextModel).toBe(`opencodeGo:${CURRENT_MODEL}`);
+  expect((await wireTask())?.usage?.context).toEqual({ tokens: 1_234, window: REPORTED_WINDOW });
+  expect(readFileSync(dbPath)).toEqual(nativeBefore);
+}), 120_000);
 
 it("preserves a long OpenCode transcript and continues from a portable manual checkpoint", () => withAcpServer(async () => {
   reports(REPORTED_WINDOW / 2);

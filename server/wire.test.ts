@@ -34,6 +34,7 @@ const fullTask: TaskRecord = {
   cwd: "/tmp",
   resumeCursors: { claude: "cursor" },
   lastInstanceId: "claude",
+  lastContextModel: "claude:m",
 };
 const botModel = { instanceId: "codex", model: "bot-model" };
 
@@ -48,7 +49,7 @@ describe("shared wire model", () => {
     ]);
     expect(wire).not.toHaveProperty("resumeCursors");
     expect(wire).not.toHaveProperty("lastInstanceId");
-    expect(wire).toEqual({ ...fullTask, followsBotModel: false, resumeCursors: undefined, lastInstanceId: undefined });
+    expect(wire).toEqual({ ...fullTask, followsBotModel: false, resumeCursors: undefined, lastInstanceId: undefined, lastContextModel: undefined, usage: { ...fullTask.usage, context: undefined } });
     expect(fullTask.resumeCursors).toEqual({ claude: "cursor" });
     expect(fullTask.lastInstanceId).toBe("claude");
   });
@@ -61,6 +62,17 @@ describe("shared wire model", () => {
     for (const surfaceSource of ["auto", "user"] as const) {
       expect(toWireTask({ ...fullTask, surfaceSource }, botModel)).not.toHaveProperty("surfaceSource");
     }
+  });
+
+  it("does not show another model's historical context as the current selection's meter", () => {
+    const task = { ...fullTask, modelSelection: undefined, lastContextModel: "opencodeGo:splash-local/old" };
+    const selection = { instanceId: "opencodeGo", model: "splash-local/new" };
+    const wire = toWireTask(task, selection);
+    expect(wire.usage?.context).toBeUndefined();
+    expect(wire.usage?.input).toBe(fullTask.usage?.input);
+    expect(toWireTask({ ...task, lastContextModel: "opencodeGo:splash-local/new", rewound: false }, selection).usage?.context).toEqual(fullTask.usage?.context);
+    expect(toWireTask({ ...task, lastContextModel: "opencodeGo:splash-local/new", rewound: true }, selection).usage?.context).toBeUndefined();
+    expect(task.usage?.context).toEqual(fullTask.usage?.context);
   });
 
   it("sends the model a thread runs on, and whether it follows its bot's", () => {

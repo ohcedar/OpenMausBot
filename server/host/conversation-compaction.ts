@@ -66,7 +66,12 @@ export function createConversationCompaction(deps: {
   if (manual && ((!portablePreferred && messages.at(-1)?.engineCompaction) || record?.id === messages.at(-1)?.id)) return;
   const selected = selectReplay(context, { excludedIds, compaction: record });
   const history = selected.transcript.filter(entry => entry.id);
-  if (!history.length) return;
+  const noOlderExchanges = () => {
+    if (manual) store.appendMessage(threadId, { role: "bot", kind: "activity", tool: {
+      name: `notice: ${serverLine(conversationLanguage(threadId), "server.compaction.noOlderExchanges")}`, ok: true,
+    } });
+  };
+  if (!history.length && !(manual && instance.readNativeCheckpointHistory && task.lastContextModel)) { noOlderExchanges(); return; }
   const measurement = compactionReading(instance.adapter.capabilities, modelContextReading(task, instance.instanceId, model));
   const window = compactionContextWindow(model, instance, measurement?.window);
   const bytes = history.reduce((n, entry) => n + Buffer.byteLength(entry.text), 0);
@@ -101,9 +106,14 @@ export function createConversationCompaction(deps: {
   // Even an explicit fold retains a literal tail; for a two-exchange
   // session leave one complete exchange rather than folding everything.
   const fold = foldPoint(history, 2, cfg.context?.checkpointTailTokens) ?? (manual && !record ? foldPoint(history, 1, cfg.context?.checkpointTailTokens) : null);
-  if (!fold) return;
-  const foldedThroughId = fold.folded.at(-1)?.id;
-  if (!foldedThroughId) return;
+  const originalContextModel = task.lastContextModel;
+  const nativeSourceModel = originalContextModel?.startsWith(`${instance.instanceId}:`) ? originalContextModel.slice(instance.instanceId.length + 1) : undefined;
+  const nativeSupplement = !fold && manual && !record && !task.rewound && task.lastInstanceId === instance.instanceId
+    && typeof cursor === "string" && Boolean(nativeSourceModel) && instance.readNativeCheckpointHistory !== undefined;
+  if (!fold && !nativeSupplement) { noOlderExchanges(); return; }
+  const firstKeptId = fold?.firstKeptId ?? history[0]?.id ?? "";
+  const foldedThroughId = fold?.folded.at(-1)?.id ?? "";
+  if (!nativeSupplement && !foldedThroughId) return;
   const prefix = JSON.stringify(messages);
   const controller = new AbortController();
   const stopIdle = () => controller.abort(idle?.reason);
@@ -115,8 +125,9 @@ export function createConversationCompaction(deps: {
     // Older records did not preserve instruction provenance. Re-read the
     // durable raw prefix once instead of inventing authority from their prose.
     const legacy = selected.compacted > 0 && record?.format !== "prose" && record?.requirements === undefined;
-    const sourceHistory = legacy ? context.slice(0, context.findIndex(entry => entry.id === foldedThroughId) + 1) : fold.folded;
-    const sources: CheckpointSource[] = sourceHistory.filter(entry => entry.text && sourceById.get(entry.id)?.kind !== "compaction" && !(selected.compacted && entry.id === record?.id) && !excludedIds.has(entry.id)).map(entry => {
+    const nativeHistory = nativeSupplement ? instance.readNativeCheckpointHistory!(cursor as string, nativeSourceModel!, bot.id, controller.signal) : undefined;
+    const sourceHistory = legacy ? context.slice(0, context.findIndex(entry => entry.id === foldedThroughId) + 1) : fold?.folded ?? [];
+    const sources: CheckpointSource[] = nativeHistory?.entries ?? sourceHistory.filter(entry => entry.text && sourceById.get(entry.id)?.kind !== "compaction" && !(selected.compacted && entry.id === record?.id) && !excludedIds.has(entry.id)).map(entry => {
       const source = sourceById.get(entry.id);
       // The digest includes an assistant reply; only its observed fields are
       // receipt evidence for the checkpoint helper.
@@ -155,11 +166,21 @@ export function createConversationCompaction(deps: {
       if (manual) throw new Error("the conversation changed during summarization — please retry");
       return;
     }
+    if (nativeHistory) {
+      const nowTask = store.taskByThread(bot.id, threadId);
+      if (!nowTask || nowTask.resumeCursors?.[instance.instanceId] !== cursor || nowTask.lastContextModel !== originalContextModel
+        || instance.readNativeCheckpointHistory!(cursor as string, nativeSourceModel!, bot.id, controller.signal).fingerprint !== nativeHistory.fingerprint) {
+        throw new Error("the native exchange changed during summarization — please retry");
+      }
+    }
     store.appendMessage(threadId, {
       role: "bot", kind: "compaction",
-      compaction: { ...checkpoint, firstKeptId: fold.firstKeptId, foldedThroughId,
-        tokensBefore: measurement?.tokens ?? Math.ceil(bytes / 4), by: manual ? "person" : "harness" },
-    }, { kind: "compaction.append", key: `${threadId}:${messages.at(-1)?.id}:${fold.firstKeptId}` });
+      compaction: { ...checkpoint, firstKeptId, foldedThroughId,
+        ...(nativeSupplement ? { nativeSupplement: true as const } : {}),
+        tokensBefore: (nativeSupplement ? task.usage?.context?.tokens : measurement?.tokens) ?? Math.ceil(bytes / 4), by: manual ? "person" : "harness" },
+    }, { kind: "compaction.append", key: `${threadId}:${messages.at(-1)?.id}:${firstKeptId}` });
+    // The checkpoint is portable and has not been sent to the next model yet; the old engine meter is no longer current.
+    store.patchTask(bot.id, threadId, { lastContextModel: undefined, ...(task.usage ? { usage: { ...task.usage, context: undefined } } : {}) });
   } finally {
     idle?.removeEventListener("abort", stopIdle);
     if (compactionControllers.get(threadId)?.generation === generation) {

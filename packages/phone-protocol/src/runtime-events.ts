@@ -218,7 +218,7 @@ export type RuntimeEvent = RuntimeEventBase &
         /** What the model's window held on the most recent model call — the
          * whole prompt, cache reads included — and the window's size when the
          * driver knows it. The figure that predicts the next message's cost. */
-        contextTokens?: number; contextWindow?: number;
+        contextTokens?: number; contextWindow?: number; contextModel?: string;
         /** The part of `output` spent reasoning, where the engine reports it. A per-call report carries the call's own
          * message id in `itemId`, repeated on every frame of that call. */
         reasoning?: number;
