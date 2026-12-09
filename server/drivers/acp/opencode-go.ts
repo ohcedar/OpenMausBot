@@ -434,7 +434,7 @@ export function configuredOpenCodeModelWindows(env: Record<string, string | unde
 }
 
 /** Local-only checkpoint configuration: never load the user's global OpenCode plugins, tools, prompts or session store. */
-export function configureOpenCodeCheckpointEnv(env: Record<string, string | undefined>, cwd: string, selected: string): void {
+function isolatedOpenCodeCheckpointConfig(env: Record<string, string | undefined>, selected: string) {
   const separator = selected.indexOf("/");
   if (separator <= 0) throw new Error("OpenCode checkpoint requires an exact configured local model");
   const providerId = selected.slice(0, separator);
@@ -464,6 +464,11 @@ export function configureOpenCodeCheckpointEnv(env: Record<string, string | unde
     npm: "@ai-sdk/openai-compatible", name: typeof provider.name === "string" ? provider.name : providerId,
     options: { baseURL: url.toString(), ...safeFields(options, ["timeout", "headerTimeout", "chunkTimeout"]) }, models: { [modelId]: modelConfig },
   } }, plugin: [], mcp: {} };
+  return config;
+}
+
+export function configureOpenCodeCheckpointEnv(env: Record<string, string | undefined>, cwd: string, selected: string): void {
+  const config = isolatedOpenCodeCheckpointConfig(env, selected);
   const home = join(cwd, "home");
   mkdirSync(home, { recursive: true, mode: 0o700 });
   for (const key of Object.keys(env)) if (key.startsWith("OPENCODE_") && key !== "OPENCODE_PERMISSION") delete env[key];
@@ -851,6 +856,11 @@ const support = (
   approvalReview: true,
   checkpointText: true,
   configureCheckpointEnv: configureOpenCodeCheckpointEnv,
+  checkpointModelSupported: (env, saved) => {
+    const injected = decodeInjectId(saved);
+    const model = typedOpenCodeModel(saved) ?? (injected ? `${injected.host}/${injected.model}` : saved);
+    try { isolatedOpenCodeCheckpointConfig(env, model); return true; } catch { return false; }
+  },
   configureApprovalReviewEnv: (env) => {
     env.OPENCODE_DISABLE_PROJECT_CONFIG = "1";
     env.OPENCODE_PERMISSION = JSON.stringify(Object.fromEntries([

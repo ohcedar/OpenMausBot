@@ -47,6 +47,7 @@ interface CompactionInstance {
   driverKind: string;
   models?: ModelCatalog;
   generateCheckpoint?: ProviderInstance["generateCheckpoint"];
+  checkpointModelSupported?: ProviderInstance["checkpointModelSupported"];
   adapter: { capabilities: { contextReading?: "meter"; nativeCompaction?: boolean } };
 }
 

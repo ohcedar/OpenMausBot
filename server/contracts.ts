@@ -706,6 +706,8 @@ export interface ProviderInstance {
   readonly adapter: ProviderAdapter;
   snapshot(): Promise<ProviderSnapshot>;
   generateCheckpoint?(prompt: string, options: CheckpointGenerationOptions): Promise<CheckpointGenerationResult>;
+  /** Some drivers can only isolate specific model routes; an unsupported model keeps bounded replay. */
+  checkpointModelSupported?(model: string): boolean;
   generateText?(prompt: string, options?: TextGenerationOptions): Promise<string>;
   generateMemoryText?(prompt: string, options?: TextGenerationOptions): Promise<string>;
   /** Reasoning variants known to this driver, advertised by the endpoint, or configured for this model. */

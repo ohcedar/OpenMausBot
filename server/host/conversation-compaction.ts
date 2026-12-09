@@ -94,7 +94,7 @@ export function createConversationCompaction(deps: {
   }
   // Native engines without this helper retain their own compaction policy.
   // A manual request reports the unsupported operation rather than losing data.
-  if (!instance.generateCheckpoint) {
+  if (!instance.generateCheckpoint || instance.checkpointModelSupported?.(model) === false) {
     if (manual) throw new Error("This engine does not support tool-free streaming checkpoints; original history retained");
     return;
   }

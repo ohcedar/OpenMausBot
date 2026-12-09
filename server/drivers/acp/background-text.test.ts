@@ -376,6 +376,8 @@ describe("ACP memory one-shot (generateMemoryText)", () => {
     const engine = await create(createOpenCodeDriver(async () => ({ default: "fixture/default", options: [
       { id: "fixture/default", label: "default" }, { id: "fixture/qwen", label: "local Qwen", contextWindow: 1_048_576 },
     ] })));
+    expect(engine.checkpointModelSupported?.("fixture/qwen")).toBe(true);
+    expect(engine.checkpointModelSupported?.("unconfigured/cloud")).toBe(false);
     const signal = new AbortController().signal;
     const result = await engine.generateCheckpoint!("Summarize the benign plan", { model: "typed::fixture/qwen", signal, maxTokens: 256, prefillTimeoutMs: 5_000, idleTimeoutMs: 5_000 });
     expect(result).toEqual({ text: "The chart names match the source table.", stopReason: "stop" });

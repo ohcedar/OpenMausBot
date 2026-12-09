@@ -147,6 +147,8 @@ describe("checkpoint-aware extracted replay inputs", () => {
     expect(result.selection.dropped).toBeGreaterThan(0);
     expect(result.selection.transcript.length).toBeLessThan(history.length);
     expect(result.selection.transcript.at(-1)?.id).toBe(history.at(-1)?.id);
+    const unsupported = helper.replayInputs(bot, "thread", [], new Set(), { ...instance, generateCheckpoint: async () => ({ text: "", stopReason: "stop" }), checkpointModelSupported: () => false }, "fixture");
+    expect(unsupported.selection.transcript).toEqual(result.selection.transcript);
   });
 });
 

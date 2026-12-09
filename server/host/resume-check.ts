@@ -12,7 +12,7 @@ import type { CompactConversationInput } from "./conversation-compaction.ts";
 const EVERY_TURN_BYTES_PER_WINDOW_TOKEN = 2;
 
 type Compaction = NonNullable<Parameters<typeof selectReplay>[1]>["compaction"];
-type ReplayInstance = Pick<CompactConversationInput["instance"], "instanceId" | "models" | "generateCheckpoint" | "driverKind">;
+type ReplayInstance = Pick<CompactConversationInput["instance"], "instanceId" | "models" | "generateCheckpoint" | "checkpointModelSupported" | "driverKind">;
 
 export interface ResumeCheckDeps {
   store: Pick<Store, "taskByThread" | "activePath">;
@@ -32,7 +32,7 @@ export function createResumeCheck(deps: ResumeCheckDeps) {
     const context = deps.directContext(bot, threadId, activeMessages);
     const record = deps.latestCompaction(activeMessages);
     const settings = deps.context();
-    const supportsCheckpoint = instance.generateCheckpoint !== undefined;
+    const supportsCheckpoint = instance.generateCheckpoint !== undefined && (instance.checkpointModelSupported?.(model ?? instance.models?.default ?? "") ?? true);
     const reading = record && !supportsCheckpoint ? modelContextReading(deps.store.taskByThread(bot.id, threadId), instance.instanceId, model) : undefined;
     const window = record && !supportsCheckpoint ? knownContextWindowFor(model ?? undefined, instance.models, reading?.window) : undefined;
     const nativeWindow = record ? window : replaysNatively(instance.driverKind)

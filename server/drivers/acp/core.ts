@@ -118,6 +118,7 @@ export interface AcpSupport extends AcpDriverHooks, QuietHints {
   /** Engine supports a separate exact-model checkpoint session with all native permissions denied. */
   checkpointText?: boolean;
   configureCheckpointEnv?(env: Record<string, string | undefined>, cwd: string, model: string): void;
+  checkpointModelSupported?(env: Record<string, string | undefined>, model: string): boolean;
   /** Restrict native tools in the separate approval-review process. */
   configureApprovalReviewEnv?(env: Record<string, string | undefined>): void;
   /** Default CLI binary name if the instance config doesn't override it. */
@@ -1421,6 +1422,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
         displayName: input.displayName,
         ...(support.backgroundText === false ? {} : { generateMemoryText }),
         ...(support.checkpointText && support.configureApprovalReviewEnv && support.configureCheckpointEnv && support.selectModel ? {
+          checkpointModelSupported: (model: string) => support.checkpointModelSupported?.(childEnv(), model) ?? false,
           generateCheckpoint: async (prompt: string, checkpoint: CheckpointGenerationOptions) => {
             const model = checkpoint.model ?? catalog.models.default;
             if (!model) throw new Error("Select an exact checkpoint model");
