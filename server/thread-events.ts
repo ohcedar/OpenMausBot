@@ -229,6 +229,8 @@ export function isRuntimeEvent(value: unknown): value is RuntimeEvent {
           value.source === "unavailable" ||
           value.source === "peer")
       );
+    case "context.projected":
+      return typeof value.model === "string" && Number.isSafeInteger(value.tokens) && Number(value.tokens) > 0 && typeof value.estimated === "boolean";
     case "thread.token-usage.updated":
       return typeof value.input === "number" && typeof value.output === "number";
     case "runtime.notice":

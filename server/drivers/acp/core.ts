@@ -26,6 +26,7 @@ import { acpNativeLogMessage } from "./tool-log.ts";
 import { stripLeakedSystemHarnessMessages } from "../../../shared/system-message-guard.ts";
 import { formatQuietLimit, lastSeenPhrase, LIMIT_WORDS, promptIdleTimeoutMs, type LogSignal, type QuietHints } from "./quiet-status.ts"; import { startAcpQuietWatch } from "./quiet-watch.ts"; import { AppliedConfig } from "./applied-config.ts"; import { modelRefused, roomForReadBeside, startupRefresh } from "./startup-refresh.ts"; import { stderrFailureOf, watchStderrFailure, type StderrFailure } from "./harness-failure.ts"; import { timed, turnStartClock, type TurnStartClock } from "../../perf/turn-starts.ts";
 import { acpMissingSession, retryTransient } from "./rpc-error.ts"; import { busyOf } from "../../harness/probe-hold.ts"; import { sessionNewRetried } from "./busy-start.ts";
+import { contextPulse } from "./context-pulse.ts"; import { knownContextWindowFor } from "../../context-budget.ts";
 import { readSessionReport } from "./session-reports.ts";
 import { promptTokenUsage } from "./prompt-usage.ts";
 import { advertisedCommands, turnAnswers, turnSteering, type AcpSteerSupport } from "./steer.ts";
@@ -382,7 +383,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
       const requireRunning = () => {
         if (disposing) throw new Error(`${support.displayName} is shutting down`);
       };
-      const active = new Map<string, AcpTurnOwner>();
+      const pulses = new WeakMap<AcpTurn, ReturnType<typeof contextPulse>>(); const active = new Map<string, AcpTurnOwner>();
       const sessions = new Map<string, AcpSession>();
     // Retain every closing Qwen child until its tree is gone: closing drops the pool entry, not its native writer lease.
       const retiring = new Map<string, Set<ReturnType<typeof spawnCli>>>();
@@ -710,6 +711,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
           if (!current || !current.state.promptSent) return void (!current && support.backgroundWork?.wakes(p.update, Date.now() - (session.settledAt ?? 0)) && endBackground(threadId, session));
           const u = filterUpdate ? filterUpdate(p.update ?? {}) : p.update ?? {};
           if (!u || (u.sessionUpdate === "agent_message_chunk" && typeof u.content?.text === "string" && current.steering?.swallow(u.content.text))) return;
+          if (p.sessionId === session.sessionId) pulses.get(current)?.(u);
           const finished = u.status === "completed" || u.status === "failed";
           const toolEnded = (itemId: string | undefined) => {
             // a repeat update names an already-ended tool and emits nothing; the window only opens on a real end
@@ -1136,11 +1138,11 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
 
             await backgroundEnds.get(threadId); const cursor = turn.sessionReset ? null : support.backgroundWork ? support.backgroundWork.resumeCursor(turn.resumeCursor, session.sessionId, session) : typeof turn.resumeCursor === "string" ? turn.resumeCursor : null;
             let promptTurn = turn;
-            let rebuiltFromReplay = false;
+            let rebuiltFromReplay = false, nativeResumed = false;
             for (;;) {
               const liveSessionId = session.sessionId;
               if (liveSessionId !== null && session.sessionKey === liveSessionKey(sessionKey, heldSystem()) && (cursor === null || cursor === liveSessionId)) {
-                break;
+                nativeResumed = true; break;
               }
               const selectionParams = narrowsNativeTools(turn.toolScope)
                 ? support.toolScopeSessionParams!(turn, init, mcpServers.length > 0, { config: turnConfig, env, cwd }) : {};
@@ -1172,7 +1174,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
                       || ((error as any)?.code === -32602 && !missingSession)) throw error;
                 }
               }
-              if (loaded) break;
+              if (loaded) { nativeResumed = true; break; }
               if (cursor && liveSessionId === cursor) {
                 session.current = null;
                 closeSession(threadId, "reestablish");
@@ -1297,6 +1299,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
             if (state.settled || state.stopped || session.closing) throw new Error("turn stopped");
             if (expectedModeId !== undefined && readSessionModes(session.sessionConfigResult)?.currentModeId !== expectedModeId) throw new Error(`${support.displayName} changed mode before the prompt`);
             state.contextModel = selectedModel ?? undefined;
+            if (support.contextStep && selectedModel) { const m = selectedModel, w = knownContextWindowFor(m, catalog.models); pulses.set(current, contextPulse({ read: () => support.contextStep!(session.env, sessionId, m), prompt: [text + media.note, contextNote, support.promptNote].filter(Boolean).join("\n"), resume: nativeResumed, report: pulse => emit({ ...base(threadId, turnId), type: "context.projected", model: m, ...pulse, window: w }) })); }
             state.promptSent = true; clock.promptSent(Date.now());
             if (!support.promptUnreachedModel) acknowledge();
             const promptIdleMs = promptIdleTimeoutMs();

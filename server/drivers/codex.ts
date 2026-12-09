@@ -1064,15 +1064,15 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
             } else if (last) {
               state.usage = { input: last.inputTokens ?? 0, output: last.outputTokens ?? 0, ...(typeof last.cachedInputTokens === "number" ? { cachedInput: last.cachedInputTokens } : {}) };
             }
-            if (t) {
+            if (t || last) {
               const window = p.tokenUsage?.modelContextWindow;
               emit({
                 ...base(threadId, turnId),
                 type: "thread.token-usage.updated",
-                input: t.inputTokens ?? 0,
-                output: t.outputTokens ?? 0, ...(typeof t.reasoningOutputTokens === "number" ? { reasoning: t.reasoningOutputTokens } : {}),
-                ...(typeof t.cachedInputTokens === "number" ? { cachedInput: t.cachedInputTokens } : {}),
-                ...(last && typeof last.inputTokens === "number" ? { contextTokens: last.inputTokens } : {}),
+                input: t?.inputTokens ?? last?.inputTokens ?? 0,
+                output: t?.outputTokens ?? last?.outputTokens ?? 0, ...(typeof t?.reasoningOutputTokens === "number" ? { reasoning: t.reasoningOutputTokens } : {}),
+                ...(typeof t?.cachedInputTokens === "number" ? { cachedInput: t.cachedInputTokens } : {}),
+                ...(last && typeof last.inputTokens === "number" ? { contextTokens: last.inputTokens + (last.outputTokens ?? 0), contextModel: turn.model } : {}),
                 ...(typeof window === "number" && window > 0 ? { contextWindow: window } : {}),
               });
             }

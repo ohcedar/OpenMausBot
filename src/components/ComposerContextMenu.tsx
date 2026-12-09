@@ -1,6 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { Gauge, RotateCcw, Shrink } from "lucide-react";
 
+import { useLiveContext } from "@/state/live-context";
 import { usePopoverDismiss } from "@/hooks/use-popover-dismiss";
 import { cn } from "@/lib/cn";
 import { canCompactConversation, compactedSinceReading } from "@/lib/context-warning";
@@ -25,7 +26,7 @@ const WRAP_LABEL = `${MENU_LABEL} h-auto min-h-6 items-start whitespace-normal p
 const WRAP_NOTE = `${MENU_NOTE} text-pretty break-words`;
 
 function ContextRing({ percent }: { percent: number }) {
-  const filled = RING_LENGTH * Math.min(100, Math.max(4, percent)) / 100;
+  const filled = RING_LENGTH * Math.min(100, Math.max(0, percent)) / 100;
   return (
     <svg aria-hidden="true" width={RING} height={RING} viewBox={`0 0 ${RING} ${RING}`} fill="none" stroke="currentColor" strokeWidth={1.75} className="-rotate-90">
       <circle cx={RING / 2} cy={RING / 2} r={RING_RADIUS} opacity={0.3} />
@@ -40,9 +41,9 @@ function tokensLine(reading: ContextReading): string {
     : t("contextMenu.tokens", { tokens: formatTokens(reading.tokens) });
 }
 
-function Meter({ reading, name, detailed, historical = false }: { reading: ContextReading; name?: string; detailed: boolean; historical?: boolean }) {
+function Meter({ reading, name, detailed, historical = false, estimated = false }: { estimated?: boolean; reading: ContextReading; name?: string; detailed: boolean; historical?: boolean }) {
   const tokens = detailed ? tokensLine(reading) : "";
-  const used = reading.percent === undefined ? tokens : t(historical ? "contextMenu.lastMeasuredPercent" : "contextMenu.used", { percent: reading.percent });
+  const used = reading.percent === undefined ? tokens : t(estimated ? "contextMenu.estimatedPercent" : historical ? "contextMenu.lastMeasuredPercent" : "contextMenu.used", { percent: reading.percent });
   return (
     <div data-context-meter={reading.percent ?? ""} className="flex flex-col gap-1.5 px-2 py-1">
       <div className="flex items-baseline gap-3 text-[13px] leading-[18px]">
@@ -146,7 +147,7 @@ function useContextBreakdown(bot: Bot | undefined, open: boolean): ContextBreakd
   return last?.moment === moment ? last.breakdown : null;
 }
 
-function ChatContext({ bot, reading, breakdown, detailed, onDone }: { bot: Bot; reading: ContextReading | null; breakdown: ContextBreakdown | null; detailed: boolean; onDone: () => void }) {
+function ChatContext({ bot, reading, breakdown, detailed, onDone, live, replayTokens }: { replayTokens?: number; live?: "measured" | "estimated"; bot: Bot; reading: ContextReading | null; breakdown: ContextBreakdown | null; detailed: boolean; onDone: () => void }) {
   const compact = useContextAction();
   const fresh = useContextAction();
   const messages = visibleMessages(bot);
@@ -156,8 +157,8 @@ function ChatContext({ bot, reading, breakdown, detailed, onDone }: { bot: Bot; 
   return (
     <>
       <div className={MENU_LABEL}>{t("contextMenu.title")}</div>
-      {reading && (detailed || reading.percent !== undefined) ? <Meter reading={reading} detailed={detailed} historical={Boolean(bot.busy)} /> : <p className={WRAP_NOTE}>{t("contextMenu.empty")}</p>}
-      {bot.busy && reading && <p className={WRAP_NOTE}>{t("contextMenu.lastMeasuredNote")}</p>}
+      {reading && (detailed || reading.percent !== undefined) ? <Meter reading={reading} detailed={detailed} historical={Boolean(bot.busy) && !live} estimated={live === "estimated"} /> : <p className={WRAP_NOTE}>{replayTokens !== undefined ? t("contextMenu.replayPreview", { tokens: formatTokens(replayTokens) }) : t("contextMenu.empty")}</p>}
+      {reading && (bot.busy || live) && <p className={WRAP_NOTE}>{t(live === "estimated" ? "contextMenu.estimateNote" : live ? "contextMenu.liveNote" : "contextMenu.lastMeasuredNote")}</p>}
       {rows && <Breakdown rows={rows} />}
       {breakdown?.autoCompact === true && <p className={WRAP_NOTE}>{t("contextMenu.providerCompacts")}</p>}
       <div className={MENU_SEPARATOR} />
@@ -216,12 +217,24 @@ export function ComposerContextMenu({ bot, group, members, className, handle }: 
     if (open) panel.current?.focus();
   }, [open]);
   const breakdown = useContextBreakdown(group || !advanced ? undefined : bot, open);
+  const step = useLiveContext(!group && bot?.busy ? bot.threadId : undefined);
+  const selection = bot?.tasks?.find(task => task.threadId === bot.threadId)?.modelSelection ?? bot?.modelSelection;
+  const live = bot?.busy && !group && step && selection?.instanceId === step.instance && selection.model === step.model ? step : undefined;
   if (!bot && !group) return null;
   const context = bot && currentContext(bot, visibleMessages(bot));
   const fullest = group
     ? roomContextReadings(group, members ?? []).map((entry) => entry.reading).sort((a, b) => (b.percent ?? 0) - (a.percent ?? 0))[0]
-    : contextReading(breakdown?.tokens, breakdown?.window) ?? contextReading(context?.tokens, context?.window);
-  const name = fullest?.percent === undefined ? t("contextMenu.title") : t(bot?.busy && !group ? "contextMenu.lastMeasuredButton" : "contextMenu.button", { percent: fullest.percent });
+    : contextReading(live?.tokens, live?.window ?? context?.window) ?? contextReading(breakdown?.tokens, breakdown?.window) ?? contextReading(context?.tokens, context?.window);
+  // The preview describes this exact selected model and this branch immediately
+  // after rebuilding; no old total leaks through, and no subtotal masquerades as occupancy.
+  const messages = bot ? visibleMessages(bot) : [];
+  const last = messages.at(-1);
+  const projection = last?.kind === "compaction" ? last.compaction?.projection : undefined;
+  const replayTokens = !live && !fullest && projection && selection &&
+    projection.selection.instanceId === selection.instanceId && projection.selection.model === selection.model
+    && projection.selection.variant === selection.variant && projection.selection.effort === selection.effort
+    ? projection.replayTokens : undefined;
+  const name = fullest?.percent === undefined ? t(replayTokens === undefined ? "contextMenu.title" : "contextMenu.replayButton", { tokens: formatTokens(replayTokens ?? 0) }) : t(live?.estimated ? "contextMenu.estimatedButton" : bot?.busy && !group && !live ? "contextMenu.lastMeasuredButton" : "contextMenu.button", { percent: fullest.percent });
   return (
     <span ref={root} data-composer-context className="relative flex shrink-0">
       <button ref={trigger} type="button" aria-label={name} title={name} aria-haspopup="dialog" aria-expanded={open}
@@ -232,7 +245,7 @@ export function ComposerContextMenu({ bot, group, members, className, handle }: 
       {open && (
         <div ref={panel} role="dialog" tabIndex={-1} aria-label={t("contextMenu.title")} data-context-panel
           className={cn("animate-menu-in absolute bottom-full end-0 z-50 mb-2 max-h-[min(28rem,calc(100dvh-8rem))] w-72 min-w-0 max-w-[calc(100vw-1.5rem)] outline-none", PANEL_WRAP, MENU_SHEET)}>
-          {group ? <RoomContext group={group} members={members ?? []} detailed={advanced} /> : bot && <ChatContext bot={bot} reading={fullest ?? null} breakdown={breakdown} detailed={advanced} onDone={close} />}
+          {group ? <RoomContext group={group} members={members ?? []} detailed={advanced} /> : bot && <ChatContext bot={bot} reading={fullest ?? null} replayTokens={replayTokens} live={live ? live.estimated ? "estimated" : "measured" : undefined} breakdown={live ? null : breakdown} detailed={advanced} onDone={close} />}
         </div>
       )}
     </span>

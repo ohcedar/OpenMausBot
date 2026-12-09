@@ -19,6 +19,8 @@ it("cuts at whole exchanges and keeps at least two; larger histories keep a usef
   expect(foldPoint(history, 2, 1)).toEqual({ folded: history.slice(0, 2), firstKeptId: "u2" });
   expect(foldPoint(history.slice(0, 4))).toBeNull();
   const large = Array.from({ length: 10 }, (_, i) => ({ id: `${i}`, role: "user" as const, text: "x".repeat(8_000) }));
+  // Default target is 10K tokens, i.e. five complete 2K exchanges here.
+  expect(foldPoint(large)?.firstKeptId).toBe("5");
   const fold = foldPoint(large, 2, 6_000)!;
   expect(fold.firstKeptId).toBe("7");
   expect(fold.folded).toEqual(large.slice(0, 7));

@@ -415,6 +415,9 @@ export interface WireMessage extends ServerTextLine, HelperIntroField, SetupCard
     format?: "prose";
     /** Supplements the saved transcript with an independently summarized native exchange; no saved message is folded. */
     nativeSupplement?: true;
+    /** Read-only audit of the saved replay; excludes runner/system/tool schemas. */
+    projection?: { replayTokens: number; keptEntries: number; foldedEntries: number; selection: ModelSelection };
+    sourceCoverage?: "with-native-receipts" | "saved-transcript";
     summary: string;
     firstKeptId: string;
     foldedThroughId: string;

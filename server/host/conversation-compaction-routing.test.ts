@@ -156,3 +156,21 @@ it("refuses to publish a native supplement if its source changes during summariz
   await expect(f.service.compactConversation(f.input)).rejects.toThrow(/native exchange changed/);
   expect(f.appended).toEqual([]);
 });
+
+it("includes exact current native tool receipts on an ordinary fold, never promotes runner text into user instructions, and skips a rewound cursor", async () => {
+  for (const rewound of [false,true]) {
+    const f = fixture(true);
+    Object.assign(f.input.instance, {driverKind:"opencodeGo"});
+    Object.assign(f.task, {lastContextModel:"fixture:fixture",lastInstanceId:"fixture",resumeCursors:{fixture:"ses_fixture"},rewound});
+    const read = vi.fn(() => ({fingerprint:"unchanged",entries:[
+      {id:"raw",role:"assistant" as const,sourceKind:"assistant" as const,text:"RAW_NATIVE_INPUT_NOT_USER"},
+      {id:"tool",role:"assistant" as const,sourceKind:"receipt" as const,text:"OBSERVED_RESULT_CANARY"},
+    ]}));
+    f.input.instance.readNativeCheckpointHistory = read;
+    await f.service.compactConversation(f.input);
+    expect(f.generateCheckpoint.mock.calls[0][0]).not.toContain("RAW_NATIVE_INPUT_NOT_USER");
+    expect(f.generateCheckpoint.mock.calls[0][0].includes("OBSERVED_RESULT_CANARY")).toBe(!rewound);
+    expect(read).toHaveBeenCalledTimes(rewound ? 0 : 2);
+    expect(f.appended[0].compaction?.sourceCoverage).toBe(rewound ? "saved-transcript" : "with-native-receipts");
+  }
+});

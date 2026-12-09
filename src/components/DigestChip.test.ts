@@ -52,6 +52,16 @@ describe("DigestChip", () => {
     expect(html).toContain("&lt;script&gt;");
     expect(html).not.toContain("<script>");
   });
+  it("states what remains literal and whether native receipts were included", () => {
+    const chip = (sourceCoverage: "with-native-receipts" | "saved-transcript") => renderToStaticMarkup(createElement(CompactionChip, { message: {
+      id: "context", role: "bot", kind: "compaction", at: 1,
+      compaction: { summary: "History", firstKeptId: "m2", foldedThroughId: "m1", tokensBefore: 100_000, by: "person", sourceCoverage,
+        projection: { replayTokens: 8_000, foldedEntries: 15, keptEntries: 23, selection: { instanceId: "opencodeGo", model: "fixture" } } },
+    } }));
+    expect(chip("with-native-receipts")).toContain("Folded 15 saved entries; kept 23 literal entries.");
+    expect(chip("with-native-receipts")).toContain("Native tool receipts included as historical evidence.");
+    expect(chip("saved-transcript")).toContain("native tool receipts were not readable.");
+  });
   it("draws a Start fresh row as a divider, not a summary", () => {
     const html = renderToStaticMarkup(createElement(CompactionChip, { message: {
       id: "context", role: "bot", kind: "compaction", at: 1,

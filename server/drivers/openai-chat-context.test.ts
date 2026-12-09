@@ -8,6 +8,22 @@ import { CHAT_IMAGE_BUDGET, chatImage, chatImageBudget } from "./chat-images.ts"
 import { OpenAICompatDriver } from "./openai-compat.ts";
 
 afterEach(() => vi.unstubAllGlobals());
+it("projects the outgoing request before a reply and replaces it with actual occupancy including cached input only once", async () => {
+  const f = await fixture(() => new Response(JSON.stringify({
+    choices: [{ message: { content: "done" }, finish_reason: "stop" }],
+    usage: { prompt_tokens: 1000, completion_tokens: 20, prompt_tokens_details: { cached_tokens: 800 } }
+  }), { headers: { "content-type": "application/json" } }));
+  try {
+    await f.send({ text: "hello" });
+    const i = f.events.findIndex(e => e.type === "context.projected");
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(f.events[i]).toMatchObject({ estimated: true, model: "fixture", tokens: expect.any(Number) });
+    const j = f.events.findIndex(e => e.type === "thread.token-usage.updated");
+    expect(j).toBeGreaterThan(i);
+    expect(f.events[j]).toMatchObject({ contextTokens: 1020, contextModel: "fixture" });
+    expect(f.events.findIndex(e => e.type === "turn.completed")).toBeGreaterThan(j);
+  } finally { await f.instance.dispose(); }
+});
 const answer = (text: string) => new Response(JSON.stringify({ choices: [{ message: { content: text }, finish_reason: "stop" }] }),
   { headers: { "content-type": "application/json" } });
 const contextError = () => new Response(JSON.stringify({ error: { code: "context_length_exceeded", message: "Prompt exceeds context length." } }), { status: 400 });

@@ -15,6 +15,7 @@ import { createAcpDriver, type AccountErrorCode, type AcpConfig, type AcpSupport
 import { offeredModels } from "./config-options.ts";
 import type { AcpRequestSteer } from "./steer.ts";
 import { declareTypedOpenCodeModel } from "./opencode-typed-model.ts";
+import { openCodeStepMeter } from "./opencode-context-meter.ts";
 import { readOpenCodeCheckpointHistory } from "./opencode-checkpoint-history.ts";
 import { configuredOpenCodeModelWindows, configureOpenCodeCheckpointEnv, openCodeCheckpointModelSupported, opencodeConfigDir, parseJsonc, readText } from "./opencode-config.ts";
 export { configuredOpenCodeModelWindows, configureOpenCodeCheckpointEnv } from "./opencode-config.ts";
@@ -728,7 +729,7 @@ const support = (
   checkpointText: true,
   configureCheckpointEnv: configureOpenCodeCheckpointEnv,
   checkpointModelSupported: openCodeCheckpointModelSupported,
-  readNativeCheckpointHistory: readOpenCodeCheckpointHistory,
+  readNativeCheckpointHistory: readOpenCodeCheckpointHistory, contextStep: openCodeStepMeter,
   configureApprovalReviewEnv: (env) => {
     env.OPENCODE_DISABLE_PROJECT_CONFIG = "1";
     env.OPENCODE_PERMISSION = JSON.stringify(Object.fromEntries([

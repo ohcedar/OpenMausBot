@@ -2,7 +2,7 @@ import { foldDue, foldThrashing, type ConversationCompactionDeps } from "./nativ
 import { conversationLanguage, serverLine } from "../server-lines.ts";
 import { sinceFreshStart } from "../fresh-start.ts";
 import { randomUUID } from "node:crypto";
-import { selectReplay } from "../context-rebuild.ts";
+import { replayToolCalls, selectReplay } from "../context-rebuild.ts";
 import type { ContextMessage } from "../delta-context.ts";
 import { COMPAT_CHECKPOINT_OUTPUT_TOKENS, COMPAT_CHECKPOINT_SOURCE_BATCH_BYTES, draftProseSummary, foldPoint, type CheckpointSource } from "../compaction-summary.ts";
 import { compactionReading, compactionContextWindow, modelContextReading } from "../context-budget.ts";
@@ -125,15 +125,32 @@ export function createConversationCompaction(deps: {
     // Older records did not preserve instruction provenance. Re-read the
     // durable raw prefix once instead of inventing authority from their prose.
     const legacy = selected.compacted > 0 && record?.format !== "prose" && record?.requirements === undefined;
-    const nativeHistory = nativeSupplement ? instance.readNativeCheckpointHistory!(cursor as string, nativeSourceModel!, bot.id, controller.signal) : undefined;
+    let nativeHistory: ReturnType<NonNullable<ProviderInstance["readNativeCheckpointHistory"]>> | undefined;
+    let nativeCoverage: "with-native-receipts" | "saved-transcript" | undefined;
+    if (nativeSupplement) {
+      nativeHistory = instance.readNativeCheckpointHistory!(cursor as string, nativeSourceModel!, bot.id, controller.signal);
+      nativeCoverage = "with-native-receipts";
+    }
+    else if (fold && instance.readNativeCheckpointHistory) {
+      // In OpenCode the authoritative result of a tool may never appear in Maus's visible transcript.
+      // A cursor left over from a checkpoint not yet applied cannot be used: it
+      // includes the old branch and could reintroduce discarded history.
+      if (!task.rewound && (!record || record.id === task.appliedCompactionId)
+        && typeof cursor === "string" && task.lastInstanceId === instance.instanceId && nativeSourceModel === model) {
+        try { nativeHistory = instance.readNativeCheckpointHistory(cursor, nativeSourceModel, bot.id, controller.signal); }
+        catch { controller.signal.throwIfAborted(); }
+      }
+      nativeCoverage = nativeHistory ? "with-native-receipts" : "saved-transcript";
+    }
     const sourceHistory = legacy ? context.slice(0, context.findIndex(entry => entry.id === foldedThroughId) + 1) : fold?.folded ?? [];
-    const sources: CheckpointSource[] = nativeHistory?.entries ?? sourceHistory.filter(entry => entry.text && sourceById.get(entry.id)?.kind !== "compaction" && !(selected.compacted && entry.id === record?.id) && !excludedIds.has(entry.id)).map(entry => {
+    const sources: CheckpointSource[] = nativeSupplement && nativeHistory ? [...nativeHistory.entries] : sourceHistory.filter(entry => entry.text && sourceById.get(entry.id)?.kind !== "compaction" && !(selected.compacted && entry.id === record?.id) && !excludedIds.has(entry.id)).map(entry => {
       const source = sourceById.get(entry.id);
       // The digest includes an assistant reply; only its observed fields are
       // receipt evidence for the checkpoint helper.
       if (source?.digest) return { ...entry, sourceKind: "receipt", text: JSON.stringify({ tools: source.digest.tools, files: source.digest.files, memory: source.digest.memory, hookCoverage: source.digest.hookCoverage }) };
       return { ...entry, sourceKind: context.find(item => item.id === entry.id)?.sourceKind ?? "assistant" };
     });
+    if (!nativeSupplement && nativeHistory) sources.push(...nativeHistory.entries.filter(entry => entry.sourceKind === "receipt"));
     if (!idle) { deps.watchdog().setCheckpointOwnsDeadline(threadId, true); deps.summarizing?.(threadId, true); }
     const compatible = instance.driverKind === "openai-compat";
     const outputTokens = cfg.context?.checkpointOutputTokens ?? (compatible ? COMPAT_CHECKPOINT_OUTPUT_TOKENS : undefined);
@@ -158,7 +175,7 @@ export function createConversationCompaction(deps: {
     if (!idle && !deps.isCurrent(bot.id, generation, threadId)) throw deps.stoppedError();
     controller.signal.throwIfAborted();
     const selection = native?.currentSelection(bot.id, threadId);
-    if (native && (!selection || selection.instanceId !== instance.instanceId || (selection.model !== expectedSelection.model || selection.variant !== expectedSelection.variant))) {
+    if (native && (!selection || selection.instanceId !== instance.instanceId || (selection.model !== expectedSelection.model || selection.variant !== expectedSelection.variant || selection.effort !== expectedSelection.effort))) {
       if (manual) throw new Error("the selected model changed during summarization — please retry");
       return;
     }
@@ -173,11 +190,26 @@ export function createConversationCompaction(deps: {
         throw new Error("the native exchange changed during summarization — please retry");
       }
     }
+    const compaction = { ...checkpoint, firstKeptId, foldedThroughId,
+      ...(nativeSupplement ? { nativeSupplement: true as const } : {}),
+      ...(nativeCoverage ? { sourceCoverage: nativeCoverage } : {}),
+      tokensBefore: (nativeSupplement ? task.usage?.context?.tokens : measurement?.tokens) ?? Math.ceil(bytes / 4),
+      by: manual ? "person" as const : "harness" as const };
+    // Preview the same replay selection used on a cold restart. This is the portable
+    // portion only; runner instruction/tool overhead and actual tokenization are unknown.
+    const previewId = randomUUID();
+    const preview = selectReplay([...context, { id: previewId, role: "assistant", text: "" }], {
+      excludedIds, compaction: { ...compaction, id: previewId }, tools: replayToolCalls(messages, cfg.context),
+    });
+    const projection = preview.compacted ? {
+      replayTokens: preview.inline.reduce((n, entry) => n + Math.ceil(Buffer.byteLength(entry.text) / 4), 0),
+      keptEntries: preview.transcript.filter(entry => entry.id && entry.id !== previewId).length,
+      foldedEntries: nativeSupplement ? 0 : fold?.folded.filter(entry => entry.id !== record?.id).length ?? 0,
+      selection: expectedSelection,
+    } : undefined;
     store.appendMessage(threadId, {
       role: "bot", kind: "compaction",
-      compaction: { ...checkpoint, firstKeptId, foldedThroughId,
-        ...(nativeSupplement ? { nativeSupplement: true as const } : {}),
-        tokensBefore: (nativeSupplement ? task.usage?.context?.tokens : measurement?.tokens) ?? Math.ceil(bytes / 4), by: manual ? "person" : "harness" },
+      compaction: { ...compaction, projection },
     }, { kind: "compaction.append", key: `${threadId}:${messages.at(-1)?.id}:${firstKeptId}` });
     // The checkpoint is portable and has not been sent to the next model yet; the old engine meter is no longer current.
     store.patchTask(bot.id, threadId, { lastContextModel: undefined, ...(task.usage ? { usage: { ...task.usage, context: undefined } } : {}) });

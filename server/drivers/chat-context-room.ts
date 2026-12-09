@@ -91,6 +91,7 @@ export function createContextRoom(window: () => number | undefined, request: Ope
     return now < before ? { before, after: now } : null;
   };
   return {
+    estimate,
     /** Records the server's count of the prompt just sent. */
     measured(messages: readonly OpenAIChatMessage[], tools: readonly ChatToolDefinition[], promptTokens: number) {
       if (!(promptTokens > 0)) return;

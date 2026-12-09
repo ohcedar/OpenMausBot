@@ -213,6 +213,8 @@ export type RuntimeEvent = RuntimeEventBase &
         /** Optional reason attached to the approval card while waiting, preserved on timeout. */
         heldReason?: string;
       }
+    /** Display-only occupancy estimate or native step snapshot. Never a billable usage event or compaction trigger. */
+    | { type: "context.projected"; model: string; tokens: number; window?: number; estimated: boolean }
     | {
         type: "thread.token-usage.updated"; input: number; output: number; cachedInput?: number;
         /** What the model's window held on the most recent model call — the

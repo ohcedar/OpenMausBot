@@ -12,6 +12,8 @@ import type { PromptTokenUsage } from "./prompt-usage.ts";
 export const ACP_CLIENT_INFO = { name: "openmausbot", version: "0.0.0" } as const;
 
 export interface AcpDriverHooks {
+  /** Optional local, read-only provider observation for the exact session/model. Returns numbers only. */
+  contextStep?(env: Record<string, string | undefined>, session: string, model: string): { seq: number; tokens: number } | null;
   /** Local video, image, audio and PDF files named in the turn text go to the model as `resource_link` blocks
    * the agent reads itself, for an agent whose own file tool returns media as raw bytes (Antigravity). */
   mediaLinks?: boolean;

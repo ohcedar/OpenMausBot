@@ -618,7 +618,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       input: 7,
       output: 3,
       cachedInput: 4,
-      contextTokens: 7,
+      contextTokens: 10,
       contextWindow: 272000,
     });
     expect(fx.recorder.events.filter((event) => event.itemId === "w1")).toMatchObject([

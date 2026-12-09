@@ -63,6 +63,11 @@ export function CompactionChip({ message, onNewChat }: { message: Message; onNew
     <details className={COMPACTION_CHIP} data-testid="compaction-chip">
       <summary className="cursor-pointer font-medium">{t(excerpts ? "chat.compactionExcerptTitle" : "chat.compactionTitle")}</summary>
       <p className="mt-2">{t(excerpts ? "chat.compactionExcerptHint" : "chat.compactionHint")}</p>
+      {message.compaction.projection && <p className="mt-2">{t("chat.compactionReplayCounts", {
+        folded: message.compaction.projection.foldedEntries, kept: message.compaction.projection.keptEntries,
+        tokens: message.compaction.projection.replayTokens.toLocaleString(),
+      })}</p>}
+      {message.compaction.sourceCoverage && <p className="mt-2">{t(message.compaction.sourceCoverage === "with-native-receipts" ? "chat.compactionNativeReceipts" : "chat.compactionSavedTranscript")}</p>}
       <p className="mt-2 whitespace-pre-wrap break-words">{message.compaction.summary}</p>
     </details>
   ) : message.engineCompaction ? (

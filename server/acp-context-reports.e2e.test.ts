@@ -132,6 +132,8 @@ it("reports ACP context but times a portable checkpoint from actual transcript a
     expect(result.originalHistoryPreserved).toBe(true);
     expect(result.userTexts).toEqual(ASKS);
     expect(result.checkpoint).toMatchObject({ compaction: { format: "prose", summary: FIXTURE_PROSE } });
+    expect(result.checkpoint.compaction.projection.foldedEntries).toBeGreaterThan(0);
+    expect(result.checkpoint.compaction.projection.keptEntries).toBeGreaterThan(0);
     expect(result.prompt).toContain(ASKS.at(-1));
   }
 }), 180_000);
@@ -198,7 +200,8 @@ it("compacts an entire settled native routine exchange without dropping its visi
   expect((await api("POST", `/api/bots/${bot.id}/compact`, { threadId })).status).toBe(202);
   await expect.poll(async () => (await messages()).find(message => message.compaction?.nativeSupplement), { timeout: 15_000 }).toBeTruthy();
   const result = (await messages()).find(message => message.compaction?.nativeSupplement);
-  expect(result.compaction).toMatchObject({ format: "prose", summary: FIXTURE_PROSE, nativeSupplement: true, foldedThroughId: "", by: "person", tokensBefore: 81_891 });
+  expect(result.compaction).toMatchObject({ format: "prose", summary: FIXTURE_PROSE, nativeSupplement: true, foldedThroughId: "", by: "person", tokensBefore: 81_891, sourceCoverage: "with-native-receipts", projection: {foldedEntries:0, selection:{instanceId:"opencodeGo",model:CURRENT_MODEL}} });
+  expect(result.compaction.projection.replayTokens).toBeGreaterThan(0);
   const compactPrompt = readFileSync(promptFile, "utf8").split("\n").filter(Boolean).map(line => (JSON.parse(line) as Array<{text?: string}>).map(part => part.text).join("\n")).find(text => text.startsWith("Produce a checkpoint") && text.includes("Native chart canary"));
   expect(compactPrompt).toContain("Native tool result canary");
   expect(readFileSync(dbPath)).toEqual(nativeBefore);

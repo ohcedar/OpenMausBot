@@ -1,10 +1,10 @@
 # Conversation context compaction
 
-Native compaction is preferred when the existing engine session really will be resumed. A native compaction is an engine-only marker and never replaces the separate portable checkpoint or original transcript. When native compaction is unavailable, disabled, explicitly overridden or a conversation needs rebuilding, a cumulative prose Maus checkpoint is used where the selected provider can generate one. A protected checkpoint is never replaced with an unvalidated excerpt.
+Default in this fork: Codex and OpenCode prefer a portable Maus checkpoint. Other native-capable engines prefer native compaction when their existing session will actually resume. See the [December 9 context audit](context-audit-2026-12-09.md) for the active route matrix and gauge semantics. A native compaction is an engine-only marker and never replaces the separate portable checkpoint or original transcript. When native compaction is unavailable, disabled, explicitly overridden or a conversation needs rebuilding, a cumulative prose Maus checkpoint is used where the selected provider can generate one. A protected checkpoint is never replaced with an unvalidated excerpt.
 
 ## Who compacts
 
-An engine that keeps its own session and compacts it (Claude Code, Codex:
+Under native-first policy, an engine that keeps its own session and compacts it (Claude Code, Codex:
 `nativeCompaction` in the driver's capabilities) is left to do so. OpenMausBot
 does not summarize such a conversation before a turn, does not replace its
 session, and shows the engine's compaction as a note in the chat when the
@@ -52,7 +52,7 @@ gets the complete checkpoint plus recent exchanges; later turns resume that sess
 A visible, expandable note explains what was summarized, even with tool chips off.
 Older excerpt-only records are labelled as excerpts rather than model summaries.
 
-A healthy, resumed native engine uses its own compaction; the cumulative prose fold is the fallback for checkpoint-capable engines when the native operation is unavailable or the next session needs rebuilding. The selected model writes the narrative; the host retains the original transcript and exact recent exchanges. Earlier structured checkpoints are still readable, and their rendered summary is carried into the next prose fold; old excerpt-only records are rebuilt from their raw folded prefix. A normal stop with nonempty, bounded text is required; length truncation receives one bounded continuation. No generated summary is authority for permissions: review retains genuine original user messages independently, with oversized review input still escalating to the person. Codex cold fallback uses the selected-model isolated tool-free background transport. Compatible-model checkpoints default to a 32,768-token generation allowance (subject to the one-eighth context-window cap and explicit configuration), bounded new-source batches and low reasoning where supported. The output ceiling includes thinking and is not a target summary length. An engine without checkpoint generation may use the existing bounded excerpt fallback only while the conversation has no prior portable checkpoint. Native policy/unit checks live in `server/host/conversation-compaction.test.ts`; the API fixture verifies the capable prose path, exact recent tail, durable transcript and engine context reporting. The upstream native warm-summary details below apply only to that fallback.
+Under native-first policy, a healthy, resumed native engine uses its own compaction; the cumulative prose fold is the fallback for checkpoint-capable engines when the native operation is unavailable or the next session needs rebuilding. The selected model writes the narrative; the host retains the original transcript and exact recent exchanges. Earlier structured checkpoints are still readable, and their rendered summary is carried into the next prose fold; old excerpt-only records are rebuilt from their raw folded prefix. A normal stop with nonempty, bounded text is required; length truncation receives one bounded continuation. No generated summary is authority for permissions: review retains genuine original user messages independently, with oversized review input still escalating to the person. Codex cold fallback uses the selected-model isolated tool-free background transport. Compatible-model checkpoints default to a 32,768-token generation allowance (subject to the one-eighth context-window cap and explicit configuration), bounded new-source batches and low reasoning where supported. The output ceiling includes thinking and is not a target summary length. An engine without checkpoint generation may use the existing bounded excerpt fallback only while the conversation has no prior portable checkpoint. Native policy/unit checks live in `server/host/conversation-compaction.test.ts`; the API fixture verifies the capable prose path, exact recent tail, durable transcript and engine context reporting. The upstream native warm-summary details below apply only to that fallback.
 If a check-back or continuation opens the new session without a new user message, its prompt resumes pending work in the user’s language.
 
 ## Exercise the real path
@@ -440,7 +440,7 @@ those at the top level. A URL inside a command is left as the command ran.
 `context` settings in config.json are optional. `autoCompact: false` disables
 automatic folding, `compactAt` is a fraction below 1 or a token count, and
 `checkpointTailTokens` controls the recent tail retained after a fold (default
-15,000 estimated tokens, with at least two exchanges). The active transcript
+10,000 estimated tokens, with at least two exchanges). The active transcript
 remains complete between checkpoints for engines that generate validated
 checkpoints. Other engines keep bounded replay. With a known model window,
 the fallback reserves the ordinary history allowance for recent messages and

@@ -242,7 +242,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
       let stopReason: string | null = null;
       let failure: string | undefined;
       let failureText: ReturnType<typeof runtimeErrorText>;
-      let toolFailed = false, repliedBeforeFailure = false, refusedAfterReply = false, unrefused = 0;
+      let toolFailed = false, repliedBeforeFailure = false, refusedAfterReply = false, unrefused = 0, completedToolError = false;
       let correctiveRounds = 0;
       const cutReplies = { count: 0 };
       const answer = new ContinuedReply((text) => { replies.push(text); emit({ ...base(turn.threadId, turnId), type: "item.completed", itemType: "assistant_text", text }); });
@@ -282,7 +282,8 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
         }
         ({ messages, record, reused } = messagesFor(turn, model, JSON.stringify(tools.definitions)));
         request = messages.at(-1)!;
-        let room = options.localModel ? createContextRoom(() => windowOf(model), request) : undefined;
+        let meter = createContextRoom(() => windowOf(model), request);
+        let room = options.localModel ? meter : undefined;
         for (const message of messages) retainImages(message.content);
         for (let round = 0; ; round++) {
           abort.signal.throwIfAborted();
@@ -303,7 +304,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               ({ messages, record, reused } = messagesFor(turn, model, JSON.stringify(tools.definitions)));
               if (unread.length) messages.push({ role: "user", content: unread.join("\n\n") });
               request = messages.at(-1)!;
-              room = options.localModel ? createContextRoom(() => windowOf(model), request) : undefined;
+              meter = createContextRoom(() => windowOf(model), request); room = options.localModel ? meter : undefined;
               retainImages = chatImageBudget();
               for (const message of messages) retainImages(message.content);
             }
@@ -339,6 +340,9 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               replayInvalidated = true;
               native("out", { trimmed: "reply_room", tokensBefore: trimmed.before, tokensAfter: trimmed.after });
             }
+            const inputEstimate = meter.estimate(messages, tools.definitions);
+            const reportSize = (tokens: number) => emit({ ...base(turn.threadId, turnId), type: "context.projected", model, tokens, window: windowOf(model) ?? modelContextWindow(model), estimated: true });
+            let streamedBytes = 0, lastBytes = 0; reportSize(inputEstimate);
             let streamed = false;
             let answerStreamed = false;
             const holdback = options.localModel && tools.definitions.length ? new TextCallHoldback() : undefined;
@@ -348,6 +352,8 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
             const delta = deltas.feed.bind(deltas);
             try {
               completion = await complete(messages, model, true, abort.signal, (text, streamKind) => {
+                streamedBytes += Buffer.byteLength(text);
+                if (streamedBytes - lastBytes >= Math.max(2_048, inputEstimate / 125)) { reportSize(inputEstimate + Math.ceil(streamedBytes / 4)); lastBytes = streamedBytes; }
                 streamed = true; responseOutput = true;
                 if (streamKind === "assistant_text") answerStreamed = true;
                 const shown = holdback && streamKind === "assistant_text" ? holdback.feed(text) : text;
@@ -396,7 +402,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 wireHistory.delete(conversationKey(turn));
                 ({ messages, record, reused } = messagesFor(turn, model, JSON.stringify(tools.definitions), true));
                 request = messages.at(-1)!;
-                room = options.localModel ? createContextRoom(() => windowOf(model), request) : undefined;
+                meter = createContextRoom(() => windowOf(model), request); room = options.localModel ? meter : undefined;
                 retainImages = chatImageBudget();
                 for (const message of messages) retainImages(message.content);
                 continue;
@@ -446,13 +452,13 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
             usage.output += completion.usage.output;
             if (completion.usage.cachedInput !== undefined) usage.cachedInput = (usage.cachedInput ?? 0) + completion.usage.cachedInput;
             hasUsage = true;
-            room?.measured(messages, tools.definitions, completion.usage.input);
+            (room ?? meter).measured(messages, tools.definitions, completion.usage.input);
             // A request bigger than the refused window went through: the server was given more context since.
             if ((refusedWindows.get(model) ?? Infinity) < completion.usage.input + completion.usage.output) refusedWindows.delete(model);
             const contextWindow = windowOf(model);
             // Accounting sums the turn; context occupancy is the latest round only.
             emit({ ...base(turn.threadId, turnId), type: "thread.token-usage.updated", ...usage,
-              contextTokens: completion.usage.input + completion.usage.output, ...(contextWindow ? { contextWindow } : {}) });
+              contextModel: model, contextTokens: completion.usage.input + completion.usage.output, ...(contextWindow ? { contextWindow } : {}) });
           }
           // Reasoning on a tool-call round belongs to the protocol, not a final reply.
           const reply = completion.text.trim() ? completion.text : completion.toolCalls.length || unreadable ? "" : completion.reasoning;
@@ -481,6 +487,9 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 messages.push(assistantReply(model, completion, completion.text), { role: "user", content: CORRECTIVE_ROUND });
                 continue;
               }
+              // A complete failed-tool exchange is historical evidence, not a successful turn or a retry.
+              // Only a clean final reply with no permission denials can be retained for an explicitly matching follow-up.
+              if (!denials.length && completion.finishReason === "stop") { messages.push(assistantReply(model, completion, reply)); completedToolError = true; }
               stopReason = "tool_error";
               throw new ChatProtocolError(toolFailureMessage(failedCalls, denials.filter((name) => name !== ASK_USER_TOOL), repliedBeforeFailure));
             }
@@ -642,7 +651,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
         for (const message of messages) responseOutputs.delete(message);
         const asked = request ? messages.indexOf(request) : -1;
         const key = conversationKey(turn);
-        if (!ok || cleanupFailed || replayInvalidated || !turn.sourceMessage?.id || deliveredAsides.length || turnEntry.asides.length) {
+        if ((!ok && !(completedToolError && stopReason === "tool_error")) || cleanupFailed || replayInvalidated || !turn.sourceMessage?.id || deliveredAsides.length || turnEntry.asides.length) {
           wireHistory.delete(key);
         } else {
           const previous = wireHistory.get(key), selected = selectedTranscript(turn.transcript);
@@ -654,7 +663,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               keepRecent(wireHistory, key, { model, system: systemFor(turn), volatile: promptHalves(turn).volatile, policy: policyFor(turn),
                 catalogFingerprint: JSON.stringify(tools?.definitions ?? []), transcript,
                 transcriptOmitted: reused && previous ? previous.transcriptOmitted : selected.omitted, messages: [...messages],
-                ...(lastChatBody && Buffer.byteLength(JSON.stringify(lastChatBody)) <= WIRE_HISTORY_MAX_BYTES ? { lastChatBody, variant: turn.variant } : {}) });
+                ...(ok && lastChatBody && Buffer.byteLength(JSON.stringify(lastChatBody)) <= WIRE_HISTORY_MAX_BYTES ? { lastChatBody, variant: turn.variant } : {}) });
               while (wireHistory.size > WIRE_HISTORY_MAX_THREADS) wireHistory.delete(wireHistory.keys().next().value!);
             } else wireHistory.delete(key);
           } else wireHistory.delete(key);

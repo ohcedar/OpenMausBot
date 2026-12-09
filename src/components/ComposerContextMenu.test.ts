@@ -8,6 +8,8 @@ import { ADVANCED_MODE_KEY } from "@/lib/interface-mode";
 import { BotEditorStore, type Bot, type Group, type Message, type TaskUsage, type useStore } from "@/state/store";
 import type { ContextBreakdown } from "../../shared/context-breakdown";
 import { ComposerContextMenu } from "./ComposerContextMenu";
+import { noteContextFrame } from "@/state/live-context";
+import type { RuntimeEvent } from "../../shared/runtime-events";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -71,6 +73,24 @@ afterEach(() => {
 });
 
 describe("the composer's context button", () => {
+  it("moves from 3% historical to 6% estimated to 11% measured in the SAME unfinished turn, without charging cached input twice", async () => {
+    const modelSelection = { instanceId: "oc", model: "local" };
+    const bot = chat({ tokens: 30_979, window: 1_048_576 }, { busy: true, modelSelection });
+    const frame = (type: RuntimeEvent["type"], extra = {}) => act(() => noteContextFrame({ type, provider:"opencodeGo", providerInstanceId:"oc", threadId:"t1", turnId:"busy-1", createdAt:"2026-12-09T20:10:00.000Z", eventId:type, ...extra } as RuntimeEvent));
+    await render({bot}); expect(trigger().title).toBe("Context 3% last measured");
+    frame("turn.started"); frame("session.started", { sessionId:"s", model:"local" });
+    frame("context.projected",{ model:"local", tokens:62_133, estimated:true });
+    expect(trigger().title).toBe("Context about 6%");
+    frame("thread.token-usage.updated", { input:900_000, output:15_000, cachedInput:800_000, contextModel:"local",contextTokens:119_823,contextWindow:1_048_576 });
+    expect(trigger().title).toBe("Context 11%");
+    frame("turn.started",{turnId:"prior",createdAt:"2026-12-09T19:05:00.000Z"});
+    frame("thread.token-usage.updated", {turnId:"prior", contextModel:"local",contextTokens:2000, contextWindow:10000});
+    expect(trigger().title).toBe("Context 11%");
+    await render({bot:{...bot,modelSelection:{instanceId:"other",model:"other-model"},tasks:[]}});
+    expect(trigger().title).toBe("Context");
+    frame("turn.completed",{ok:true});
+  });
+
   it("names how full the chat is and opens a panel with the share used and both actions", async () => {
     breakdown = counted;
     await render({ bot: chat({ tokens: 136_000, window: 200_000 }) });
@@ -122,6 +142,27 @@ describe("the composer's context button", () => {
     expect(words()).toContain("No reading yet");
     expect(panel()!.querySelector<HTMLButtonElement>("[data-context-compact]")!.disabled).toBe(true);
     expect(panel()!.querySelector<HTMLButtonElement>("[data-context-fresh]")!.disabled).toBe(false);
+  });
+
+  it("reports the new replay subtotal immediately after compaction, without a stale or fabricated total", async () => {
+    const selection = { instanceId: "opencodeGo", model: "fixture", variant: "low" };
+    const bot = chat({ tokens: 136_000, window: 200_000 }, { modelSelection: selection });
+    const marker = line("m3", "bot", "compaction", {
+      compaction: { summary: "Summary", firstKeptId: "m2", foldedThroughId: "m1", tokensBefore: 136_000, by: "person",
+        projection: { replayTokens: 8_000, foldedEntries: 1, keptEntries: 1, selection } },
+    });
+    const compacted = { ...bot, messages: [...bot.messages, marker] } as Bot;
+    await render({ bot: compacted });
+    expect(trigger().getAttribute("aria-label")).toBe("Context: about 8k replay tokens");
+    await press(trigger());
+    expect(words()).toContain("Checkpoint and replay: about 8k tokens.");
+    expect(words()).toContain("Total context is not yet known");
+    expect(words()).not.toContain("68%");
+    expect(panel()!.querySelector("[data-context-meter]")).toBeNull();
+    await render({ bot: { ...compacted, modelSelection: { ...selection, variant: "high" } } });
+    expect(words()).not.toContain("8k tokens");
+    await render({ bot: { ...compacted, messages: [...compacted.messages, line("m4", "user"), line("m5", "bot")] } });
+    expect(words()).not.toContain("8k tokens");
   });
 
   it("labels the settled reading as historical while working, then displays the next reported count", async () => {
