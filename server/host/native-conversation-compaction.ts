@@ -69,7 +69,7 @@ export interface ConversationCompactionDeps {
   /** Whether the conversation's next turn carries on `session`, by the decision that turn makes before it dispatches. */
   resumesSession(input: CompactConversationInput, session: string): boolean;
   /** The engine instance and model the conversation's next turn would run on now. */
-  currentSelection(botId: string, threadId: string): { instanceId: string; model: string | null } | undefined;
+  currentSelection(botId: string, threadId: string): { instanceId: string; model: string | null; variant?: string } | undefined;
   generateText(botId: string, instance: CompactionInstance): ((prompt: string, options?: { signal?: AbortSignal; threadId?: string }) => Promise<string>) | undefined;
   claimIsCurrent(botId: string, generation: string, threadId: string): boolean;
   controllers: Map<string, { generation: string; controller: AbortController }>;

@@ -86,7 +86,7 @@ async function withAcpServer(run: () => Promise<void>): Promise<void> {
     config.instances.opencodeGo = {
       driver: "opencodeGo", displayName: "Context fixture",
       config: { cli: fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url)) },
-      environment: { FAKE_ACP_MODELS: MODEL, FAKE_ACP_USAGE_UPDATES_FILE: usageFile, FAKE_ACP_UPDATES_FILE: updatesFile,
+      environment: { OPENCODE_CONFIG_CONTENT: JSON.stringify({ provider: { fixture: { npm: "@ai-sdk/openai-compatible", options: { baseURL: "http://127.0.0.1:9/v1" }, models: { context: { name: "Context fixture", limit: { context: REPORTED_WINDOW } } } } } }), FAKE_ACP_MODELS: MODEL, FAKE_ACP_USAGE_UPDATES_FILE: usageFile, FAKE_ACP_UPDATES_FILE: updatesFile,
         FAKE_ACP_DUMP: acpDump, FAKE_ACP_DUMP_PROMPT: "1", FAKE_ACP_TEXT_REPLY: FIXTURE_PROSE },
     };
     writeFileSync(configPath, JSON.stringify(config));

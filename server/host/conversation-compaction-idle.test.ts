@@ -39,7 +39,7 @@ function setup(hang = false) {
     latestCompaction: rows => { const row = rows.findLast(m => m.compaction); return row?.compaction ? { ...row.compaction, id: row.id } : undefined; },
     bookUsage: vi.fn(), assertBudget: vi.fn(), isCurrent: () => false, stoppedError: () => new Error("no active turn"),
   });
-  const input = { bot: { id: "b", name: "Fixture" } as BotRecord, threadId: "t", generation: "idle-fixture", instance, model: "fixture", excludedIds: new Set<string>(), manual: false, budgetFraction: 0.85 };
+  const input = { bot: { id: "b", name: "Fixture", modelSelection: { instanceId: "fixture", model: "fixture" } } as BotRecord, threadId: "t", generation: "idle-fixture", instance, model: "fixture", excludedIds: new Set<string>(), manual: false, budgetFraction: 0.85 };
   return { service, input, began, messages, appended, generateCheckpoint, deadline };
 }
 

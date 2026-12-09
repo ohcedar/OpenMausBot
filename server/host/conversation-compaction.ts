@@ -32,6 +32,7 @@ export function createConversationCompaction(deps: {
   excludedIds: ReadonlySet<string>; manual: boolean; idle?: AbortSignal; budgetFraction?: number;
 }): Promise<void> {
   const { bot, threadId, generation, instance, model, excludedIds, manual, idle } = input;
+  const expectedSelection = { ...bot.modelSelection };
   const store = deps.store();
   const cfg = deps.config();
   const task = store.taskByThread(bot.id, threadId);
@@ -131,7 +132,7 @@ export function createConversationCompaction(deps: {
         deps.assertBudget();
         const cacheContext = firstBatch && !options.continuation && compatible ? { threadId, botId: bot.id, window, transcript: selected.transcript } : undefined;
         firstBatch = false;
-        return instance.generateCheckpoint!(prompt, { ...options, ...(cacheContext ? { cachedContext: cacheContext } : {}) });
+        return instance.generateCheckpoint!(prompt, { ...options, ...(expectedSelection.variant ? { variant: expectedSelection.variant } : {}), ...(cacheContext ? { cachedContext: cacheContext } : {}) });
       } : undefined, model, window,
       ...(compatible ? { sourceBatchBytes: Math.min(COMPAT_CHECKPOINT_SOURCE_BATCH_BYTES, Math.max(24_000, 4 * (outputTokens ?? 8192))), effort: "low" as const } : {}),
       previous: selected.compacted && record && !legacy ? record.summary : undefined,
@@ -146,7 +147,7 @@ export function createConversationCompaction(deps: {
     if (!idle && !deps.isCurrent(bot.id, generation, threadId)) throw deps.stoppedError();
     controller.signal.throwIfAborted();
     const selection = native?.currentSelection(bot.id, threadId);
-    if (native && (!selection || selection.instanceId !== instance.instanceId || (selection.model !== bot.modelSelection.model))) {
+    if (native && (!selection || selection.instanceId !== instance.instanceId || (selection.model !== expectedSelection.model || selection.variant !== expectedSelection.variant))) {
       if (manual) throw new Error("the selected model changed during summarization — please retry");
       return;
     }

@@ -34,7 +34,7 @@ function fixture(checkpoint = false, protectedRecord = false, hanging = false, n
       resumesSession: () => true, currentSelection: () => ({ instanceId: "fixture", model: "fixture" }),
       engineCompact, generateText: () => undefined, claimIsCurrent: () => true, cancelled: reason => new Error(reason), idleFraction: 1 }),
   });
-  const input = { bot: { id: "b", name: "Fixture" } as BotRecord, threadId: "t", generation: "g", instance, model: "fixture", excludedIds: new Set<string>(), manual: true };
+  const input = { bot: { id: "b", name: "Fixture", modelSelection: { instanceId: "fixture", model: "fixture" } } as BotRecord, threadId: "t", generation: "g", instance, model: "fixture", excludedIds: new Set<string>(), manual: true };
   return { service, input, rows, appended, engineCompact, generateCheckpoint, started };
 }
 

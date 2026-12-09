@@ -10,7 +10,7 @@ import { removeTempDir } from "../../testing/cleanup.ts";
 import * as procs from "../../procs.ts";
 import { BACKGROUND_TEXT_TIMEOUT_MS } from "./background-text.ts";
 import { createAcpDriver, type AcpConfig, type AcpSupport } from "./core.ts";
-import { createOpenCodeDriver } from "./opencode-go.ts";
+import { createOpenCodeDriver, configureOpenCodeCheckpointEnv } from "./opencode-go.ts";
 import { PERMISSION_REVIEW_SYSTEM_PROMPT } from "../../contracts.ts";
 import { reviewApproval } from "../../approval-review.ts";
 import { GeminiAgentDriver } from "./gemini.ts";
@@ -18,7 +18,7 @@ import { GrokAgentDriver } from "./grok.ts";
 import { QwenAgentDriver } from "./qwen.ts";
 
 const FAKE_CLI = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "testing", "fake-acp-cli.ts");
-const ENV_KEYS = ["FAKE_ACP_MODE", "FAKE_ACP_DUMP", "FAKE_ACP_TEXT_REPLY", "FAKE_ACP_MODELS", "FAKE_ACP_SESSION_MODELS", "FAKE_ACP_VARIANTS", "FAKE_ACP_MODEL_STICKS", "FAKE_ACP_VARIANT_STICKS", "FAKE_ACP_DUMP_PROMPT", "FAKE_ACP_AUTH_METHOD", "FAKE_ACP_EXPECTED_API_KEY"];
+const ENV_KEYS = ["OPENCODE_CONFIG_CONTENT","FAKE_ACP_MODE", "FAKE_ACP_DUMP", "FAKE_ACP_TEXT_REPLY", "FAKE_ACP_MODELS", "FAKE_ACP_SESSION_MODELS", "FAKE_ACP_VARIANTS", "FAKE_ACP_MODEL_STICKS", "FAKE_ACP_VARIANT_STICKS", "FAKE_ACP_DUMP_PROMPT", "FAKE_ACP_AUTH_METHOD", "FAKE_ACP_EXPECTED_API_KEY"];
 
 describe("ACP memory one-shot (generateMemoryText)", () => {
   let instance: ProviderInstance | undefined;
@@ -365,6 +365,11 @@ describe("ACP memory one-shot (generateMemoryText)", () => {
   });
   it("generates OpenCode portable prose in a distinct exact-model restricted session", async () => {
     process.env.FAKE_ACP_MODELS = "fixture/default,fixture/qwen";
+    process.env.OPENCODE_CONFIG_CONTENT = JSON.stringify({ plugin: ["fixture-untrusted-plugin"], provider: { fixture: {
+      npm: "@ai-sdk/openai-compatible", options: { baseURL: "http://127.0.0.1:9/v1" },
+      models: { default: { name: "Default" }, qwen: { name: "Qwen", limit: { context: 1_048_576 } } },
+    } } });
+
     process.env.FAKE_ACP_TEXT_REPLY = "The chart names match the source table.";
     process.env.FAKE_ACP_DUMP = join(scratch, "checkpoint.json");
     process.env.FAKE_ACP_DUMP_PROMPT = "1";
@@ -380,6 +385,12 @@ describe("ACP memory one-shot (generateMemoryText)", () => {
     expect(existsSync(session.cwd)).toBe(false);
     expect(JSON.parse(launch.env.OPENCODE_PERMISSION)).toMatchObject({ "*": "deny", read: "deny", bash: "deny", task: "deny", webfetch: "deny" });
     expect(launch.env.OPENCODE_DISABLE_PROJECT_CONFIG).toBe("1");
+    expect(launch.env.HOME).toMatch(/omb-acp-memory-[^/]+\/home$/);
+    const tempEnv = { OPENCODE_CONFIG_CONTENT: process.env.OPENCODE_CONFIG_CONTENT, HOME: scratch };
+    configureOpenCodeCheckpointEnv(tempEnv, scratch, "fixture/qwen");
+    const isolated = JSON.parse(tempEnv.OPENCODE_CONFIG_CONTENT!);
+    expect(isolated).toMatchObject({ plugin: [], enabled_providers: ["fixture"], provider: { fixture: { models: { qwen: { tool_call: false } } } } });
+    expect(isolated.provider.fixture.models.default).toBeUndefined();
     const opts = { model: "fixture/qwen", signal, maxTokens: 256, prefillTimeoutMs: 5_000, idleTimeoutMs: 5_000 };
     process.env.FAKE_ACP_MODEL_STICKS = "1";
     await expect(engine.generateCheckpoint!("summary", opts)).rejects.toThrow(/did not select/);

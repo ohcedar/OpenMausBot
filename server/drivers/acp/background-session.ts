@@ -32,7 +32,7 @@ export function createAcpBackgroundText(deps: {
     if (support.requireAuthenticationBeforeSpawn && !(await support.isAuthenticated(env, turnConfig, instanceId, instanceEnvNames(deps.environment, env)))) {
       throw new Error(support.loginNote);
     }
-    if (checkpoint && !support.configureApprovalReviewEnv) throw new Error("Engine does not guarantee a restricted text session");
+    if (checkpoint && (!support.configureApprovalReviewEnv || !support.configureCheckpointEnv)) throw new Error("Engine does not guarantee a restricted text session");
     const cwd = mkdtempSync(join(await support.oneShotFolder?.() ?? tmpdir(), "omb-acp-memory-"));
     try {
       const turnModel = review ? undefined : oneShotTurnModel(support, env, options, deps.models());
@@ -42,6 +42,7 @@ export function createAcpBackgroundText(deps: {
       const model = review ? undefined : applyOneShotEnv(support, env, options, deps.models(), context);
       if (review) support.applyTurnEnv?.(env, context);
       if (review) support.configureApprovalReviewEnv?.(env);
+      if (checkpoint) support.configureCheckpointEnv!(env, cwd, exactModel!);
       const launch = support.resolveCommand ? await support.resolveCommand(env, turnConfig, instanceId) : { command: turnConfig.cli };
       const spawnEnv = launch.env ?? env;
       return await runAcpOneShot({
