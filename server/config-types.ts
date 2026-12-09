@@ -64,7 +64,7 @@ export interface AppConfig extends HelperConfig {
   live?: LiveConfig;
   profile?: { name?: string; email?: string; aboutMe?: string; avatarUrl?: string }; everyBotRules?: string;
   threads?: { maxConcurrentPerBot: number; eventLogMaxBytes?: number; eventLogRetentionDays?: number }; burst?: { maxParallel?: number };
-  context?: { rebuildBytes?: number; compactAt?: number; autoCompact?: boolean; roomCompactAt?: number; checkpointOutputTokens?: number; checkpointTailTokens?: number; checkpointPrefillTimeoutMs?: number | null; checkpointIdleTimeoutMs?: number } & { roomSessions?: boolean; replayToolHistory?: boolean };
+  context?: { rebuildBytes?: number; compactAt?: number; autoCompact?: boolean; roomCompactAt?: number; checkpointStrategy?: "native-first" | "portable"; checkpointOutputTokens?: number; checkpointTailTokens?: number; checkpointPrefillTimeoutMs?: number | null; checkpointIdleTimeoutMs?: number } & { roomSessions?: boolean; replayToolHistory?: boolean };
   vpsIdle?: { timeoutMinutes?: number }; localVm?: { mode?: "shared" | "per-bot" | "pool"; maxInstances?: number; idleTimeoutMinutes?: number; preserveInstalledApps?: boolean; memoryGb?: number; cpus?: number };
   browserProfiles?: BrowserProfile[];
   browserEngine?: BrowserEngineConfig;

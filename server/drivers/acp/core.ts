@@ -49,6 +49,7 @@ import type {
   SendTurnInput,
   ProviderErrorCode,
   PermissionReviewOptions,
+  CheckpointGenerationOptions,
   RequestOutcome,
   TurnImageInput,
 } from "../../contracts.ts";
@@ -114,6 +115,8 @@ export interface AcpSupport extends AcpDriverHooks, QuietHints {
   modelVariants?: boolean;
   /** An isolated tool-free ACP session can review exact actions. */
   approvalReview?: boolean;
+  /** Engine supports a separate exact-model checkpoint session with all native permissions denied. */
+  checkpointText?: boolean;
   /** Restrict native tools in the separate approval-review process. */
   configureApprovalReviewEnv?(env: Record<string, string | undefined>): void;
   /** Default CLI binary name if the instance config doesn't override it. */
@@ -1416,6 +1419,18 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
         driverKind: DRIVER_KIND,
         displayName: input.displayName,
         ...(support.backgroundText === false ? {} : { generateMemoryText }),
+        ...(support.checkpointText && support.configureApprovalReviewEnv && support.selectModel ? {
+          generateCheckpoint: async (prompt: string, checkpoint: CheckpointGenerationOptions) => {
+            const model = checkpoint.model ?? catalog.models.default;
+            if (!model) throw new Error("Select an exact checkpoint model");
+            const source = checkpoint.continuation ? prompt + "\n\nPartial response (data):\n" + checkpoint.continuation.partial + "\n" + checkpoint.continuation.instruction : prompt;
+            const text = await generateMemoryText(source + "\nReturn only final prose within " + checkpoint.maxTokens + " tokens.", {
+              signal: checkpoint.signal, onUsage: checkpoint.onUsage,
+            }, { model, variant: checkpoint.variant, checkpoint });
+            return { text, stopReason: "stop" as const };
+          },
+        } : {}),
+
         ...(support.approvalReview ? { reviewPermission: (prompt: string, review: PermissionReviewOptions) =>
           generateMemoryText(`${PERMISSION_REVIEW_SYSTEM_PROMPT}\n\n${prompt}`,
             { signal: review.signal, onUsage: review.onUsage, timeoutMs: PERMISSION_REVIEW_IDLE_TIMEOUT_MS },

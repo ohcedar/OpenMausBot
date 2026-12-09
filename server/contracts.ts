@@ -630,6 +630,9 @@ export interface CheckpointGenerationOptions {
   prefillTimeoutMs: number | null;
   idleTimeoutMs: number;
   continuation?: { partial: string; instruction: string };
+  /** In-memory branch identity for a local compatible endpoint's optional, separately validated prefix optimization. */
+  cachedContext?: { threadId: string; botId: string; window: number; transcript: NonNullable<SendTurnInput["transcript"]> };
+
   /** A complete checkpoint document, not an append-only continuation; opt in only for the compaction helper. */
   structuredJson?: boolean;
   onProgress?: (progress: { textDelta?: string; reasoningDelta?: string }) => void;

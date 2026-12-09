@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { compactBudget, compactionContextWindow, compactionReading, contextWindowFor, shouldCompact, DEFAULT_CONTEXT_WINDOW } from "./context-budget.ts";
+import { knownContextWindowFor, compactBudget, compactionContextWindow, compactionReading, contextWindowFor, shouldCompact, DEFAULT_CONTEXT_WINDOW } from "./context-budget.ts";
 
 it("keeps compaction reachable below small model windows", () => {
   expect(compactBudget(8_000)).toBe(6_400);
@@ -53,4 +53,15 @@ it("uses a compatible endpoint's refreshed capacity instead of a stale usage win
   instance.models.options[0].contextWindow = 32768;
   expect(compactionContextWindow("fixture", instance, 262144)).toBe(32768);
   expect(compactionContextWindow("fixture", { ...instance, driverKind: "claudeAgent" }, 262144)).toBe(262144);
+});
+
+
+it("uses an exact OpenCode catalog capacity for a saved typed model alias", () => {
+  const catalog = { default: "splash/Qwen-local", options: [
+    { id: "splash/Qwen-local", label: "Qwen", contextWindow: 1_048_576 },
+    { id: "unrelated/Qwen-local", label: "Unrelated", contextWindow: 32_768 },
+  ] };
+  expect(knownContextWindowFor("typed::splash/Qwen-local", catalog)).toBe(1_048_576);
+  expect(knownContextWindowFor("typed::unrelated/Qwen-local", catalog)).toBe(32_768);
+  expect(knownContextWindowFor("typed::missing/Qwen-local", catalog)).toBeUndefined();
 });

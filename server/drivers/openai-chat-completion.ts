@@ -1,3 +1,4 @@
+import { cachedCheckpointBody, ColdCheckpointRequired } from "./cached-checkpoint.ts";
 import { resolveCustomHeaders, type RuntimeHeaderContext } from "./openai-compat-headers.ts";
 import { ChatHttpError } from "./openai-chat-refusals.ts";
 import { sseData, StreamTruncatedError } from "./openai-chat-refusals.ts";
@@ -43,7 +44,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
     checkpoint?: CheckpointGenerationOptions,
     onProtocolOutput?: () => void,
     variant?: string, threadId?: string,
-    extras: Pick<TextGenerationOptions, "maxOutputTokens"> & { headerContext?: RuntimeHeaderContext } = {},
+    extras: Pick<TextGenerationOptions, "maxOutputTokens"> & { headerContext?: RuntimeHeaderContext; observeChatBody?: (body: Record<string, unknown> | undefined) => void; cachedBody?: Record<string, unknown>; cacheWindow?: number } = {},
   ): Promise<Completion> => {
     // Slow helper prefill waits for Stop; semantic output starts its idle watchdog.
     const timeoutController = new AbortController();
@@ -69,7 +70,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
       const served = options.servedModel ? await prepareChatModel(() => options.servedModel!(model), activeSignal) : model;
       const preparedBody = options.requestBody(served, messages, stream, variant, threadId, model);
       const effort = selectedReasoningEffort(preparedBody, route, variant, options.selectedReasoning?.(model, variant));
-      const requestBody = route === "responses"
+      let requestBody = route === "responses"
         ? responsesRequest({ model: served, messages, tools, replay: responses.replay, summaries: responses.summaries(model), effort }) : {
         ...preparedBody,
         ...(route === "chat-reasoning-off" ? (options.reasoningOffBody?.(served) ?? { reasoning_effort: "none" }) : {}),
@@ -82,10 +83,14 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
       if (tokens !== undefined) Object.assign(requestBody, route === "responses" ? { max_output_tokens: tokens }
         : checkpoint ? options.completionTokenLimit?.(model, tokens) ?? { max_tokens: tokens }
           : { [isOpenAIAddress(options.apiUrl) ? "max_completion_tokens" : "max_tokens"]: tokens });
+      if (extras.cachedBody) {
+        if (route !== "chat" || !checkpoint || extras.cacheWindow === undefined || options.customHeaders) throw new ColdCheckpointRequired();
+        requestBody = await cachedCheckpointBody(options.apiUrl, options.apiKey, extras.cachedBody, requestBody, extras.cacheWindow, checkpoint.maxTokens, activeSignal);
+      }
       const customHeaders = options.customHeaders ? resolveCustomHeaders(options.customHeaders, extras.headerContext ?? { threadId, providerInstanceId: options.input.instanceId }) : undefined;
       const request = {
         method: "POST",
-        ...((Object.keys(customHeaders ?? {}).length || messages.some(message => Array.isArray(message.content) && message.content.some(part => part.type === "image_url"))) ? { redirect: "error" as const } : {}),
+        ...((extras.cachedBody || Object.keys(customHeaders ?? {}).length || messages.some(message => Array.isArray(message.content) && message.content.some(part => part.type === "image_url"))) ? { redirect: "error" as const } : {}),
         headers: { ...customHeaders, authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
         body: JSON.stringify(requestBody),
         signal: activeSignal,
@@ -96,7 +101,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
       // A compatible endpoint may decline optional JSON or reasoning knobs
       // before any completion starts. Remove only an explicitly refused
       // optional parameter and retry once for each; host validation remains on.
-      if (options.driverKind === "openai-compat" && checkpoint) {
+      if (options.driverKind === "openai-compat" && checkpoint && !extras.cachedBody) {
         for (let attempt = 0; attempt < 2 && [400, 422].includes(response.status); attempt++) {
           const detail = await response.clone().text();
           if (!/unsupported|not supported|unknown parameter|unrecognized/i.test(detail)) break;
@@ -124,6 +129,7 @@ export function createChatCompletion<Config>(options: RuntimeOptions<Config>, re
       };
       if (!response.ok) throw failure(response.status, await response.text().catch(() => ""));
       noteKeyAccepted(options.apiUrl, options.apiKey);
+      extras.observeChatBody?.(route === "chat" ? structuredClone(requestBody) : undefined);
       if (route === "responses") {
         const reply = await readResponsesStream(response.body, { reasoning: Boolean(options.reasoning), onBytes: () => { onProtocolOutput?.(); resetIdleTimer(); }, onDelta: (text, kind) => onDelta?.(text, kind), fail: failure });
         activeSignal.throwIfAborted();

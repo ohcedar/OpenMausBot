@@ -40,7 +40,9 @@ export function createConversationCompaction(deps: {
   const context = deps.directContext(bot, threadId, messages);
   const record = deps.latestCompaction(messages);
   const native = deps.native?.();
-  const nativeEnabled = instance.adapter.capabilities.nativeCompaction === true && (native?.engineCompactionOn(instance) ?? false);
+  const portablePreferred = cfg.context?.checkpointStrategy === "portable"
+    || (cfg.context?.checkpointStrategy !== "native-first" && (instance.driverKind === "codex" || instance.driverKind === "opencodeGo"));
+  const nativeEnabled = !portablePreferred && instance.adapter.capabilities.nativeCompaction === true && (native?.engineCompactionOn(instance) ?? false);
   const explicitFold = typeof cfg.context?.compactAt === "number" && cfg.context.compactAt > 0;
   // Native summaries affect the engine session only, never the portable record.
   // An engine must still be able to resume that exact session (checked by host).
@@ -60,7 +62,7 @@ export function createConversationCompaction(deps: {
   }
   // A retry must apply the existing record before considering another fold.
   if (!manual && record && record.id !== task.appliedCompactionId) return;
-  if (manual && (messages.at(-1)?.engineCompaction || record?.id === messages.at(-1)?.id)) return;
+  if (manual && ((!portablePreferred && messages.at(-1)?.engineCompaction) || record?.id === messages.at(-1)?.id)) return;
   const selected = selectReplay(context, { excludedIds, compaction: record });
   const history = selected.transcript.filter(entry => entry.id);
   if (!history.length) return;
@@ -123,10 +125,13 @@ export function createConversationCompaction(deps: {
     if (!idle) { deps.watchdog().setCheckpointOwnsDeadline(threadId, true); deps.summarizing?.(threadId, true); }
     const compatible = instance.driverKind === "openai-compat";
     const outputTokens = cfg.context?.checkpointOutputTokens ?? (compatible ? COMPAT_CHECKPOINT_OUTPUT_TOKENS : undefined);
+    let firstBatch = true;
     const checkpoint = await draftProseSummary(sources, {
       signal: controller.signal, generateCheckpoint: instance.generateCheckpoint ? (prompt, options) => {
         deps.assertBudget();
-        return instance.generateCheckpoint!(prompt, options);
+        const cacheContext = firstBatch && !options.continuation && compatible ? { threadId, botId: bot.id, window, transcript: selected.transcript } : undefined;
+        firstBatch = false;
+        return instance.generateCheckpoint!(prompt, { ...options, ...(cacheContext ? { cachedContext: cacheContext } : {}) });
       } : undefined, model, window,
       ...(compatible ? { sourceBatchBytes: Math.min(COMPAT_CHECKPOINT_SOURCE_BATCH_BYTES, Math.max(24_000, 4 * (outputTokens ?? 8192))), effort: "low" as const } : {}),
       previous: selected.compacted && record && !legacy ? record.summary : undefined,
@@ -140,6 +145,11 @@ export function createConversationCompaction(deps: {
     });
     if (!idle && !deps.isCurrent(bot.id, generation, threadId)) throw deps.stoppedError();
     controller.signal.throwIfAborted();
+    const selection = native?.currentSelection(bot.id, threadId);
+    if (native && (!selection || selection.instanceId !== instance.instanceId || (selection.model !== bot.modelSelection.model))) {
+      if (manual) throw new Error("the selected model changed during summarization — please retry");
+      return;
+    }
     if (prefix !== JSON.stringify(sinceFreshStart(store.activePath(threadId)).slice(0, messages.length))) {
       if (manual) throw new Error("the conversation changed during summarization — please retry");
       return;

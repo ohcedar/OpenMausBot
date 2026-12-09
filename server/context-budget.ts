@@ -1,4 +1,6 @@
 import type { ModelCatalog, ProviderInstance } from "./contracts.ts";
+import { typedOpenCodeModel } from "../shared/opencode-model-id.ts";
+import { decodeInjectId } from "./drivers/local-inject.ts";
 import { modelContextWindow } from "./model-context-window.ts";
 import type { TaskRecord } from "./store.ts";
 
@@ -7,7 +9,10 @@ const positive = (n: number | null | undefined): n is number => typeof n === "nu
 
 export function knownContextWindowFor(model: string | undefined, catalog?: ModelCatalog, reported?: number): number | undefined {
   if (positive(reported)) return reported;
-  const declared = catalog?.options.find((option) => option.id === model)?.contextWindow;
+  const injected = decodeInjectId(model);
+  const nativeId = typedOpenCodeModel(model) ?? (injected ? `${injected.host}/${injected.model}` : undefined);
+  const declared = catalog?.options.find((option) => option.id === model)?.contextWindow
+    ?? (nativeId ? catalog?.options.find((option) => option.id === nativeId)?.contextWindow : undefined);
   if (positive(declared)) return declared;
   const inferred = model ? modelContextWindow(model) : undefined;
   return positive(inferred) ? inferred : undefined;

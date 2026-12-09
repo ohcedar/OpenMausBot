@@ -1,3 +1,4 @@
+import { ColdCheckpointRequired, localCacheEndpoint } from "./cached-checkpoint.ts";
 import { type WireHistory, transcriptContinuation, selectedTranscript, WIRE_HISTORY_MAX_BYTES, WIRE_HISTORY_MAX_MESSAGES, WIRE_HISTORY_MAX_THREADS } from "./openai-chat-support.ts";
 import { createChatCompletion } from "./openai-chat-completion.ts";
 import { ChatContextLimitError, type RuntimeOptions, type OpenAIChatMessage, type Completion, type Usage } from "./openai-chat-support.ts";
@@ -98,7 +99,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
   const completeOn = (route: ModelRoute, messages: OpenAIChatMessage[], model: string, stream: boolean,
     signal?: AbortSignal, onDelta?: (delta: string, kind: "assistant_text" | "reasoning_text") => void,
     tools: ChatToolDefinition[] = [], variant?: string, threadId?: string,
-    extras: Pick<TextGenerationOptions, "onUsage" | "maxOutputTokens"> & { headerContext?: RuntimeHeaderContext; checkpoint?: CheckpointGenerationOptions; onProtocolOutput?: () => void } = {}) =>
+    extras: Pick<TextGenerationOptions, "onUsage" | "maxOutputTokens"> & { headerContext?: RuntimeHeaderContext; checkpoint?: CheckpointGenerationOptions; onProtocolOutput?: () => void; observeChatBody?: (body: Record<string, unknown> | undefined) => void; cachedBody?: Record<string, unknown>; cacheWindow?: number } = {}) =>
     (async () => {
       const release = options.localModel ? await localServerTurn(options.apiUrl, signal, options.localConcurrency) : undefined;
       try { return await completeRaw(route, messages, model, stream, signal, onDelta, tools, extras.onUsage, extras.checkpoint, extras.onProtocolOutput, variant, threadId, extras); }
@@ -112,7 +113,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     signal?: AbortSignal,
     onDelta?: (delta: string, kind: "assistant_text" | "reasoning_text") => void,
     tools: ChatToolDefinition[] = [],
-    variant?: string, threadId?: string, extras: { headerContext?: RuntimeHeaderContext; checkpoint?: CheckpointGenerationOptions; onUsage?: TextGenerationOptions["onUsage"]; onProtocolOutput?: () => void } = {},
+    variant?: string, threadId?: string, extras: { headerContext?: RuntimeHeaderContext; checkpoint?: CheckpointGenerationOptions; onUsage?: TextGenerationOptions["onUsage"]; onProtocolOutput?: () => void; observeChatBody?: (body: Record<string, unknown> | undefined) => void } = {},
   ): Promise<Completion> => {
     for (;;) {
       const attemptedRoute = routes.routeFor(model, tools.length > 0); let replied = false;
@@ -172,6 +173,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     const turnId = newId();
     const abort = new AbortController();
     let messages: OpenAIChatMessage[] = [];
+    let lastChatBody: Record<string, unknown> | undefined;
     let request: OpenAIChatMessage | undefined;
     let record: DeliveredUserMessage | undefined;
     const replies: string[] = [];
@@ -350,7 +352,8 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 if (streamKind === "assistant_text") answerStreamed = true;
                 const shown = holdback && streamKind === "assistant_text" ? holdback.feed(text) : text;
                 if (shown) delta(shown, streamKind);
-              }, tools.definitions, turn.variant, turn.threadId, { headerContext, onProtocolOutput: () => { responseOutput = true; } });
+              }, tools.definitions, turn.variant, turn.threadId, { headerContext, onProtocolOutput: () => { responseOutput = true; },
+                ...(options.driverKind === "openai-compat" && localCacheEndpoint(options.apiUrl) && !options.customHeaders ? { observeChatBody: body => { lastChatBody = body; } } : {}) });
               // A reply cut off at the token limit may be a call cut short; running half of one is worse than saying so.
               const written = holdback && !completion.toolCalls.length && completion.finishReason !== "length" ? textToolCalls(completion.text, tools.definitions) : null;
               unreadable = written?.kind === "unreadable" && !askedAgain;
@@ -650,7 +653,8 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
             if (messages.length <= WIRE_HISTORY_MAX_MESSAGES && Buffer.byteLength(JSON.stringify(messages)) <= WIRE_HISTORY_MAX_BYTES) {
               keepRecent(wireHistory, key, { model, system: systemFor(turn), volatile: promptHalves(turn).volatile, policy: policyFor(turn),
                 catalogFingerprint: JSON.stringify(tools?.definitions ?? []), transcript,
-                transcriptOmitted: reused && previous ? previous.transcriptOmitted : selected.omitted, messages: [...messages] });
+                transcriptOmitted: reused && previous ? previous.transcriptOmitted : selected.omitted, messages: [...messages],
+                ...(lastChatBody && Buffer.byteLength(JSON.stringify(lastChatBody)) <= WIRE_HISTORY_MAX_BYTES ? { lastChatBody, variant: turn.variant } : {}) });
               while (wireHistory.size > WIRE_HISTORY_MAX_THREADS) wireHistory.delete(wireHistory.keys().next().value!);
             } else wireHistory.delete(key);
           } else wireHistory.delete(key);
@@ -700,9 +704,33 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     const abort = new AbortController();
     helperAborts.add(abort);
     try {
-      const completion = await complete(messages, model, true, AbortSignal.any([checkpoint.signal, abort.signal]), (delta, kind) =>
-        checkpoint.onProgress?.(kind === "assistant_text" ? { textDelta: delta } : { reasoningDelta: delta }),
-      [], checkpoint.variant, undefined, { onUsage: checkpoint.onUsage, checkpoint });
+      const signal = AbortSignal.any([checkpoint.signal, abort.signal]);
+      const progress = (delta: string, kind: "assistant_text" | "reasoning_text") =>
+        checkpoint.onProgress?.(kind === "assistant_text" ? { textDelta: delta } : { reasoningDelta: delta });
+      let completion: Completion | undefined;
+      const cache = checkpoint.cachedContext;
+      const cached = cache && wireHistory.get(JSON.stringify([cache.threadId, cache.botId]));
+      if (cache && cached?.lastChatBody && !system && !checkpoint.continuation && !checkpoint.structuredJson
+        && options.driverKind === "openai-compat" && localCacheEndpoint(options.apiUrl) && !options.customHeaders
+        && cached.model === model && cached.transcriptOmitted === 0 && transcriptContinuation(cache.transcript, cached)?.length === 0
+        && cached.messages.every(message => typeof message.content === "string" || message.content === null)) {
+        const previousBody = cached.lastChatBody;
+        const prior = previousBody.messages;
+        const tools = previousBody.tools;
+        if (Array.isArray(prior) && JSON.stringify(cached.messages.slice(0, prior.length)) === JSON.stringify(prior) && (tools === undefined || Array.isArray(tools))) {
+          try {
+            completion = await completeOn("chat", [...cached.messages, { role: "user", content: prompt }], model, true,
+              signal, progress, (tools ?? []) as ChatToolDefinition[], cached.variant, cache.threadId,
+              { onUsage: checkpoint.onUsage, checkpoint: { ...checkpoint, effort: undefined }, cachedBody: previousBody, cacheWindow: cache.window });
+            if (Array.isArray(tools) && tools.length && textToolCalls(completion.text, tools as ChatToolDefinition[])) {
+              throw new ChatProtocolError("provider wrote a tool call instead of isolated checkpoint prose");
+            }
+          } catch (error) {
+            if (!(error instanceof ColdCheckpointRequired)) throw error;
+          }
+        }
+      }
+      completion ??= await complete(messages, model, true, signal, progress, [], checkpoint.variant, undefined, { onUsage: checkpoint.onUsage, checkpoint });
       if (completion.toolCalls.length) throw new ChatProtocolError("provider returned tool calls to an isolated text helper");
       if (completion.finishReason !== "stop" && completion.finishReason !== "length") {
         throw new ChatProtocolError(`isolated text completion ended with ${completion.finishReason ?? "no stop reason"}`);

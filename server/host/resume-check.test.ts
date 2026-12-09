@@ -149,3 +149,24 @@ describe("checkpoint-aware extracted replay inputs", () => {
     expect(result.selection.transcript.at(-1)?.id).toBe(history.at(-1)?.id);
   });
 });
+
+it("replays the complete 65KB portable checkpoint and literal tail on a known million-token OpenCode model", () => {
+  const source = "x".repeat(64_560);
+  const history: ContextMessage[] = [
+    { id: "folded", role: "user", text: "earlier verified source" },
+    { id: "tail", role: "user", text: "literal tail ".repeat(4_600) },
+    { id: "checkpoint", role: "assistant", text: source },
+    { id: "next", role: "user", text: "follow up" },
+  ];
+  const h = createResumeCheck({ store: { taskByThread: () => undefined, activePath: () => [] },
+    folderToFollow: () => undefined, externalMarker: () => undefined, strictResume: () => false,
+    currentBot: () => null, directContext: () => history, latestCompaction: () => ({ id: "checkpoint", summary: source, firstKeptId: "tail", foldedThroughId: "folded", tokensBefore: 35_000, by: "person" }),
+    context: () => undefined, everyBotRules: () => undefined, sectionPrompt: () => "" });
+  const instance = { instanceId: "opencode", driverKind: "opencodeGo", models: { default: "splash-local/unsloth/Qwen4-35B-A3B-GGUF:UD-Q5_K_M", options: [{ id: "splash-local/unsloth/Qwen4-35B-A3B-GGUF:UD-Q5_K_M", label: "Local Qwen", contextWindow: 1_048_576 }] } } as const;
+  const selection = h.replayInputs(bot, "thread", [], new Set(), instance as any, "splash-local/unsloth/Qwen4-35B-A3B-GGUF:UD-Q5_K_M").selection;
+  expect(selection.compacted).toBe(1);
+  expect(selection.shortened).toEqual([]);
+  expect(selection.transcript.map(m => m.id)).toEqual(["checkpoint", "tail", "next"]);
+  expect(selection.transcript[0]!.text).toContain(source);
+  expect(selection.transcript[1]!.text).toEqual(history[1]!.text);
+});

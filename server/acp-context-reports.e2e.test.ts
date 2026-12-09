@@ -9,6 +9,7 @@ import { waitForExit } from "./testing/cleanup.ts";
 
 const MODEL = "fixture/context";
 const REPORTED_WINDOW = 200_000;
+const FIXTURE_PROSE = "Keep the quarterly report in the shared folder and name charts after their source tables.";
 // Long enough that three exchanges are a few hundred tokens of transcript.
 const LINE = "Keep the quarterly report in the shared folder, name each chart after its source table, and say which figures changed since the last draft. ";
 const ASKS = ["FIRST", "SECOND", "THIRD", "FOURTH"].map((label) => `${label} ${LINE}${LINE}`.trimEnd());
@@ -86,7 +87,7 @@ async function withAcpServer(run: () => Promise<void>): Promise<void> {
       driver: "opencodeGo", displayName: "Context fixture",
       config: { cli: fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url)) },
       environment: { FAKE_ACP_MODELS: MODEL, FAKE_ACP_USAGE_UPDATES_FILE: usageFile, FAKE_ACP_UPDATES_FILE: updatesFile,
-        FAKE_ACP_DUMP: acpDump, FAKE_ACP_DUMP_PROMPT: "1" },
+        FAKE_ACP_DUMP: acpDump, FAKE_ACP_DUMP_PROMPT: "1", FAKE_ACP_TEXT_REPLY: FIXTURE_PROSE },
     };
     writeFileSync(configPath, JSON.stringify(config));
     const log = openSync(logPath, "a", 0o600);
@@ -105,7 +106,7 @@ async function withAcpServer(run: () => Promise<void>): Promise<void> {
   }
 }
 
-it("reports ACP context without fabricating a checkpoint on an engine that cannot generate one", () => withAcpServer(async () => {
+it("reports ACP context but times a portable checkpoint from actual transcript and settings", () => withAcpServer(async () => {
   // Default 80% threshold; a few hundred tokens of transcript never folds, whatever the agent reports.
   const quiet = await conversation("Quiet agent");
   const full = await conversation("Nearly full agent", 190_000);
@@ -114,24 +115,23 @@ it("reports ACP context without fabricating a checkpoint on an engine that canno
   expect(quiet.context).toBeUndefined();
   expect(full.context).toEqual({ tokens: 190_000, window: REPORTED_WINDOW });
 
-  // A low threshold cannot force this engine to create an unsupported checkpoint.
+  // A low threshold folds the source, regardless of the engine meter.
   expect((await api("PATCH", "/api/config", { context: { compactAt: 100 } })).status).toBe(200);
   const folded = await conversation("Quiet agent, low threshold");
   const empty = await conversation("Nearly empty agent, low threshold", 10);
-  expect(folded.compactions).toEqual([0, 0, 0, 0]);
+  expect(folded.compactions).toEqual([0, 0, 0, 1]);
   expect(empty.compactions).toEqual(folded.compactions);
   expect(folded.context).toBeUndefined();
   expect(empty.context).toEqual({ tokens: 10, window: REPORTED_WINDOW });
   for (const result of [folded, empty]) {
     expect(result.originalHistoryPreserved).toBe(true);
     expect(result.userTexts).toEqual(ASKS);
-    expect(result.checkpoint).toBeUndefined();
-    expect(result.prompt).not.toContain(CONVERSATION_CHECKPOINT_PREFIX);
+    expect(result.checkpoint).toMatchObject({ compaction: { format: "prose", summary: FIXTURE_PROSE } });
     expect(result.prompt).toContain(ASKS.at(-1));
   }
 }), 180_000);
 
-it("preserves a long OpenCode transcript and continues after an unsupported manual checkpoint", () => withAcpServer(async () => {
+it("preserves a long OpenCode transcript and continues from a portable manual checkpoint", () => withAcpServer(async () => {
   reports(REPORTED_WINDOW / 2);
   const bot = await acpBot("Checkpoint replay");
   const threadId = bot.activeTaskId;
@@ -150,14 +150,15 @@ it("preserves a long OpenCode transcript and continues after an unsupported manu
   expect((await api("POST", `/api/bots/${bot.id}/compact`, { threadId })).status).toBe(202);
   await wait();
   const attempted = await messages();
-  expect(attempted.filter(message => message.kind === "compaction")).toEqual([]);
-  expect(attempted.at(-1)).toMatchObject({ kind: "activity", tool: { ok: false, name: expect.stringContaining("does not support tool-free streaming checkpoints; original history retained") } });
+  expect(attempted.filter(message => message.kind === "compaction")).toHaveLength(1);
+  expect(attempted.at(-1)).toMatchObject({ kind: "compaction", compaction: { format: "prose", summary: FIXTURE_PROSE, by: "person" } });
   const content = (rows: any[]) => rows.map(({ id, parentId, kind, role, text }) => ({ id, parentId, kind, role, text }));
   expect(content(attempted.slice(0, before.length))).toEqual(content(before));
-  const followUp = "Continue after the unsupported checkpoint.";
+  const followUp = "Continue after the portable checkpoint.";
   await send(followUp);
   const prompt = conversationPrompt();
-  expect(prompt).not.toContain(CONVERSATION_CHECKPOINT_PREFIX);
+  expect(prompt).toContain(CONVERSATION_CHECKPOINT_PREFIX);
+  expect(prompt).toContain(FIXTURE_PROSE);
   expect(prompt).toContain(followUp);
   const after = await messages();
   expect(after.slice(0, before.length).map(message => message.id)).toEqual(before.map(message => message.id));

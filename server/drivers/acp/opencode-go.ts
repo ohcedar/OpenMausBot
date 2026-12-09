@@ -397,6 +397,50 @@ function opencodeConfigDir(env: Record<string, string | undefined>): string {
   return join(env.XDG_CONFIG_HOME || join(home, ".config"), "opencode");
 }
 
+/** OpenCode 2 ACP lists model IDs but omits configured limits, and its CLI no longer supplies verbose metadata. */
+export function configuredOpenCodeModelWindows(env: Record<string, string | undefined>): Map<string, number> {
+  const windows = new Map<string, number>();
+  const record = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+  const apply = (text: string | undefined) => {
+    if (!text) return;
+    const provider = record(record(parseJsonc(text)).provider);
+    for (const [providerId, config] of Object.entries(provider)) {
+      for (const [modelId, model] of Object.entries(record(record(config).models))) {
+        const limit = record(record(model).limit);
+        if (!Object.hasOwn(limit, "context")) continue;
+        const id = `${providerId}/${modelId}`;
+        const context = limit.context;
+        if (validModelSlug(id) && typeof context === "number" && Number.isSafeInteger(context) && context > 0) windows.set(id, context);
+        else windows.delete(id);
+      }
+    }
+  };
+  const global = opencodeConfigDir(env);
+  for (const name of ["config.json", "opencode.json", "opencode.jsonc"]) apply(readText(join(global, name)));
+  if (env.OPENCODE_CONFIG) apply(readText(env.OPENCODE_CONFIG));
+  const home = env.HOME || env.USERPROFILE || homedir();
+  for (const folder of [join(home, ".opencode"), ...(env.OPENCODE_CONFIG_DIR ? [env.OPENCODE_CONFIG_DIR] : [])]) {
+    for (const name of ["opencode.json", "opencode.jsonc"]) apply(readText(join(folder, name)));
+  }
+  apply(env.OPENCODE_CONFIG_CONTENT);
+  return windows;
+}
+
+function withConfiguredModelWindows(catalog: ModelCatalog, env: Record<string, string | undefined>): ModelCatalog {
+  const windows = configuredOpenCodeModelWindows(env);
+  const options = catalog.options.map(option => {
+    const contextWindow = windows.get(option.id);
+    return contextWindow === undefined || option.contextWindow !== undefined ? option : { ...option, contextWindow };
+  });
+  if (options.every((option, i) => option === catalog.options[i])) return catalog;
+  const enriched = { ...catalog, options };
+  // Config-derived metadata must be re-read after restart; never treat its cached value as independently confirmed.
+  unconfirmedModelCatalog(enriched);
+  const prices = catalogPrices.get(catalog);
+  if (prices) catalogPrices.set(enriched, prices);
+  return enriched;
+}
+
 /** Upsert an openai-compatible provider so OpenCode can select host/model. */
 export function ensureOpenCodeInjectModel(
   modelId: string,
@@ -749,6 +793,7 @@ const support = (
     },
     modelVariants: true,
   approvalReview: true,
+  checkpointText: true,
   configureApprovalReviewEnv: (env) => {
     env.OPENCODE_DISABLE_PROJECT_CONFIG = "1";
     env.OPENCODE_PERMISSION = JSON.stringify(Object.fromEntries([
@@ -809,7 +854,7 @@ const support = (
         if (fresh) markOpenCodeCatalogRefreshed(instanceId, (sources.now ?? Date.now)());
         await refreshLiveModelLists(environment, { lists: sources.liveLists, fetch: sources.fetch, now: sources.now });
         declareLiveOpenCodeModels(environment, sources.liveLists);
-        catalog = await loadCatalog(environment, config.cli, { refresh: fresh === true, allowEnv });
+        catalog = withConfiguredModelWindows(await loadCatalog(environment, config.cli, { refresh: fresh === true, allowEnv }), environment);
         return mergeLocalInject(catalog, environment);
       } finally {
         generation++;

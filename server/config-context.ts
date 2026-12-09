@@ -11,6 +11,7 @@ export const contextSettingsSchema = z.object({
     compactAt: z.number().positive().max(10_000_000).optional(),
     autoCompact: z.boolean().optional(),
     roomCompactAt: z.number().positive().max(10_000_000).optional(),
+    checkpointStrategy: z.enum(["native-first", "portable"]).optional(),
     checkpointOutputTokens: z.number().int().min(256).max(32_768).optional(),
     checkpointTailTokens: z.number().int().min(1).max(128_000).optional(),
     checkpointPrefillTimeoutMs: z.number().int().min(1_000).nullable().optional(),

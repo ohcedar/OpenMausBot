@@ -73,6 +73,8 @@ export interface WireHistory {
   transcript: NonNullable<SendTurnInput["transcript"]>;
   transcriptOmitted: number;
   messages: OpenAIChatMessage[];
+  lastChatBody?: Record<string, unknown>;
+  variant?: string;
 }
 
 export const WIRE_HISTORY_MAX_THREADS = 8;

@@ -10,6 +10,7 @@ import { recordEvents, type EventRecorder } from "../../testing/events.ts";
 import type { ModelCatalog, ProviderInstance } from "../../contracts.ts";
 import {
   createOpenCodeDriver,
+  configuredOpenCodeModelWindows,
   discoverOpenCodeModels,
   openCodeSpawnFingerprint,
   resetOpenCodeModelCache,
@@ -74,6 +75,29 @@ async function start(
 }
 
 describe("OpenCode Refresh", () => {
+  it("retains an explicitly configured one-million-token native model limit when OpenCode 2 ACP omits it", async () => {
+    const native = "splash-local/unsloth/Qwen4-35B-A3B-GGUF:UD-Q5_K_M";
+    const { env, scratch } = home(native, native);
+    const config = join(scratch, "config.jsonc");
+    writeFileSync(config, JSON.stringify({ provider: { "splash-local": { models: {
+      "unsloth/Qwen4-35B-A3B-GGUF:UD-Q5_K_M": { limit: { context: 1_048_576, output: 65_536 } },
+      "not-offered": { limit: { context: 99_999 } },
+    } } } }));
+    env.OPENCODE_CONFIG = config;
+    expect(configuredOpenCodeModelWindows(env).get(native)).toBe(1_048_576);
+    const { instance } = await start("opencode-v2-configured-window", env, async () => ({
+      default: native, options: [{ id: native, label: "Local Qwen" }, { id: "other/model", label: "Other" }],
+    }));
+    expect(instance.models.options.find(option => option.id === native)?.contextWindow).toBe(1_048_576);
+    expect(instance.models.options.find(option => option.id === "other/model")?.contextWindow).toBeUndefined();
+    expect(instance.models.options.find(option => option.id.endsWith("not-offered"))).toBeUndefined();
+    writeFileSync(config, JSON.stringify({ provider: { "splash-local": { models: {
+      "unsloth/Qwen4-35B-A3B-GGUF:UD-Q5_K_M": { limit: { context: 262_144 } },
+    } } } }));
+    await instance.refreshModels?.();
+    expect(instance.models.options.find(option => option.id === native)?.contextWindow).toBe(262_144);
+  });
+
   it("re-reads the provider's models past OpenCode's own models cache", async () => {
     const { env } = home(STALE, FRESH);
     expect(ids(await discoverOpenCodeModels(env, FAKE_CLI))).not.toContain("venice/deepseek-v4-1-flash-uncensored");

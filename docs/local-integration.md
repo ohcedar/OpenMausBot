@@ -31,6 +31,12 @@ retired integration branch or frozen PR branches.
 
 The December 9 compact selection follows the current upstream test-file split; retain the December 8 discovery retirement and exact protocol-history intent. Keep all testing local. Dated guard receipts identify the exact candidate/package and any gaps.
 
+### Portable checkpoint strategy
+
+The December 9 user-directed setting defaults Codex and OpenCode to Maus-owned cumulative prose with the existing literal tail. Their native agent fork APIs cannot establish a tool-excluded, byte/token-identical provider prefix, so use the restricted independent helper and record cold-cache behavior honestly. Direct local compatible chat sessions can attempt a cache-assisted request only with exact retained wire context, matching rendered-token proxy and actual count checks, `tool_choice: none` and no tool execution; reported cached input is evidence, not a promise of residency. The optional `context.checkpointStrategy: "native-first"` retains native-first behavior for compatible configurations; `"portable"` opts other engines with qualified helpers into portable preference. A native engine's own background compaction can still happen, without becoming a portable checkpoint.
+
+For OpenCode 2, source missing model capacity from exact configured provider/model metadata and keep the selected model confirmed. Do not alter the user's configuration files during verification. Verify native and mock runner behavior with temporary homes, local synthetic endpoints, no real tool calls, and durable-history tests before release.
+
 ## Updating upstream with the safety entry point
 
 Deployment requires integrating the verified safety-tool commit into maintained

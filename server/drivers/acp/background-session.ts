@@ -2,12 +2,14 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { skipSubscriptionAuthForLocalInject, type AcpConfig, type AcpSupport } from "./core.ts";
-import type { TextGenerationOptions, SendTurnInput, ModelCatalog } from "../../contracts.ts";
+import type { TextGenerationOptions, SendTurnInput, ModelCatalog, CheckpointGenerationOptions } from "../../contracts.ts";
 import { newId } from "../../contracts.ts";
 import { spawnCli, killCliTree } from "../../procs.ts";
 import { applyOneShotEnv, oneShotTurnModel, runAcpOneShot } from "./background-text.ts";
 import { instanceEnvNames } from "../../bot-box/env.ts";
 import { selectExactReviewModel } from "./model-config.ts";
+import { decodeInjectId } from "../local-inject.ts";
+import { typedOpenCodeModel } from "../../../shared/opencode-model-id.ts";
 
 export function createAcpBackgroundText(deps: {
   support: AcpSupport; config: AcpConfig; instanceId: string;
@@ -18,19 +20,24 @@ export function createAcpBackgroundText(deps: {
 }) {
   const { support, config, instanceId, childEnv } = deps;
   return async (
-    prompt: string, options: TextGenerationOptions = {}, review?: { model: string; variant?: string },
+    prompt: string, options: TextGenerationOptions = {}, review?: { model: string; variant?: string; checkpoint?: CheckpointGenerationOptions },
   ): Promise<string> => {
     if (deps.startupModelRefresh) await deps.startupModelRefresh;
+    options.signal?.throwIfAborted();
+    const checkpoint = review?.checkpoint;
+    const injected = checkpoint ? decodeInjectId(review.model) : null;
+    const exactModel = review && checkpoint ? typedOpenCodeModel(review.model) ?? (injected ? `${injected.host}/${injected.model}` : review.model) : review?.model;
     const turnConfig: AcpConfig = { ...config, fullAuto: false };
     const env = childEnv(turnConfig);
     if (support.requireAuthenticationBeforeSpawn && !(await support.isAuthenticated(env, turnConfig, instanceId, instanceEnvNames(deps.environment, env)))) {
       throw new Error(support.loginNote);
     }
+    if (checkpoint && !support.configureApprovalReviewEnv) throw new Error("Engine does not guarantee a restricted text session");
     const cwd = mkdtempSync(join(await support.oneShotFolder?.() ?? tmpdir(), "omb-acp-memory-"));
     try {
       const turnModel = review ? undefined : oneShotTurnModel(support, env, options, deps.models());
       const turn = { threadId: `memory-text-${newId()}`, text: prompt, approvalMode: "ask", cwd,
-        ...(review ? { model: review.model, variant: review.variant } : turnModel ? { model: turnModel } : {}) } as SendTurnInput;
+        ...(review ? { model: exactModel!, variant: review.variant } : turnModel ? { model: turnModel } : {}) } as SendTurnInput;
       const context = { fullAuto: false as const, cwd, threadId: turn.threadId, mcpServers: [] as [], ...(turnModel ? { model: turnModel } : {}) };
       const model = review ? undefined : applyOneShotEnv(support, env, options, deps.models(), context);
       if (review) support.applyTurnEnv?.(env, context);
@@ -56,7 +63,7 @@ export function createAcpBackgroundText(deps: {
         configure: async ({ request, sessionId, session }) => {
           if (review) {
             await selectExactReviewModel({ request, sessionId, session, displayName: support.displayName,
-              modelConfigId: support.selectModel?.configId, model: review.model, variant: review.variant });
+              modelConfigId: support.selectModel?.configId, model: exactModel!, variant: review.variant });
           }
           if (support.configureSession) await support.configureSession({
             request,
@@ -72,7 +79,7 @@ export function createAcpBackgroundText(deps: {
           return review ? { model: review.model } : undefined;
         },
         options,
-        ...(review ? { maxOutputChars: 8_192 } : {}),
+        ...(checkpoint ? { checkpoint } : review ? { maxOutputChars: 8_192 } : {}),
       });
     } finally {
       // On Windows the engine can hold the folder a moment after exit.

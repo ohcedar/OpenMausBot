@@ -457,12 +457,12 @@ it.each([
   }
 }, false, { FAKE_CLAUDE_CONTEXT_TOKENS: String(tokens) }), 90_000);
 
-async function codexFixture(test: (f: Awaited<ReturnType<typeof codexSetup>>) => Promise<void>, fakeEnv: NodeJS.ProcessEnv = {}) {
-  const f = await codexSetup(fakeEnv);
+async function codexFixture(test: (f: Awaited<ReturnType<typeof codexSetup>>) => Promise<void>, fakeEnv: NodeJS.ProcessEnv = {}, portable = false) {
+  const f = await codexSetup(fakeEnv, portable);
   try { await test(f); } finally { await f.close(); }
 }
 
-async function codexSetup(fakeEnv: NodeJS.ProcessEnv) {
+async function codexSetup(fakeEnv: NodeJS.ProcessEnv, portable = false) {
   const scratch = mkdtempSync(join(tmpdir(), "omb-codex-compact-e2e-"));
   const callLog = join(scratch, "codex-calls.ndjson");
   const env = { ...process.env, FAKE_CODEX_MODE: "happy", FAKE_CODEX_CALL_LOG: callLog, FAKE_CODEX_THREAD_IDS: "distinct", FAKE_CODEX_CONTEXT_TOKENS: "1000,1000,270000",
@@ -496,6 +496,7 @@ async function codexSetup(fakeEnv: NodeJS.ProcessEnv) {
         throw error;
       }
     };
+    await api("/api/config", { context: portable ? { autoCompact: false } : { checkpointStrategy: "native-first" } }, "PATCH");
     const holdCompaction = () => writeFileSync(join(scratch, "compact-hold"), "");
     const releaseCompaction = () => rmSync(join(scratch, "compact-hold"), { force: true });
     const bot = (await cli("new-bot", "--name", "Codex context probe")).bot;
@@ -595,6 +596,19 @@ const foldedToNewThread = async (f: Awaited<ReturnType<typeof codexSetup>>, oldS
   await expect.poll(() => f.cursor()).toBe(next.thread);
   expect(next.text).toContain(CONVERSATION_CHECKPOINT_PREFIX);
 };
+
+it("uses the default Maus-owned prose checkpoint on Codex without touching its warm native session", () => codexFixture(async f => {
+  await f.longConversation();
+  const session = f.cursor();
+  const durable = (rows: any[]) => rows.map(({ id, parentId, role, kind, text }) => ({ id, parentId, role, kind, text }));
+  const original = await f.messages();
+  await f.compact();
+  expect(await f.engineRows()).toEqual([]);
+  expect(f.cursor()).toBe(session);
+  expect(durable((await f.messages()).slice(0, original.length))).toEqual(durable(original));
+  await foldedToNewThread(f, session);
+  expect(f.turnTexts().at(-1)?.text).toContain("THIRD correction");
+}, {}, true), 90_000);
 
 it("Compact now compacts a Codex conversation in place on its kept process: the next message goes on in the same thread, with nothing resent and nothing folded", () => codexFixture(async f => {
   await f.longConversation();

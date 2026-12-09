@@ -1,6 +1,6 @@
 // One tool-free ACP exchange for memory upkeep or approval review: a fresh process and session, no MCP servers, an empty
 // folder. It fails closed: any agent request, or any tool call it reports, ends the call.
-import type { ModelCatalog, TextGenerationOptions, TextGenerationUsage } from "../../contracts.ts";
+import type { ModelCatalog, TextGenerationOptions, TextGenerationUsage, CheckpointGenerationOptions } from "../../contracts.ts";
 import type { BoxSpawnOptions, killCliTree, spawnCli } from "../../procs.ts";
 import { acpModelOption } from "./config-options.ts";
 import type { AcpSupport } from "./core.ts";
@@ -89,6 +89,7 @@ export interface AcpOneShotInput {
   options?: TextGenerationOptions;
   timeoutMs?: number;
   maxOutputChars?: number;
+  checkpoint?: CheckpointGenerationOptions;
 }
 
 const REFUSAL = "OpenMausBot background text allows no tools, files, terminals or approvals.";
@@ -103,12 +104,14 @@ export function runAcpOneShot(input: AcpOneShotInput): Promise<string> {
     let buffer = "";
     let received = 0;
     let output = "";
+    let outputBytes = 0;
     let sessionId: string | null = null;
     let model: string | undefined;
     let usage: TextGenerationUsage | undefined;
     let nextId = 1;
     const pending = new Map<number, { resolve: (value: any) => void; reject: (error: Error) => void }>();
 
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const finish = async (error?: Error) => {
       if (settled) return;
       settled = true;
@@ -118,7 +121,7 @@ export function runAcpOneShot(input: AcpOneShotInput): Promise<string> {
       pending.clear();
       // Windows keeps the session folder locked until the process exits.
       await input.kill(child).catch(() => undefined);
-      if (!error && usage) {
+      if ((!error || input.checkpoint) && usage) {
         try {
           onUsage?.(usage);
         } catch {
@@ -130,8 +133,13 @@ export function runAcpOneShot(input: AcpOneShotInput): Promise<string> {
       else resolve(output.trim());
     };
     const abort = () => finish(new Error(`${name} background call aborted`));
-    const timer = setTimeout(() => finish(new Error(`${name} background call timed out`)), input.timeoutMs ?? input.options?.timeoutMs ?? BACKGROUND_TEXT_TIMEOUT_MS);
-    timer.unref?.();
+    const armDeadline = (ms: number | null) => {
+      clearTimeout(timer);
+      if (ms === null) return;
+      timer = setTimeout(() => finish(new Error(`${name} background call timed out`)), ms);
+      timer.unref?.();
+    };
+    armDeadline(input.checkpoint ? BACKGROUND_TEXT_TIMEOUT_MS : input.timeoutMs ?? input.options?.timeoutMs ?? BACKGROUND_TEXT_TIMEOUT_MS);
 
     const send = (message: unknown) => {
       if (settled) return;
@@ -174,7 +182,17 @@ export function runAcpOneShot(input: AcpOneShotInput): Promise<string> {
         const text = update?.content?.text;
         if (typeof text !== "string") return;
         output += text;
-        if (output.length > (input.maxOutputChars ?? BACKGROUND_TEXT_MAX_CHARS)) finish(new Error(`${name} background answer exceeded its limit`));
+        outputBytes += Buffer.byteLength(text);
+        if (input.checkpoint) {
+          armDeadline(input.checkpoint.idleTimeoutMs);
+          if (outputBytes > Math.min(BACKGROUND_TEXT_MAX_CHARS, input.checkpoint.maxTokens * 4)) {
+            finish(new Error(`${name} checkpoint exceeded its output allowance`));
+            return;
+          }
+          try { input.checkpoint.onProgress?.({ textDelta: text }); } catch {
+            finish(new Error(`${name} checkpoint progress callback failed`));
+          }
+        } else if (output.length > (input.maxOutputChars ?? BACKGROUND_TEXT_MAX_CHARS)) finish(new Error(`${name} background answer exceeded its limit`));
       }
     };
 
@@ -244,12 +262,14 @@ export function runAcpOneShot(input: AcpOneShotInput): Promise<string> {
       const configured = await input.configure?.({ request: (method, params) => request(method, params), sessionId: session.sessionId, session });
       if (configured?.model) model = configured.model;
       if (!configured?.model && !input.model && input.configuredModel) model = input.configuredModel;
+      if (input.checkpoint) armDeadline(input.checkpoint.prefillTimeoutMs);
       const result = await request("session/prompt", { sessionId, prompt: [{ type: "text", text: input.prompt }] });
       const reported = result?.usage ?? result?._meta ?? {};
       const count = (value: unknown) => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined);
       if (count(reported.inputTokens) !== undefined || count(reported.outputTokens) !== undefined) {
         usage = { model: model ?? input.defaultModel, input: count(reported.inputTokens), output: count(reported.outputTokens) };
       }
+      if (input.checkpoint && usage?.output !== undefined && usage.output > input.checkpoint.maxTokens) throw new Error(`${name} checkpoint exceeded its token allowance`);
       if (result?.stopReason !== "end_turn") throw new Error(`${name} background call stopped: ${String(result?.stopReason ?? "unknown")}`);
       finish();
     })().catch((error: unknown) => finish(error instanceof Error ? error : new Error(String(error))));

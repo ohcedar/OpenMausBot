@@ -363,4 +363,39 @@ describe("ACP memory one-shot (generateMemoryText)", () => {
     process.env.FAKE_ACP_MODE = "permission";
     await expect(engine.reviewPermission!("Review input", { model: "review-model" })).rejects.toThrow(/may not use|tried to use a tool/);
   });
+  it("generates OpenCode portable prose in a distinct exact-model restricted session", async () => {
+    process.env.FAKE_ACP_MODELS = "fixture/default,fixture/qwen";
+    process.env.FAKE_ACP_TEXT_REPLY = "The chart names match the source table.";
+    process.env.FAKE_ACP_DUMP = join(scratch, "checkpoint.json");
+    process.env.FAKE_ACP_DUMP_PROMPT = "1";
+    const engine = await create(createOpenCodeDriver(async () => ({ default: "fixture/default", options: [
+      { id: "fixture/default", label: "default" }, { id: "fixture/qwen", label: "local Qwen", contextWindow: 1_048_576 },
+    ] })));
+    const signal = new AbortController().signal;
+    const result = await engine.generateCheckpoint!("Summarize the benign plan", { model: "typed::fixture/qwen", signal, maxTokens: 256, prefillTimeoutMs: 5_000, idleTimeoutMs: 5_000 });
+    expect(result).toEqual({ text: "The chart names match the source table.", stopReason: "stop" });
+    const session = JSON.parse(readFileSync(`${process.env.FAKE_ACP_DUMP}.session.json`, "utf8"));
+    const launch = JSON.parse(readFileSync(process.env.FAKE_ACP_DUMP, "utf8"));
+    expect(session.mcpServers).toEqual([]);
+    expect(existsSync(session.cwd)).toBe(false);
+    expect(JSON.parse(launch.env.OPENCODE_PERMISSION)).toMatchObject({ "*": "deny", read: "deny", bash: "deny", task: "deny", webfetch: "deny" });
+    expect(launch.env.OPENCODE_DISABLE_PROJECT_CONFIG).toBe("1");
+    const opts = { model: "fixture/qwen", signal, maxTokens: 256, prefillTimeoutMs: 5_000, idleTimeoutMs: 5_000 };
+    process.env.FAKE_ACP_MODEL_STICKS = "1";
+    await expect(engine.generateCheckpoint!("summary", opts)).rejects.toThrow(/did not select/);
+    delete process.env.FAKE_ACP_MODEL_STICKS;
+    process.env.FAKE_ACP_TEXT_REPLY = "x".repeat(1100);
+    await expect(engine.generateCheckpoint!("summary", opts)).rejects.toThrow(/output allowance/);
+    delete process.env.FAKE_ACP_TEXT_REPLY;
+    process.env.FAKE_ACP_MODE = "permission";
+    await expect(engine.generateCheckpoint!("summary", opts)).rejects.toThrow(/may not use|tried to use a tool/);
+    process.env.FAKE_ACP_MODE = "hang";
+    const controller = new AbortController();
+    const pending = engine.generateCheckpoint!("summary", { ...opts, signal: controller.signal });
+    setTimeout(() => controller.abort(), 200);
+    await expect(pending).rejects.toThrow(/aborted/);
+    await expect(engine.generateCheckpoint!("summary", { ...opts, prefillTimeoutMs: 200 })).rejects.toThrow(/timed out/);
+
+  });
+
 });
