@@ -674,6 +674,9 @@ export class PermissionReviewOutputLimitError extends Error {
 export const PERMISSION_REVIEW_IDLE_TIMEOUT_MS = 5 * 60_000;
 export const PERMISSION_REVIEW_SYSTEM_PROMPT = APPROVAL_REVIEW_RUBRIC;
 
+/** Qualified current native occupancy; removable material is a conservative estimate. */
+export interface NativeContextEvidence { tokens: number; window?: number; baselineTokens?: number; reducibleTokens: number; revision: string }
+
 export interface ProviderInstance {
   readonly instanceId: InstanceId;
   readonly driverKind: DriverKind;
@@ -713,6 +716,7 @@ export interface ProviderInstance {
   generateCheckpoint?(prompt: string, options: CheckpointGenerationOptions): Promise<CheckpointGenerationResult>;
   /** Some drivers can only isolate specific model routes; an unsupported model keeps bounded replay. */
   checkpointModelSupported?(model: string): boolean;
+  readNativeContextEvidence?(session: string, sourceModel: string): NativeContextEvidence | null;
   readNativeCheckpointHistory?(session: string, sourceModel: string, botId: string, signal: AbortSignal): NativeCheckpointHistory;
   generateText?(prompt: string, options?: TextGenerationOptions): Promise<string>;
   generateMemoryText?(prompt: string, options?: TextGenerationOptions): Promise<string>;

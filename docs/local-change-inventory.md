@@ -3,6 +3,10 @@
 The intent below is extracted from the preserved snapshot diffs/history and current implementation, not PR titles. This is the behavior to assess on every upstream update; published snapshots are evidence, not a routine merge queue. Refresh existing PR branches only on explicit user direction. Exact snapshot/ref identities remain in [the manifest](local-integration-manifest.json).
 
 
+## 2026-12-09 source-qualified automatic context trigger (user-approved)
+
+Use settled exact-model/cursor native OpenCode step usage for automatic thresholds, not the generic display-only ACP meter; require known capacity and meaningful conservatively estimated removable native or older durable material. Preserve the existing 80% pre-send and 68% idle thresholds, floor/anti-thrash rules, 10K whole-exchange literal tail and cumulative prose strategy. Do not replace an unchanged or insufficiently reducing checkpoint. Native-only supplements can update an applied checkpoint without moving its original cut. See the [context audit](verification/context-audit-2026-12-09.md).
+
 ## 2026-12-09 live context audit
 
 The direct chat composer now treats per-call occupancy separately from total usage and cache cost. Qualified OpenCode steps, Codex token notifications and direct API request estimates update the gauge during work; missing totals stay unknown. A new checkpoint has a portable replay subtotal and reports folded/kept entry counts. OpenCode ordinary folds also consider bounded, qualified native tool receipts; when the source cannot be verified the marker discloses saved-chat-only coverage. The user-directed literal-tail target is now 10K estimated tokens; older checkpoints and the prose size limit are unchanged. See [context audit](verification/context-audit-2026-12-09.md).

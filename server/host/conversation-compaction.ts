@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { replayToolCalls, selectReplay } from "../context-rebuild.ts";
 import type { ContextMessage } from "../delta-context.ts";
 import { COMPAT_CHECKPOINT_OUTPUT_TOKENS, COMPAT_CHECKPOINT_SOURCE_BATCH_BYTES, draftProseSummary, foldPoint, type CheckpointSource } from "../compaction-summary.ts";
-import { compactionReading, compactionContextWindow, modelContextReading } from "../context-budget.ts";
+import { compactionReading, compactionContextWindow, knownContextWindowFor, modelContextReading } from "../context-budget.ts";
 import { autoCompactWindow } from "../drivers/claude-checkpoint.ts";
 import type { AppConfig } from "../config.ts";
 import type { BotRecord, Message, Store } from "../store.ts";
@@ -26,6 +26,13 @@ export function createConversationCompaction(deps: {
   summarizing?(threadId: string, active: boolean): void;
 }) {
   const compactionControllers = new Map<string, { generation: string; controller: AbortController }>();
+  // A failed or low-yield automatic native attempt should not repeat on the very
+  // same input at idle and again before the next send. Explicit manual retries are allowed.
+  const attemptedNative = new Map<string, string>();
+  const noteAttempt = (threadId: string, key: string) => {
+    attemptedNative.delete(threadId); attemptedNative.set(threadId, key);
+    if (attemptedNative.size > 512) attemptedNative.delete(attemptedNative.keys().next().value!);
+  };
  async function compactConversation(input: {
   bot: BotRecord; threadId: string; generation: string;
   instance: ProviderInstance; model: string;
@@ -36,7 +43,7 @@ export function createConversationCompaction(deps: {
   const store = deps.store();
   const cfg = deps.config();
   const task = store.taskByThread(bot.id, threadId);
-  if (!task || (!manual && cfg.context?.autoCompact === false)) return;
+  if (!task || compactionControllers.has(threadId) || (!manual && cfg.context?.autoCompact === false)) return;
   const messages = sinceFreshStart(store.activePath(threadId));
   const context = deps.directContext(bot, threadId, messages);
   const record = deps.latestCompaction(messages);
@@ -71,20 +78,28 @@ export function createConversationCompaction(deps: {
       name: `notice: ${serverLine(conversationLanguage(threadId), "server.compaction.noOlderExchanges")}`, ok: true,
     } });
   };
-  if (!history.length && !(manual && instance.readNativeCheckpointHistory && task.lastContextModel)) { noOlderExchanges(); return; }
-  const measurement = compactionReading(instance.adapter.capabilities, modelContextReading(task, instance.instanceId, model));
+  const cursor = task.resumeCursors?.[instance.instanceId];
+  const sourceModel = task.lastContextModel;
+  const sameNativeSource = !task.rewound && task.lastInstanceId === instance.instanceId && typeof cursor === "string"
+    && (!record || record.id === task.appliedCompactionId) && (!sourceModel || sourceModel === `${instance.instanceId}:${model}`);
+  const nativeEvidence = !manual && !nativeEnabled && sameNativeSource ? instance.readNativeContextEvidence?.(cursor as string, model) ?? undefined : undefined;
+  if (!history.length && !(instance.readNativeCheckpointHistory && (nativeEvidence || manual && sourceModel))) { noOlderExchanges(); return; }
+  const reported = modelContextReading(task, instance.instanceId, model);
+  const measurement = nativeEvidence ? { tokens: nativeEvidence.tokens, window: knownContextWindowFor(model, instance.models, nativeEvidence.window ?? reported?.window) }
+    : compactionReading(instance.adapter.capabilities, reported);
+  // A live/settled count without a known capacity cannot justify a percentage-based fold.
+  if (nativeEvidence && !measurement?.window) return;
   const window = compactionContextWindow(model, instance, measurement?.window);
   const bytes = history.reduce((n, entry) => n + Buffer.byteLength(entry.text), 0);
-  let floor = task.contextFloor;
+  let floor = reported || nativeEvidence ? task.contextFloor : undefined;
   if (record && record.id === task.appliedCompactionId && floor === undefined && measurement?.tokens) {
-    floor = measurement.tokens;
+    floor = nativeEvidence?.baselineTokens ?? measurement.tokens;
     store.patchTask(bot.id, threadId, { contextFloor: floor });
   }
   const nativeCompactAt = instance.driverKind === "claudeAgent"
     ? Number(autoCompactWindow({ ...process.env, ...cfg.instances?.[instance.instanceId]?.environment }, model)) : undefined;
   // A resumed native session uses its own thresholds. A new/moved session
   // or stateless provider needs Maus's checkpoint before replay grows too large.
-  const cursor = task.resumeCursors?.[instance.instanceId];
   const nativeResuming = nativeEnabled && task.lastInstanceId === instance.instanceId && typeof cursor === "string"
     && native!.resumesSession(input, cursor);
   if (!manual && !foldDue({ engineCompacts: nativeResuming, configuredCompactAt: cfg.context?.compactAt,
@@ -106,14 +121,23 @@ export function createConversationCompaction(deps: {
   // Even an explicit fold retains a literal tail; for a two-exchange
   // session leave one complete exchange rather than folding everything.
   const fold = foldPoint(history, 2, cfg.context?.checkpointTailTokens) ?? (manual && !record ? foldPoint(history, 1, cfg.context?.checkpointTailTokens) : null);
-  const originalContextModel = task.lastContextModel;
-  const nativeSourceModel = originalContextModel?.startsWith(`${instance.instanceId}:`) ? originalContextModel.slice(instance.instanceId.length + 1) : undefined;
-  const nativeSupplement = !fold && manual && !record && !task.rewound && task.lastInstanceId === instance.instanceId
-    && typeof cursor === "string" && Boolean(nativeSourceModel) && instance.readNativeCheckpointHistory !== undefined;
-  if (!fold && !nativeSupplement) { noOlderExchanges(); return; }
-  const firstKeptId = fold?.firstKeptId ?? history[0]?.id ?? "";
-  const foldedThroughId = fold?.folded.at(-1)?.id ?? "";
+  const originalContextModel = sourceModel;
+  const nativeSourceModel = nativeEvidence ? model : originalContextModel?.startsWith(`${instance.instanceId}:`) ? originalContextModel.slice(instance.instanceId.length + 1) : undefined;
+  const minSavings = Math.max(1024, Math.min(10_000, Math.ceil(window * 0.01)));
+  const durableSavings = Math.ceil((fold?.folded ?? []).filter(entry => entry.id !== record?.id).reduce((n, entry) => n + Buffer.byteLength(entry.text), 0) / 4);
+  if (nativeEvidence && Math.max(nativeEvidence.reducibleTokens, durableSavings) < minSavings) return;
+  const supplementsNative = !fold && Boolean((manual && !record || nativeEvidence && nativeEvidence.reducibleTokens >= minSavings)
+    && !task.rewound && task.lastInstanceId === instance.instanceId && typeof cursor === "string" && nativeSourceModel && instance.readNativeCheckpointHistory);
+  if (!fold && !supplementsNative) { noOlderExchanges(); return; }
+  // Updating a checkpoint solely with newly accumulated native receipts must
+  // retain its previous cut, never resurrect the older folded transcript.
+  const nativeSupplement = supplementsNative && (!record || record.nativeSupplement);
+  const firstKeptId = fold?.firstKeptId ?? record?.firstKeptId ?? history[0]?.id ?? "";
+  const foldedThroughId = fold?.folded.at(-1)?.id ?? record?.foldedThroughId ?? "";
   if (!nativeSupplement && !foldedThroughId) return;
+  const attemptKey = nativeEvidence ? JSON.stringify([instance.instanceId, model, cursor, nativeEvidence.revision, record?.id, window, cfg.context?.checkpointTailTokens, expectedSelection.variant, expectedSelection.effort]) : undefined;
+  if (attemptKey && attemptedNative.get(threadId) === attemptKey) return;
+  if (attemptKey) noteAttempt(threadId, attemptKey);
   const prefix = JSON.stringify(messages);
   const controller = new AbortController();
   const stopIdle = () => controller.abort(idle?.reason);
@@ -127,8 +151,10 @@ export function createConversationCompaction(deps: {
     const legacy = selected.compacted > 0 && record?.format !== "prose" && record?.requirements === undefined;
     let nativeHistory: ReturnType<NonNullable<ProviderInstance["readNativeCheckpointHistory"]>> | undefined;
     let nativeCoverage: "with-native-receipts" | "saved-transcript" | undefined;
-    if (nativeSupplement) {
-      nativeHistory = instance.readNativeCheckpointHistory!(cursor as string, nativeSourceModel!, bot.id, controller.signal);
+    if (supplementsNative) {
+      try { nativeHistory = instance.readNativeCheckpointHistory!(cursor as string, nativeSourceModel!, bot.id, controller.signal); }
+      catch (error) { controller.signal.throwIfAborted(); if (manual) throw error; return; }
+      if (!nativeHistory || nativeEvidence && !nativeHistory.entries.some(entry => entry.sourceKind === "receipt")) return;
       nativeCoverage = "with-native-receipts";
     }
     else if (fold && instance.readNativeCheckpointHistory) {
@@ -143,14 +169,15 @@ export function createConversationCompaction(deps: {
       nativeCoverage = nativeHistory ? "with-native-receipts" : "saved-transcript";
     }
     const sourceHistory = legacy ? context.slice(0, context.findIndex(entry => entry.id === foldedThroughId) + 1) : fold?.folded ?? [];
-    const sources: CheckpointSource[] = nativeSupplement && nativeHistory ? [...nativeHistory.entries] : sourceHistory.filter(entry => entry.text && sourceById.get(entry.id)?.kind !== "compaction" && !(selected.compacted && entry.id === record?.id) && !excludedIds.has(entry.id)).map(entry => {
+    if (nativeEvidence && !nativeHistory && durableSavings < minSavings) return;
+    const sources: CheckpointSource[] = supplementsNative && !record && nativeHistory ? [...nativeHistory.entries] : sourceHistory.filter(entry => entry.text && sourceById.get(entry.id)?.kind !== "compaction" && !(selected.compacted && entry.id === record?.id) && !excludedIds.has(entry.id)).map(entry => {
       const source = sourceById.get(entry.id);
       // The digest includes an assistant reply; only its observed fields are
       // receipt evidence for the checkpoint helper.
       if (source?.digest) return { ...entry, sourceKind: "receipt", text: JSON.stringify({ tools: source.digest.tools, files: source.digest.files, memory: source.digest.memory, hookCoverage: source.digest.hookCoverage }) };
       return { ...entry, sourceKind: context.find(item => item.id === entry.id)?.sourceKind ?? "assistant" };
     });
-    if (!nativeSupplement && nativeHistory) sources.push(...nativeHistory.entries.filter(entry => entry.sourceKind === "receipt"));
+    if (!(supplementsNative && !record) && nativeHistory) sources.push(...nativeHistory.entries.filter(entry => entry.sourceKind === "receipt"));
     if (!idle) { deps.watchdog().setCheckpointOwnsDeadline(threadId, true); deps.summarizing?.(threadId, true); }
     const compatible = instance.driverKind === "openai-compat";
     const outputTokens = cfg.context?.checkpointOutputTokens ?? (compatible ? COMPAT_CHECKPOINT_OUTPUT_TOKENS : undefined);
@@ -172,6 +199,11 @@ export function createConversationCompaction(deps: {
         ...(usage.cachedInput !== undefined ? { cachedInput: usage.cachedInput } : {}), costUsd: usage.costUsd ?? null,
         trigger: { kind: "bot", botId: bot.id } }, usage.input !== undefined && usage.output !== undefined, threadId),
     });
+    if (nativeEvidence) {
+      const previousBytes = record?.summary ? Buffer.byteLength(record.summary) : 0;
+      const newCost = Math.ceil(Math.max(0, Buffer.byteLength(checkpoint.summary) - previousBytes) / 4);
+      if (Math.max(nativeHistory ? nativeEvidence.reducibleTokens : 0, durableSavings) - newCost < minSavings) return;
+    }
     if (!idle && !deps.isCurrent(bot.id, generation, threadId)) throw deps.stoppedError();
     controller.signal.throwIfAborted();
     const selection = native?.currentSelection(bot.id, threadId);
@@ -181,6 +213,10 @@ export function createConversationCompaction(deps: {
     }
     if (prefix !== JSON.stringify(sinceFreshStart(store.activePath(threadId)).slice(0, messages.length))) {
       if (manual) throw new Error("the conversation changed during summarization — please retry");
+      return;
+    }
+    if (nativeEvidence && instance.readNativeContextEvidence?.(cursor as string, model)?.revision !== nativeEvidence.revision) {
+      if (manual) throw new Error("the native exchange changed during summarization — please retry");
       return;
     }
     if (nativeHistory) {
@@ -193,7 +229,7 @@ export function createConversationCompaction(deps: {
     const compaction = { ...checkpoint, firstKeptId, foldedThroughId,
       ...(nativeSupplement ? { nativeSupplement: true as const } : {}),
       ...(nativeCoverage ? { sourceCoverage: nativeCoverage } : {}),
-      tokensBefore: (nativeSupplement ? task.usage?.context?.tokens : measurement?.tokens) ?? Math.ceil(bytes / 4),
+      tokensBefore: (nativeEvidence ? measurement?.tokens : nativeSupplement ? task.usage?.context?.tokens : measurement?.tokens) ?? Math.ceil(bytes / 4),
       by: manual ? "person" as const : "harness" as const };
     // Preview the same replay selection used on a cold restart. This is the portable
     // portion only; runner instruction/tool overhead and actual tokenization are unknown.
@@ -214,6 +250,7 @@ export function createConversationCompaction(deps: {
     // The checkpoint is portable and has not been sent to the next model yet; the old engine meter is no longer current.
     store.patchTask(bot.id, threadId, { lastContextModel: undefined, ...(task.usage ? { usage: { ...task.usage, context: undefined } } : {}) });
   } finally {
+    if (attemptKey && controller.signal.aborted && attemptedNative.get(threadId) === attemptKey) attemptedNative.delete(threadId);
     idle?.removeEventListener("abort", stopIdle);
     if (compactionControllers.get(threadId)?.generation === generation) {
       compactionControllers.delete(threadId);

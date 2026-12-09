@@ -36,7 +36,7 @@ function fixture(checkpoint = false, protectedRecord = false, hanging = false, n
       engineCompact, generateText: () => undefined, claimIsCurrent: () => true, cancelled: reason => new Error(reason), idleFraction: 1 }),
   });
   const input = { bot: { id: "b", name: "Fixture", modelSelection: { instanceId: "fixture", model: "fixture" } } as BotRecord, threadId: "t", generation: "g", instance, model: "fixture", excludedIds: new Set<string>(), manual: true };
-  return { service, input, rows, appended, engineCompact, generateCheckpoint, started, task };
+  return { service, input, rows, appended, engineCompact, generateCheckpoint, started, task, store };
 }
 
 it("uses a validated portable checkpoint when native compaction cannot run", async () => {
@@ -173,4 +173,179 @@ it("includes exact current native tool receipts on an ordinary fold, never promo
     expect(read).toHaveBeenCalledTimes(rewound ? 0 : 2);
     expect(f.appended[0].compaction?.sourceCoverage).toBe(rewound ? "saved-transcript" : "with-native-receipts");
   }
+});
+
+/** Tiny visible conversation with an independently settled exact runner meter. The ordinary ACP
+ * usage notification is intentionally inaccurate; it cannot qualify occupancy on its own. */
+function measuredNativeAutoFixture(tokens: number, reducibleTokens = 40_000, window: number | undefined = 200_000) {
+  const f = fixture(true, false, false, "skipped");
+  f.rows.splice(2);
+  f.input.manual = false;
+  Object.assign(f.task, {
+    lastInstanceId: "fixture", lastContextModel: "fixture:fixture", resumeCursors: { fixture: "ses_fixture" },
+    usage: { input: 2_000_000, output: 500_000, turns: 1, costUsd: null, context: { tokens: 100, window } },
+  });
+  const evidence: { tokens: number; reducibleTokens: number; revision: string; window?: number; baselineTokens?: number } = { tokens, reducibleTokens, revision: "settled-1", window };
+  const meter = vi.fn((_cursor: string, _model: string) => evidence);
+  const read = vi.fn((_cursor: string, _model: string) => ({
+    fingerprint: "same", entries: [
+      { id: "native:receipt", role: "assistant" as const, sourceKind: "receipt" as const, text: "Confirmed tool output. ".repeat(5_000) },
+    ],
+  }));
+  f.input.instance = {
+    ...f.input.instance, driverKind: "opencodeGo",
+    models: { default: "fixture", options: [{ id: "fixture", label: "Fixture", contextWindow: window }] },
+    adapter: { capabilities: { contextReading: "meter" } } as ProviderInstance["adapter"],
+    readNativeCheckpointHistory: read, readNativeContextEvidence: meter,
+  };
+  return { ...f, meter, read, evidence };
+}
+
+it.each([
+  [159_999, 1, false], [160_000, 1, true],
+  [135_999, 0.85, false], [136_000, 0.85, true],
+] as const)("triggers portable folding at the measured context threshold: %d tokens, fraction %d, fold=%s", async (tokens, fraction, expected) => {
+  const f = measuredNativeAutoFixture(tokens);
+  const before = JSON.stringify(f.rows);
+  await f.service.compactConversation({
+    ...f.input, ...(fraction === 1 ? {} : { budgetFraction: fraction, idle: new AbortController().signal }),
+  });
+  expect(f.meter).toHaveBeenCalledWith("ses_fixture", "fixture");
+  if (expected) {
+    expect(f.generateCheckpoint).toHaveBeenCalled();
+    expect(f.appended[0]?.compaction).toMatchObject({
+      nativeSupplement: true, format: "prose", sourceCoverage: "with-native-receipts", tokensBefore: tokens, by: "harness",
+    });
+  } else {
+    expect(f.generateCheckpoint).not.toHaveBeenCalled();
+    expect(f.appended).toEqual([]);
+  }
+  expect(JSON.stringify(f.rows)).toBe(before);
+});
+
+it.each(["rewound", "wrong model", "no qualified evidence", "unknown capacity", "fixed overhead"] as const)(
+  "does not repeatedly shrink a tiny durable chat based on stale, unbounded or insufficiently reducible context: %s", async condition => {
+  const f = measuredNativeAutoFixture(180_000, condition === "fixed overhead" ? 1 : 40_000);
+  if (condition === "rewound") f.task.rewound = true;
+  if (condition === "wrong model") f.task.lastContextModel = "fixture:old-model";
+  if (condition === "no qualified evidence") f.input.instance.readNativeContextEvidence = () => null;
+  if (condition === "unknown capacity") {
+    f.input.instance.models!.options[0]!.contextWindow = undefined;
+    f.task.usage!.context!.window = undefined;
+    f.evidence.window = undefined;
+  }
+  await f.service.compactConversation(f.input);
+  await f.service.compactConversation({ ...f.input, budgetFraction: 0.85, idle: new AbortController().signal });
+  expect(f.generateCheckpoint).not.toHaveBeenCalled();
+  expect(f.appended).toEqual([]);
+});
+
+it("does not repeatedly retry a failed automatic fold for the same native settled revision", async () => {
+  const f = measuredNativeAutoFixture(180_000);
+  const before = JSON.stringify(f.rows);
+  f.generateCheckpoint.mockRejectedValueOnce(new Error("helper unavailable"));
+  // The host is allowed to propagate the original error or handle it as an automatic no-op.
+  await f.service.compactConversation({ ...f.input, budgetFraction: 0.85, idle: new AbortController().signal }).catch(error => {
+    expect(String(error)).toContain("helper unavailable");
+  });
+  const calls = f.generateCheckpoint.mock.calls.length;
+  expect(calls).toBeGreaterThan(0);
+  await f.service.compactConversation(f.input);
+  expect(f.generateCheckpoint).toHaveBeenCalledTimes(calls);
+  expect(f.appended).toEqual([]);
+  expect(JSON.stringify(f.rows)).toBe(before);
+  f.evidence.revision = "settled-2";
+  await f.service.compactConversation(f.input);
+  expect(f.generateCheckpoint.mock.calls.length).toBeGreaterThan(calls);
+  expect(f.appended[0]?.compaction).toMatchObject({ by: "harness", nativeSupplement: true });
+});
+
+it.each(["openai-compat", "codex"] as const)("continues using latest-call occupancy rather than cumulative billing for %s", async driverKind => {
+  for (const tokens of [150_000, 180_000]) {
+    const f = fixture(true, false, false, "skipped");
+    f.input.manual = false;
+    Object.assign(f.input.instance, { driverKind, adapter: { capabilities: {} },
+      models: { default: "fixture", options: [{ id: "fixture", label: "Fixture", contextWindow: 200_000 }] },
+    });
+    Object.assign(f.task, {
+      lastInstanceId: "fixture", lastContextModel: "fixture:fixture", resumeCursors: { fixture: "ses_fixture" },
+      usage: { input: 3_000_000, output: 1_000_000, turns: 10, costUsd: null, context: { tokens, window: 200_000 } },
+    });
+    // Enough genuinely reducible history, but well below the byte-estimated threshold.
+    f.rows[0]!.text = "Important source data. ".repeat(6_000);
+    f.rows[2]!.text = "More important source data. ".repeat(4_000);
+    await f.service.compactConversation(f.input);
+    expect(f.generateCheckpoint.mock.calls.length > 0).toBe(tokens >= 160_000);
+    if (tokens >= 160_000) expect(f.appended[0]?.compaction).toMatchObject({ by: "harness", tokensBefore: tokens });
+  }
+});
+
+it("uses the qualified capacity, not a stale catalog denominator, for automatic native folding", async () => {
+  const f = measuredNativeAutoFixture(170_000);
+  f.input.instance.models!.options[0]!.contextWindow = 128_000;
+  f.task.usage!.context!.window = 250_000;
+  f.evidence.window = 250_000;
+  await f.service.compactConversation(f.input);
+  expect(f.generateCheckpoint).not.toHaveBeenCalled();
+  f.evidence.tokens = 205_000;
+  f.evidence.revision = "settled-2";
+  await f.service.compactConversation(f.input);
+  expect(f.appended[0]?.compaction).toMatchObject({ tokensBefore: 205_000, by: "harness" });
+});
+
+it("does not commit an automatic native checkpoint that expands rather than reduces the context", async () => {
+  const f = measuredNativeAutoFixture(180_000, 3_000);
+  f.generateCheckpoint.mockResolvedValue({ text: "Oversized summary. ".repeat(2_000), stopReason: "stop" });
+  await f.service.compactConversation(f.input);
+  expect(f.generateCheckpoint).toHaveBeenCalled();
+  expect(f.appended).toEqual([]);
+  const calls = f.generateCheckpoint.mock.calls.length;
+  await f.service.compactConversation(f.input);
+  expect(f.generateCheckpoint).toHaveBeenCalledTimes(calls);
+});
+
+it("does not use native evidence from the old cursor while a portable checkpoint is pending replay", async () => {
+  const f = measuredNativeAutoFixture(180_000);
+  f.rows.push({ id: "protected", role: "bot", kind: "compaction", at: 10,
+    compaction: { summary: "Previous portable checkpoint", format: "prose", firstKeptId: "u0", foldedThroughId: "", nativeSupplement: true, tokensBefore: 170_000, by: "harness" },
+  });
+  await f.service.compactConversation(f.input);
+  expect(f.meter).not.toHaveBeenCalled();
+  expect(f.generateCheckpoint).not.toHaveBeenCalled();
+  expect(f.appended).toEqual([]);
+});
+
+
+it.each([false, true])("updates an applied portable checkpoint from newly accumulated native receipts without reopening its earlier cut (old supplement=%s)", async previousSupplement => {
+  // 170K is above the 160K trigger, but below the 180K hard cap. If we
+  // accidentally save the latest 170K as the floor, the fold is suppressed.
+  const f = measuredNativeAutoFixture(170_000);
+  f.evidence.baselineTokens = 25_000;
+  f.rows[0]!.text = "OLD-DURABLE-CANARY: archived original instruction";
+  const oldRecord = {
+    summary: "Cumulative checkpoint preserves earlier request.", format: "prose" as const,
+    firstKeptId: previousSupplement ? "u0" : "u1", foldedThroughId: previousSupplement ? "" : "a0",
+    ...(previousSupplement ? { nativeSupplement: true as const } : {}),
+    tokensBefore: 180_000, by: "harness" as const,
+  };
+  if (!previousSupplement) f.rows.push(
+    { id: "u1", role: "user", kind: "text", at: 2, text: "Recent literal question" },
+    { id: "a1", role: "bot", kind: "text", at: 3, text: "Recent literal answer" },
+  );
+  f.rows.push(
+    { id: "previous", role: "bot", kind: "compaction", at: 4, compaction: oldRecord },
+    { id: "u2", role: "user", kind: "text", at: 5, text: "Read the new native tool evidence" },
+    { id: "a2", role: "bot", kind: "text", at: 6, text: "New visible answer" },
+  );
+  f.task.appliedCompactionId = "previous";
+  await f.service.compactConversation(f.input);
+  expect(f.store.patchTask).toHaveBeenCalledWith("b", "t", { contextFloor: 25_000 });
+  expect(f.generateCheckpoint).toHaveBeenCalled();
+  expect(f.generateCheckpoint.mock.calls[0]?.[0]).toContain(oldRecord.summary);
+  if (!previousSupplement) expect(f.generateCheckpoint.mock.calls[0]?.[0]).not.toContain("OLD-DURABLE-CANARY");
+  expect(f.appended[0]?.compaction).toMatchObject({
+    firstKeptId: oldRecord.firstKeptId, foldedThroughId: oldRecord.foldedThroughId,
+    tokensBefore: 170_000, by: "harness", projection: { foldedEntries: 0 },
+  });
+  expect(f.appended[0]?.compaction?.nativeSupplement === true).toBe(previousSupplement);
 });

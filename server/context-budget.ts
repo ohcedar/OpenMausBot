@@ -7,13 +7,18 @@ import type { TaskRecord } from "./store.ts";
 export const DEFAULT_CONTEXT_WINDOW = 128_000;
 const positive = (n: number | null | undefined): n is number => typeof n === "number" && Number.isFinite(n) && n > 0;
 
-export function knownContextWindowFor(model: string | undefined, catalog?: ModelCatalog, reported?: number): number | undefined {
-  if (positive(reported)) return reported;
+export function catalogContextWindowFor(model: string | undefined, catalog?: ModelCatalog): number | undefined {
   const injected = decodeInjectId(model);
   const nativeId = typedOpenCodeModel(model) ?? (injected ? `${injected.host}/${injected.model}` : undefined);
   const declared = catalog?.options.find((option) => option.id === model)?.contextWindow
     ?? (nativeId ? catalog?.options.find((option) => option.id === nativeId)?.contextWindow : undefined);
-  if (positive(declared)) return declared;
+  return positive(declared) ? declared : undefined;
+}
+
+export function knownContextWindowFor(model: string | undefined, catalog?: ModelCatalog, reported?: number): number | undefined {
+  if (positive(reported)) return reported;
+  const declared = catalogContextWindowFor(model, catalog);
+  if (declared) return declared;
   const inferred = model ? modelContextWindow(model) : undefined;
   return positive(inferred) ? inferred : undefined;
 }

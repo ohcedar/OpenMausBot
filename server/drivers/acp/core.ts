@@ -26,7 +26,7 @@ import { acpNativeLogMessage } from "./tool-log.ts";
 import { stripLeakedSystemHarnessMessages } from "../../../shared/system-message-guard.ts";
 import { formatQuietLimit, lastSeenPhrase, LIMIT_WORDS, promptIdleTimeoutMs, type LogSignal, type QuietHints } from "./quiet-status.ts"; import { startAcpQuietWatch } from "./quiet-watch.ts"; import { AppliedConfig } from "./applied-config.ts"; import { modelRefused, roomForReadBeside, startupRefresh } from "./startup-refresh.ts"; import { stderrFailureOf, watchStderrFailure, type StderrFailure } from "./harness-failure.ts"; import { timed, turnStartClock, type TurnStartClock } from "../../perf/turn-starts.ts";
 import { acpMissingSession, retryTransient } from "./rpc-error.ts"; import { busyOf } from "../../harness/probe-hold.ts"; import { sessionNewRetried } from "./busy-start.ts";
-import { contextPulse } from "./context-pulse.ts"; import { knownContextWindowFor } from "../../context-budget.ts";
+import { contextPulse } from "./context-pulse.ts"; import { catalogContextWindowFor, knownContextWindowFor } from "../../context-budget.ts";
 import { readSessionReport } from "./session-reports.ts";
 import { promptTokenUsage } from "./prompt-usage.ts";
 import { advertisedCommands, turnAnswers, turnSteering, type AcpSteerSupport } from "./steer.ts";
@@ -51,7 +51,7 @@ import type {
   ProviderErrorCode,
   PermissionReviewOptions,
   CheckpointGenerationOptions,
-  NativeCheckpointHistory,
+  NativeCheckpointHistory, NativeContextEvidence,
   RequestOutcome,
   TurnImageInput,
 } from "../../contracts.ts";
@@ -121,6 +121,7 @@ export interface AcpSupport extends AcpDriverHooks, QuietHints {
   checkpointText?: boolean;
   configureCheckpointEnv?(env: Record<string, string | undefined>, cwd: string, model: string): void;
   checkpointModelSupported?(env: Record<string, string | undefined>, model: string): boolean;
+  readNativeContextEvidence?(env: Record<string, string | undefined>, session: string, model: string): NativeContextEvidence | null;
   readNativeCheckpointHistory?(env: Record<string, string | undefined>, session: string, sourceModel: string, botId: string, signal: AbortSignal): NativeCheckpointHistory;
   /** Restrict native tools in the separate approval-review process. */
   configureApprovalReviewEnv?(env: Record<string, string | undefined>): void;
@@ -1427,6 +1428,10 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
         driverKind: DRIVER_KIND,
         displayName: input.displayName,
         ...(support.backgroundText === false ? {} : { generateMemoryText }),
+        ...(support.readNativeContextEvidence ? { readNativeContextEvidence: (session: string, model: string) => {
+          const evidence = support.readNativeContextEvidence!(childEnv(), session, model);
+          return evidence ? { ...evidence, window: catalogContextWindowFor(model, catalog.models) } : null;
+        } } : {}),
         ...(support.checkpointText && support.configureApprovalReviewEnv && support.configureCheckpointEnv && support.selectModel ? {
           checkpointModelSupported: (model: string) => support.checkpointModelSupported?.(childEnv(), model) ?? false,
           ...(support.readNativeCheckpointHistory ? { readNativeCheckpointHistory: (session: string, sourceModel: string, botId: string, signal: AbortSignal) =>

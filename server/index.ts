@@ -5124,8 +5124,8 @@ const warmSummaries = createWarmSummaryHost({ store, instance: (id) => { const i
     return Boolean(bot && instance && bot.modelSelection.model && nextTurnResumes({ bot, threadId, generation: "idle-native-check", instance, model: bot.modelSelection.model, excludedIds: new Set(), manual: false }, session));
   },
   busy: (botId, threadId) => threadBusy(botId, threadId) || botHasActiveTurn(botId), keepWarmUntil: (threadId) => cacheKeepWarm.status(threadId)?.until, book: bookForkUsage, bookEngineCompact: bookEngineCompactUsage, log: (line) => console.info(line), language: threadLanguage,
-  fold: async ({ botId, threadId, instanceId }, idle) => { const bot = store.projectBotForTask(botId, threadId), model = store.taskByThread(botId, threadId)?.lastContextModel, instance = registry.get(instanceId), before = latestCompaction(store.activePath(threadId))?.id;
-    if (bot && instance && model?.startsWith(`${instanceId}:`)) await compactionService.compactConversation({ bot, threadId, generation: `idle:${randomUUID()}`, instance, model: model.slice(instanceId.length + 1), excludedIds: new Set(), manual: false, idle, budgetFraction: HARNESS_IDLE_FRACTION });
+  fold: async ({ botId, threadId, instanceId }, idle) => { const bot = store.projectBotForTask(botId, threadId), model = bot?.modelSelection.model, instance = registry.get(instanceId), before = latestCompaction(store.activePath(threadId))?.id;
+    if (bot?.modelSelection.instanceId === instanceId && instance && model) await compactionService.compactConversation({ bot, threadId, generation: `idle:${randomUUID()}`, instance, model, excludedIds: new Set(), manual: false, idle, budgetFraction: HARNESS_IDLE_FRACTION });
     return latestCompaction(store.activePath(threadId))?.id !== before; } });
 onThreadSeen((threadId) => warmSummaries.sawThread(threadId));
 onConfigSaved((before, after) => {
